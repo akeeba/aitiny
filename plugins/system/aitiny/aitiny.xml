@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ @package   AITiny
+  ~ @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @license   GNU General Public License version 3, or later
+  -->
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_AITINY</name>
+    <version>1.0.0</version>
+    <creationDate>2025-05-02</creationDate>
+    <author>Akeeba Ltd</author>
+    <authorEmail>no-reply@akeeba.com</authorEmail>
+    <authorUrl>https://www.akeeba.com</authorUrl>
+    <copyright>Copyright (c)2025 Akeeba Ltd</copyright>
+    <license>GPL-3.0-or-later</license>
+    <description>PLG_SYSTEM_AITINY_XML_DESCRIPTION</description>
+    <namespace path="src">Akeeba\Plugin\System\AITiny</namespace>
+
+    <files>
+        <folder plugin="aitiny">src</folder>
+        <folder>services</folder>
+    </files>
+
+    <media destination="plg_system_aitiny" folder="media">
+        <folder>css</folder>
+        <folder>js</folder>
+
+        <file>joomla.asset.json</file>
+    </media>
+
+
+    <languages folder="language">
+        <language tag="en-GB">en-GB/plg_system_aitiny.ini</language>
+        <language tag="en-GB">en-GB/plg_system_aitiny.sys.ini</language>
+    </languages>
+</extension>

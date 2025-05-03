@@ -1,0 +1,23 @@
+{
+	"name": "akeeba/aitiny",
+	"description": "Integrate AI with TinyMCE",
+	"minimum-stability": "stable",
+	"license": "GPL-3.0-or-later",
+	"authors": [
+		{
+			"name": "Nicholas K. Dionysopoulos",
+			"email": "nicholas_NOSPAM@dionysopoulos.me",
+			"homepage": "http://www.dionysopoulos.me",
+			"role": "Lead Developer"
+
+		}
+	],
+	"require": {
+		"php": "^8.1"
+	},
+	"config": {
+		"platform": {
+			"php": "8.1.999"
+		}
+	}
+}
