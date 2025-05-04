@@ -1,0 +1,33 @@
+<?php
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\AIService\OpenAI;
+
+defined('_JEXEC') || die;
+
+use Akeeba\Plugin\System\AITiny\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
+
+class Service extends AbstractOpenAICompatService
+{
+	/** @inheritDoc */
+	public function __construct(AIServiceConfigurationInterface $config)
+	{
+		$this->defaultEndpoint = 'https://api.openai.com';
+
+		parent::__construct($config);
+	}
+
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function filterModels(array $model): bool
+	{
+		return true;
+	}
+}

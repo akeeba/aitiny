@@ -1,0 +1,190 @@
+<?php
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Library\Config;
+
+defined('_JEXEC') || die;
+
+use InvalidArgumentException;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Plugin\CMSPlugin;
+use RangeException;
+
+/**
+ * An immutable AI service configuration object.
+ *
+ * @since  1.0.0
+ */
+class AIServiceConfiguration implements AIServiceConfigurationInterface
+{
+	/**
+	 * Custom endpoint URL.
+	 *
+	 * @var   string|null
+	 * @since 1.0.0
+	 */
+	private ?string $endpoint;
+
+	/**
+	 * The API key to use.
+	 *
+	 * @var   string|null
+	 * @since 1.0.0
+	 */
+	private ?string $apiKey;
+
+	/**
+	 * The model to use.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	private string $model;
+
+	/**
+	 * The system prompt to use.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	private string $systemPrompt;
+
+	/**
+	 * The maximum completion tokens.
+	 *
+	 * @var   int|null
+	 * @since 1.0.0
+	 */
+	private ?int $max_completion_tokens;
+
+	/**
+	 * The temperature to use (0 to 2)
+	 *
+	 * @var   float
+	 * @since 1.0.0
+	 */
+	private float $temperature = 0.7;
+
+	/**
+	 * The top_p to use (0 to 1)
+	 *
+	 * @var   float
+	 * @since 1.0.0
+	 */
+	private float $top_p = 0.95;
+
+	/** @inheritDoc */
+	public function __construct(array $options = [])
+	{
+		$this->endpoint              = trim($options['endpoint'] ?? '') ?: null;
+		$this->apiKey                = trim($options['apiKey'] ?? '') ?: null;
+		$this->systemPrompt          = trim($options['systemPrompt'] ?? '')
+			?: 'You are a freelance copy editor. You will write new content, or reformat existing content given to you. Your output will be formatted in HTML5. Do not use Markdown. If you are given input, preserve its HTML formatting.';
+		$this->model                 = trim($options['model'] ?? '');
+		$this->max_completion_tokens = $options['max_completion_tokens'] ?: null;
+
+		if (is_int($this->max_completion_tokens))
+		{
+			$this->max_completion_tokens = min($this->max_completion_tokens, 50000);
+		}
+
+		$this->setTemperature(floatval($options['temperature'] ?? $this->temperature));
+		$this->setTopP(floatval($options['top_p'] ?? $this->top_p));
+	}
+
+	/**
+	 * Get the AI service configuration instance from the plugin configuration.
+	 *
+	 * @param   CMSPlugin|null  $plugin  The plugin instance. NULL to fetch it automatically.
+	 *
+	 * @return  self
+	 * @throws  \Exception
+	 * @since   1.0.0
+	 */
+	public static function fromPlugin(?CMSPlugin $plugin = null): self
+	{
+		$plugin ??= Factory::getApplication()->bootPlugin('aitiny', 'system');
+
+		return new self(
+			[
+				'endpoint'              => $plugin->params->get('endpoint', ''),
+				'apiKey'                => $plugin->params->get('apikey', ''),
+				'systemPrompt'          => $plugin->params->get('system_prompt', ''),
+				'model'                 => $plugin->params->get('model', ''),
+				'max_completion_tokens' => $plugin->params->get('max_completion_tokens', ''),
+				'temperature'           => $plugin->params->get('temperature', null),
+				'top_p'                 => $plugin->params->get('top_p', null),
+			]
+		);
+	}
+
+	/** @inheritDoc */
+	public function get(string $key, mixed $default = null): mixed
+	{
+		return $this->{$key} ?? $default;
+	}
+
+	/**
+	 * Magic method to access object properties.
+	 *
+	 * @param   string  $name  Name of the property to access.
+	 *
+	 * @return  mixed  The value of the property.
+	 *
+	 * @throws  InvalidArgumentException If the requested property does not exist.
+	 * @since   1.0.0
+	 */
+	public function __get(string $name)
+	{
+		if (property_exists($this, $name))
+		{
+			return $this->{$name};
+		}
+
+		throw new InvalidArgumentException(sprintf('Unknown property "%s"', $name));
+	}
+
+	/**
+	 * Sets the temperature value.
+	 *
+	 * @param   float  $param  The temperature value to set, which must be between 0 and 2.
+	 *
+	 * @return  void
+	 *
+	 * @throws  RangeException If the temperature value is not within the range of 0 to 2.
+	 * @since   1.0.0
+	 */
+	private function setTemperature(float $param): void
+	{
+		if ($param < 0 || $param > 2)
+		{
+			throw new RangeException('Temperature must be between 0 and 2');
+		}
+
+		$this->temperature = $param;
+	}
+
+	/**
+	 * Sets the top_p value.
+	 *
+	 * @param   float  $top_p  The top_p value to set, which must be between 0 and 1.
+	 *
+	 * @return  void
+	 *
+	 * @throws  RangeException If the top_p value is not within the range of 0 to 1.
+	 * @since   1.0.0
+	 */
+	private function setTopP(float $top_p): void
+	{
+		if ($top_p < 0 || $top_p > 1)
+		{
+			throw new RangeException('Top_P must be between 0 and 1');
+		}
+
+		$this->top_p = $top_p;
+	}
+}

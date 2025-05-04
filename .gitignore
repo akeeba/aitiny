@@ -58,3 +58,7 @@ jspm_packages/
 ### Akeeba
 # Files for release
 /release/**
+
+### Private files
+# HTTP client environments
+/assets/http-client.private.env.json

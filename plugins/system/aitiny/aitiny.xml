@@ -28,9 +28,400 @@
         <file>joomla.asset.json</file>
     </media>
 
-
     <languages folder="language">
         <language tag="en-GB">en-GB/plg_system_aitiny.ini</language>
         <language tag="en-GB">en-GB/plg_system_aitiny.sys.ini</language>
     </languages>
+
+    <config>
+        <fields name="params">
+            <fieldset name="basic" addfieldprefix="Akeeba\Plugin\System\AITiny\Field">
+                <field name="service"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SERVICE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SERVICE_DESC"
+                       default="OpenAI"
+                >
+                    <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENAI</option>
+                    <option value="Custom">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_CUSTOM</option>
+                </field>
+
+                <field name="endpoint"
+                       type="url"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT_DESC"
+                       default=""
+                       showon="service:Custom"
+                />
+
+                <field name="apikey"
+                       type="password"
+                       label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_APIKEY_DESC"
+                       default=""
+                />
+
+                <field name="model"
+                       type="aimodel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="false"
+                />
+
+                <field name="connection"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_CONNECTION"
+                       description="PLG_SYSTEM_AITINY_CONFIG_CONNECTION_DESC"
+                       default="direct"
+                >
+                    <option value="openai">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_DIRECT</option>
+                    <option value="custom">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_PROXY</option>
+                </field>
+
+                <field name="stream"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_STREAM"
+                       description="PLG_SYSTEM_AITINY_CONFIG_STREAM_DESC"
+                       showon="connection:direct"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="system_prompt"
+                       type="textarea"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SYSTEM_PROMPT_DESC"
+                       default="You are a freelance copy editor. You will write new content, or reformat existing content given to you. Your output will be formatted in HTML5. Do not use Markdown. If you are given input, preserve its HTML formatting."
+                       rows="4"
+                />
+
+                <field name="max_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                />
+
+                <field name="temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.70"
+                />
+
+                <field name="top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                />
+
+                <field name="separator_basic_01"
+                       type="note"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_ACCESS"
+                       heading="h4"
+                />
+
+                <field name="usergroups"
+                       type="usergrouplist"
+                       label="PLG_SYSTEM_AITINY_CONFIG_GROUPS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_GROUPS_DESC"
+                       layout="joomla.form.field.list-fancy-select"
+                       default="8"
+                       multiple="true"
+                />
+            </fieldset>
+            <fieldset name="textgen"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_GENTEXT"
+                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_GENTEXT_DESC"
+            >
+
+                <field name="gen_model"
+                       type="aimodel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                />
+
+                <field name="gen_system_prompt"
+                       type="textarea"
+                       label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
+                       default=""
+                       rows="4"
+                />
+
+                <field name="gen_max_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                />
+
+                <field name="gen_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.70"
+                />
+
+                <field name="gen_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                />
+            </fieldset>
+            <fieldset name="writingtools"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_WRITINGTOOLS"
+                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_WRITINGTOOLS_DESC"
+            >
+                <field name="advanced_sep_02a"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_PROOFREAD"
+                />
+
+                <field name="proofread_model"
+                       type="aimodel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                />
+
+                <field name="proofread_system_prompt"
+                       type="textarea"
+                       label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
+                       default="Proof-read the following text and correct any spelling and grammatical errors."
+                       rows="4"
+                />
+
+                <field name="proofread_max_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                />
+
+                <field name="proofread_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.70"
+                />
+
+                <field name="proofread_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                />
+
+                <field name="advanced_sep_03a"
+                       type="spacer"
+                       hr="true"
+                />
+
+                <field name="advanced_sep_02b"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_FRIENDLY"
+                />
+
+                <field name="friendly_model"
+                       type="aimodel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                />
+
+                <field name="friendly_system_prompt"
+                       type="textarea"
+                       label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
+                       default="Rewrite the following text in a more friendly tone."
+                       rows="4"
+                />
+
+                <field name="friendly_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                />
+
+                <field name="friendly_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="1.30"
+                />
+
+                <field name="friendly_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.80"
+                />
+
+                <field name="advanced_sep_03b"
+                       type="spacer"
+                       hr="true"
+                />
+
+                <field name="advanced_sep_02c"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_PROFESSIONAL"
+                />
+
+                <field name="professional_model"
+                       type="aimodel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                />
+
+                <field name="professional_system_prompt"
+                       type="textarea"
+                       label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
+                       default="Rewrite the following text in a more professional tone."
+                       rows="4"
+                />
+
+                <field name="professional_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                />
+
+                <field name="professional_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.40"
+                />
+
+                <field name="professional_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                />
+
+                <field name="advanced_sep_03c"
+                       type="spacer"
+                       hr="true"
+                />
+
+                <field name="advanced_sep_02d"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_CONCISE"
+                />
+
+                <field name="concise_model"
+                       type="aimodel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                />
+
+                <field name="concise_system_prompt"
+                       type="textarea"
+                       label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
+                       default="Rewrite the following text in a more concise form."
+                       rows="4"
+                />
+
+                <field name="concise_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                />
+
+                <field name="concise_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.25"
+                />
+
+                <field name="concise_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                />
+            </fieldset>
+        </fields>
+    </config>
 </extension>
