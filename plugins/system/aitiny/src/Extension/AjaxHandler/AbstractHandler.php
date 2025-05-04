@@ -1,0 +1,57 @@
+<?php
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
+
+use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Registry\Registry;
+
+defined('_JEXEC') || die;
+
+/**
+ * Abstract implementation of an AJAX handler.
+ *
+ * @since    1.0.0
+ */
+abstract class AbstractHandler implements AjaxHandlerInterface
+{
+	/**
+	 * The public constructor for the AJAX handler.
+	 *
+	 * @param   CMSApplicationInterface  $app     The Joomla application.
+	 * @param   CMSPlugin                $plugin  The plugin instance.
+	 *
+	 * @since   1.0.0
+	 */
+	public function __construct(private CMSApplicationInterface $app, private CMSPlugin $plugin)
+	{
+	}
+
+	/**
+	 * Returns the Joomla application instance.
+	 *
+	 * @return  CMSApplicationInterface
+	 *
+	 * @since   1.0.0
+	 */
+	protected function getApplication(): CMSApplicationInterface
+	{
+		return $this->app;
+	}
+
+	/**
+	 * Returns the plugin's configuration parameters.
+	 *
+	 * @return  Registry|null
+	 * @since   1.0.0
+	 */
+	protected function getPluginParams(): ?Registry
+	{
+		return $this->plugin->params;
+	}
+}

@@ -28,7 +28,7 @@
 .idea/httpRequests
 
 ### Composer
-/vendor/
+/plugins/system/aitiny/vendor
 
 ### Node
 # Dependency directories

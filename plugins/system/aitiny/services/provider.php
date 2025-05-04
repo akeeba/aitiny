@@ -18,6 +18,8 @@ use Joomla\Event\DispatcherInterface;
 return new class implements ServiceProviderInterface {
 	public function register(Container $container): void
 	{
+		require_once __DIR__ . '/../vendor/autoload.php';
+
 		$container->set(
 			PluginInterface::class,
 			function (Container $container) {

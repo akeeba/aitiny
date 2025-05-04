@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\AIService;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
+use Akeeba\Plugin\System\AITiny\Library\Filter\TextFilter;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Factory;
@@ -130,7 +131,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_CONTENT'));
 		}
 
-		return $content;
+		return TextFilter::getInstance()->clean($content);
 	}
 
 	/**

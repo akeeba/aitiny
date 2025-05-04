@@ -12,6 +12,7 @@ defined('_JEXEC') || die;
 use InvalidArgumentException;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Registry\Registry;
 use RangeException;
 
 /**
@@ -99,25 +100,25 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	/**
 	 * Get the AI service configuration instance from the plugin configuration.
 	 *
-	 * @param   CMSPlugin|null  $plugin  The plugin instance. NULL to fetch it automatically.
+	 * @param   Registry|null  $registry  The plugin parameters store. NULL to fetch it automatically.
 	 *
 	 * @return  self
 	 * @throws  \Exception
 	 * @since   1.0.0
 	 */
-	public static function fromPlugin(?CMSPlugin $plugin = null): self
+	public static function fromPlugin(?Registry $registry = null): self
 	{
-		$plugin ??= Factory::getApplication()->bootPlugin('aitiny', 'system');
+		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
 		return new self(
 			[
-				'endpoint'              => $plugin->params->get('endpoint', ''),
-				'apiKey'                => $plugin->params->get('apikey', ''),
-				'systemPrompt'          => $plugin->params->get('system_prompt', ''),
-				'model'                 => $plugin->params->get('model', ''),
-				'max_completion_tokens' => $plugin->params->get('max_completion_tokens', ''),
-				'temperature'           => $plugin->params->get('temperature', null),
-				'top_p'                 => $plugin->params->get('top_p', null),
+				'endpoint'              => $registry->get('endpoint', ''),
+				'apiKey'                => $registry->get('apikey', ''),
+				'systemPrompt'          => $registry->get('system_prompt', ''),
+				'model'                 => $registry->get('model', ''),
+				'max_completion_tokens' => $registry->get('max_completion_tokens', ''),
+				'temperature'           => $registry->get('temperature', null),
+				'top_p'                 => $registry->get('top_p', null),
 			]
 		);
 	}
