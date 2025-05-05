@@ -11,7 +11,6 @@ defined('_JEXEC') || die;
 
 use InvalidArgumentException;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Registry\Registry;
 use RangeException;
 
@@ -121,6 +120,19 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 				'top_p'                 => $registry->get('top_p', null),
 			]
 		);
+	}
+
+	/** @inheritDoc */
+	public function toArray(): array
+	{
+		$ret = [];
+
+		foreach ($this as $key => $value)
+		{
+			$ret[$key] = $value;
+		}
+
+		return $ret;
 	}
 
 	/** @inheritDoc */

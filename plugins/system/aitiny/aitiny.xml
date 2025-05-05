@@ -75,8 +75,8 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_CONNECTION_DESC"
                        default="direct"
                 >
-                    <option value="openai">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_DIRECT</option>
-                    <option value="custom">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_PROXY</option>
+                    <option value="direct">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_DIRECT</option>
+                    <option value="proxy">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_PROXY</option>
                 </field>
 
                 <field name="stream"

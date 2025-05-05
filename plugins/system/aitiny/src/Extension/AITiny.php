@@ -7,7 +7,10 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension;
 
+use Akeeba\Plugin\System\AITiny\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
 use BadMethodCallException;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\BeforeRenderEvent;
@@ -16,16 +19,14 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
-use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
-use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
 use RuntimeException;
 use Throwable;
 
 class AITiny extends CMSPlugin implements SubscriberInterface
 {
-	private const AITINY_BUTTONS = 'aitiny_generate';
+	private const AITINY_BUTTONS = 'aitiny';
 
 	public static function getSubscribedEvents(): array
 	{
@@ -101,6 +102,15 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 		$tinyOpts['tinyMCE']['default'] = $default;
 		$document->addScriptOptions('plg_editor_tinymce', $tinyOpts, false);
+
+		// Add the plugin options to the page.
+		$document->addScriptOptions('plg_system_aitiny', $this->getScriptOptions());
+
+		// Push the necessary translations to the page.
+		$this->pushTranslations();
+
+		$document->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('plg_system_aitiny');
+		$document->getWebAssetManager()->usePreset('plg_system_aitiny.dependencies');
 	}
 
 	/**
@@ -122,7 +132,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onAjaxAitiny(AjaxEvent $event): void
 	{
-		$akTask = $this->getApplication()->input->get('aktask', '', 'string');
+		$akTask      = $this->getApplication()->input->get('aktask', '', 'string');
 		$ajaxHandler = __NAMESPACE__ . '\\AjaxHandler\\' . ucfirst($akTask);
 
 		if (!$this->isAllowedUserGroup())
@@ -166,5 +176,89 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$user              = $this->getApplication()->getIdentity() ?? Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0);
 
 		return !empty(array_intersect($allowedUserGroups, $user->groups));
+	}
+
+	/**
+	 * Returns the associative array of plugin options to push to the front-end.
+	 *
+	 * @return  array
+	 * @throws  \Exception
+	 * @since   1.0.0
+	 */
+	private function getScriptOptions(): array
+	{
+		// Get the service object and its configuration
+		$serviceName   = $this->params->get('service', 'openai');
+		$serviceConfig = AIServiceConfiguration::fromPlugin($this->params);
+		$service       = (new AIServiceFactory())->get($serviceName, $serviceConfig);
+
+		// Create the basic service configuration
+		$connection = $this->params->get('connection', 'direct');
+		$config     = [
+			'connection' => $connection,
+			'endpoint'   => match ($connection)
+			{
+				'direct' => $service->getEndpoint(),
+				'proxy' => sprintf(
+					'%s/index.php?option=com_ajax&plugin=aitiny&group=system&%s=1',
+					Uri::base(),
+					$this->getApplication()->getFormToken()
+				),
+			},
+		];
+
+		// Direct connection requires additional parameters
+		if ($connection === 'direct')
+		{
+			$additionalConfig = [
+				'service'      => $serviceName,
+				'apiKey'       => $serviceConfig->apiKey,
+				'model'        => $this->params->get('model', ''),
+				'stream'       => $this->params->get('stream', 0) == 1,
+				'systemPrompt' => $this->params->get('system_prompt', ''),
+				'useCase'      => [],
+			];
+
+			foreach (['gen', 'proofread', 'friendly', 'professional', 'concise'] as $useCase)
+			{
+				$ucConf                                = UseCaseConfiguration::fromPlugin($useCase, $this->params);
+				$additionalConfig['useCase'][$useCase] = [
+					'model'        => $ucConf->model,
+					'systemPrompt' => $ucConf->systemPrompt,
+					'temperature'  => $ucConf->temperature,
+					'top_p'        => $ucConf->top_p,
+				];
+
+				if ($ucConf->max_completion_tokens > 0)
+				{
+					$additionalConfig['useCase'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
+				}
+			}
+
+			$config = array_merge($config, $additionalConfig);
+		}
+
+		return $config;
+	}
+
+	/**
+	 * Pushes specific translation strings to the JavaScript environment.
+	 *
+	 * @return  void
+	 * @since   1.0.0
+	 */
+	private function pushTranslations()
+	{
+		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE');
+		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD');
+		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY');
+		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL');
+		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE');
+		Text::script('PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE');
+		Text::script('PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT');
+		Text::script('PLG_SYSTEM_AITINY_FE_ERR_HTTP');
+		Text::script('PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE');
+		Text::script('PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY');
+		Text::script('PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER');
 	}
 }

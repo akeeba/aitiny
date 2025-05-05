@@ -12,11 +12,6 @@ use Joomla\CMS\Plugin\CMSPlugin;
 
 class Generate extends AbstractHandler implements AjaxHandlerInterface
 {
-
-	public function __construct(CMSApplicationInterface $app, CMSPlugin $plugin)
-	{
-	}
-
 	public function handle(): mixed
 	{
 		// TODO: Implement handle() method.

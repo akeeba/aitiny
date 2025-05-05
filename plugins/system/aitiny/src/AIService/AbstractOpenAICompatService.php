@@ -147,18 +147,8 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	abstract protected function filterModels(array $model): bool;
 
-	/**
-	 * Retrieves the configured endpoint after performing validation checks.
-	 *
-	 * @return  string  The validated endpoint URL.
-	 *
-	 * @throws  RuntimeException If the endpoint is empty.
-	 * @throws  RuntimeException If the endpoint is not a valid HTTP or HTTPS URL.
-	 * @throws  RuntimeException If the endpoint's hostname cannot be resolved.
-	 *
-	 * @since   1.0.0
-	 */
-	protected function getEndpoint(): string
+	/** @inheritDoc */
+	public function getEndpoint(): string
 	{
 		// Get the configured endpoint.
 		$endpoint = trim($this->config->endpoint ?: $this->defaultEndpoint);;

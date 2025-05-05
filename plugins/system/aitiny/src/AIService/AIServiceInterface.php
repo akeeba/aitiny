@@ -11,6 +11,7 @@ defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
+use RuntimeException;
 
 /**
  * Interface for an AI service provider definition.
@@ -27,6 +28,19 @@ interface AIServiceInterface
 	 * @since   1.0.0
 	 */
 	public function __construct(AIServiceConfigurationInterface $configuration);
+
+	/**
+	 * Retrieves the configured endpoint after performing validation checks.
+	 *
+	 * @return  string  The validated endpoint URL.
+	 *
+	 * @throws  RuntimeException If the endpoint is empty.
+	 * @throws  RuntimeException If the endpoint is not a valid HTTP or HTTPS URL.
+	 * @throws  RuntimeException If the endpoint's hostname cannot be resolved.
+	 *
+	 * @since   1.0.0
+	 */
+	public function getEndpoint(): string;
 
 	/**
 	 * Returns a list of models known to the service.

@@ -3,15 +3,8 @@
   "license": "LGPL-3.0-or-later",
   "author": "Nicholas K. Dionysopoulos <nicholas_NO_SPAM@akeeba.com> (https://www.akeeba.com)",
   "private": true,
-  "scripts": {
-    "build": "webpack",
-    "watch": "webpack --watch"
-  },
-  "devDependencies": {
-    "webpack": "^5.99.7",
-    "webpack-cli": "^6.0.1"
-  },
   "dependencies": {
-    "showdown": "^2.1.0"
+    "showdown": "^2.1.0",
+    "sprintf-js": "^1.1.3"
   }
 }

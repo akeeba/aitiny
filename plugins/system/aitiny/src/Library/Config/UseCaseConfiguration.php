@@ -13,6 +13,7 @@ use Exception;
 use InvalidArgumentException;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Registry\Registry;
 use RangeException;
 
 /**
@@ -84,17 +85,17 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 * Returns a use case configuration based on the plugin parameters.
 	 *
 	 * @param   string          $useCase
-	 * @param   CMSPlugin|null  $plugin
+	 * @param   CMSPlugin|null  $registry
 	 *
 	 * @return  self
 	 * @throws  Exception
 	 * @since   1.0.0
 	 */
-	public static function fromPlugin(string $useCase, ?CMSPlugin $plugin): self
+	public static function fromPlugin(string $useCase, ?Registry $registry): self
 	{
-		$plugin ??= Factory::getApplication()->bootPlugin('aitiny', 'system');
+		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
-		if (!$plugin->params->exists($useCase . '_system_prompt'))
+		if (!$registry->exists($useCase . '_system_prompt'))
 		{
 			throw new InvalidArgumentException(
 				sprintf('The AI use case "%s" is not defined in this plugin.', $useCase)
@@ -103,25 +104,24 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 
 		return new self(
 			[
-				'model'                 => $plugin->params->get(
+				'model'                 => $registry->get(
 					$useCase . '_model',
-					$plugin->params->get('model', '')
+					$registry->get('model', '')
 				),
-				'systemPrompt'          => $plugin->params->get(
-					$useCase . '_system_prompt',
-					$plugin->params->get('system_prompt', '')
+				'systemPrompt'          => $registry->get(
+					$useCase . '_system_prompt', ''
 				),
-				'max_completion_tokens' => $plugin->params->get(
+				'max_completion_tokens' => $registry->get(
 					$useCase . '_max_completion_tokens',
-					$plugin->params->get('max_completion_tokens', null)
+					$registry->get('max_completion_tokens', null)
 				),
-				'temperature'           => $plugin->params->get(
+				'temperature'           => $registry->get(
 					$useCase . '_temperature',
-					$plugin->params->get('temperature', null)
+					$registry->get('temperature', null)
 				),
-				'top_p'                 => $plugin->params->get(
+				'top_p'                 => $registry->get(
 					$useCase . '_top_p',
-					$plugin->params->get('temperature', null)
+					$registry->get('temperature', null)
 				),
 			]
 		);
@@ -151,6 +151,19 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		}
 
 		throw new InvalidArgumentException(sprintf('Unknown property "%s"', $name));
+	}
+
+	/** @inheritDoc */
+	public function toArray(): array
+	{
+		$ret = [];
+
+		foreach ($this as $key => $value)
+		{
+			$ret[$key] = $value;
+		}
+
+		return $ret;
 	}
 
 	/**

@@ -41,4 +41,12 @@ interface UseCaseConfigurationInterface
 	 * @since   1.0.0
 	 */
 	public function get(string $key, mixed $default = null): mixed;
+
+	/**
+	 * Returns the options as an associative array.
+	 *
+	 * @return  array
+	 * @since   1.0.0
+	 */
+	public function toArray(): array;
 }

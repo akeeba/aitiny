@@ -5,6 +5,30 @@
 	"description": "AITiny",
 	"license": "GPL-3.0-or-later",
 	"assets": [
+		{
+			"name": "plg_system_aitiny.dependencies",
+			"type": "preset",
+			"dependencies": [
+				"plg_system_aitiny.dep.showdown#script",
+				"plg_system_aitiny.dep.sprintf#script"
+			]
+		},
+		{
+			"name": "plg_system_aitiny.dep.showdown",
+			"type": "script",
+			"uri": "plg_system_aitiny/showdown.min.js",
+			"dependencies": [
+				"core"
+			]
+		},
+		{
+			"name": "plg_system_aitiny.dep.sprintf",
+			"type": "script",
+			"uri": "plg_system_aitiny/sprintf.min.js",
+			"dependencies": [
+				"core"
+			]
+		}
 
 	]
 }
