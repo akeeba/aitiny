@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
+\defined('_JEXEC') || die;
+
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Plugin\CMSPlugin;
 

@@ -77,6 +77,14 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 */
 	private float $top_p = 0.95;
 
+	/**
+	 * Should I try to start the model?
+	 *
+	 * @var   bool
+	 * @since 1.0.0
+	 */
+	private bool $try_start = false;
+
 	/** @inheritDoc */
 	public function __construct(array $options = [])
 	{
@@ -86,6 +94,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 			?: 'You are a freelance copy editor. You will write new content, or reformat existing content given to you. Your output will be formatted in HTML5. Do not use Markdown. If you are given input, preserve its HTML formatting.';
 		$this->model                 = trim($options['model'] ?? '');
 		$this->max_completion_tokens = $options['max_completion_tokens'] ?: null;
+		$this->try_start             = boolval($options['try_start'] ?? false);
 
 		if (is_int($this->max_completion_tokens))
 		{
@@ -118,6 +127,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 				'max_completion_tokens' => $registry->get('max_completion_tokens', ''),
 				'temperature'           => $registry->get('temperature', null),
 				'top_p'                 => $registry->get('top_p', null),
+				'try_start'             => $registry->get('try_start', false),
 			]
 		);
 	}

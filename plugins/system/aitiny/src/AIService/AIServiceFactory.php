@@ -7,10 +7,10 @@
 
 namespace Akeeba\Plugin\System\AITiny\AIService;
 
+defined('_JEXEC') || die;
+
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Joomla\Filesystem\Folder;
-
-defined('_JEXEC') || die;
 
 /**
  * Factory class for AI service instances.

@@ -12,13 +12,14 @@ defined('_JEXEC') || die;
 /**
  * Interface to an immutable AI service configuration object.
  *
- * @property-read  string|null $endpoint               Custom endpoint URL.
- * @property-read  string|null $apiKey                 The API key to use.
- * @property-read  string      $systemPrompt           The system prompt to use.
- * @property-read  string      $model                  The model to use.
- * @property-read  int         $max_completion_tokens  Maximum completion tokens.
- * @property-read  float       $temperature            The model temperature (0 to 2).
- * @property-read  float       $top_p                  The model top_p (0 to 1).
+ * @property-read  string|null $endpoint                 Custom endpoint URL.
+ * @property-read  string|null $apiKey                   The API key to use.
+ * @property-read  string      $systemPrompt             The system prompt to use.
+ * @property-read  string      $model                    The model to use.
+ * @property-read  bool        $try_start                Should I try starting the model?
+ * @property-read  int         $max_completion_tokens    Maximum completion tokens.
+ * @property-read  float       $temperature              The model temperature (0 to 2).
+ * @property-read  float       $top_p                    The model top_p (0 to 1).
  *
  * @since  1.0.0
  */

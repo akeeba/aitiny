@@ -7,11 +7,11 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
+defined('_JEXEC') || die;
+
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Registry\Registry;
-
-defined('_JEXEC') || die;
 
 /**
  * Abstract implementation of an AJAX handler.

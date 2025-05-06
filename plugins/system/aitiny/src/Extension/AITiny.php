@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension;
 
+\defined('_JEXEC') || die;
+
 use Akeeba\Plugin\System\AITiny\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
@@ -119,7 +121,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		ob_start();
 		include $path;
 		$extraContent = ob_get_clean();
-		$buffer = $document->getBuffer('component');
+		$buffer       = $document->getBuffer('component');
 		$document->setBuffer($buffer . $extraContent, 'component');
 	}
 
@@ -183,7 +185,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$allowedUserGroups = $this->params->get('usergroups', []);
 		$allowedUserGroups = is_array($allowedUserGroups) ? $allowedUserGroups : explode(',', $allowedUserGroups);;
 		$allowedUserGroups = array_filter($allowedUserGroups);
-		$user              = $this->getApplication()->getIdentity() ?? Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0);
+		$user              = $this->getApplication()->getIdentity() ??
+		                     Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0);
 
 		return !empty(array_intersect($allowedUserGroups, $user->groups));
 	}
@@ -224,6 +227,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				'service'      => $serviceName,
 				'apiKey'       => $serviceConfig->apiKey,
 				'model'        => $this->params->get('model', ''),
+				'try_start'    => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
 				'stream'       => $this->params->get('stream', 0) == 1,
 				'systemPrompt' => $this->params->get('system_prompt', ''),
 				'useCase'      => [],

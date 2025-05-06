@@ -75,6 +75,18 @@
                        inherit="false"
                 />
 
+                <field name="try_start"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TRY_START"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TRY_START_DESC"
+                       showon="service:Custom"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
                 <field name="connection"
                        type="list"
                        label="PLG_SYSTEM_AITINY_CONFIG_CONNECTION"

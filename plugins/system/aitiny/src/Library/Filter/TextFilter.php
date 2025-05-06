@@ -7,10 +7,10 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\Filter;
 
+defined('_JEXEC') || die;
+
 use League\CommonMark\CommonMarkConverter;
 use League\CommonMark\Exception\CommonMarkException;
-
-defined('_JEXEC') || die;
 
 /**
  * Text filter for AI-generated text

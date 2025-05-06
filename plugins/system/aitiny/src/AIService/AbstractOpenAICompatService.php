@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\AITiny\AIService;
 
+\defined('_JEXEC') || die;
+
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Filter\TextFilter;

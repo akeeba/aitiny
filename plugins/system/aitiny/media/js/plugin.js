@@ -175,6 +175,27 @@ window.tinymce.PluginManager.add(
             }
 
             // CASE 2: DIRECT – Directly querying the service
+            if (options.try_start && options.service.toLowerCase() === 'custom')
+            {
+                const useCaseOptions = options.useCase[useCase] ?? {};
+                const payload = {
+                    model: useCaseOptions.model ?? options.model
+                }
+
+                await fetch(
+                    options.endpoint + "models/start",
+                    {
+                        method:  "POST",
+                        mode:    "cors",
+                        cache:   "no-cache",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body:    JSON.stringify(payload)
+                    }
+                );
+            }
+
             switch (options.service.toLowerCase())
             {
                 // Case 2a. OpenAI-compatible service
