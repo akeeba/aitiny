@@ -39,7 +39,7 @@
         <fields name="params">
             <fieldset name="basic" addfieldprefix="Akeeba\Plugin\System\AITiny\Field">
                 <field name="aiheader"
-                       type="aiheader"
+                       type="AIHeader"
                 />
 
                 <field name="service"
@@ -68,7 +68,7 @@
                 />
 
                 <field name="model"
-                       type="aimodel"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
@@ -156,7 +156,7 @@
             >
 
                 <field name="gen_model"
-                       type="aimodel"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
@@ -212,7 +212,7 @@
                 />
 
                 <field name="proofread_model"
-                       type="aimodel"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
@@ -269,7 +269,7 @@
                 />
 
                 <field name="friendly_model"
-                       type="aimodel"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
@@ -326,7 +326,7 @@
                 />
 
                 <field name="professional_model"
-                       type="aimodel"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
@@ -383,7 +383,7 @@
                 />
 
                 <field name="concise_model"
-                       type="aimodel"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""

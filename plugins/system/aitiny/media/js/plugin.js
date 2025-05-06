@@ -221,7 +221,7 @@ window.tinymce.PluginManager.add(
                     }
 
                     return await fetch(
-                        options.endpoint + "v1/chat/completions",
+                        options.endpoint + "chat/completions",
                         {
                             method:  "POST",
                             mode:    "cors",
@@ -423,7 +423,7 @@ window.tinymce.PluginManager.add(
             ];
 
             editor.ui.registry.addMenuButton("aitiny", {
-                icon:    "aitiny-black",
+                icon:    "aitiny-rainbow",
                 tooltip: "AI Rewrite",
                 fetch:   (callback) =>
                          {

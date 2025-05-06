@@ -28,6 +28,8 @@
       <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/league/config" />
       <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/league/commonmark" />
       <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/composer" />
+      <path value="/var/www/boot5/configuration.php" />
+      <path value="/var/www/boot5/configuration.php" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.1" />

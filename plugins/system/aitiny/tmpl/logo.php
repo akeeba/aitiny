@@ -9,8 +9,6 @@ defined('_JEXEC') || die;
 
 use Joomla\CMS\Factory;
 
-var_dump();
-
 $l = Factory::getApplication()->getLanguage();
 ?>
 <div class="d-flex flex-row align-items-start gap-2 border-bottom pb-2 border-2 border-info mb-3">

@@ -63,7 +63,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$cache->remove($cacheId);
 		}
 
-		$response = $cache->get(fn() => $this->request('/v1/models', 'GET'), [], $cacheId);
+		$response = $cache->get(fn() => $this->request('/models', 'GET'), [], $cacheId);
 
 		if (!is_array($response) || !isset($response['data']))
 		{
@@ -121,7 +121,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$payload['max_completion_tokens'] = $max_completion_tokens;
 		}
 
-		$url      = $this->getEndpoint() . '/v1/chat/completions';
+		$url      = $this->getEndpoint() . '/chat/completions';
 		$response = $this->request($url, 'POST', json_encode($payload));
 
 		$content = $response['choices'][0]['message']['content'] ?? null;
@@ -152,6 +152,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	{
 		// Get the configured endpoint.
 		$endpoint = trim($this->config->endpoint ?: $this->defaultEndpoint);;
+		$endpoint = rtrim($endpoint, '/');;
 
 		// Sanity check: the endpoint cannot be empty.
 		if (empty($endpoint))
