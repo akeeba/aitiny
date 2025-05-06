@@ -5,6 +5,8 @@
  * @license   GNU General Public License version 3, or later
  */
 
+defined('_JEXEC') || die;
+
 ?>
 <div id="plg_system_aitiny_modal" style="display: none">
 	<div>

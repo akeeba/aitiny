@@ -38,6 +38,10 @@
     <config>
         <fields name="params">
             <fieldset name="basic" addfieldprefix="Akeeba\Plugin\System\AITiny\Field">
+                <field name="aiheader"
+                       type="aiheader"
+                />
+
                 <field name="service"
                        type="list"
                        label="PLG_SYSTEM_AITINY_CONFIG_SERVICE"
