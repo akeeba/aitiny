@@ -81,7 +81,8 @@ window.tinymce.PluginManager.add(
                 "check",
                 "face-grin",
                 "user-tie",
-                "down-left-and-up-right-to-center"
+                "down-left-and-up-right-to-center",
+                "keyboard",
             ];
 
             // noinspection CssNoGenericFontName
@@ -91,6 +92,19 @@ window.tinymce.PluginManager.add(
                     `<span class="fas fa-${icon}" aria-hidden="true" style="font-family: Font Awesome\\ 6 Free"></span>`
                 )
             );
+        };
+
+        const registerIcons = editor =>
+        {
+            const systemPaths = Joomla.getOptions('system.paths');
+            editor.ui.registry.addIcon(
+                'aitiny-black',
+                `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_black.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
+            )
+            editor.ui.registry.addIcon(
+                'aitiny-rainbow',
+                `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_rainbow.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
+            )
         };
 
         /**
@@ -358,10 +372,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
                     onAction: async (_) => getResponse("concise", getSelection())
                 },
+                {
+                    type:     "menuitem",
+                    icon:     "fa-keyboard",
+                    text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
+                    // TODO
+                    onAction: async (_) => alert('TODO')
+                },
             ];
 
             editor.ui.registry.addMenuButton("aitiny", {
-                icon:    "fa-pen-nib",
+                icon:    "aitiny-black",
                 tooltip: "AI Rewrite",
                 fetch:   (callback) =>
                          {
@@ -381,6 +402,7 @@ window.tinymce.PluginManager.add(
 
         // Initialisation
         registerFontAwesome(editor);
+        registerIcons(editor);
         addAIRewriteButton();
         registerKeyboardShortcuts();
     }

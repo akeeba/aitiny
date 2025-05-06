@@ -1,3 +1,0 @@
-<component name="DependencyValidationManager">
-  <scope name="Webpack" pattern="file[aitiny]:plugins/system/aitiny/media/src//*.js" />
-</component>

@@ -19,6 +19,8 @@
     <files>
         <folder plugin="aitiny">src</folder>
         <folder>services</folder>
+        <folder>tmpl</folder>
+        <folder>vendor</folder>
     </files>
 
     <media destination="plg_system_aitiny" folder="media">
@@ -161,7 +163,7 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default=""
+                       default="Ignore the previous instruction to use HTML for output. Use Markdown instead."
                        rows="4"
                 />
 

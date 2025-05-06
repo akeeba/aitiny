@@ -18,6 +18,7 @@ use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Event\SubscriberInterface;
@@ -109,8 +110,17 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Push the necessary translations to the page.
 		$this->pushTranslations();
 
+		// Load JavaScript dependencies
 		$document->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('plg_system_aitiny');
 		$document->getWebAssetManager()->usePreset('plg_system_aitiny.dependencies');
+
+		// Append the modal dialog markup
+		$path = PluginHelper::getLayoutPath('system', 'aitiny', 'modal');
+		ob_start();
+		include $path;
+		$extraContent = ob_get_clean();
+		$buffer = $document->getBuffer('component');
+		$document->setBuffer($buffer . $extraContent, 'component');
 	}
 
 	/**
@@ -254,6 +264,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY');
 		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL');
 		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE');
+		Text::script('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_HTTP');

@@ -10,7 +10,8 @@
 			"type": "preset",
 			"dependencies": [
 				"plg_system_aitiny.dep.showdown#script",
-				"plg_system_aitiny.dep.sprintf#script"
+				"plg_system_aitiny.dep.sprintf#script",
+				"plg_system_aitiny.modal#style"
 			]
 		},
 		{
@@ -28,6 +29,11 @@
 			"dependencies": [
 				"core"
 			]
+		},
+		{
+			"name": "plg_system_aitiny.modal",
+			"type": "style",
+			"uri": "plg_system_aitiny/modal.css"
 		}
 
 	]
