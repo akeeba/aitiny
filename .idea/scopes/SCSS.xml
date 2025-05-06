@@ -1,3 +1,3 @@
 <component name="DependencyValidationManager">
-  <scope name="SCSS" pattern="file[aitiny]:plugins/system/aitiny/media/scss//*.scss" />
+  <scope name="SCSS" pattern="file:plugins/system/aitiny/media/scss//*.scss" />
 </component>

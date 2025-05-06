@@ -12,7 +12,7 @@ defined('_JEXEC') || die;
 	<div>
 		<h4>
 			<span>TinyAI – Conversation</span>
-			<button type="button">
+			<button type="button" id="plg_system_aitiny_close">
 				<span aria-hidden="true">X</span>
 				<span class="visually-hidden">Close</span>
 			</button>

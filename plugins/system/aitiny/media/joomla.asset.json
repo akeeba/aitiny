@@ -11,7 +11,16 @@
 			"dependencies": [
 				"plg_system_aitiny.dep.showdown#script",
 				"plg_system_aitiny.dep.sprintf#script",
+				"plg_system_aitiny.modal#script",
 				"plg_system_aitiny.modal#style"
+			]
+		},
+		{
+			"name": "plg_system_aitiny.modal",
+			"type": "script",
+			"uri": "plg_system_aitiny/modal.min.js",
+			"dependencies": [
+				"core"
 			]
 		},
 		{

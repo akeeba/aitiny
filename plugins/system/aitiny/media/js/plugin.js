@@ -326,6 +326,45 @@ window.tinymce.PluginManager.add(
             }
         }
 
+        const _DEBUG_DEBUG_fakeResponse = () =>
+        {
+            const stopCallback = () =>
+            {
+                window.clearInterval(myInterval);
+                modal.setResponse(modal.getResponse(), true, false);
+            }
+
+            const responseCallback = response =>
+            {
+                editor.selection.editor.selection.setContent(response);
+            }
+
+            const modal = new window.plgSystemAitiny.Modal({
+                showPrompt: false,
+                showContent: false,
+                showResponse: true,
+                stopCallback: stopCallback,
+                responseCallback: responseCallback,
+            });
+
+            const fakeResponse = "Never gonna give you up, never gonna let you down, never gonna run around and desert you. Never gonna make you cry, never gonna say goodbye, never gonna tell a lie and hurt you.".split(' ');
+            let response = '';
+
+            const myInterval = window.setInterval(_ => {
+                response += (response === '' ? '' : ' ') + fakeResponse.shift();
+
+                if (fakeResponse.length === 0) {
+                    window.clearInterval(myInterval);
+
+                    modal.setResponse(response, true, false);
+
+                    return;
+                }
+
+                modal.setResponse(response, true, true);
+            }, 250)
+        }
+
         const addAIRewriteButton = () =>
         {
             const useCases = {
@@ -377,7 +416,9 @@ window.tinymce.PluginManager.add(
                     icon:     "fa-keyboard",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
                     // TODO
-                    onAction: async (_) => alert('TODO')
+                    onAction: async (_) => {
+                        _DEBUG_DEBUG_fakeResponse();
+                    }
                 },
             ];
 
