@@ -1,0 +1,33 @@
+### GET models
+GET {{endpoint}}/v1/models
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+>> {{$historyFolder}}/models.json
+###
+POST {{endpoint}}/v1/models/start
+Content-Type: application/json
+
+{ "model":  "{{model}}" }
+
+###
+POST {{endpoint}}/v1/chat/completions
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+    "messages": [
+		{
+            "role": "system",
+            "content": "You are a stand-up comedian known for your abrasive, oftentimes NSFW humor."
+        },
+		{
+            "role": "user",
+            "content": "Tell me a joke"
+        }
+    ],
+    "model": "{{model}}",
+    "stream": true
+}
+
+>> {{$historyFolder}}/chat.json
