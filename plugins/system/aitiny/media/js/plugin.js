@@ -96,13 +96,13 @@ window.tinymce.PluginManager.add(
 
         const registerIcons = editor =>
         {
-            const systemPaths = Joomla.getOptions('system.paths');
+            const systemPaths = Joomla.getOptions("system.paths");
             editor.ui.registry.addIcon(
-                'aitiny-black',
+                "aitiny-black",
                 `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_black.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
             )
             editor.ui.registry.addIcon(
-                'aitiny-rainbow',
+                "aitiny-rainbow",
                 `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_rainbow.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
             )
         };
@@ -175,10 +175,10 @@ window.tinymce.PluginManager.add(
             }
 
             // CASE 2: DIRECT – Directly querying the service
-            if (options.try_start && options.service.toLowerCase() === 'custom')
+            if (options.try_start && options.service.toLowerCase() === "custom")
             {
                 const useCaseOptions = options.useCase[useCase] ?? {};
-                const payload = {
+                const payload        = {
                     model: useCaseOptions.model ?? options.model
                 }
 
@@ -266,14 +266,12 @@ window.tinymce.PluginManager.add(
 
         const getResponse = async (useCase, prompt, deletePrompt = true) =>
         {
-            const options = Joomla.getOptions("plg_system_aitiny");
+            const options     = Joomla.getOptions("plg_system_aitiny");
+            const isStreaming = options.stream && options.connection === "direct";
 
             try
             {
-                if (!options.stream)
-                {
-                    editor.setProgressState(true);
-                }
+                editor.setProgressState(true);
 
                 // Make sure we have a selection
                 let selectedContent = getSelection();
@@ -284,52 +282,132 @@ window.tinymce.PluginManager.add(
                     throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
                 }
 
-                const response = await getResponsePromise(useCase, prompt);
-
-                // Check the HTTP status
-                if (!response.ok)
+                // --- STREAMING RESPONSE ---
+                if (isStreaming)
                 {
-                    // “Network error. HTTP 500: Some error description, blah blah.”
-                    throw new Error(
-                        sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, response.statusText));
+                    const response      = await getResponsePromise(useCase, prompt);
+                    const reader        = response.body?.pipeThrough(new TextDecoderStream()).getReader();
+                    let abortSignal     = false;
+                    let responseLiteral = "";
+
+                    if (!reader)
+                    {
+                        return;
+                    }
+
+                    const modal = new window.plgSystemAitiny.Modal({
+                        showPrompt:       false,
+                        showContent:      false,
+                        showResponse:     true,
+                        stopCallback:     () =>
+                                          {
+                                              abortSignal = true;
+                                          },
+                        responseCallback: insertText => editor.selection.editor.selection.setContent(insertText),
+                    });
+
+                    // eslint-disable-next-line no-constant-condition
+                    while (true)
+                    {
+                        if (abortSignal)
+                        {
+                            break;
+                        }
+
+                        const {value, done} = await reader.read();
+
+                        if (done)
+                        {
+                            break;
+                        }
+
+                        value.split("\n").forEach((data) =>
+                        {
+                            // Abort if it does not start with the string literal "data:"
+                            if (!data.startsWith("data:"))
+                            {
+                                return;
+                            }
+
+                            // Get the payload message
+                            const actualMessage = data.substring(5).trim();
+
+                            // Am I already done?
+                            if (actualMessage === "[DONE]")
+                            {
+                                abortSignal = true;
+
+                                return;
+                            }
+
+                            const json = JSON.parse(actualMessage);
+
+                            if (!(json?.choices ?? []).length)
+                            {
+                                return;
+                            }
+
+                            json.choices.forEach(choice => {
+                               responseLiteral += choice.delta?.content ?? '';
+                            });
+
+                            modal.setResponse(responseLiteral, true, true);
+                        });
+                    }
+
+                    modal.setResponse(responseLiteral, true, false);
                 }
-
-                let insertText = "";
-
-                switch (options.service.toLowerCase())
+                // --- ONE-SHOT RESPONSE ---
+                else
                 {
-                    case "openai":
-                    case "custom":
-                        // TODO We need different handling for streaming results…
+                    const response = await getResponsePromise(useCase, prompt);
 
-                        // Check whether we got any useful response.
-                        const data = await response.json();
-
-                        if (!data.choices || !Array.isArray(data.choices) || !data.choices.length)
-                        {
-                            // “The AI failed to respond.”
-                            throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-                        }
-
-                        const firstChoice = data.choices.pop();
-
-                        if (typeof firstChoice !== "object" || !firstChoice.message || typeof firstChoice.message !== "object" || !firstChoice.message.content)
-                        {
-                            // “The AI response contains no useful content.”
-                            throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY"));
-                        }
-
-                        // Insert the LLM reply into the insertion point.
-                        insertText = cleanText(firstChoice.message.content);
-                        break;
-
-                    default:
-                        // “Unknown AI service foobar”
+                    // Check the HTTP status
+                    if (!response.ok)
+                    {
+                        // “Network error. HTTP 500: Some error description, blah blah.”
                         throw new Error(
-                            sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
-                }
+                            sprintf(
+                                Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, response.statusText));
+                    }
 
-                editor.selection.editor.selection.setContent(insertText);
+                    let insertText = "";
+
+                    switch (options.service.toLowerCase())
+                    {
+                        case "openai":
+                        case "custom":
+                            // TODO We need different handling for streaming results…
+
+                            // Check whether we got any useful response.
+                            const data = await response.json();
+
+                            if (!data.choices || !Array.isArray(data.choices) || !data.choices.length)
+                            {
+                                // “The AI failed to respond.”
+                                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
+                            }
+
+                            const firstChoice = data.choices.pop();
+
+                            if (typeof firstChoice !== "object" || !firstChoice.message || typeof firstChoice.message !== "object" || !firstChoice.message.content)
+                            {
+                                // “The AI response contains no useful content.”
+                                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY"));
+                            }
+
+                            // Insert the LLM reply into the insertion point.
+                            insertText = cleanText(firstChoice.message.content);
+                            break;
+
+                        default:
+                            // “Unknown AI service foobar”
+                            throw new Error(
+                                sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
+                    }
+
+                    editor.selection.editor.selection.setContent(insertText);
+                }
             }
             catch (error)
             {
@@ -340,10 +418,7 @@ window.tinymce.PluginManager.add(
             }
             finally
             {
-                if (!options.stream)
-                {
-                    editor.setProgressState(false);
-                }
+                editor.setProgressState(false);
             }
         }
 
@@ -361,20 +436,23 @@ window.tinymce.PluginManager.add(
             }
 
             const modal = new window.plgSystemAitiny.Modal({
-                showPrompt: false,
-                showContent: false,
-                showResponse: true,
-                stopCallback: stopCallback,
+                showPrompt:       false,
+                showContent:      false,
+                showResponse:     true,
+                stopCallback:     stopCallback,
                 responseCallback: responseCallback,
             });
 
-            const fakeResponse = "Never gonna give you up, never gonna let you down, never gonna run around and desert you. Never gonna make you cry, never gonna say goodbye, never gonna tell a lie and hurt you.".split(' ');
-            let response = '';
+            const fakeResponse = "Never gonna give you up, never gonna let you down, never gonna run around and desert you. Never gonna make you cry, never gonna say goodbye, never gonna tell a lie and hurt you.".split(
+                " ");
+            let response       = "";
 
-            const myInterval = window.setInterval(_ => {
-                response += (response === '' ? '' : ' ') + fakeResponse.shift();
+            const myInterval = window.setInterval(_ =>
+            {
+                response += (response === "" ? "" : " ") + fakeResponse.shift();
 
-                if (fakeResponse.length === 0) {
+                if (fakeResponse.length === 0)
+                {
                     window.clearInterval(myInterval);
 
                     modal.setResponse(response, true, false);
@@ -389,13 +467,13 @@ window.tinymce.PluginManager.add(
         const addAIRewriteButton = () =>
         {
             const useCases = {
-                "gen": "fa-laptop-code",
-                "proofread": "",
-                "friendly": "",
+                "gen":          "fa-laptop-code",
+                "proofread":    "",
+                "friendly":     "",
                 "professional": "",
-                "concise": "",
+                "concise":      "",
             }
-            var items = [
+            var items      = [
                 {
                     type:     "menuitem",
                     icon:     "fa-laptop-code",
@@ -403,7 +481,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => getResponse("gen", getSelection())
                 },
                 {
-                    type:     "separator",
+                    type: "separator",
                 },
                 {
                     type:     "menuitem",
@@ -412,7 +490,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => getResponse("proofread", getSelection())
                 },
                 {
-                    type:     "separator",
+                    type: "separator",
                 },
                 {
                     type:     "menuitem",
@@ -433,13 +511,14 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => getResponse("concise", getSelection())
                 },
                 {
-                    type:     "menuitem",
-                    icon:     "fa-keyboard",
-                    text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
+                    type: "menuitem",
+                    icon: "fa-keyboard",
+                    text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
                     // TODO
-                    onAction: async (_) => {
-                        _DEBUG_DEBUG_fakeResponse();
-                    }
+                    onAction: async (_) =>
+                              {
+                                  _DEBUG_DEBUG_fakeResponse();
+                              }
                 },
             ];
 
