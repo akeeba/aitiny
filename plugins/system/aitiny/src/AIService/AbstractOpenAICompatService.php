@@ -53,6 +53,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	/** @inheritDoc */
 	public function getModels(bool $forceReload = false, bool $withMeta = false): array
 	{
+		if (!$this->isConfigured())
+		{
+			return [];
+		}
+
 		$cacheId = hash(
 			'sha1',
 			sprintf('%s:%s:%s', static::class, $this->getEndpoint(), $this->config->apiKey)
@@ -85,6 +90,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	/** @inheritDoc */
 	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string $userPrompt): string
 	{
+		if (!$this->isConfigured())
+		{
+			return '';
+		}
+
 		// Create the messages for the payload
 		$messages = [
 			[
@@ -136,19 +146,6 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		return TextFilter::getInstance()->clean($content);
 	}
 
-	/**
-	 * Filter function to choose the models to return.
-	 *
-	 * This method is fed one model definition at a time. It needs to return true if the model is to be included in the
-	 * list of models to return.
-	 *
-	 * @param   array  $model
-	 *
-	 * @return  bool
-	 * @since   1.0.0
-	 */
-	abstract protected function filterModels(array $model): bool;
-
 	/** @inheritDoc */
 	public function getEndpoint(): string
 	{
@@ -177,24 +174,33 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_ENDPOINT'));
 		}
 
-		// Sanity check: the endpoint hostname must resolve
-		$hostPunyCode = PunycodeHelper::toPunycode($uri->getHost());
-		$host         = $uri->getHost();
-		$isValidHost  = dns_check_record($host, 'A')
-		                || dns_check_record($host, 'AAAA')
-		                || dns_check_record($host, 'CNAME')
-		                || dns_check_record($hostPunyCode, 'A')
-		                || dns_check_record($hostPunyCode, 'AAAA')
-		                || dns_check_record($hostPunyCode, 'CNAME');
-
-		if (!$isValidHost)
-		{
-			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_ENDPOINT_HOSTNAME'));
-		}
-
 		$endpoint = rtrim($endpoint, '/') . '/';
 
 		return $endpoint;
+	}
+
+	/**
+	 * Filter function to choose the models to return.
+	 *
+	 * This method is fed one model definition at a time. It needs to return true if the model is to be included in the
+	 * list of models to return.
+	 *
+	 * @param   array  $model
+	 *
+	 * @return  bool
+	 * @since   1.0.0
+	 */
+	abstract protected function filterModels(array $model): bool;
+
+	/**
+	 * Is the service fully and properly configured?
+	 *
+	 * @return  bool
+	 * @since   1.0.0
+	 */
+	protected function isConfigured(): bool
+	{
+		return true;
 	}
 
 	/**

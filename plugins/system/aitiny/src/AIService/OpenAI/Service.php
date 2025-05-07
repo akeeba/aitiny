@@ -22,10 +22,14 @@ class Service extends AbstractOpenAICompatService
 		parent::__construct($config);
 	}
 
+	/** @inheritDoc */
+	protected function isConfigured(): bool
+	{
+		return !empty(trim($this->config->apiKey ?? ''));
+	}
 
-	/**
-	 * @inheritDoc
-	 */
+
+	/** @inheritDoc */
 	protected function filterModels(array $model): bool
 	{
 		return true;
