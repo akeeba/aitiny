@@ -10,10 +10,12 @@
   --aitiny-modal-muted-color: #514f50;
   --aitiny-modal-border-color: #514f50;
   --aitiny-modal-card-title: #40b5b8;
-  --aitiny-modal-btn-primary-bg: #62c6c9;
+  --aitiny-modal-btn-primary-bg: #339092;
   --aitiny-modal-btn-stop-bg: #e2363c;
   --aitiny-modal-btn-accept-bg: #79a638;
   --aitiny-modal-btn-fg: #fcfcfc;
+
+  --aitiny-modal-border-radius: .25em;
 }
 
 @media (screen and prefers-color-scheme: dark) {
@@ -42,15 +44,22 @@
   width: 100vw;
   height: 100vh;
   z-index: 10000;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: rgba(0, 0, 0, 0.75);
   color: var(--aitiny-modal-fg-color);
+
+  label {
+    display: block;
+    font-weight: normal;
+  }
 
   & > div {
     width: min(80vw, 600px);
     min-height: min(50vh, 300px);
+    max-height: 90vh;
+    overflow: auto;
     padding: .5em 1em;
     border: 1px solid var(--aitiny-modal-border-color);
-    border-radius: .5em;
+    border-radius: var(--aitiny-modal-border-radius);
     background-color: var(--aitiny-modal-bg-color);
 
     h4 {
@@ -59,10 +68,10 @@
       justify-content: space-between;
       font-size: 1.2em;
       font-weight: bold;
-      font-style: italic;
-      color: var(--aitiny-modal-fg-color);
+      font-style: normal;
+      color: var(--aitiny-modal-card-title);
       padding-bottom: .2em;
-      border-bottom: 1px solid var(--aitiny-modal-border-color);
+      //border-bottom: 1px solid var(--aitiny-modal-border-color);
 
       button {
         border: none;
@@ -75,22 +84,16 @@
       }
     }
 
-    details.plg_system_aitiny_card {
+    .plg_system_aitiny_card {
       padding: 0;
       margin: 1em 0;
       background-color: var(--aitiny-modal-bg-color);
       border: none;
 
       summary {
-        color: var(--aitiny-modal-card-title);
         padding: .4em .4em 0;
         margin: 0;
-        font-size: 1.1em;
-      }
-
-      label {
-        display: block;
-        font-weight: 500;
+        font-size: medium;
       }
 
       textarea {
@@ -105,28 +108,39 @@
       div#plg_system_aitiny_content, div#plg_system_aitiny_response {
         padding: .5em;
         border: 1px solid var(--aitiny-modal-border-color);
-        border-radius: .5em;
-        background-color: rgba(0,0,0,.1);
+        border-radius: var(--aitiny-modal-border-radius);
+        background-color: rgba(0,0,0,.01);
         margin-bottom: 0.5em;
+
+        p:last-of-type {
+          margin-bottom: 0;
+        }
       }
 
       button {
         margin: .2em;
-        border: thin solid var(--aitiny-modal-border-color);
-        border-radius: .5em;
+        border: thin solid var(--aitiny-modal-btn-primary-bg);
+        border-radius: var(--aitiny-modal-border-radius);
         background-color: var(--aitiny-modal-btn-primary-bg);
         color: var(--aitiny-modal-btn-fg);
         padding: .25em 1em;
-        font-size: 1em;
-        font-weight: bold;
+        font-size: medium;
+        font-weight: normal;
         cursor: pointer;
 
         &#plg_system_aitiny_stop {
+          border-color: var(--aitiny-modal-btn-stop-bg);
           background-color: var(--aitiny-modal-btn-stop-bg);
         }
 
         &#plg_system_aitiny_accept {
+          border-color: var(--aitiny-modal-btn-accept-bg);
           background-color: var(--aitiny-modal-btn-accept-bg);
+        }
+
+        &:hover, &:focus {
+          background-color: var(--aitiny-modal-bg-color) !important;
+          color: var(--aitiny-modal-fg-color) !important;
         }
 
         span {
@@ -135,14 +149,11 @@
       }
     }
 
-    details#plg_system_aitiny_card_prompt {
-      & > div {
+    #plg_system_aitiny_card_prompt {
         display: flex;
         flex-direction: column;
         align-items: start;
-        padding: 0 1em;
         gap: .2em;
-      }
     }
 
     h5.plg_system_aitiny_response_title
