@@ -19,7 +19,9 @@ window.plgSystemAitiny.Modal = function (config)
     let sendCallback     = null;
 
     /**
-     * Opens the modal.
+     * Displays the modal dialog.
+     *
+     * @since  1.0.0
      */
     this.open = () =>
     {
@@ -46,7 +48,9 @@ window.plgSystemAitiny.Modal = function (config)
     }
 
     /**
-     * Closes the modal.
+     * Hides the modal dialog.
+     *
+     * @since   1.0.0
      */
     this.close = () =>
     {
@@ -72,6 +76,7 @@ window.plgSystemAitiny.Modal = function (config)
      * @param {Boolean} streaming - Whether the content comes from a streaming response.
      *
      * @returns {void}
+     * @since   1.0.0
      */
     this.setResponse = (newResponse, isMarkDown = false, streaming = false) =>
     {
@@ -109,12 +114,18 @@ window.plgSystemAitiny.Modal = function (config)
      * Returns the current response text.
      *
      * @returns {string}
+     * @since    1.0.0
      */
     this.getResponse = () =>
     {
         return response;
     }
 
+    /**
+     * Event handler for the "Accept" button.
+     *
+     * @since  1.0.0
+     */
     this.onUseResponse = () =>
     {
         if (responseCallback)
@@ -125,6 +136,11 @@ window.plgSystemAitiny.Modal = function (config)
         this.close();
     }
 
+    /**
+     * Event handler for the "Stop" button.
+     *
+     * @since  1.0.0
+     */
     this.onStop = () =>
     {
         if (stopCallback)
@@ -136,6 +152,11 @@ window.plgSystemAitiny.Modal = function (config)
         document.getElementById("plg_system_aitiny_accept").style.display = "";
     }
 
+    /**
+     * Event handler for the "Send" button.
+     *
+     * @since   1.0.0
+     */
     this.onSend = () =>
     {
         if (!sendCallback)
@@ -148,11 +169,23 @@ window.plgSystemAitiny.Modal = function (config)
         document.getElementById("plg_system_aitiny_send").style.display = "none";
     }
 
+    /**
+     * Reports if we have a valid callback for the "Stop" button.
+     *
+     * @returns {boolean}
+     * @since    1.0.0
+     */
     const hasStop = () =>
     {
         return stopCallback !== null;
     }
 
+    /**
+     * Reports if we have a valid callback for the "Send" button.
+     *
+     * @returns {boolean}
+     * @since    1.0.0
+     */
     const hasSend = () =>
     {
         return sendCallback !== null;
@@ -164,6 +197,7 @@ window.plgSystemAitiny.Modal = function (config)
      * Note: This is a separate method solely for my sanity.
      *
      * @param {Object} config
+     * @since    1.0.0
      */
     const constructor = (config) =>
     {

@@ -9,4 +9,4 @@ To-do
 * [ ] Custom query
 * [ ] Proxy mode
 * [ ] Custom actions
-* [ ] DIFF comparison (content vs response)
+* [ ] DIFF comparison (content vs response) – Use it for proofreading; see https://github.com/kpdecker/jsdiff

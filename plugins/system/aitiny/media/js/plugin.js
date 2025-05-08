@@ -8,6 +8,18 @@ window.tinymce.PluginManager.add(
     "aitiny",
     editor =>
     {
+        /**
+         * Cleans and processes a given piece of text.
+         *
+         * This function performs the following operations on the input text:
+         * 1. Converts Markdown-formatted text to HTML using a Markdown parser.
+         * 2. Removes specified stop tokens that signify the end of sentences or content from the text.
+         * 3. Attempts to unwrap the body of HTML content for cleaner text formatting.
+         *
+         * @param {string} text - The input text to be cleaned and processed.
+         * @returns {string} The cleaned and processed text, with Markdown converted, stop tokens removed, and body unwrapped if applicable.
+         * @since   1.0.0
+         */
         const cleanText = (text) =>
         {
             const END_TOKENS = [
@@ -73,6 +85,12 @@ window.tinymce.PluginManager.add(
             return text;
         }
 
+        /**
+         * Registers a set of Font Awesome icons to the specified editor instance.
+         *
+         * @param  {Object} editor - The instance of the editor to register the Font Awesome icons with.
+         * @since  1.0.0
+         */
         const registerFontAwesome = editor =>
         {
             const fontAwesomeIcons = [
@@ -94,6 +112,19 @@ window.tinymce.PluginManager.add(
             );
         };
 
+        /**
+         * Registers custom icons for they TinyMCE editor instance.
+         *
+         * @function
+         * @param {object} editor - The TinyMCE editor instance to which the icons will be registered.
+         *
+         * The icons are defined with unique identifiers and SVG images sourced from system paths.
+         * Icons registered include:
+         * - `aitiny-black`: A black logo icon.
+         * - `aitiny-rainbow`: A rainbow logo icon.
+         *
+         * @since   1.0.0
+         */
         const registerIcons = editor =>
         {
             const systemPaths = Joomla.getOptions("system.paths");
@@ -116,6 +147,7 @@ window.tinymce.PluginManager.add(
          *
          * @function
          * @returns {string} The selected content or the text content of the current node.
+         * @since   1.0.0
          */
         const getSelection = () =>
         {
@@ -131,8 +163,23 @@ window.tinymce.PluginManager.add(
         };
 
         /**
-         * Generates a promise for fetching data from an AI service or through a proxy using the provided use case and
-         * prompt.
+         * Replaces the current selection in the editor with the provided text.
+         *
+         * @param  {string} text - The text to replace the current selection in the editor.
+         * @since  1.0.0
+         */
+        const replaceSelectionInEditorWith = text =>
+        {
+            if (!editor.selection.getContent())
+            {
+                editor.selection.select(editor.selection.getNode(), true);
+            }
+
+            editor.selection.setContent(text);
+        }
+
+        /**
+         * Generates a promise for fetching data from an AI service using the provided use case and prompt.
          *
          * This function handles two connection methods:
          * 1. **Proxied**: Routes the request through Joomla's `com_ajax` system.
@@ -148,6 +195,7 @@ window.tinymce.PluginManager.add(
          * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
          *
          * @throws {Error} Throws an error if the service type is unknown or unsupported.
+         * @since  1.0.0
          */
         const getResponsePromise = async (useCase, prompt) =>
         {
@@ -264,7 +312,21 @@ window.tinymce.PluginManager.add(
             }
         }
 
-        const getResponse = async (useCase, prompt, deletePrompt = true) =>
+        /**
+         * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
+         *
+         * The function supports both streaming and one-shot responses, depending on the configuration provided
+         * in the Joomla plugin options.
+         *
+         * @param {string} useCase - The specified use case for the AI response, describing the context or purpose.
+         * @param {string} prompt - The input text or question for the AI to generate a response.
+         * @returns {Promise<void>} - A promise that resolves after processing the AI response and updating
+         *                            the editor content.
+         * @throws {Error} - Throws an error when there is a selection issue, network error, invalid AI response,
+         *                   or unsupported AI service.
+         * @since  1.0.0
+         */
+        const getResponse = async (useCase, prompt) =>
         {
             const options     = Joomla.getOptions("plg_system_aitiny");
             const isStreaming = options.stream && options.connection === "direct";
@@ -303,7 +365,7 @@ window.tinymce.PluginManager.add(
                                           {
                                               abortSignal = true;
                                           },
-                        responseCallback: insertText => editor.selection.editor.selection.setContent(insertText),
+                        responseCallback: insertText => replaceSelectionInEditorWith(insertText),
                     });
 
                     // eslint-disable-next-line no-constant-condition
@@ -347,8 +409,9 @@ window.tinymce.PluginManager.add(
                                 return;
                             }
 
-                            json.choices.forEach(choice => {
-                               responseLiteral += choice.delta?.content ?? '';
+                            json.choices.forEach(choice =>
+                            {
+                                responseLiteral += choice.delta?.content ?? "";
                             });
 
                             modal.setResponse(responseLiteral, true, true);
@@ -406,7 +469,7 @@ window.tinymce.PluginManager.add(
                                 sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
                     }
 
-                    editor.selection.editor.selection.setContent(insertText);
+                    replaceSelectionInEditorWith(insertText);
                 }
             }
             catch (error)
@@ -422,6 +485,11 @@ window.tinymce.PluginManager.add(
             }
         }
 
+        /**
+         * Adds a custom menu button to the TinyMCE editor for AI-based actions.
+         *
+         * @since  1.0.0
+         */
         const addAIRewriteButton = () =>
         {
             const useCases = {
@@ -475,7 +543,7 @@ window.tinymce.PluginManager.add(
                     // TODO
                     onAction: async (_) =>
                               {
-                                  alert('TO-DO: Custom AI; not yet implemented.');
+                                  alert("TO-DO: Custom AI; not yet implemented.");
                               }
                 },
             ];
@@ -490,6 +558,11 @@ window.tinymce.PluginManager.add(
             })
         };
 
+        /**
+         * Registers keyboard shortcuts for the editor.
+         *
+         * @since  1.0.0
+         */
         const registerKeyboardShortcuts = () =>
         {
             editor.addShortcut(
