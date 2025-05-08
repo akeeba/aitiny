@@ -88,13 +88,12 @@ window.plgSystemAitiny.Modal = function (config)
             }
             catch (e)
             {
-                // Try to parse the streaming content as Markdown instead.
-                if (isMarkDown)
-                {
-                    newResponse = new showdown.Converter().makeHtml(newResponse);
-                }
+                // We will fall back to using the raw newResponse variable.
+            }
 
-                // In any other case, fall back to using the raw newResponse variable.
+            if (isMarkDown)
+            {
+                newResponse = new showdown.Converter().makeHtml(newResponse);
             }
         }
         else if (isMarkDown)
