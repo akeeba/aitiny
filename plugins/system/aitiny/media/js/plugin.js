@@ -8,6 +8,8 @@ window.tinymce.PluginManager.add(
     "aitiny",
     editor =>
     {
+        let modalAbortSignal = false;
+
         /**
          * Cleans and processes a given piece of text.
          *
@@ -17,7 +19,8 @@ window.tinymce.PluginManager.add(
          * 3. Attempts to unwrap the body of HTML content for cleaner text formatting.
          *
          * @param {string} text - The input text to be cleaned and processed.
-         * @returns {string} The cleaned and processed text, with Markdown converted, stop tokens removed, and body unwrapped if applicable.
+         * @returns {string} The cleaned and processed text, with Markdown converted, stop tokens removed, and body
+         *     unwrapped if applicable.
          * @since   1.0.0
          */
         const cleanText = (text) =>
@@ -83,6 +86,38 @@ window.tinymce.PluginManager.add(
             text = unwrapBody(text);
 
             return text;
+        }
+
+        /**
+         * Checks if a specific type of web storage is available and functional.
+         *
+         * @param {string} type - The type of web storage to check, one of "localStorage" or "sessionStorage".
+         * @returns {boolean} - Whether the specified storage type is available and functional.
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API
+         */
+        const isStorageAvailable = (type) =>
+        {
+            let storage;
+
+            try
+            {
+                storage = window[type];
+                const x = "__storage_test__";
+
+                storage.setItem(x, x);
+                storage.removeItem(x);
+
+                return true;
+            }
+            catch (e)
+            {
+                return (
+                    e instanceof DOMException &&
+                    e.name === "QuotaExceededError" &&
+                    storage &&
+                    storage.length !== 0
+                );
+            }
         }
 
         /**
@@ -181,6 +216,10 @@ window.tinymce.PluginManager.add(
         /**
          * Generates a promise for fetching data from an AI service using the provided use case and prompt.
          *
+         * ARCHITECTURE REMINDER:
+         * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+         * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
+         *
          * This function handles two connection methods:
          * 1. **Proxied**: Routes the request through Joomla's `com_ajax` system.
          * 2. **Direct**: Queries the AI service endpoint directly (e.g., OpenAI-compatible or custom services).
@@ -197,7 +236,7 @@ window.tinymce.PluginManager.add(
          * @throws {Error} Throws an error if the service type is unknown or unsupported.
          * @since  1.0.0
          */
-        const getResponsePromise = async (useCase, prompt) =>
+        const fetchFromBackend = async (useCase, prompt) =>
         {
             const options = Joomla.getOptions("plg_system_aitiny");
 
@@ -313,65 +352,46 @@ window.tinymce.PluginManager.add(
         }
 
         /**
-         * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
+         * Processes a streaming response from an AI service and updates the response modal accordingly.
          *
-         * The function supports both streaming and one-shot responses, depending on the configuration provided
-         * in the Joomla plugin options.
+         * ARCHITECTURE REMINDER:
+         * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+         * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
          *
-         * @param {string} useCase - The specified use case for the AI response, describing the context or purpose.
-         * @param {string} prompt - The input text or question for the AI to generate a response.
-         * @returns {Promise<void>} - A promise that resolves after processing the AI response and updating
-         *                            the editor content.
-         * @throws {Error} - Throws an error when there is a selection issue, network error, invalid AI response,
-         *                   or unsupported AI service.
-         * @since  1.0.0
+         * This function handles streamed responses from supported services (e.g., OpenAI, custom services).
+         * It reads the streamed content, ensures proper formatting, parses the data, and updates the
+         * modal with the response content dynamically as it is received.
+         *
+         * If the response specifies completion or if an abort signal is detected, the function halts further
+         * processing.
+         *
+         * @async
+         * @function
+         * @param {Response} response - The HTTP response object containing the streamed data from the AI service.
+         * @param {plgSystemAitiny.Modal} modal - The modal dialog to update with the streaming response.
+         * @throws {Error} Throws an error if the service specified in the options is unknown or unsupported.
+         * @since 1.0.0
          */
-        const getResponse = async (useCase, prompt) =>
+        const processStreamingResponse = async (response, modal) =>
         {
-            const options     = Joomla.getOptions("plg_system_aitiny");
-            const isStreaming = options.stream && options.connection === "direct";
+            const options = Joomla.getOptions("plg_system_aitiny");
+            let responseLiteral = "";
+            modalAbortSignal    = false;
 
-            try
+            switch (options.service.toLowerCase())
             {
-                editor.setProgressState(true);
-
-                // Make sure we have a selection
-                let selectedContent = getSelection();
-
-                if (!selectedContent)
-                {
-                    // “You must select some text, or put the cursor inside some text, to get an AI response.”
-                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
-                }
-
-                // --- STREAMING RESPONSE ---
-                if (isStreaming)
-                {
-                    const response      = await getResponsePromise(useCase, prompt);
-                    const reader        = response.body?.pipeThrough(new TextDecoderStream()).getReader();
-                    let abortSignal     = false;
-                    let responseLiteral = "";
+                case "openai":
+                case "custom":
+                    const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
 
                     if (!reader)
                     {
                         return;
                     }
 
-                    const modal = new window.plgSystemAitiny.Modal({
-                        showPrompt:       false,
-                        showContent:      false,
-                        showResponse:     true,
-                        stopCallback:     () =>
-                                          {
-                                              abortSignal = true;
-                                          },
-                        responseCallback: insertText => replaceSelectionInEditorWith(insertText),
-                    });
-
-                    // eslint-disable-next-line no-constant-condition
                     while (true)
                     {
-                        if (abortSignal)
+                        if (modalAbortSignal)
                         {
                             break;
                         }
@@ -397,7 +417,7 @@ window.tinymce.PluginManager.add(
                             // Am I already done?
                             if (actualMessage === "[DONE]")
                             {
-                                abortSignal = true;
+                                modalAbortSignal = true;
 
                                 return;
                             }
@@ -417,60 +437,146 @@ window.tinymce.PluginManager.add(
                             modal.setResponse(responseLiteral, true, true);
                         });
                     }
+                    break;
 
-                    modal.setResponse(responseLiteral, true, false);
-                }
-                // --- ONE-SHOT RESPONSE ---
-                else
+                default:
+                    // “Unknown AI service foobar”
+                    throw new Error(
+                        sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
+            }
+
+            modal.setResponse(responseLiteral, true, false);
+        }
+
+        /**
+         * Processes a NON-streaming response from an AI service.
+         *
+         * ARCHITECTURE REMINDER:
+         * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+         * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
+         *
+         * By default, this method will update TinyMCE directly. If a callback function is provided, that function will
+         * be called instead, with the cleaned-up AI response being its sole parameter.
+         *
+         * @async
+         * @function
+         * @param {Response} response - The HTTP response object containing the data from the AI service.
+         * @param callback - Optional function to call upon receiving the response.
+         * @throws {Error} Throws an error if the service specified in the options is unknown or unsupported.
+         * @since 1.0.0
+         */
+        const processNonStreamingResponse = async (response, callback = null) =>
+        {
+            const options = Joomla.getOptions("plg_system_aitiny");
+            // Check the HTTP status
+            if (!response.ok)
+            {
+                // “Network error. HTTP 500: Some error description, blah blah.”
+                throw new Error(
+                    sprintf(
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, response.statusText));
+            }
+
+            let insertText = "";
+
+            switch (options.service.toLowerCase())
+            {
+                case "openai":
+                case "custom":
+                    // Check whether we got any useful response.
+                    const data = await response.json();
+
+                    if (!data.choices || !Array.isArray(data.choices) || !data.choices.length)
+                    {
+                        // “The AI failed to respond.”
+                        throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
+                    }
+
+                    const firstChoice = data.choices.pop();
+
+                    if (typeof firstChoice !== "object" || !firstChoice.message || typeof firstChoice.message !== "object" || !firstChoice.message.content)
+                    {
+                        // “The AI response contains no useful content.”
+                        throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY"));
+                    }
+
+                    // Insert the LLM reply into the insertion point.
+                    insertText = cleanText(firstChoice.message.content);
+                    break;
+
+                default:
+                    // “Unknown AI service foobar”
+                    throw new Error(
+                        sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
+            }
+
+            if (callback)
+            {
+                callback(insertText);
+            }
+            else
+            {
+                replaceSelectionInEditorWith(insertText);
+            }
+        }
+
+        /**
+         * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
+         *
+         * ARCHITECTURE REMINDER:
+         * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+         * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
+         *
+         * The function supports both streaming and non-streaming responses, depending on the configuration provided
+         * in the Joomla plugin options.
+         *
+         * @param {string} useCase - The specified use case for the AI response, describing the context or purpose.
+         * @param {string} prompt - The input text or question for the AI to generate a response.
+         * @returns {Promise<void>} - A promise that resolves after processing the AI response and updating
+         *                            the editor content.
+         * @throws {Error} - Throws an error when there is a selection issue, network error, invalid AI response,
+         *                   or unsupported AI service.
+         * @since  1.0.0
+         */
+        const generateAndInsert = async (useCase, prompt) =>
+        {
+            const options     = Joomla.getOptions("plg_system_aitiny");
+            const isStreaming = options.stream && options.connection === "direct";
+
+            try
+            {
+                editor.setProgressState(true);
+
+                // Make sure we have a selection
+                let selectedContent = getSelection();
+
+                if (!selectedContent)
                 {
-                    const response = await getResponsePromise(useCase, prompt);
-
-                    // Check the HTTP status
-                    if (!response.ok)
-                    {
-                        // “Network error. HTTP 500: Some error description, blah blah.”
-                        throw new Error(
-                            sprintf(
-                                Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, response.statusText));
-                    }
-
-                    let insertText = "";
-
-                    switch (options.service.toLowerCase())
-                    {
-                        case "openai":
-                        case "custom":
-                            // TODO We need different handling for streaming results…
-
-                            // Check whether we got any useful response.
-                            const data = await response.json();
-
-                            if (!data.choices || !Array.isArray(data.choices) || !data.choices.length)
-                            {
-                                // “The AI failed to respond.”
-                                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-                            }
-
-                            const firstChoice = data.choices.pop();
-
-                            if (typeof firstChoice !== "object" || !firstChoice.message || typeof firstChoice.message !== "object" || !firstChoice.message.content)
-                            {
-                                // “The AI response contains no useful content.”
-                                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY"));
-                            }
-
-                            // Insert the LLM reply into the insertion point.
-                            insertText = cleanText(firstChoice.message.content);
-                            break;
-
-                        default:
-                            // “Unknown AI service foobar”
-                            throw new Error(
-                                sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
-                    }
-
-                    replaceSelectionInEditorWith(insertText);
+                    // “You must select some text, or put the cursor inside some text, to get an AI response.”
+                    // noinspection ExceptionCaughtLocallyJS
+                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
                 }
+
+                const response = await fetchFromBackend(useCase, prompt);
+
+                // Non-streaming response; insert results
+                if (!isStreaming)
+                {
+                    await processNonStreamingResponse(response);
+
+                    return;
+                }
+
+                // Streaming response; open modal and process
+                const modal = new window.plgSystemAitiny.Modal({
+                    showPrompt:       false,
+                    showContent:      false,
+                    showResponse:     true,
+                    stopCallback:     () => modalAbortSignal = true,
+                    responseCallback: insertText => replaceSelectionInEditorWith(insertText),
+                });
+
+                await processStreamingResponse(response, modal);
             }
             catch (error)
             {
@@ -482,6 +588,77 @@ window.tinymce.PluginManager.add(
             finally
             {
                 editor.setProgressState(false);
+            }
+        }
+
+        /**
+         * Displays a dialog allowing the user to run a custom prompt against the AI service.
+         *
+         * Edge Cases:
+         * - If the user has no content selected, the function proceeds with the prompt alone.
+         * - If session storage is unavailable, prompts are not stored persistently across executions.
+         *
+         * @since 1.0.0
+         */
+        const showCustomAIDialog = () =>
+        {
+            try
+            {
+                let selectedContent             = getSelection();
+                const options                   = Joomla.getOptions("plg_system_aitiny");
+                const isStreaming               = options.stream && options.connection === "direct";
+                const isSessionStorageAvailable = isStorageAvailable("sessionStorage");
+                const prompt                    = (isSessionStorageAvailable ? sessionStorage.getItem(
+                    "plg_system_aitiny.prompt") ?? null : null);
+                const sendCallback              = async (prompt) =>
+                {
+                    if (isSessionStorageAvailable)
+                    {
+                        sessionStorage.setItem("plg_system_aitiny.prompt", prompt);
+                    }
+
+                    let messages   = selectedContent ? [prompt, selectedContent] : prompt;
+                    const response = await fetchFromBackend("__custom__", messages);
+
+                    modal.showResponse();
+
+                    // Non-streaming response; insert results
+                    if (!isStreaming)
+                    {
+                        await processNonStreamingResponse(
+                            response,
+                            insertText => modal.setResponse(insertText, true, false)
+                        );
+
+                        return;
+                    }
+
+                    // Streaming response; use the already open modal to process
+                    await processStreamingResponse(response, modal);
+                };
+
+                const modal = new window.plgSystemAitiny.Modal({
+                    showPrompt:       true,
+                    prompt:           prompt,
+                    content:          selectedContent,
+                    showContent:      !!selectedContent,
+                    showResponse:     false,
+                    stopCallback:     () => modalAbortSignal = true,
+                    sendCallback:     sendCallback,
+                    responseCallback: insertText => replaceSelectionInEditorWith(insertText)
+                })
+            }
+            catch (error)
+            {
+                if (modal)
+                {
+                    modal.close();
+                }
+
+                editor.notificationManager.open({
+                    text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message,
+                    type: "error"
+                });
             }
         }
 
@@ -504,7 +681,7 @@ window.tinymce.PluginManager.add(
                     type:     "menuitem",
                     icon:     "fa-laptop-code",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
-                    onAction: async (_) => getResponse("gen", getSelection())
+                    onAction: async (_) => generateAndInsert("gen", getSelection())
                 },
                 {
                     type: "separator",
@@ -513,7 +690,7 @@ window.tinymce.PluginManager.add(
                     type:     "menuitem",
                     icon:     "fa-check",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"),
-                    onAction: async (_) => getResponse("proofread", getSelection())
+                    onAction: async (_) => generateAndInsert("proofread", getSelection())
                 },
                 {
                     type: "separator",
@@ -522,29 +699,29 @@ window.tinymce.PluginManager.add(
                     type:     "menuitem",
                     icon:     "fa-face-grin",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY"),
-                    onAction: async (_) => getResponse("friendly", getSelection())
+                    onAction: async (_) => generateAndInsert("friendly", getSelection())
                 },
                 {
                     type:     "menuitem",
                     icon:     "fa-user-tie",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL"),
-                    onAction: async (_) => getResponse("professional", getSelection())
+                    onAction: async (_) => generateAndInsert("professional", getSelection())
                 },
                 {
                     type:     "menuitem",
                     icon:     "fa-down-left-and-up-right-to-center",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
-                    onAction: async (_) => getResponse("concise", getSelection())
+                    onAction: async (_) => generateAndInsert("concise", getSelection())
+                },
+                {
+                    type: "separator",
                 },
                 {
                     type: "menuitem",
                     icon: "fa-keyboard",
                     text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
                     // TODO
-                    onAction: async (_) =>
-                              {
-                                  alert("TO-DO: Custom AI; not yet implemented.");
-                              }
+                    onAction: async (_) => showCustomAIDialog()
                 },
             ];
 
@@ -568,7 +745,12 @@ window.tinymce.PluginManager.add(
             editor.addShortcut(
                 "ctrl+shift+13",
                 Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
-                () => getResponse("gen", getSelection(), true),
+                () => generateAndInsert("gen", getSelection(), true),
+            );
+            editor.addShortcut(
+                "ctrl+alt+13",
+                Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
+                () => showCustomAIDialog(),
             );
         }
 

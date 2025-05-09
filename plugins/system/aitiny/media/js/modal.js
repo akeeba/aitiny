@@ -34,6 +34,7 @@ window.plgSystemAitiny.Modal = function (config)
         // Set up the modal
         document.getElementById("plg_system_aitiny_card_prompt").style.display   = showPrompt ? "block" : "none";
         document.getElementById("plg_system_aitiny_prompt").value                = prompt;
+        document.getElementById("plg_system_aitiny_prompt").disabled             = false;
         document.getElementById("plg_system_aitiny_send").style.display          = hasSend() ? "block" : "none";
         document.getElementById("plg_system_aitiny_card_content").style.display  = showContent ? "block" : "none";
         document.getElementById("plg_system_aitiny_content").innerHTML           = content;
@@ -45,6 +46,23 @@ window.plgSystemAitiny.Modal = function (config)
 
         // Show the modal
         document.getElementById("plg_system_aitiny_modal").style.display = "flex";
+
+        // Focus elements
+        document.getElementById("plg_system_aitiny_close").focus();
+
+        if (showPrompt)
+        {
+            document.getElementById("plg_system_aitiny_prompt").focus();
+        }
+        else if (showResponse)
+        {
+            document.getElementById("plg_system_aitiny_accept").focus();
+
+            if (hasStop())
+            {
+                document.getElementById("plg_system_aitiny_stop").focus();
+            }
+        }
     }
 
     /**
@@ -62,6 +80,20 @@ window.plgSystemAitiny.Modal = function (config)
         document.getElementById("plg_system_aitiny_accept").removeEventListener("click", this.onUseResponse);
         document.getElementById("plg_system_aitiny_stop").removeEventListener("click", this.onStop);
         document.getElementById("plg_system_aitiny_send").removeEventListener("click", this.onSend);
+    }
+
+    /**
+     * Shows the response area.
+     *
+     * @since  1.0.0
+     */
+    this.showResponse = () =>
+    {
+        document.getElementById("plg_system_aitiny_response_card").style.display = "";
+        document.getElementById("plg_system_aitiny_response").innerHTML          = "";
+        document.getElementById("plg_system_aitiny_stop").style.display          = "none";
+        document.getElementById("plg_system_aitiny_accept").style.display        = "none";
+        document.getElementById("plg_system_aitiny_response").innerHTML          = "";
     }
 
     /**
@@ -150,6 +182,12 @@ window.plgSystemAitiny.Modal = function (config)
 
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
         document.getElementById("plg_system_aitiny_accept").style.display = "";
+
+        if (hasSend())
+        {
+            document.getElementById("plg_system_aitiny_send").style.display = "";
+            document.getElementById("plg_system_aitiny_prompt").disabled    = false;
+        }
     }
 
     /**
@@ -167,6 +205,7 @@ window.plgSystemAitiny.Modal = function (config)
         sendCallback(document.getElementById("plg_system_aitiny_prompt").value);
 
         document.getElementById("plg_system_aitiny_send").style.display = "none";
+        document.getElementById("plg_system_aitiny_prompt").disabled    = true;
     }
 
     /**
