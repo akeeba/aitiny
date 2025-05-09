@@ -147,15 +147,22 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$akTask      = $this->getApplication()->input->get('aktask', '', 'string');
 		$ajaxHandler = __NAMESPACE__ . '\\AjaxHandler\\' . ucfirst($akTask);
 
-		if (!$this->isAllowedUserGroup())
+		if (empty($akTask) || !$this->isAllowedUserGroup())
 		{
 			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
+		$this->loadLanguage();
+
 		if (!class_exists($ajaxHandler) || !class_implements($ajaxHandler, AjaxHandlerInterface::class))
 		{
-			throw new BadMethodCallException(sprintf('Invalid AJAX handler "%s"', $ajaxHandler), 500);
+			throw new BadMethodCallException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_AKTASK', $akTask), 500);
 		}
+
+		/** @var AjaxHandlerInterface $handler */
+		$handler = new $ajaxHandler($this->getApplication(), $this);
+
+		$event->addResult($handler->handle());
 	}
 
 	/**
@@ -213,9 +220,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			{
 				'direct' => $service->getEndpoint(),
 				'proxy' => sprintf(
-					'%s/index.php?option=com_ajax&plugin=aitiny&group=system&%s=1',
-					Uri::base(),
-					$this->getApplication()->getFormToken()
+					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=generate',
+					Uri::base()
 				),
 			},
 		];

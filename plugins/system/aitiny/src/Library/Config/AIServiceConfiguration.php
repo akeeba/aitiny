@@ -91,7 +91,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 		$this->endpoint              = trim($options['endpoint'] ?? '') ?: null;
 		$this->apiKey                = trim($options['apiKey'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '')
-			?: 'You are a freelance copy editor. You will write new content, or reformat existing content given to you. Your output will be formatted in HTML5. Do not use Markdown. If you are given input, preserve its HTML formatting.';
+			?: 'You are a freelance copy editor. You will write new content, or reformat existing content given to you. If you are given HTML content, preserve its HTML formatting.';
 		$this->model                 = trim($options['model'] ?? '');
 		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? 0) ?: null;
 		$this->try_start             = boolval($options['try_start'] ?? false);

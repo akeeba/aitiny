@@ -6,7 +6,6 @@ AI service integration for Joomla's built-in TinyMCE editor
 
 To-do
 
-* [ ] Proxy mode
 * [ ] Choose which features to show
 * [ ] Custom shortcuts
 * [ ] Custom actions + custom icons + custom shortcuts

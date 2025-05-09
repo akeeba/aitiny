@@ -11,13 +11,11 @@ namespace Akeeba\Plugin\System\AITiny\AIService;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
-use Akeeba\Plugin\System\AITiny\Library\Filter\TextFilter;
+use Composer\CaBundle\CaBundle;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Http\HttpFactory;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\String\PunycodeHelper;
 use Joomla\CMS\Uri\Uri;
 use RuntimeException;
 
@@ -88,7 +86,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/** @inheritDoc */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string $userPrompt): string
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string
 	{
 		if (!$this->isConfigured())
 		{
@@ -111,10 +109,23 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			];
 		}
 
-		$messages[] = [
-			'role'    => 'user',
-			'content' => $userPrompt,
-		];
+		if (is_string($userPrompt))
+		{
+			$messages[] = [
+				'role'    => 'user',
+				'content' => $userPrompt,
+			];
+		}
+		else
+		{
+			foreach ($userPrompt as $aUserPrompt)
+			{
+				$messages[] = [
+					'role'    => 'user',
+					'content' => $aUserPrompt,
+				];
+			}
+		}
 
 		// Construct the payload
 		$payload = [
@@ -133,8 +144,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$payload['max_completion_tokens'] = $max_completion_tokens;
 		}
 
-		$url      = $this->getEndpoint() . '/chat/completions';
-		$response = $this->request($url, 'POST', json_encode($payload));
+		$response = $this->request('/chat/completions', 'POST', json_encode($payload));
 
 		$content = $response['choices'][0]['message']['content'] ?? null;
 
@@ -143,7 +153,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_CONTENT'));
 		}
 
-		return TextFilter::getInstance()->clean($content);
+		return $content;
 	}
 
 	/** @inheritDoc */
@@ -218,7 +228,6 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	{
 		set_time_limit(10 + $timeout);;
 
-		$http    = HttpFactory::getHttp();
 		$url     = $this->getEndpoint() . ltrim($path, '/');
 		$headers = [
 			'Content-Type' => 'application/json',
@@ -230,20 +239,32 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$headers['Authorization'] = 'Bearer ' . trim($this->config->apiKey);
 		}
 
+		$client = \Symfony\Component\HttpClient\HttpClient::create([
+			'cafile' => CaBundle::getBundledCaBundlePath()
+		]);
+
+		/** @var \Symfony\Contracts\HttpClient\ResponseInterface $response */
 		$response = match (strtoupper($method))
 		{
-			'POST' => $http->post($url, $postData, $headers, $timeout),
-			default => $http->get($url, $headers, $timeout),
+			'POST' => $client->request('POST', $url, [
+				'body'    => $postData,
+				'headers' => $headers,
+				'timeout' => $timeout,
+			]),
+			default => $client->request('GET', $url, [
+				'headers' => $headers,
+				'timeout' => $timeout,
+			]),
 		};
 
 		$statusCode = $response->getStatusCode();
 
 		if ($statusCode < 200 || $statusCode >= 300)
 		{
-			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $response->body));
+			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, strip_tags($response->getContent())));
 		}
 
-		$body = $response->body;
+		$body = $response->getContent();
 
 		try
 		{

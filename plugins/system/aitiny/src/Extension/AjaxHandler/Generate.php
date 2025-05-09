@@ -7,15 +7,38 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
-\defined('_JEXEC') || die;
+use Akeeba\Plugin\System\AITiny\AIService\AIServiceFactory;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Joomla\CMS\Language\Text;
+use RuntimeException;
 
-use Joomla\CMS\Application\CMSApplicationInterface;
-use Joomla\CMS\Plugin\CMSPlugin;
+\defined('_JEXEC') || die;
 
 class Generate extends AbstractHandler implements AjaxHandlerInterface
 {
 	public function handle(): mixed
 	{
-		// TODO: Implement handle() method.
+		// CSRF token check
+		if (!$this->getApplication()->checkToken('post'))
+		{
+			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
+
+		// Get the input
+		$input   = $this->getApplication()->input->post;
+		$useCase = $input->get('useCase');
+		$prompt  = $input->get('prompt');
+
+		// Get plugin parameters
+		$pluginParams = $this->getPluginParams();
+		$serviceName = $pluginParams->get('service', 'openai');
+
+		$serviceConfig = AIServiceConfiguration::fromPlugin($pluginParams);
+		$service = (new AIServiceFactory())->get($serviceName, $serviceConfig);
+
+		$useCaseConfig = UseCaseConfiguration::fromPlugin($useCase, $pluginParams);
+
+		return $service->getChatCompletion($useCaseConfig, $prompt);
 	}
 }

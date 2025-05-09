@@ -27,9 +27,9 @@ class Service extends AbstractOpenAICompatService
 	}
 
 	/** @inheritDoc */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string $userPrompt): string
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string
 	{
-		$this->conditionalStartModel();
+		$this->conditionalStartModel($configuration);
 
 		return parent::getChatCompletion($configuration, $userPrompt);
 	}
@@ -49,12 +49,10 @@ class Service extends AbstractOpenAICompatService
 			return;
 		}
 
-		// TODO
-		$url      = $this->getEndpoint() . '/chat/completions';
 		try
 		{
 			$response = $this->request(
-				$url,
+				'/models/start',
 				'POST',
 				json_encode(
 					[

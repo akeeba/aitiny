@@ -19,17 +19,9 @@
     <include_path>
       <path value="$PROJECT_DIR$/../../master/joomla5" />
       <path value="$USER_HOME$/Sites/boot5/configuration.php" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/nette/utils" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/symfony/deprecation-contracts" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/nette/schema" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/symfony/polyfill-php80" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/dflydev/dot-access-data" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/psr/event-dispatcher" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/league/config" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/league/commonmark" />
-      <path value="$PROJECT_DIR$/plugins/system/aitiny/vendor/composer" />
       <path value="/var/www/boot5/configuration.php" />
       <path value="/var/www/boot5/configuration.php" />
+      <path value="$PROJECT_DIR$/vendor/composer" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.1" />

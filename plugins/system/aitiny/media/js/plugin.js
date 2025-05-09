@@ -252,9 +252,6 @@ window.tinymce.PluginManager.add(
                     options.endpoint,
                     {
                         method:  "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
                         cache:   "no-cache",
                         body:    formData
                     }
@@ -479,6 +476,42 @@ window.tinymce.PluginManager.add(
 
             let insertText = "";
 
+            const replyBack = () => {
+                if (callback)
+                {
+                    callback(insertText);
+                }
+                else
+                {
+                    replaceSelectionInEditorWith(insertText);
+                }
+            };
+
+            // Proxy mode
+            if (options.connection === "proxy")
+            {
+                const comAjaxData = await response.json();
+
+                if ((comAjaxData.success ?? null) === null || (comAjaxData.success && !(comAjaxData.data ?? false)))
+                {
+                    // “The AI failed to respond.”
+                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
+                }
+
+                // An exception was reported
+                if (!comAjaxData.success)
+                {
+                    throw new Error(comAjaxData.message ?? Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
+                }
+
+                insertText = cleanText(Array.isArray(comAjaxData.data) ? comAjaxData.data[0] : comAjaxData.data);
+
+                replyBack();
+
+                return;
+            }
+
+            // Direct mode. Processing depends by service type.
             switch (options.service.toLowerCase())
             {
                 case "openai":
@@ -510,14 +543,7 @@ window.tinymce.PluginManager.add(
                         sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
             }
 
-            if (callback)
-            {
-                callback(insertText);
-            }
-            else
-            {
-                replaceSelectionInEditorWith(insertText);
-            }
+            replyBack();
         }
 
         /**

@@ -57,10 +57,10 @@ interface AIServiceInterface
 	 * Get generated text from the AI service.
 	 *
 	 * @param   UseCaseConfigurationInterface  $configuration  The use case configuration.
-	 * @param   string                         $userPrompt     The user prompt.
+	 * @param   string|array                   $userPrompt     The user prompt.
 	 *
 	 * @return  string
 	 * @since   1.0.0
 	 */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string $userPrompt): string;
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string;
 }
