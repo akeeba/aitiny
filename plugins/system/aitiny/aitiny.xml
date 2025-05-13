@@ -166,12 +166,40 @@
                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_GENTEXT_DESC"
             >
 
+                <field name="gen_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_GEN_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_GEN_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="gen_shortcut"
+                       type="text"
+                       default="ctrl+shift+13"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT_DESC"
+                       showon="gen_show:1"
+                />
+
+                <field name="gen_icon"
+                       type="text"
+                       default="fa-laptop-code"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ICON_DESC"
+                       showon="gen_show:1"
+                />
+
                 <field name="gen_model"
                        type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
+                       showon="gen_show:1"
                 />
 
                 <field name="gen_system_prompt"
@@ -180,6 +208,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
                        default=""
                        rows="4"
+                       showon="gen_show:1"
                 />
 
                 <field name="gen_max_completion_tokens"
@@ -190,6 +219,7 @@
                        max="50000"
                        step="1"
                        default="0"
+                       showon="gen_show:1"
                 />
 
                 <field name="gen_temperature"
@@ -200,6 +230,7 @@
                        max="2.00"
                        step="0.05"
                        default="0.70"
+                       showon="gen_show:1"
                 />
 
                 <field name="gen_top_p"
@@ -210,6 +241,7 @@
                        max="1.00"
                        step="0.05"
                        default="0.95"
+                       showon="gen_show:1"
                 />
             </fieldset>
             <fieldset name="writingtools"
@@ -222,12 +254,40 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_PROOFREAD"
                 />
 
+                <field name="proofread_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_PROOFREAD_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_PROOFREAD_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="proofread_shortcut"
+                       type="text"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT_DESC"
+                       showon="proofread_show:1"
+                />
+
+                <field name="proofread_icon"
+                       type="text"
+                       default="fa-check"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ICON_DESC"
+                       showon="proofread_show:1"
+                />
+
                 <field name="proofread_model"
                        type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
+                       showon="proofread_show:1"
                 />
 
                 <field name="proofread_system_prompt"
@@ -236,6 +296,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
                        default="Proof-read the following text and correct any spelling and grammatical errors."
                        rows="4"
+                       showon="proofread_show:1"
                 />
 
                 <field name="proofread_max_completion_tokens"
@@ -246,6 +307,7 @@
                        max="50000"
                        step="1"
                        default="0"
+                       showon="proofread_show:1"
                 />
 
                 <field name="proofread_temperature"
@@ -256,6 +318,7 @@
                        max="2.00"
                        step="0.05"
                        default="0.70"
+                       showon="proofread_show:1"
                 />
 
                 <field name="proofread_top_p"
@@ -266,6 +329,7 @@
                        max="1.00"
                        step="0.05"
                        default="0.95"
+                       showon="proofread_show:1"
                 />
 
                 <field name="advanced_sep_03a"
@@ -279,12 +343,40 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_FRIENDLY"
                 />
 
+                <field name="friendly_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_FRIENDLY_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_FRIENDLY_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="friendly_shortcut"
+                       type="text"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT_DESC"
+                       showon="friendly_show:1"
+                />
+
+                <field name="friendly_icon"
+                       type="text"
+                       default="fa-face-grin"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ICON_DESC"
+                       showon="friendly_show:1"
+                />
+
                 <field name="friendly_model"
                        type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
+                       showon="friendly_show:1"
                 />
 
                 <field name="friendly_system_prompt"
@@ -293,6 +385,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
                        default="Rewrite the following text in a more friendly tone."
                        rows="4"
+                       showon="friendly_show:1"
                 />
 
                 <field name="friendly_completion_tokens"
@@ -303,6 +396,7 @@
                        max="50000"
                        step="1"
                        default="0"
+                       showon="friendly_show:1"
                 />
 
                 <field name="friendly_temperature"
@@ -313,6 +407,7 @@
                        max="2.00"
                        step="0.05"
                        default="1.30"
+                       showon="friendly_show:1"
                 />
 
                 <field name="friendly_top_p"
@@ -323,6 +418,7 @@
                        max="1.00"
                        step="0.05"
                        default="0.80"
+                       showon="friendly_show:1"
                 />
 
                 <field name="advanced_sep_03b"
@@ -336,12 +432,41 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_PROFESSIONAL"
                 />
 
+
+                <field name="professional_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_PROFESSIONAL_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_PROFESSIONAL_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="friendly_shortcut"
+                       type="text"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT_DESC"
+                       showon="professional_show:1"
+                />
+
+                <field name="professional_icon"
+                       type="text"
+                       default="fa-user-tie"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ICON_DESC"
+                       showon="professional_show:1"
+                />
+
                 <field name="professional_model"
                        type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
+                       showon="professional_show:1"
                 />
 
                 <field name="professional_system_prompt"
@@ -350,6 +475,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
                        default="Rewrite the following text in a more professional tone."
                        rows="4"
+                       showon="professional_show:1"
                 />
 
                 <field name="professional_completion_tokens"
@@ -360,6 +486,7 @@
                        max="50000"
                        step="1"
                        default="0"
+                       showon="professional_show:1"
                 />
 
                 <field name="professional_temperature"
@@ -370,6 +497,7 @@
                        max="2.00"
                        step="0.05"
                        default="0.40"
+                       showon="professional_show:1"
                 />
 
                 <field name="professional_top_p"
@@ -380,6 +508,7 @@
                        max="1.00"
                        step="0.05"
                        default="0.95"
+                       showon="professional_show:1"
                 />
 
                 <field name="advanced_sep_03c"
@@ -393,12 +522,40 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_CONCISE"
                 />
 
+                <field name="concise_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_CONCISE_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_CONCISE_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="concise_shortcut"
+                       type="text"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT_DESC"
+                       showon="concise_show:1"
+                />
+
+                <field name="concise_icon"
+                       type="text"
+                       default="fa-down-left-and-up-right-to-center"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ICON_DESC"
+                       showon="concise_show:1"
+                />
+
                 <field name="concise_model"
                        type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
+                       showon="concise_show:1"
                 />
 
                 <field name="concise_system_prompt"
@@ -407,6 +564,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
                        default="Rewrite the following text in a more concise form."
                        rows="4"
+                       showon="concise_show:1"
                 />
 
                 <field name="concise_completion_tokens"
@@ -417,6 +575,7 @@
                        max="50000"
                        step="1"
                        default="0"
+                       showon="concise_show:1"
                 />
 
                 <field name="concise_temperature"
@@ -427,6 +586,7 @@
                        max="2.00"
                        step="0.05"
                        default="0.25"
+                       showon="concise_show:1"
                 />
 
                 <field name="concise_top_p"
@@ -437,6 +597,87 @@
                        max="1.00"
                        step="0.05"
                        default="0.95"
+                       showon="concise_show:1"
+                />
+
+                <field name="advanced_sep_03d"
+                       type="spacer"
+                       hr="true"
+                />
+
+                <field name="advanced_sep_02e"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_WRITINGTOOLS_CUSTOM"
+                />
+
+                <field name="custom_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_CUSTOM_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_CUSTOM_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="custom_shortcut"
+                       type="text"
+                       default="ctrl+alt+13"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT_DESC"
+                       showon="custom_show:1"
+                />
+
+                <field name="custom_icon"
+                       type="text"
+                       default="fa-keyboard"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ICON_DESC"
+                       showon="custom_show:1"
+                />
+
+                <field name="custom_model"
+                       type="AIModel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                       showon="custom_show:1"
+                />
+
+                <field name="custom_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                       showon="custom_show:1"
+                />
+
+                <field name="custom_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.7"
+                       showon="custom_show:1"
+                />
+
+                <field name="custom_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                       showon="custom_show:1"
                 />
             </fieldset>
         </fields>

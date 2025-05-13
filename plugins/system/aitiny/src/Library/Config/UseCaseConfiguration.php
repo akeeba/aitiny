@@ -24,6 +24,30 @@ use RangeException;
 class UseCaseConfiguration implements UseCaseConfigurationInterface
 {
 	/**
+	 * Determines whether to show the feature in the UI.
+	 *
+	 * @var   bool
+	 * @since 1.0.0
+	 */
+	private bool $show = true;
+
+	/**
+	 * The keyboard shortcut to use. NULL or empty to disable.
+	 *
+	 * @var   string|null
+	 * @since 1.0.0
+	 */
+	private ?string $shortcut;
+
+	/**
+	 * The CSS icon class to use. NULL or empty to disable.
+	 *
+	 * @var   string|null
+	 * @since 1.0.0
+	 */
+	private ?string $icon;
+
+	/**
 	 * The model to use. NULL to inherit from the service definition.
 	 *
 	 * @var   string|null
@@ -68,6 +92,9 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 */
 	public function __construct(array $options = [])
 	{
+		$this->show                  = boolval($options['show'] ?? true);
+		$this->shortcut              = trim($options['model'] ?? '') ?: null;
+		$this->icon                  = trim($options['icon'] ?? '') ?: null;
 		$this->model                 = trim($options['model'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;
 		$this->max_completion_tokens = $options['max_completion_tokens'] ?: null;
@@ -95,7 +122,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	{
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
-		if ($useCase !== '__custom__' && !$registry->exists($useCase . '_system_prompt'))
+		if ($useCase !== 'custom' && !$registry->exists($useCase . '_system_prompt'))
 		{
 			throw new InvalidArgumentException(
 				sprintf('The AI use case "%s" is not defined in this plugin.', $useCase)
@@ -104,13 +131,11 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 
 		return new self(
 			[
-				'model'                 => $registry->get(
-					$useCase . '_model',
-					$registry->get('model', '')
-				),
-				'systemPrompt'          => $registry->get(
-					$useCase . '_system_prompt', ''
-				),
+				'show'                  => $registry->get($useCase . '_show', true),
+				'shortcut'              => $registry->get($useCase . '_shortcut', null),
+				'icon'                  => $registry->get($useCase . '_icon', null),
+				'model'                 => $registry->get($useCase . '_model', $registry->get('model', '')),
+				'systemPrompt'          => $registry->get($useCase . '_system_prompt', ''),
 				'max_completion_tokens' => $registry->get(
 					$useCase . '_max_completion_tokens',
 					$registry->get('max_completion_tokens', null)
@@ -121,7 +146,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 				),
 				'top_p'                 => $registry->get(
 					$useCase . '_top_p',
-					$registry->get('temperature', null)
+					$registry->get('top_p', null)
 				),
 			]
 		);

@@ -128,21 +128,49 @@ window.tinymce.PluginManager.add(
          */
         const registerFontAwesome = editor =>
         {
-            const fontAwesomeIcons = [
-                "laptop-code",
-                "pen-nib",
-                "check",
-                "face-grin",
-                "user-tie",
-                "down-left-and-up-right-to-center",
-                "keyboard",
-            ];
+            const options        = Joomla.getOptions("plg_system_aitiny");
+            var fontAwesomeIcons = [];
+
+            if (typeof (options.useCase ?? null) !== "object")
+            {
+                return;
+            }
+
+            Object.keys(options.useCase).forEach(key =>
+            {
+                if (!options.useCase.hasOwnProperty(key))
+                {
+                    return;
+                }
+
+                const useCase = options.useCase[key];
+
+                if (typeof useCase.icon !== "string")
+                {
+                    console.log('Motherfucking cock sucking cuntface arsewipe');
+                    return;
+                }
+
+                const cssClass = useCase.icon.trim();
+
+                if (cssClass.length === 0 || !cssClass.startsWith("fa-") || cssClass.indexOf(" ") > -1)
+                {
+                    return;
+                }
+
+                fontAwesomeIcons.push(cssClass);
+            })
+
+            if (fontAwesomeIcons.indexOf("fa-code") === -1)
+            {
+                fontAwesomeIcons.push("fa-code");
+            }
 
             // noinspection CssNoGenericFontName
             fontAwesomeIcons.forEach(
                 icon => editor.ui.registry.addIcon(
-                    "fa-" + icon,
-                    `<span class="fas fa-${icon}" aria-hidden="true" style="font-family: Font Awesome\\ 6 Free"></span>`
+                    icon,
+                    `<span class="fas ${icon}" aria-hidden="true" style="font-family: Font Awesome\\ 6 Free"></span>`
                 )
             );
         };
@@ -251,9 +279,9 @@ window.tinymce.PluginManager.add(
                 return await fetch(
                     options.endpoint,
                     {
-                        method:  "POST",
-                        cache:   "no-cache",
-                        body:    formData
+                        method: "POST",
+                        cache:  "no-cache",
+                        body:   formData
                     }
                 )
             }
@@ -371,7 +399,7 @@ window.tinymce.PluginManager.add(
          */
         const processStreamingResponse = async (response, modal) =>
         {
-            const options = Joomla.getOptions("plg_system_aitiny");
+            const options       = Joomla.getOptions("plg_system_aitiny");
             let responseLiteral = "";
             modalAbortSignal    = false;
 
@@ -476,7 +504,8 @@ window.tinymce.PluginManager.add(
 
             let insertText = "";
 
-            const replyBack = () => {
+            const replyBack = () =>
+            {
                 if (callback)
                 {
                     callback(insertText);
@@ -644,7 +673,7 @@ window.tinymce.PluginManager.add(
                     }
 
                     let messages   = selectedContent ? [prompt, selectedContent] : prompt;
-                    const response = await fetchFromBackend("__custom__", messages);
+                    const response = await fetchFromBackend("custom", messages);
 
                     modal.showResponse();
 
@@ -695,61 +724,118 @@ window.tinymce.PluginManager.add(
          */
         const addAIRewriteButton = () =>
         {
-            const useCases = {
-                "gen":          "fa-laptop-code",
-                "proofread":    "",
-                "friendly":     "",
-                "professional": "",
-                "concise":      "",
+            const options     = Joomla.getOptions("plg_system_aitiny");
+            var items         = [];
+            var numTopActions = 0;
+
+            if (typeof (options.useCase ?? null) !== "object")
+            {
+                return;
             }
-            var items      = [
-                {
+
+            if (options.useCase.gen.show ?? true)
+            {
+                numTopActions++;
+
+                items.push({
                     type:     "menuitem",
-                    icon:     "fa-laptop-code",
+                    icon:     options.useCase.gen.icon ?? "fa-code",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
                     onAction: async (_) => generateAndInsert("gen", getSelection())
-                },
+                });
+
+                if (Object.keys(options.useCase).length > 1)
                 {
-                    type: "separator",
-                },
-                {
+                    items.push({
+                        type: "separator",
+                    });
+                }
+            }
+
+            if (options.useCase.proofread.show ?? true)
+            {
+                numTopActions++
+
+                items.push({
                     type:     "menuitem",
-                    icon:     "fa-check",
+                    icon:     options.useCase.proofread.icon ?? "fa-code",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"),
                     onAction: async (_) => generateAndInsert("proofread", getSelection())
-                },
+                });
+
+                if (Object.keys(options.useCase).length > 2)
                 {
-                    type: "separator",
-                },
-                {
+                    items.push({
+                        type: "separator",
+                    });
+                }
+            }
+
+            var numPresetActions = 0;
+
+            if (options.useCase.friendly.show ?? true)
+            {
+                numPresetActions++
+
+                items.push({
                     type:     "menuitem",
-                    icon:     "fa-face-grin",
+                    icon:     options.useCase.friendly.icon ?? "fa-code",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY"),
                     onAction: async (_) => generateAndInsert("friendly", getSelection())
-                },
-                {
+                });
+            }
+
+            if (options.useCase.professional.show ?? true)
+            {
+                numPresetActions++
+
+                items.push({
                     type:     "menuitem",
-                    icon:     "fa-user-tie",
+                    icon:     options.useCase.professional.icon ?? "fa-code",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL"),
                     onAction: async (_) => generateAndInsert("professional", getSelection())
-                },
-                {
+                });
+            }
+
+            if (options.useCase.concise.show ?? true)
+            {
+                numPresetActions++
+
+                items.push({
                     type:     "menuitem",
-                    icon:     "fa-down-left-and-up-right-to-center",
+                    icon:     options.useCase.concise.icon ?? "fa-code",
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
                     onAction: async (_) => generateAndInsert("concise", getSelection())
-                },
-                {
+                });
+            }
+
+            if (numPresetActions > 0 && Object.keys(options.useCase).length > (numTopActions + numPresetActions))
+            {
+                items.push({
                     type: "separator",
-                },
-                {
-                    type: "menuitem",
-                    icon: "fa-keyboard",
-                    text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
-                    // TODO
+                });
+            }
+
+            if (options.useCase.custom.show ?? true)
+            {
+                numPresetActions++
+
+                items.push({
+                    type:     "menuitem",
+                    icon:     options.useCase.custom.icon ?? "fa-code",
+                    text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
                     onAction: async (_) => showCustomAIDialog()
-                },
-            ];
+                });
+            }
+
+            if (numPresetActions > 0 && Object.keys(options.useCase).length > (numTopActions + numPresetActions))
+            {
+                items.push({
+                    type: "separator",
+                });
+            }
+
+            // TODO User defined actions
 
             editor.ui.registry.addMenuButton("aitiny", {
                 icon:    "aitiny-rainbow",

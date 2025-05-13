@@ -31,6 +31,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 {
 	private const AITINY_BUTTONS = 'aitiny';
 
+	private const USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise', 'custom'];
+
 	public static function getSubscribedEvents(): array
 	{
 		return [
@@ -224,38 +226,56 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 					Uri::base()
 				),
 			},
+			'useCase'    => [],
 		];
 
 		// Direct connection requires additional parameters
 		if ($connection === 'direct')
 		{
-			$additionalConfig = [
-				'service'      => $serviceName,
-				'apiKey'       => $serviceConfig->apiKey,
-				'model'        => $this->params->get('model', ''),
-				'try_start'    => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
-				'stream'       => $this->params->get('stream', 0) == 1,
-				'systemPrompt' => $this->params->get('system_prompt', ''),
-				'useCase'      => [],
+			$config = array_merge(
+				$config,
+				[
+					'service'      => $serviceName,
+					'apiKey'       => $serviceConfig->apiKey,
+					'model'        => $this->params->get('model', ''),
+					'try_start'    => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
+					'stream'       => $this->params->get('stream', 0) == 1,
+					'systemPrompt' => $this->params->get('system_prompt', ''),
+				]
+			);
+		}
+
+		// Use case configuration
+		foreach (self::USE_CASES as $useCase)
+		{
+			$ucConf                      = UseCaseConfiguration::fromPlugin($useCase, $this->params);
+			$config['useCase'][$useCase] = [
+				'show'     => $ucConf->show,
+				'shortcut' => $ucConf->shortcut,
+				'icon'     => $ucConf->icon ?? match ($useCase)
+					{
+						'gen' => 'fa-laptop-code',
+						'proofread' => 'fa-check',
+						'friendly' => 'fa-face-grin',
+						'professional' => 'fa-user-tie',
+						'concise' => 'fa-down-left-and-up-right-to-center',
+						'custom' => 'fa-keyboard',
+					},
 			];
 
-			foreach (['gen', 'proofread', 'friendly', 'professional', 'concise'] as $useCase)
+			// Direct connection requires additional parameters
+			if ($connection === 'direct')
 			{
-				$ucConf                                = UseCaseConfiguration::fromPlugin($useCase, $this->params);
-				$additionalConfig['useCase'][$useCase] = [
-					'model'        => $ucConf->model,
-					'systemPrompt' => $ucConf->systemPrompt,
-					'temperature'  => $ucConf->temperature,
-					'top_p'        => $ucConf->top_p,
-				];
+				$config['useCase'][$useCase]['model']        = $ucConf->model;
+				$config['useCase'][$useCase]['systemPrompt'] = $ucConf->systemPrompt;
+				$config['useCase'][$useCase]['temperature']  = $ucConf->temperature;
+				$config['useCase'][$useCase]['top_p']        = $ucConf->top_p;
 
 				if ($ucConf->max_completion_tokens > 0)
 				{
-					$additionalConfig['useCase'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
+					$config['useCase'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
 				}
 			}
-
-			$config = array_merge($config, $additionalConfig);
 		}
 
 		return $config;

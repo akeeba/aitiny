@@ -12,11 +12,13 @@ defined('_JEXEC') || die;
 /**
  * Interface to an immutable AI use case configuration object.
  *
- * @property-read  string|null $model                  The model to use. NULL to inherit from the service.
- * @property-read  string|null $systemPrompt           The additional system prompt to use. NULL to omit.
- * @property-read  int         $max_completion_tokens  Maximum completion tokens.
- * @property-read  float       $temperature            The model temperature (0 to 2).
- * @property-read  float       $top_p                  The model top_p (0 to 1).
+ * @property-read bool        $show                  Should I show this item in the UI?
+ * @property-read string|null $shortcut              The shortcut to use. NULL or empty to omit.
+ * @property-read string|null $model                 The model to use. NULL to inherit from the service.
+ * @property-read string|null $systemPrompt          The additional system prompt to use. NULL to omit.
+ * @property-read int         $max_completion_tokens Maximum completion tokens.
+ * @property-read float       $temperature           The model temperature (0 to 2).
+ * @property-read float       $top_p                 The model top_p (0 to 1).
  *
  * @since  1.0.0
  */
