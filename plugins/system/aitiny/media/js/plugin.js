@@ -147,7 +147,7 @@ window.tinymce.PluginManager.add(
 
                 if (typeof useCase.icon !== "string")
                 {
-                    console.log('Motherfucking cock sucking cuntface arsewipe');
+                    console.log("Motherfucking cock sucking cuntface arsewipe");
                     return;
                 }
 
@@ -418,6 +418,8 @@ window.tinymce.PluginManager.add(
                     {
                         if (modalAbortSignal)
                         {
+                            reader.cancel();
+
                             break;
                         }
 
@@ -744,7 +746,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => generateAndInsert("gen", getSelection())
                 });
 
-                let shortcut = (options.useCase.gen.shortcut ?? '').trim();
+                let shortcut = (options.useCase.gen.shortcut ?? "").trim();
 
                 if (shortcut)
                 {
@@ -774,7 +776,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => generateAndInsert("proofread", getSelection())
                 });
 
-                let shortcut = (options.useCase.proofread.shortcut ?? '').trim();
+                let shortcut = (options.useCase.proofread.shortcut ?? "").trim();
 
                 if (shortcut)
                 {
@@ -806,7 +808,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => generateAndInsert("friendly", getSelection())
                 });
 
-                let shortcut = (options.useCase.friendly.shortcut ?? '').trim();
+                let shortcut = (options.useCase.friendly.shortcut ?? "").trim();
 
                 if (shortcut)
                 {
@@ -829,7 +831,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => generateAndInsert("professional", getSelection())
                 });
 
-                let shortcut = (options.useCase.professional.shortcut ?? '').trim();
+                let shortcut = (options.useCase.professional.shortcut ?? "").trim();
 
                 if (shortcut)
                 {
@@ -852,7 +854,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => generateAndInsert("concise", getSelection())
                 });
 
-                let shortcut = (options.useCase.concise.shortcut ?? '').trim();
+                let shortcut = (options.useCase.concise.shortcut ?? "").trim();
 
                 if (shortcut)
                 {
@@ -882,7 +884,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => showCustomAIDialog()
                 });
 
-                let shortcut = (options.useCase.custom.shortcut ?? '').trim();
+                let shortcut = (options.useCase.custom.shortcut ?? "").trim();
 
                 if (shortcut)
                 {
@@ -902,13 +904,14 @@ window.tinymce.PluginManager.add(
             }
 
             // User-defined actions
-            Object.keys(options.useCase).forEach(actionKey => {
+            Object.keys(options.useCase).forEach(actionKey =>
+            {
                 if (!options.useCase.hasOwnProperty(actionKey))
                 {
                     return;
                 }
 
-                if (!actionKey.startsWith('customaction'))
+                if (!actionKey.startsWith("customaction"))
                 {
                     return;
                 }
@@ -920,7 +923,7 @@ window.tinymce.PluginManager.add(
                     onAction: async (_) => generateAndInsert(actionKey, getSelection()),
                 });
 
-                let shortcut = (options.useCase[actionKey].shortcut ?? '').trim();
+                let shortcut = (options.useCase[actionKey].shortcut ?? "").trim();
 
                 if (shortcut)
                 {

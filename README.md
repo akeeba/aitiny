@@ -7,7 +7,6 @@ AI service integration for Joomla's built-in TinyMCE editor
 ## To-do
 
 * [ ] Custom...: I am shown the selected content while it's processing
-* [ ] Pressing Stop does not actually stop the request; it only halts the reply
 * [ ] (OAI) Provider: [Scaleway](https://www.scaleway.com/en/docs/generative-apis/api-cli/using-chat-api/)
 * [ ] (OAI) Provider: [Deepseek](https://api-docs.deepseek.com)
 * [ ] (OAI) Provider: [Mistral](https://docs.mistral.ai/api/)
