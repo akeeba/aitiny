@@ -47,8 +47,13 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_SERVICE_DESC"
                        default="OpenAI"
                 >
-                    <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENAI</option>
                     <option value="Custom">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_CUSTOM</option>
+                    <option value="DeepSeek">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_DEEPSEEK</option>
+                    <option value="Martian">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MARTIAN</option>
+                    <option value="Mistral">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MISTRAL</option>
+                    <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENAI</option>
+                    <option value="OpenRouter">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENROUTER</option>
+                    <option value="Scaleway">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_SCALEWAY</option>
                 </field>
 
                 <field name="endpoint"

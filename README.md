@@ -6,12 +6,12 @@ AI service integration for Joomla's built-in TinyMCE editor
 
 ## To-do
 
-* [ ] (OAI) Provider: [Scaleway](https://www.scaleway.com/en/docs/generative-apis/api-cli/using-chat-api/)
-* [ ] (OAI) Provider: [Deepseek](https://api-docs.deepseek.com)
-* [ ] (OAI) Provider: [Mistral](https://docs.mistral.ai/api/)
-* [ ] (OAI) Provider: [Grok](https://console.groq.com/docs/api-reference#chat-create)
-* [ ] (OAI) Provider: [Martian](https://docs.withmartian.com/martian-model-router/getting-started/quickstart-integrating-martian-into-your-codebase/openai-curl)
-* [ ] (OAI) Provider: [OpenRouter](https://openrouter.ai/docs/quickstart)
+* [x] (OAI) Provider: [Scaleway](https://www.scaleway.com/en/docs/generative-apis/api-cli/using-chat-api/)
+* [x] (OAI) Provider: [Deepseek](https://api-docs.deepseek.com)
+* [x] (OAI) Provider: [Mistral](https://docs.mistral.ai/api/)
+* [x] (OAI) Provider: [Grok](https://console.groq.com/docs/api-reference#chat-create)
+* [x] (OAI) Provider: [Martian](https://docs.withmartian.com/martian-model-router/getting-started/quickstart-integrating-martian-into-your-codebase/openai-curl)
+* [x] (OAI) Provider: [OpenRouter](https://openrouter.ai/docs/quickstart)
 * [ ] Provider: [Google (Gemini)](https://ai.google.dev/gemini-api/docs#rest)
 * [ ] Provider: [Cohere](https://docs.cohere.com/v2/docs/chat-api)
 * [ ] DIFF comparison (content vs response) – Use it for proofreading; see https://github.com/kpdecker/jsdiff
