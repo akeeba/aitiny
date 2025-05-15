@@ -116,11 +116,26 @@ window.plgSystemAitiny.Modal = function (config)
         document.getElementById("plg_system_aitiny_stop").style.display   = streaming && hasStop() ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display = streaming ? "none" : "";
 
+        // Sometimes output is wrapped in a Markdown preformatted text block. We can remove it.
+        const unwrap = (newResponse) => {
+            if (newResponse.startsWith('```') && newResponse.match(/^```[a-zA-Z_\-]+\n/))
+            {
+                newResponse = newResponse.substring(newResponse.indexOf('\n'), newResponse.length);
+
+                if (newResponse.match(/```\n?$/))
+                {
+                    newResponse = newResponse.substring(0, newResponse.lastIndexOf('```'));
+                }
+            }
+
+            return newResponse;
+        };
+
         if (streaming)
         {
             try
             {
-                let myHtml  = new DOMParser().parseFromString(content, "text/html");
+                let myHtml  = new DOMParser().parseFromString(newResponse, "text/html");
                 newResponse = myHtml.body.innerHTML || newResponse
             }
             catch (e)
@@ -130,12 +145,12 @@ window.plgSystemAitiny.Modal = function (config)
 
             if (isMarkDown)
             {
-                newResponse = new showdown.Converter().makeHtml(newResponse);
+                newResponse = new showdown.Converter().makeHtml(unwrap(newResponse));
             }
         }
         else if (isMarkDown)
         {
-            newResponse = new showdown.Converter().makeHtml(newResponse);
+            newResponse = new showdown.Converter().makeHtml(unwrap(newResponse));
         }
 
         response                                                        = newResponse;
