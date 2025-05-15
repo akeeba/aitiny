@@ -730,7 +730,7 @@ window.tinymce.PluginManager.add(
 
             if (typeof (options.useCase ?? null) !== "object")
             {
-                return;
+                options.useCase = {};
             }
 
             if (options.useCase.gen.show ?? true)
@@ -743,6 +743,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
                     onAction: async (_) => generateAndInsert("gen", getSelection())
                 });
+
+                let shortcut = (options.useCase.gen.shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
+                        async () => generateAndInsert("gen", getSelection()),
+                    );
+                }
 
                 if (Object.keys(options.useCase).length > 1)
                 {
@@ -762,6 +773,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"),
                     onAction: async (_) => generateAndInsert("proofread", getSelection())
                 });
+
+                let shortcut = (options.useCase.proofread.shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"),
+                        async () => generateAndInsert("proofread", getSelection()),
+                    );
+                }
 
                 if (Object.keys(options.useCase).length > 2)
                 {
@@ -783,6 +805,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY"),
                     onAction: async (_) => generateAndInsert("friendly", getSelection())
                 });
+
+                let shortcut = (options.useCase.friendly.shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY"),
+                        async () => generateAndInsert("friendly", getSelection()),
+                    );
+                }
             }
 
             if (options.useCase.professional.show ?? true)
@@ -795,6 +828,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL"),
                     onAction: async (_) => generateAndInsert("professional", getSelection())
                 });
+
+                let shortcut = (options.useCase.professional.shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL"),
+                        async () => generateAndInsert("professional", getSelection()),
+                    );
+                }
             }
 
             if (options.useCase.concise.show ?? true)
@@ -807,6 +851,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
                     onAction: async (_) => generateAndInsert("concise", getSelection())
                 });
+
+                let shortcut = (options.useCase.concise.shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
+                        async () => generateAndInsert("concise", getSelection()),
+                    );
+                }
             }
 
             if (numPresetActions > 0 && Object.keys(options.useCase).length > (numTopActions + numPresetActions))
@@ -826,6 +881,17 @@ window.tinymce.PluginManager.add(
                     text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
                     onAction: async (_) => showCustomAIDialog()
                 });
+
+                let shortcut = (options.useCase.custom.shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
+                        async () => showCustomAIDialog,
+                    );
+                }
             }
 
             if (numPresetActions > 0 && Object.keys(options.useCase).length > (numTopActions + numPresetActions))
@@ -835,7 +901,41 @@ window.tinymce.PluginManager.add(
                 });
             }
 
-            // TODO User defined actions
+            // User-defined actions
+            Object.keys(options.useCase).forEach(actionKey => {
+                if (!options.useCase.hasOwnProperty(actionKey))
+                {
+                    return;
+                }
+
+                if (!actionKey.startsWith('customaction'))
+                {
+                    return;
+                }
+
+                items.push({
+                    type:     "menuitem",
+                    icon:     options.useCase[actionKey].icon ?? "fa-code",
+                    text:     options.useCase[actionKey].label,
+                    onAction: async (_) => generateAndInsert(actionKey, getSelection()),
+                });
+
+                let shortcut = (options.useCase[actionKey].shortcut ?? '').trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(
+                        shortcut,
+                        options.useCase[actionKey].label,
+                        async () => generateAndInsert(actionKey, getSelection()),
+                    );
+                }
+            })
+
+            if (items.length === 0)
+            {
+                return;
+            }
 
             editor.ui.registry.addMenuButton("aitiny", {
                 icon:    "aitiny-rainbow",

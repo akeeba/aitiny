@@ -93,7 +93,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	public function __construct(array $options = [])
 	{
 		$this->show                  = boolval($options['show'] ?? true);
-		$this->shortcut              = trim($options['model'] ?? '') ?: null;
+		$this->shortcut              = trim($options['shortcut'] ?? '') ?: null;
 		$this->icon                  = trim($options['icon'] ?? '') ?: null;
 		$this->model                 = trim($options['model'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;

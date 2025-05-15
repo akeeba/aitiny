@@ -185,13 +185,15 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	/**
 	 * Checks if the current user belongs to any of the allowed user groups.
 	 *
+	 * @param   string|array|null  $allowedUserGroups  The allowed user groups. NULL to get from plugin options.
+	 *
 	 * @return  bool  True if the user belongs to at least one of the allowed groups, false otherwise.
 	 *
 	 * @since   1.0.0
 	 */
-	private function isAllowedUserGroup(): bool
+	private function isAllowedUserGroup(string|array|null $allowedUserGroups = null): bool
 	{
-		$allowedUserGroups = $this->params->get('usergroups', []);
+		$allowedUserGroups ??= $this->params->get('usergroups', []);
 		$allowedUserGroups = is_array($allowedUserGroups) ? $allowedUserGroups : explode(',', $allowedUserGroups);;
 		$allowedUserGroups = array_filter($allowedUserGroups);
 		$user              = $this->getApplication()->getIdentity() ??
@@ -274,6 +276,47 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				if ($ucConf->max_completion_tokens > 0)
 				{
 					$config['useCase'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
+				}
+			}
+		}
+
+		// Add custom actions
+		$customActions = $this->params->get('customactions') ?: [];
+		$customActions = is_object($customActions) ? get_object_vars($customActions) : (array) $customActions;
+
+		foreach ($customActions as $key => $customAction)
+		{
+			if (is_object($customAction))
+			{
+				$customAction = get_object_vars($customAction);
+			}
+
+			$customAction['systemPrompt'] = $customAction['system_prompt'] ?? null;
+			$ucConf                       = new UseCaseConfiguration($customAction);
+
+			if (!$ucConf->show)
+			{
+				continue;
+			}
+
+			$config['useCase'][$key] = [
+				'label'    => $customAction['title'] ?? Text::_('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOMACTION_GENERIC'),
+				'show'     => $ucConf->show,
+				'shortcut' => $ucConf->shortcut,
+				'icon'     => $ucConf->icon ?? 'fa-code',
+			];
+
+			// Direct connection requires additional parameters
+			if ($connection === 'direct')
+			{
+				$config['useCase'][$key]['model']        = $ucConf->model;
+				$config['useCase'][$key]['systemPrompt'] = $ucConf->systemPrompt;
+				$config['useCase'][$key]['temperature']  = $ucConf->temperature;
+				$config['useCase'][$key]['top_p']        = $ucConf->top_p;
+
+				if ($ucConf->max_completion_tokens > 0)
+				{
+					$config['customAction'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
 				}
 			}
 		}
