@@ -1000,7 +1000,162 @@
     <section xml:id="using-in-tinymce">
       <title>Using in TinyMCE</title>
 
-      <para/>
+      <bridgehead>When and where you will see the AI button</bridgehead>
+
+      <para>AITiny inserts an AI button to your site's TinyMCE editor,
+      wherever this editor appears. This means that you will see it not just
+      when editing content (articles), but anywhere you edit anything using
+      the WYSIWYG editor. This includes, for example, banner descriptions,
+      categories, contacts information, and any third party developer software
+      editing content using the editor.</para>
+
+      <para>The AI button only appears if you are using Joomla's built-in
+      TinyMCE editor (the <guilabel>Editor - TinyMCE</guilabel> plugin). The
+      AITiny plugin will not work with other editors, even if the other
+      editors are based on a version of TinyMCE.</para>
+
+      <para>Please remember that there is a User Groups setting in the plugin.
+      If your user account is not <emphasis>explicitly</emphasis> assigned to
+      one of the assigned user groups you will not see the AI button.</para>
+
+      <para>Do keep in mind that each feature of the plugin has a toggle
+      switch which can be used to display it. Moreover, custom actions also
+      have their own user groups setting. If the combination of your options
+      is such that no AITiny features would be displayed, you will not see the
+      AI button at all; there's no point showing you a button that does
+      nothing.</para>
+
+      <para>The AI button will always be displayed next to the CMS Content
+      (Joomla logo) button in TinyMCE. If you are using a user account which
+      has access to <emphasis>none</emphasis> of the plugins in the
+      <option>editors-xtd</option> group you will see neither the CMS Content
+      (Joomla logo) button, nor the AITiny's AI button. Practically, this
+      means that you have disabled all of Joomla's built-in editors-xtd
+      plugins which is something we've never seen, nor ever heard of a
+      compelling use case for it.</para>
+
+      <para>AITiny works by injecting configuration options into the default
+      profile of the TinyMCE editor at runtime. Unlike other TinyMCE plugins
+      you do not have to edit the Editor - TinyMCE options yourself. The
+      process used is similar to and builds on the way Joomla itself works. As
+      such, it's generally safe when using caching. That is to say, Joomla's
+      caching should not interfere with whether and to whom the plugin's
+      features appear, <emphasis>as long as</emphasis> the edit page is either
+      in the back-end of the site, or if it's a front-end page which correctly
+      sets itself as not-cacheable (all built-in Joomla components handle that
+      correctly).</para>
+
+      <para>That said, if you are using a caching proxy or CDN in front of
+      your site you must make sure that it does not override Joomla's caching
+      settings by caching the edit page. If this happens, you might not see
+      the AI button in your editor, or the features of this plugin may appear
+      to be broken.</para>
+
+      <bridgehead>The AI Generate feature</bridgehead>
+
+      <para>This option allows you to generate new text using the AI service.
+      The current selection is used as the prompt to the AI service. If
+      nothing is selected, then the current node (the rightmost tag shown in
+      the breadcrumbs at the bottom of the editor) will be used instead. The
+      generated text will replace the selection. If you don't like the results
+      you can click on the Undo button, or click on the
+      <guimenu>Edit</guimenu>, <guimenuitem>Undo</guimenuitem> menu item on
+      the editor's menu.</para>
+
+      <bridgehead>The writing tools features</bridgehead>
+
+      <para>There are four feature we collectively call the writing tools. The
+      following describes their <emphasis>default</emphasis> behaviour; please
+      remember that you can change their behaviour by changing their System
+      Prompt in the plugin's options.</para>
+
+      <para><guilabel>Proofread</guilabel> will correct any grammar or
+      spelling mistakes, trying to keep your text as close to the original as
+      possible.</para>
+
+      <para><guilabel>Friendly</guilabel> will rewrite your content in a more
+      friendly, casual tone. The results may vary widely depending on the AI
+      service and model you use. We have found that some models (e.g.
+      Microsoft's Phi) tend to be a bit too enthusiastic and / or sound very
+      artificial (think of the “hello, fellow kids” meme from Two And A Half
+      Men).</para>
+
+      <para><guilabel>Professional</guilabel> will rewrite your content in a
+      more professional tone. We have observed that this tends to also make
+      your text a bit more compact and occasionally miss the more nuanced
+      points which might have to be reintroduced manually.</para>
+
+      <para><guilabel>Concise</guilabel> will rewrite your content in a more
+      compact manner. It's not summarisation, it's not turning it into an
+      abstract, and it's not turning it into bullet points. It tries to keep
+      the main points intact, throwing away everything else, and keeping a
+      similar tone of voice.</para>
+
+      <para>The default settings for these tools work fairly well in a variety
+      of source material. If the results are not very satisfactory for your
+      use case, try changing the system prompt, giving the generative AI more
+      context to work with. This is imperative if you are writing content for
+      a business niche which uses its own vernacular.</para>
+
+      <bridgehead>The “<guilabel>Custom…</guilabel>” feature</bridgehead>
+
+      <para>Many times you'll find yourself having to tell the generative AI
+      to perform an action on a piece of content that is not described by the
+      aforementioned writing tools. This is where the
+      <guilabel>Custom…</guilabel> feature comes in. Select some content and
+      click on <guibutton>AI</guibutton>, <guilabel>Custom…</guilabel> to open
+      a modal dialog with a Prompt textbox. Enter your instructions in that
+      textbox and click on the <guibutton>Send</guibutton> button. The system
+      prompt, your prompt, and the selected text will be sent to the
+      generative AI which will try to follow your instructions. The results
+      will be shown in the dialog box below. If you would like to insert that
+      into your editor, replacing your selection, use the Apply button.
+      Otherwise, just click the dialog by clicking the circled X mark found at
+      its top right corner.</para>
+
+      <para>Here are some examples of actions you can use.</para>
+
+      <para>“Translate the following text to German.” This will have the
+      generative AI translate the selection into German. We have found that
+      the Aya model is very good at translating text, with only minor changes
+      needed for some awkward words that don't translate very well.</para>
+
+      <para>“Give me the top five key points as bullet points.” Have the
+      generative AI give you the main points in an easily digestible format.
+      This can come in handy when you need to include a TL;DR / executive
+      summary of a longer article in your site.</para>
+
+      <para>“Write an abstract of the following article. Keep it strictly
+      under 30 words.” Create an abstract. Note that the generative AI tends
+      to overshoot the target word count, so do tell it to aim lower than your
+      intended target word count.</para>
+
+      <para>“Create a title for the following article.” Got stuck trying to
+      make a decent title for your article? Generative AI to the rescue! Add
+      “Make it click-bait.” if your paycheck is more important than your moral
+      compass (no judgement; you gotta do what you gotta do to make a
+      living).</para>
+
+      <para>“Rewrite the following text for first grade reading level.” When
+      you need to <emphasis>actually</emphasis> ELI5 (Explain Like I'm Five),
+      or when you're authoring content meant for young kids. The result will
+      probably exceed a first grader's reading level, but it makes for an
+      excellent starting point to manually work your way through it.</para>
+
+      <bridgehead>Your custom actions</bridgehead>
+
+      <para>If you have defined any custom actions they will appear below the
+      built-in features. If you are wondering what you can use as a custom
+      action, your best candidates would be the custom prompts you find
+      yourself coming back to time and time again. You can even play with the
+      temperature and top_p settings to find a balance between accurate and
+      creative. Just keep in mind that the more creative you ask generative AI
+      to be, the more likely it is that it will lie confidently to you. After
+      all, it can't think; it cannot understand the difference between more
+      creative wording and outright lying to your face. As far as the
+      statistical model goes, both are the same: more random, less probable.
+      It's your job, as a human, to understand the nuance between the
+      two.</para>
     </section>
   </chapter>
 
