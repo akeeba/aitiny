@@ -67,7 +67,7 @@ Or bring your own online, or local AI service such as:
 * [x] (OAI) Provider: [OpenRouter](https://openrouter.ai/docs/quickstart)
 * [x] (OAI) Provider: [Google (Gemini)](https://ai.google.dev/gemini-api/docs/openai)
 * [x] (OAI) Provider: [Cohere](https://docs.cohere.com/v2/docs/compatibility-api)
-* [ ] Limit custom actions by user groups
+* [x] Limit custom actions by user groups
 * [ ] Side-by-side comparison (content vs response)
 * [ ] Modal keyboard control (ESC to stop / close; ENTER to send query / accept result)
 * [ ] Stretch goal: MathJax support, see https://docs.mathjax.org/en/latest/basic/mathjax.html

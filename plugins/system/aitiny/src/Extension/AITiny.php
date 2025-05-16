@@ -291,6 +291,14 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				$customAction = get_object_vars($customAction);
 			}
 
+			$userGroups = $customAction['usergroups'] ?? [];
+			$userGroups = is_array($userGroups) ? $userGroups : explode(',', $userGroups);
+
+			if (!empty($userGroups) && !$this->isAllowedUserGroup($userGroups))
+			{
+				continue;
+			}
+
 			$customAction['systemPrompt'] = $customAction['system_prompt'] ?? null;
 			$ucConf                       = new UseCaseConfiguration($customAction);
 
