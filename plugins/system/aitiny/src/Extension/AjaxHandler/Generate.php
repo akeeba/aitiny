@@ -25,6 +25,16 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
+		if (function_exists('set_time_limit'))
+		{
+			@set_time_limit(0);
+		}
+
+		if (function_exists('error_reporting'))
+		{
+			error_reporting(0);
+		}
+
 		// Get the input
 		$input   = $this->getApplication()->input->post;
 		$useCase = $input->get('useCase');
