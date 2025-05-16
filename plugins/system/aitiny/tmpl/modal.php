@@ -20,11 +20,6 @@ $l = $this->getApplication()->getLanguage();
 			</button>
 		</h4>
 
-		<details id="plg_system_aitiny_card_content" class="plg_system_aitiny_card">
-			<summary><?= $l->_('PLG_SYSTEM_AITINY_MODAL_CONTENT') ?></summary>
-			<div id="plg_system_aitiny_content"></div>
-		</details>
-
 		<div id="plg_system_aitiny_card_prompt" class="plg_system_aitiny_card">
 			<label for="plg_system_aitiny_prompt"><?= $l->_('PLG_SYSTEM_AITINY_MODAL_PROMPT') ?></label>
 			<textarea id="plg_system_aitiny_prompt" cols="30" rows="10"></textarea>
@@ -35,6 +30,11 @@ $l = $this->getApplication()->getLanguage();
 				</button>
 			</div>
 		</div>
+
+		<details id="plg_system_aitiny_card_content" class="plg_system_aitiny_card">
+			<summary><?= $l->_('PLG_SYSTEM_AITINY_MODAL_CONTENT') ?></summary>
+			<div id="plg_system_aitiny_content"></div>
+		</details>
 
 		<div id="plg_system_aitiny_response_card" class="plg_system_aitiny_card">
 			<label for="plg_system_aitiny_response"><?= $l->_('PLG_SYSTEM_AITINY_MODAL_RESPONSE') ?></label>

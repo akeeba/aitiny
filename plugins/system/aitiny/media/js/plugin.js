@@ -147,7 +147,6 @@ window.tinymce.PluginManager.add(
 
                 if (typeof useCase.icon !== "string")
                 {
-                    console.log("Motherfucking cock sucking cuntface arsewipe");
                     return;
                 }
 

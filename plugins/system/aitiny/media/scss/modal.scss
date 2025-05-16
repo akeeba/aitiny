@@ -49,11 +49,12 @@
 
   label {
     display: block;
-    font-weight: normal;
+    font-weight: 550;
   }
 
   & > div {
-    width: min(80vw, 600px);
+    min-width: min(90vw, 600px);
+    max-width: min(90vw, 900px);
     min-height: min(50vh, 300px);
     max-height: 90vh;
     overflow: auto;
@@ -111,6 +112,8 @@
         border-radius: var(--aitiny-modal-border-radius);
         background-color: rgba(0,0,0,.01);
         margin-bottom: 0.5em;
+        max-height: min(35vh, 150px);
+        overflow: auto;
 
         p:last-of-type {
           margin-bottom: 0;
