@@ -190,6 +190,12 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		return $endpoint;
 	}
 
+	/** @inheritDoc */
+	public function supportsParameter(string $parameterName): bool
+	{
+		return true;
+	}
+
 	/**
 	 * Get the raw models data from the API.
 	 *

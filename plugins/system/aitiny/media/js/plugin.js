@@ -360,15 +360,23 @@ window.tinymce.PluginManager.add(
                         payload.max_completion_tokens = max_completion_tokens;
                     }
 
+                    let headers  = {
+                        "Content-Type": "application/json"
+                    };
+                    const apiKey = options.apiKey ?? "";
+
+                    if (typeof apiKey === "string" && apiKey.length > 0)
+                    {
+                        headers["Authorization"] = `Bearer ${apiKey}`;
+                    }
+
                     return await fetch(
                         options.endpoint + "chat/completions",
                         {
                             method:  "POST",
                             mode:    "cors",
                             cache:   "no-cache",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
+                            headers: headers,
                             body:    JSON.stringify(payload)
                         }
                     );

@@ -63,4 +63,14 @@ interface AIServiceInterface
 	 * @since   1.0.0
 	 */
 	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string;
+
+	/**
+	 * Does the AI service support a specific API parameter, e.g. 'max_completion_tokens'?
+	 *
+	 * @param   string  $parameterName
+	 *
+	 * @return  bool
+	 * @since   1.0.0
+	 */
+	public function supportsParameter(string $parameterName): bool;
 }
