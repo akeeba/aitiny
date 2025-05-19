@@ -60,7 +60,9 @@ class AIModelField extends ListField
 				$aiServiceFactory = new AIServiceFactory();
 				$aiServiceConfig  = new AIServiceConfiguration(
 					[
-						'endpoint' => $this->form->getFieldset('basic')['jform_params_endpoint']->value,
+						'endpoint' => strtolower($service) === 'custom'
+							? $this->form->getFieldset('basic')['jform_params_endpoint']->value
+							: null,
 						'apiKey'   => $this->form->getFieldset('basic')['jform_params_apikey']->value,
 					]
 				);
