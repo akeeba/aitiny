@@ -310,8 +310,16 @@ window.tinymce.PluginManager.add(
             switch (options.service.toLowerCase())
             {
                 // Case 2a. OpenAI-compatible service
-                case "openai":
                 case "custom":
+                case "cohere":
+                case "deepseek":
+                case "google":
+                case "grok":
+                case "martian":
+                case "mistral":
+                case "openai":
+                case "openrouter":
+                case "scaleway":
                     const useCaseOptions = options.useCase[useCase] ?? {};
 
                     // Set up the prompts to send to the LLM. First, the system prompt.
@@ -404,8 +412,16 @@ window.tinymce.PluginManager.add(
 
             switch (options.service.toLowerCase())
             {
-                case "openai":
                 case "custom":
+                case "cohere":
+                case "deepseek":
+                case "google":
+                case "grok":
+                case "martian":
+                case "mistral":
+                case "openai":
+                case "openrouter":
+                case "scaleway":
                     const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
 
                     if (!reader)
@@ -544,8 +560,16 @@ window.tinymce.PluginManager.add(
             // Direct mode. Processing depends by service type.
             switch (options.service.toLowerCase())
             {
-                case "openai":
                 case "custom":
+                case "cohere":
+                case "deepseek":
+                case "google":
+                case "grok":
+                case "martian":
+                case "mistral":
+                case "openai":
+                case "openrouter":
+                case "scaleway":
                     // Check whether we got any useful response.
                     const data = await response.json();
 

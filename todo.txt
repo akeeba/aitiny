@@ -1,0 +1,7 @@
+api key not applied (direct mode)
+
+check if key works in proxy mode
+
+http error while modal is shown does not result in an error
+
+when we get an error and the modal is shown, the modal is not closed to show us the error

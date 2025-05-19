@@ -18,6 +18,7 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
 use RuntimeException;
+use Symfony\Component\HttpClient\HttpClient;
 
 /**
  * An abstract implementation of an OpenAI-compatible service.
@@ -68,7 +69,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$cache->remove($cacheId);
 		}
 
-		$response = $cache->get(fn() => $this->request('/models', 'GET'), [], $cacheId);
+		$response = $cache->get(fn() => $this->getModelsRawData(), [], $cacheId);
 
 		if (!is_array($response) || !isset($response['data']))
 		{
@@ -82,7 +83,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			return $modelsWithMeta;
 		}
 
-		return array_map(fn($model) => $model['id'], $modelsWithMeta);
+		return array_map(fn($model) => $model['id'] ?? $model['name'], $modelsWithMeta);
 	}
 
 	/** @inheritDoc */
@@ -190,6 +191,19 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/**
+	 * Get the raw models data from the API.
+	 *
+	 * By default, it calls the `/models` path of the API endpoint.
+	 *
+	 * @return  array
+	 * @since   1.0.0
+	 */
+	protected function getModelsRawData(): array
+	{
+		return $this->request('/models', 'GET');
+	}
+
+	/**
 	 * Filter function to choose the models to return.
 	 *
 	 * This method is fed one model definition at a time. It needs to return true if the model is to be included in the
@@ -228,7 +242,15 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	{
 		set_time_limit(10 + $timeout);;
 
-		$url     = $this->getEndpoint() . ltrim($path, '/');
+		if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
+		{
+			$url = $path;
+		}
+		else
+		{
+			$url = $this->getEndpoint() . ltrim($path, '/');
+		}
+
 		$headers = [
 			'Content-Type' => 'application/json',
 			'Accept'       => 'application/json',
@@ -239,29 +261,37 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$headers['Authorization'] = 'Bearer ' . trim($this->config->apiKey);
 		}
 
-		$client = \Symfony\Component\HttpClient\HttpClient::create([
-			'cafile' => CaBundle::getBundledCaBundlePath()
-		]);
+		$client = HttpClient::create(
+			[
+				'cafile' => CaBundle::getBundledCaBundlePath(),
+			]
+		);
 
 		/** @var \Symfony\Contracts\HttpClient\ResponseInterface $response */
 		$response = match (strtoupper($method))
 		{
-			'POST' => $client->request('POST', $url, [
-				'body'    => $postData,
-				'headers' => $headers,
-				'timeout' => $timeout,
-			]),
-			default => $client->request('GET', $url, [
-				'headers' => $headers,
-				'timeout' => $timeout,
-			]),
+			'POST' => $client->request(
+				'POST', $url, [
+					'body'    => $postData,
+					'headers' => $headers,
+					'timeout' => $timeout,
+				]
+			),
+			default => $client->request(
+				'GET', $url, [
+					'headers' => $headers,
+					'timeout' => $timeout,
+				]
+			),
 		};
 
 		$statusCode = $response->getStatusCode();
 
 		if ($statusCode < 200 || $statusCode >= 300)
 		{
-			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, strip_tags($response->getContent())));
+			throw new RuntimeException(
+				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, strip_tags($response->getContent()))
+			);
 		}
 
 		$body = $response->getContent();

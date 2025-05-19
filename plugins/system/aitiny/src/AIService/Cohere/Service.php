@@ -21,4 +21,25 @@ class Service extends OpenAIService
 
 		parent::__construct($config);
 	}
+
+	/** @inheritDoc */
+	protected function getModelsRawData(): array
+	{
+		$data = $this->request('https://api.cohere.ai/v1/models?page_size=1000', 'GET');
+
+		return ['data' => $data['models']];
+	}
+
+	protected function filterModels(array $model): bool
+	{
+		if (empty($model['endpoints'] ?? '') || !is_array($model['endpoints']))
+		{
+			return false;
+		}
+
+		return in_array('generate', $model['endpoints']);
+
+	}
+
+
 }

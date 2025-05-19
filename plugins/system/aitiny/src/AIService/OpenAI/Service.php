@@ -17,7 +17,7 @@ class Service extends AbstractOpenAICompatService
 	/** @inheritDoc */
 	public function __construct(AIServiceConfigurationInterface $config)
 	{
-		$this->defaultEndpoint = 'https://api.openai.com/v1';
+		$this->defaultEndpoint = $this->defaultEndpoint ?: 'https://api.openai.com/v1';
 
 		parent::__construct($config);
 	}

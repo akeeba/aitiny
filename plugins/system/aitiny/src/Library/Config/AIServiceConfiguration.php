@@ -117,10 +117,11 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	public static function fromPlugin(?Registry $registry = null): self
 	{
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
+		$isCustom = strtolower($registry->get('service', '') ?: '') === 'custom';
 
 		return new self(
 			[
-				'endpoint'              => $registry->get('endpoint', ''),
+				'endpoint'              => $isCustom ? $registry->get('endpoint', '') : null,
 				'apiKey'                => $registry->get('apikey', ''),
 				'systemPrompt'          => $registry->get('system_prompt', ''),
 				'model'                 => $registry->get('model', ''),
