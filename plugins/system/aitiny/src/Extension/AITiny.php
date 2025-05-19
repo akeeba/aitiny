@@ -240,9 +240,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 					'service'         => $serviceName,
 					'apiKey'          => $serviceConfig->apiKey,
 					'supportedParams' => [
-						'max_completion_tokens' => $service->supportsParameter('max_completion_tokens'),
+						'model'                 => $service->supportsParameter('model'),
+						'n'                     => $service->supportsParameter('n'),
 						'temperature'           => $service->supportsParameter('temperature'),
 						'top_p'                 => $service->supportsParameter('top_p'),
+						'max_completion_tokens' => $service->supportsParameter('max_completion_tokens'),
 					],
 					'model'           => $this->params->get('model', ''),
 					'try_start'       => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
