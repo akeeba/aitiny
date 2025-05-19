@@ -23,6 +23,54 @@ class Service extends OpenAIService
 	}
 
 	/** @inheritDoc */
+	public function supportsParameter(string $parameterName): bool
+	{
+		return match (strtolower(trim($parameterName)))
+		{
+			/**
+			 * Explicitly unsupported parameters.
+			 *
+			 * @link https://docs.cohere.com/docs/compatibility-api#unsupported-parameters
+			 */
+			'tool_choice',
+			'store',
+			'reasoning_effort',
+			'metadata',
+			'logit_bias',
+			'logprobs',
+			'top_logprobs',
+			'max_completion_tokens',
+			'n',
+			'modalities',
+			'prediction',
+			'audio',
+			'service_tier',
+			'stream_options',
+			'parallel_tool_calls',
+			'user' => false,
+			/**
+			 * Explicitly supported parameters.
+			 *
+			 * @link https://docs.cohere.com/docs/compatibility-api#chat-completions
+			 */
+			'model',
+			'messages',
+			'stream',
+			'response_format',
+			'tools',
+			'temperature',
+			'max_tokens',
+			'stop',
+			'seed',
+			'top_p',
+			'frequency_penalty',
+			'presence_penalty' => true,
+			// Everything else: let's assume it's not supported...
+			default => false,
+		};
+	}
+
+	/** @inheritDoc */
 	protected function getModelsRawData(): array
 	{
 		$data = $this->request('https://api.cohere.ai/v1/models?page_size=1000', 'GET');
@@ -40,6 +88,4 @@ class Service extends OpenAIService
 		return in_array('generate', $model['endpoints']);
 
 	}
-
-
 }

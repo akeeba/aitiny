@@ -237,12 +237,17 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			$config = array_merge(
 				$config,
 				[
-					'service'      => $serviceName,
-					'apiKey'       => $serviceConfig->apiKey,
-					'model'        => $this->params->get('model', ''),
-					'try_start'    => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
-					'stream'       => $this->params->get('stream', 0) == 1,
-					'systemPrompt' => $this->params->get('system_prompt', ''),
+					'service'         => $serviceName,
+					'apiKey'          => $serviceConfig->apiKey,
+					'supportedParams' => [
+						'max_completion_tokens' => $service->supportsParameter('max_completion_tokens'),
+						'temperature'           => $service->supportsParameter('temperature'),
+						'top_p'                 => $service->supportsParameter('top_p'),
+					],
+					'model'           => $this->params->get('model', ''),
+					'try_start'       => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
+					'stream'          => $this->params->get('stream', 0) == 1,
+					'systemPrompt'    => $this->params->get('system_prompt', ''),
 				]
 			);
 		}

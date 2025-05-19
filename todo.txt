@@ -1,5 +1,0 @@
-cohere: unsupported parameters
-
-check if key works in proxy mode
-
-when we get an error and the modal is shown, the modal is not closed to show us the error

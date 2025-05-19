@@ -224,6 +224,8 @@ window.tinymce.PluginManager.add(
 
         let modalAbortSignal = false;
 
+        let modal = null;
+
         /**
          * Cleans and processes a given piece of text.
          *
@@ -574,6 +576,32 @@ window.tinymce.PluginManager.add(
                         payload.max_completion_tokens = max_completion_tokens;
                     }
 
+                    // Filter out unsupported parameters
+                    if (!options.supportedParams.model)
+                    {
+                        delete payload.model;
+                    }
+
+                    if (!options.supportedParams.n)
+                    {
+                        delete payload.n;
+                    }
+
+                    if (!options.supportedParams.temperature)
+                    {
+                        delete payload.temperature;
+                    }
+
+                    if (!options.supportedParams.top_p)
+                    {
+                        delete payload.top_p;
+                    }
+
+                    if (!options.supportedParams.max_completion_tokens)
+                    {
+                        delete payload.max_completion_tokens;
+                    }
+
                     let headers  = {
                         "Content-Type": "application/json"
                     };
@@ -602,7 +630,10 @@ window.tinymce.PluginManager.add(
                         type: "error"
                     });
 
-                    modal.close();
+                    if (modal ?? null)
+                    {
+                        modal.close();
+                    }
 
                     break;
             }
@@ -625,11 +656,10 @@ window.tinymce.PluginManager.add(
          * @async
          * @function
          * @param {Response} response - The HTTP response object containing the streamed data from the AI service.
-         * @param {plgSystemAitiny.Modal} modal - The modal dialog to update with the streaming response.
          * @throws {Error} Throws an error if the service specified in the options is unknown or unsupported.
          * @since 1.0.0
          */
-        const processStreamingResponse = async (response, modal) =>
+        const processStreamingResponse = async (response) =>
         {
             const options       = Joomla.getOptions("plg_system_aitiny");
             let responseLiteral = "";
@@ -689,7 +719,16 @@ window.tinymce.PluginManager.add(
                                 return;
                             }
 
-                            const json = JSON.parse(actualMessage);
+                            let json;
+
+                            try
+                            {
+                                json = JSON.parse(actualMessage);
+                            }
+                            catch (e)
+                            {
+                                return;
+                            }
 
                             if (!(json?.choices ?? []).length)
                             {
@@ -885,7 +924,7 @@ window.tinymce.PluginManager.add(
                 }
 
                 // Streaming response; open modal and process
-                const modal = new window.plgSystemAitiny.Modal({
+                modal = new window.plgSystemAitiny.Modal({
                     showPrompt:       false,
                     showContent:      false,
                     showResponse:     true,
@@ -893,7 +932,7 @@ window.tinymce.PluginManager.add(
                     responseCallback: insertText => replaceSelectionInEditorWith(insertText),
                 });
 
-                await processStreamingResponse(response, modal);
+                await processStreamingResponse(response);
             }
             catch (error)
             {
@@ -902,7 +941,10 @@ window.tinymce.PluginManager.add(
                     type: "error"
                 });
 
-                modal.close();
+                if (modal ?? null)
+                {
+                    modal.close();
+                }
             }
             finally
             {
@@ -953,10 +995,10 @@ window.tinymce.PluginManager.add(
                     }
 
                     // Streaming response; use the already open modal to process
-                    await processStreamingResponse(response, modal);
+                    await processStreamingResponse(response);
                 };
 
-                const modal = new window.plgSystemAitiny.Modal({
+                modal = new window.plgSystemAitiny.Modal({
                     showPrompt:       true,
                     prompt:           prompt,
                     content:          selectedContent,
@@ -969,15 +1011,15 @@ window.tinymce.PluginManager.add(
             }
             catch (error)
             {
-                if (modal)
-                {
-                    modal.close();
-                }
-
                 editor.notificationManager.open({
                     text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message,
                     type: "error"
                 });
+
+                if (modal ?? null)
+                {
+                    modal.close();
+                }
             }
         }
 

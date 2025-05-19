@@ -302,7 +302,7 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Proof-read the following text and correct any spelling and grammatical errors."
+                       default="Proof-read the following text and correct any spelling and grammatical errors. Return the corrected text only, without any annotations."
                        rows="4"
                        showon="proofread_show:1"
                 />
@@ -391,7 +391,7 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Rewrite the following text in a more friendly tone."
+                       default="Rewrite the following text in a more friendly tone. Return the rewritten text only, without any annotations."
                        rows="4"
                        showon="friendly_show:1"
                 />
@@ -481,7 +481,7 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Rewrite the following text in a more professional tone."
+                       default="Rewrite the following text in a more professional tone. Return the rewritten text only, without any annotations."
                        rows="4"
                        showon="professional_show:1"
                 />
@@ -570,7 +570,7 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Rewrite the following text in a more concise form."
+                       default="Rewrite the following text in a more concise form. Return the rewritten text only, without any annotations."
                        rows="4"
                        showon="concise_show:1"
                 />

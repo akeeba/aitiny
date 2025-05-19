@@ -900,17 +900,16 @@
             <row>
               <entry>Additional System Prompt</entry>
 
-              <entry>Proof-read the following text and correct any spelling
-              and grammatical errors.</entry>
+              <entry>Proof-read the following text and correct any spelling and grammatical errors. Return the corrected text only, without any annotations.</entry>
 
               <entry>Rewrite the following text in a more friendly
-              tone.</entry>
+              tone. Return the rewritten text only, without any annotations.</entry>
 
               <entry>Rewrite the following text in a more professional
-              tone.</entry>
+              tone. Return the rewritten text only, without any annotations.</entry>
 
               <entry>Rewrite the following text in a more concise
-              form.</entry>
+              form. Return the rewritten text only, without any annotations.</entry>
 
               <entry>NOT APPLICABLE</entry>
             </row>
