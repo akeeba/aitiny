@@ -17,7 +17,7 @@ class Service extends OpenAIService
 	/** @inheritDoc */
 	public function __construct(AIServiceConfigurationInterface $config)
 	{
-		$this->defaultEndpoint = 'https://api.deepseek.com';
+		$this->defaultEndpoint = 'https://api.deepseek.com/v1';
 
 		parent::__construct($config);
 	}
