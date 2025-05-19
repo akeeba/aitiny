@@ -145,6 +145,33 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$payload['max_completion_tokens'] = $max_completion_tokens;
 		}
 
+		// Filter out unsupported parameters
+		if (!$this->supportsParameter('n'))
+		{
+			unset($payload['n']);
+		}
+
+		if (!$this->supportsParameter('stream'))
+		{
+			unset($payload['stream']);
+		}
+
+		if (!$this->supportsParameter('temperature'))
+		{
+			unset($payload['temperature']);
+		}
+
+		if (!$this->supportsParameter('top_p'))
+		{
+			unset($payload['top_p']);
+		}
+
+		if (!$this->supportsParameter('max_completion_tokens'))
+		{
+			unset($payload['max_completion_tokens']);
+		}
+
+		// Get response
 		$response = $this->request('/chat/completions', 'POST', json_encode($payload));
 
 		$content = $response['choices'][0]['message']['content'] ?? null;
