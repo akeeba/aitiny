@@ -180,8 +180,8 @@
       intelligence. The reality is that the computer cannot “think” in the way
       us humans, or even our pets, can. It's maths all the way down. This is
       very important to remember, especially because of our human tendency to
-      anthropomorphize machines (attribute human traits to inanimate objects).
-      </para>
+      anthropomorphize machines (attribute human traits to inanimate
+      objects).</para>
 
       <bridgehead>Models dictate the observed behavior</bridgehead>
 
@@ -334,7 +334,7 @@
         instead, <emphasis role="bold">STOP</emphasis>! Do NOT install the
         <filename>plg_system_aitiny.zip</filename> file, as this will break
         plugin updates, and cause a warning to appear about the plugin when
-        you are updating Joomla to a new minor or major version. </para>
+        you are updating Joomla to a new minor or major version.</para>
 
         <para>The problem is that you're using Safari on a Mac, but its
         default settings are confusing and problematic. Go to Safari, and
@@ -418,7 +418,7 @@
 
           <listitem>
             <para>Choose which <link linkend="ai-service-reference">AI
-            service</link> you want to use. </para>
+            service</link> you want to use.</para>
 
             <para>Commercial AI services will need you to create an account
             and get an API Key / Token to access them over their API.</para>
@@ -634,8 +634,8 @@
 
             <para>A medium setting (<option>0.5</option> to
             <option>1.0</option>) strikes a balance between creativity and
-            predictability. It is the recommended value for text generation.
-            </para>
+            predictability. It is the recommended value for text
+            generation.</para>
 
             <para>A high setting (<option>1.0</option> to
             <option>2.0</option>) gets very creative, but suffers greatly from
@@ -658,13 +658,13 @@
 
           <listitem>
             <para>Also known as “nucleus sampling”. This setting affects how
-            many words the model considers. </para>
+            many words the model considers.</para>
 
             <para>Lower values (<option>0</option> to <option>0.9</option>)
             give ‘creative’, but likely nonsensical text.</para>
 
             <para>Higher values (<option>0.9</option>-<option>1.0</option>)
-            give repetitive, ‘safe’ text. </para>
+            give repetitive, ‘safe’ text.</para>
 
             <para>The default value is <option>0.95</option>.</para>
 
@@ -695,8 +695,22 @@
             <important>
               <para>Please note that for this feature to work reliably you
               must set the plugin's <guilabel>Access</guilabel> to
-              <option>Public</option>. </para>
+              <option>Public</option>.</para>
             </important>
+
+            <warning>
+              <para>You should only use User Groups which contain users you
+              trust not to abuse the generative AI.</para>
+
+              <para>Since –at least for now– AITiny does not integrate with
+              any third party AI security service to put any guardrails on the
+              input text, it is possible that a malicious user overrides the
+              system prompt, thereby using the generative AI to generate
+              responses to whichever question they want while you incur the
+              usage fees (if any). This is true <emphasis>even if you do not
+              make the <guilabel>Custom…</guilabel> tool available to
+              them</emphasis>.</para>
+            </warning>
           </listitem>
         </varlistentry>
       </variablelist>
@@ -900,16 +914,18 @@
             <row>
               <entry>Additional System Prompt</entry>
 
-              <entry>Proof-read the following text and correct any spelling and grammatical errors. Return the corrected text only, without any annotations.</entry>
+              <entry>Proof-read the following text and correct any spelling
+              and grammatical errors. Return the corrected text only, without
+              any annotations.</entry>
 
-              <entry>Rewrite the following text in a more friendly
-              tone. Return the rewritten text only, without any annotations.</entry>
+              <entry>Rewrite the following text in a more friendly tone.
+              Return the rewritten text only, without any annotations.</entry>
 
-              <entry>Rewrite the following text in a more professional
-              tone. Return the rewritten text only, without any annotations.</entry>
+              <entry>Rewrite the following text in a more professional tone.
+              Return the rewritten text only, without any annotations.</entry>
 
-              <entry>Rewrite the following text in a more concise
-              form. Return the rewritten text only, without any annotations.</entry>
+              <entry>Rewrite the following text in a more concise form. Return
+              the rewritten text only, without any annotations.</entry>
 
               <entry>NOT APPLICABLE</entry>
             </row>
@@ -1170,25 +1186,321 @@
     <sect1 xml:id="service-cohere">
       <title>Cohere</title>
 
-      <para/>
+      <para>This allows you to use TinyAI with the API of Cohere, a Canadian
+      AI company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://cohere.com">Cohere</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Command A,
+          Command R, Aya</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Yes (with API rate
+          and usage limits)</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with Cohere follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link
+          xlink:href="https://dashboard.cohere.com/welcome/login">Log
+          into</link> your Cohere account.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <link
+          xlink:href="https://dashboard.cohere.com/api-keys">API keys</link>
+          page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Generate a production (paid, lax API rate) or trial (free of
+          charge, lower API rate, usage limits apply) API key and note it
+          down.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>Cohere</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your <guilabel>Model</guilabel>.
+          We recommend Command A for general use in English, or Aya Expanse
+          for content in one of <link
+          xlink:href="https://docs.cohere.com/v2/docs/aya-expanse">the 23
+          languages supported by this model</link>. If you are going to do AI
+          translations we recommend Aya Expanse; it produced some of the best
+          results we have seen across all models we have tried.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
 
     <sect1 xml:id="service-deepseek">
       <title>DeepSeek</title>
 
-      <para/>
+      <para>This allows you to use TinyAI with the API of DeepSeek, a Chinese
+      AI company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://deepseek.com/en">DeepSeek</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: DeepSeek
+          Chat, DeepSeek Reasoner </para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with DeepSeek follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link xlink:href="https://platform.deepseek.com/">Log
+          into</link> your DeepSeek account.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <link
+          xlink:href="https://platform.deepseek.com/api_keys">API keys</link>
+          page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Generate a new API key and note it down.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>DeepSeek</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your <guilabel>Model</guilabel>.
+          We recommend DeepSeek Chat for most use cases.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
 
     <sect1 xml:id="service-google">
       <title>Google</title>
 
-      <para/>
+      <para>This allows you to use TinyAI with the API of Google, an American
+      Big Tech company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://ai.google">Google</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Gemini</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with Google AI follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link
+          xlink:href="https://aistudio.google.com/app/prompts/new_chat">Log
+          into</link> your Google Cloud Services account through Google's AI
+          Studio portal.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Get API Key</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>There might be a consent dialog; accept it to proceed.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Create API Key</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Follow the on-screen prompts to create a new API key on a new
+          or existing project and note it down.</para>
+
+          <important>
+            <para>Make sure that your project has a valid billing account
+            attached to it. Failure to do so will result in HTTP 400 errors.
+            There is no free tier in Google AI; you mist have a billing
+            account so that Google can charge you for your usage.</para>
+          </important>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>Google</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your <guilabel>Model</guilabel>.
+          Select one of the Gemini models.</para>
+
+          <important>
+            <para>The Google AI platform offers several different models.
+            However, only the Gemini models can be used with TinyAI. If you
+            try to use any of the other models you'll get either an error, or
+            unexpected results.</para>
+          </important>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
 
     <sect1 xml:id="service-grok">
       <title>Grok</title>
 
-      <para/>
+      <para>This allows you to use TinyAI with the API of Grok, an American
+      company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://groq.com">Groq, Inc</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: various open
+          weight models such as Llama, DeepSeek, Qwen, Mistral, Gemma,
+          …</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Yes</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with Groq follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link xlink:href="https://console.groq.com">Log into</link>
+          your Groq Cloud dashboard.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <link xlink:href="https://console.groq.com/keys">API
+          Keys</link> page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Create API Key</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Follow the on-screen prompts to create a new API key, and note
+          it down.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>Groq</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
 
     <sect1 xml:id="service-martian">
@@ -1246,7 +1558,7 @@
       cannot populate!)</para>
 
       <para>- if the site is HTTPS and the local service isn't, you need
-      tunneling. </para>
+      tunneling.</para>
 
       <para/>
 
@@ -1267,33 +1579,33 @@
       <title>Keyboard shortcuts</title>
 
       <para>Keyboard shortcuts allow you to execute a feature quickly, by
-      pressing a combination of keys on your keyboard. </para>
+      pressing a combination of keys on your keyboard.</para>
 
       <para>AITiny allows you to set up shortcuts for any prebuilt or custom
-      action. </para>
+      action.</para>
 
-      <bridgehead>Shortcut expressions </bridgehead>
+      <bridgehead>Shortcut expressions</bridgehead>
 
       <para>A shortcut expression usually consists of a number of modifier
       keys (such as Ctrl, Shift, Alt / Option) and a key joined together with
       the plus sign (<code>+</code>). For example, <code>Ctrl+Shift+A</code>
       means that the shortcut is activated when the user presses the
       <keycap>Ctrl</keycap> (Control), <keycap>Shift</keycap>, and
-      <keycap>A</keycap> keys at the same time. </para>
+      <keycap>A</keycap> keys at the same time.</para>
 
       <para>Special keys which do not correspond to a printable letter or
       symbol are represented by their numeric key code. For example,
       <code>Ctrl+Shift+13</code> means that the shortcut is activated when the
       user presses the <keycap>Ctrl</keycap> (Control),
       <keycap>Shift</keycap>, and <keycap>ENTER</keycap> keys at the same
-      time; 13 is the key code for the <keycap>ENTER</keycap> key. </para>
+      time; 13 is the key code for the <keycap>ENTER</keycap> key.</para>
 
       <para>The modifiers and key names are case insensitive. For example, the
-      following work identically: </para>
+      following work identically:</para>
 
       <itemizedlist>
         <listitem>
-          <para>Ctrl+Shift+A </para>
+          <para>Ctrl+Shift+A</para>
         </listitem>
 
         <listitem>
@@ -1307,11 +1619,11 @@
 
       <para>Do not leave any spaces around the plus sign; TinyMCE does not
       officially support this format; it requires the plus signs to be snug
-      against the modifiers and keycodes. </para>
+      against the modifiers and keycodes.</para>
 
-      <bridgehead>Modifier keys </bridgehead>
+      <bridgehead>Modifier keys</bridgehead>
 
-      <para>TinyMCE knows of the following modifiers: </para>
+      <para>TinyMCE knows of the following modifiers:</para>
 
       <table>
         <title>Table of modifier keys known to TinyMCE</title>
@@ -1391,7 +1703,7 @@
 
       <para>Your shortcuts will override any shortcut <link
       xlink:href="https://www.tiny.cloud/docs/tinymce/latest/keyboard-shortcuts/">already
-      defined by TinyMCE</link>. </para>
+      defined by TinyMCE</link>.</para>
 
       <para>Support for keyboard shortcuts and key codes varies widely across
       Operating Systems, browsers, and their different versions. For example,
@@ -1406,13 +1718,13 @@
       supports a fraction of the key codes that macOS does, even though they
       both have the same kernel. Likewise, Android supports a fraction of the
       key codes that Linux does, even though Android uses a (modified) Linux
-      kernel. </para>
+      kernel.</para>
 
       <para>Finally, try to bring a balance between ease of use and
       overcrowding your editor with shortcuts. Think about which features your
       editors are likely to use the most and assign shortcuts only to them. If
       AI integration is something that is going to be used sporadically you
-      may want to disable shortcuts altogether. </para>
+      may want to disable shortcuts altogether.</para>
     </section>
 
     <section xml:id="user-groups">
