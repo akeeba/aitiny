@@ -36,13 +36,13 @@ You can use the Custom feature to run a custom prompt against your text, or even
 * An AI service, or local AI implementation.
 
 First-party supported AI services are:
+* [Cohere](https://cohere.com) 🇨🇦
 * [DeepSeek](https://www.deepseek.com/en) 🇨🇳
 * [Grok](https://groq.com) 🇺🇸
 * [Mistral](mistral.ai) 🇫🇷
 * [OpenAI](https://openai.com) 🇺🇸 (ChatGPT)
 * [Scaleway](https://www.scaleway.com/en/docs/generative-apis/) 🇫🇷
 * [Google](https://ai.google.dev) 🇺🇸 (Gemini)
-* [Cohere](https://cohere.com) 🇨🇦
 
 Supported AI service routers:
 * [OpenRouter](https://openrouter.ai) 🇺🇸

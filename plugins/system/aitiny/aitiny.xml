@@ -68,6 +68,7 @@
 
                 <field name="apikey"
                        type="password"
+                       maxlength="512"
                        label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
                        description="PLG_SYSTEM_AITINY_CONFIG_APIKEY_DESC"
                        default=""

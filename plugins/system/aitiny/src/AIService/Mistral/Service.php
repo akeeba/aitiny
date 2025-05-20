@@ -21,4 +21,12 @@ class Service extends OpenAIService
 
 		parent::__construct($config);
 	}
+
+	public function supportsParameter(string $parameterName): bool
+	{
+		return !in_array(
+			strtolower(trim($parameterName)),
+			['max_completion_tokens']
+		);
+	}
 }

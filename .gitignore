@@ -62,3 +62,6 @@ jspm_packages/
 ### Private files
 # HTTP client environments
 /assets/http-client.private.env.json
+
+### Junk
+/documentation/*~

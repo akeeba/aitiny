@@ -412,6 +412,18 @@
       <para>The parameters under this section control the overall behaviour of
       the plugin.</para>
 
+      <note>
+        <para>Some of the following options may be hidden depending on the
+        option selected in a different setting. For example, the
+        <guilabel>Endpoint URL</guilabel> is only shown when the <guilabel>AI
+        Service</guilabel> selected is <option>Custom</option>. </para>
+
+        <para>Some model configuration options such as <guilabel>Maximum
+        Completion Tokens</guilabel> may have no effect for some AI services;
+        these are noted in the documentation pages describing each supported
+        AI service.</para>
+      </note>
+
       <variablelist>
         <varlistentry>
           <term>AI Service</term>
@@ -1227,6 +1239,14 @@
         </listitem>
       </itemizedlist>
 
+      <para>Unsupported configuration parameters:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>Maximum Completion Tokens</guilabel></para>
+        </listitem>
+      </itemizedlist>
+
       <para>To use TinyAI with Cohere follow these steps:</para>
 
       <orderedlist>
@@ -1525,19 +1545,192 @@
     <sect1 xml:id="service-mistral">
       <title>Mistral</title>
 
-      <para/>
+      <para>This allows you to use TinyAI with the API of Mistral, a French AI
+      company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://mistral.ai">Mistral</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Mistral,
+          Mixtral, Codestral, Ministral</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Yes (with rate and
+          usage limits)</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>Unsupported configuration parameters:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>Maximum Completion Tokens</guilabel></para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with Mistral follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link xlink:href="https://admin.mistral.ai">Log into</link>
+          your Mistral account.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <link
+          xlink:href="https://admin.mistral.ai/organization/api-keys">API
+          keys</link> page under Le Plateforme.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Create New Key</guibutton> to create a new
+          API key, and note it down.</para>
+        </listitem>
+
+        <listitem>
+          <para>Wait for 2 to 5 minutes.</para>
+
+          <important>
+            <para>You <emphasis role="bold">MUST</emphasis> wait for a few
+            minutes after creating a new API key before trying to use it. New
+            API keys are not activated immediately. If you try to use a new
+            API key before it's fully activated on Mistral's side you will
+            experience a broken interface, no models being listed, and
+            possibly other artifacts.</para>
+          </important>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>Mistral</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+
+          <note>
+            <para>Do not use anything in the Pixtral family of models. Pixtral
+            is a <emphasis>multi-modal</emphasis> model designed to process
+            text <emphasis>and images</emphasis>. There is no support for
+            image processing in AITiny. It'll cost you more, it will be
+            slower, and you will see no benefit.</para>
+          </note>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
 
     <sect1 xml:id="service-openai">
-      <title>OpenAI</title>
+      <title>OpenAI (“ChatGPT”)</title>
 
-      <para/>
+      <para>This allows you to use TinyAI with the API of OpenAI, an American
+      AI company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://openai.com">OpenAI</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: ChatGPT, o1,
+          o2, o3, …</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with Mistral follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link xlink:href="https://platform.openai.com/login">Log
+          into</link> your Mistral account.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <link
+          xlink:href="https://platform.openai.com/api-keys">API keys</link>
+          page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Create New Secret Key</guibutton> to
+          create a new API key, and note it down.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>OpenAI</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+
+          <note>
+            <para>Keep in mind that some models such as DALL•E, Whisper, etc
+            as well as models with Audio or Transcribe in their name are not
+            applicable for text generation and cannot be used with
+            AITiny.</para>
+
+            <para>The o family of models (o1, o2, …) are reasoning models
+            which can answer more complex questions but cost a lot more. The
+            more generic GPT models are fine for most AITiny use cases.</para>
+          </note>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
 
     <sect1 xml:id="service-openrouter">
       <title>OpenRouter</title>
 
-      <para/>
+      <para>TODO</para>
     </sect1>
 
     <sect1 xml:id="service-scaleway">
