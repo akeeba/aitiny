@@ -531,7 +531,6 @@ window.tinymce.PluginManager.add(
                 case "deepseek":
                 case "google":
                 case "grok":
-                case "martian":
                 case "mistral":
                 case "openai":
                 case "openrouter":
@@ -672,7 +671,6 @@ window.tinymce.PluginManager.add(
                 case "deepseek":
                 case "google":
                 case "grok":
-                case "martian":
                 case "mistral":
                 case "openai":
                 case "openrouter":
@@ -820,7 +818,6 @@ window.tinymce.PluginManager.add(
                 case "deepseek":
                 case "google":
                 case "grok":
-                case "martian":
                 case "mistral":
                 case "openai":
                 case "openrouter":

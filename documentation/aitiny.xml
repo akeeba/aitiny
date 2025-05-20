@@ -1180,7 +1180,26 @@
     <sect1 xml:id="service-custom">
       <title>Custom</title>
 
-      <para/>
+      <para>This option allows you to use any kind of third party AI service
+      –commercial or self-hosted– which uses the <emphasis>OpenAI
+      API</emphasis>.</para>
+
+      <para>Before you get started you need to know the endpoint URL for the
+      OpenAI API of the service you are using. This is usually something like
+      <uri>https://www.example.com/api/v1</uri>.</para>
+
+      <warning>
+        <para>If you have a self-service which is hosted on your computer,
+        local network, or generally speaking any network that your web server
+        cannot connect to directly you will have to use the Direct connection
+        mode. If you want to use the Proxied mode you'll have to <link
+        linkend="local-ai">do some additional work</link> to make the service
+        available in a way that your web server can connect to.</para>
+      </warning>
+
+      <para>Moreover, you need to know whether the service you are using needs
+      an API Key or API Token, or if it can be accessed without on (e.g. a
+      self-hosted service on your computer or local network).</para>
     </sect1>
 
     <sect1 xml:id="service-cohere">
@@ -1501,12 +1520,6 @@
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
-    </sect1>
-
-    <sect1 xml:id="service-martian">
-      <title>Martian</title>
-
-      <para/>
     </sect1>
 
     <sect1 xml:id="service-mistral">

@@ -45,7 +45,6 @@ First-party supported AI services are:
 * [Cohere](https://cohere.com) 🇨🇦
 
 Supported AI service routers:
-* [Martian](https://withmartian.com) 🇺🇸
 * [OpenRouter](https://openrouter.ai) 🇺🇸
 
 Or bring your own online, or local AI service such as:

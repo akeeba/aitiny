@@ -52,7 +52,6 @@
                     <option value="DeepSeek">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_DEEPSEEK</option>
                     <option value="Google">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GOOGLE</option>
                     <option value="Grok">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GROK</option>
-                    <option value="Martian">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MARTIAN</option>
                     <option value="Mistral">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MISTRAL</option>
                     <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENAI</option>
                     <option value="OpenRouter">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENROUTER</option>
