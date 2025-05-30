@@ -6,18 +6,92 @@
 
 import {cleanText} from "./cleanText";
 
+/**
+ * A class representing a modal dialog for interacting with an AI service.
+ *
+ * The modal can be configured to automatically open upon instantiation, display or hide various sections
+ * such as the prompt and content areas, and handle user interactions like sending prompts, stopping processes,
+ * and accepting responses. The response area is also customizable through callbacks that can be set during
+ * configuration.
+ */
 export class AITinyModal
 {
-    autoOpen           = true;
-    showPrompt         = true;
-    prompt             = "";
-    showContent        = false;
-    content            = "";
-    response           = "";
-    shouldShowResponse = false;
-    responseCallback   = null;
-    stopCallback       = null;
-    sendCallback       = null;
+    /**
+     * Indicates whether the component, feature, or system is currently open or active.
+     *
+     * @type {boolean}
+     */
+    #isOpen = false;
+
+    /**
+     * Indicates whether to open the modal immediately upon object instantiation.
+     *
+     * @type {boolean}
+     */
+    #autoOpen = true;
+
+    /**
+     * Indicates whether to display the prompt area.
+     *
+     * @type {boolean}
+     */
+    #showPrompt = true;
+
+    /**
+     * A string variable that holds the current gen AI prompt.
+     *
+     * @type {string}
+     */
+    #prompt = "";
+
+    /**
+     * Indicates whether the current content area should be displayed.
+     *
+     * @type {boolean}
+     */
+    #showContent = false;
+
+    /**
+     * Represents the current content. This will become part of the prompt to the AI service.
+     *
+     * @type {string}
+     */
+    #content = "";
+
+    /**
+     * Represents the parsed and sanitised AI service response.
+     *
+     * @type {string}
+     */
+    #response = "";
+
+    /**
+     * Indicates whether the response area should be displayed.
+     *
+     * @type {boolean}
+     */
+    #shouldShowResponse = false;
+
+    /**
+     * A callback function to handle the AI service response.
+     *
+     * @type {Function|null}
+     */
+    #responseCallback = null;
+
+    /**
+     * A callback function to run when the "Stop" button is pressed.
+     *
+     * @type {Function|null}
+     */
+    #stopCallback = null;
+
+    /**
+     * A callback function to run when the "Send" button is pressed.
+     *
+     * @type {Function|null}
+     */
+    #sendCallback = null;
 
     /**
      * Constructor.
@@ -29,20 +103,27 @@ export class AITinyModal
      */
     constructor(config)
     {
+        // Set the modal configuration.
         if (typeof config === "object")
         {
-            this.autoOpen           = config.autoOpen ?? true;
-            this.showPrompt         = config.showPrompt ?? true;
-            this.prompt             = config.prompt ?? "";
-            this.showContent        = config.showContent ?? false;
-            this.content            = config.content ?? "";
-            this.shouldShowResponse = config.showResponse ?? false;
-            this.responseCallback   = config.responseCallback ?? null;
-            this.stopCallback       = config.stopCallback ?? null;
-            this.sendCallback       = config.sendCallback ?? null;
+            this.#autoOpen           = config.autoOpen ?? true;
+            this.#showPrompt         = config.showPrompt ?? true;
+            this.#prompt             = config.prompt ?? "";
+            this.#showContent        = config.showContent ?? false;
+            this.#content            = config.content ?? "";
+            this.#shouldShowResponse = config.howResponse ?? false;
+            this.#responseCallback   = config.responseCallback ?? null;
+            this.#stopCallback       = config.stopCallback ?? null;
+            this.#sendCallback       = config.sendCallback ?? null;
         }
 
-        if (this.autoOpen)
+        // Make sure the callbacks are functions.
+        this.#responseCallback = typeof this.#responseCallback === "function" ? this.#responseCallback : null;
+        this.#stopCallback     = typeof this.#stopCallback === "function" ? this.#stopCallback : null;
+        this.#sendCallback     = typeof this.#sendCallback === "function" ? this.#sendCallback : null;
+
+        // Open the modal if autoOpen is true.
+        if (this.#autoOpen)
         {
             this.open();
         }
@@ -55,45 +136,76 @@ export class AITinyModal
      */
     open()
     {
-        // Wire events
-        document.getElementById("plg_system_aitiny_close").addEventListener("click", this.close.bind(this));
-        document.getElementById("plg_system_aitiny_accept").addEventListener("click", this.onUseResponse.bind(this));
-        document.getElementById("plg_system_aitiny_stop").addEventListener("click", this.onStop.bind(this));
-        document.getElementById("plg_system_aitiny_send").addEventListener("click", this.onSend.bind(this));
+        // Only try to open if the modal isn't already open.
+        if (this.#isOpen)
+        {
+            return;
+        }
 
-        // Set up the modal
-        document.getElementById("plg_system_aitiny_card_prompt").style.display   = this.showPrompt ? "block" : "none";
-        document.getElementById("plg_system_aitiny_prompt").value                = this.prompt;
-        document.getElementById("plg_system_aitiny_prompt").disabled             = false;
-        document.getElementById("plg_system_aitiny_send").style.display          = this.hasSend() ? "block" : "none";
-        document.getElementById("plg_system_aitiny_card_content").style.display  = this.showContent ? "block" : "none";
-        document.getElementById("plg_system_aitiny_content").innerHTML           = this.content;
-        document.getElementById("plg_system_aitiny_response_card").style.display =
-            this.shouldShowResponse ? "block" : "none";
-        document.getElementById("plg_system_aitiny_response").innerHTML          = "";
-        document.getElementById("plg_system_aitiny_stop").style.display          = "none";
-        document.getElementById("plg_system_aitiny_accept").style.display        = "none";
-        document.getElementById("plg_system_aitiny_response").innerHTML          = "";
+        this.#isOpen = true;
+
+        // region Element references
+        // -- Modal container
+        const elModalContainer = document.getElementById("plg_system_aitiny_modal");
+        // -- Header
+        const btnClose         = document.getElementById("plg_system_aitiny_close");
+        // -- Prompt area
+        const elPromptCard     = document.getElementById("plg_system_aitiny_card_prompt");
+        const elPrompt         = document.getElementById("plg_system_aitiny_prompt");
+        const btnSend          = document.getElementById("plg_system_aitiny_send");
+        // -- Content area
+        const elContentCard    = document.getElementById("plg_system_aitiny_card_content");
+        const elContent        = document.getElementById("plg_system_aitiny_content");
+        // -- Response area
+        const elResponseCard   = document.getElementById("plg_system_aitiny_response_card");
+        const elResponse       = document.getElementById("plg_system_aitiny_response");
+        const btnAccept        = document.getElementById("plg_system_aitiny_accept");
+        const btnStop          = document.getElementById("plg_system_aitiny_stop");
+        // endregion
+
+        // region Wire events
+        btnClose.addEventListener("click", this.close.bind(this));
+        btnAccept.addEventListener("click", this.onUseResponse.bind(this));
+        btnStop.addEventListener("click", this.onStop.bind(this));
+        btnSend.addEventListener("click", this.onSend.bind(this));
+        // endregion
+
+        // region Modal configuration
+        // -- Prompt area
+        elPromptCard.style.display   = this.#showPrompt ? "block" : "none";
+        elPrompt.value               = this.#prompt;
+        elPrompt.disabled            = false;
+        btnSend.style.display        = this.hasSend() ? "block" : "none";
+        // -- Content area
+        elContentCard.style.display  = this.#showContent ? "block" : "none";
+        elContent.innerHTML          = this.#content;
+        // -- Response area
+        elResponseCard.style.display = this.#shouldShowResponse ? "block" : "none";
+        elResponse.innerHTML         = "";
+        btnStop.style.display        = "none";
+        btnAccept.style.display      = "none";
+        // endregion
 
         // Show the modal
-        document.getElementById("plg_system_aitiny_modal").style.display = "flex";
+        elModalContainer.style.display = "flex";
 
-        // Focus elements
-        document.getElementById("plg_system_aitiny_close").focus();
+        // region Focus elements
+        btnClose.focus();
 
-        if (this.showPrompt)
+        if (this.#showPrompt)
         {
-            document.getElementById("plg_system_aitiny_prompt").focus();
+            elPrompt.focus();
         }
-        else if (this.shouldShowResponse)
+        else if (this.#shouldShowResponse)
         {
-            document.getElementById("plg_system_aitiny_accept").focus();
+            btnAccept.focus();
 
             if (this.hasStop())
             {
-                document.getElementById("plg_system_aitiny_stop").focus();
+                btnStop.focus();
             }
         }
+        // endregion
     }
 
     /**
@@ -103,14 +215,19 @@ export class AITinyModal
      */
     close()
     {
+        if (!this.#isOpen)
+        {
+            return;
+        }
+
         // Hide the modal
         document.getElementById("plg_system_aitiny_modal").style.display = "none";
 
         // Unwire events
-        document.getElementById("plg_system_aitiny_close").removeEventListener("click", this.close);
-        document.getElementById("plg_system_aitiny_accept").removeEventListener("click", this.onUseResponse);
-        document.getElementById("plg_system_aitiny_stop").removeEventListener("click", this.onStop);
-        document.getElementById("plg_system_aitiny_send").removeEventListener("click", this.onSend);
+        document.getElementById("plg_system_aitiny_close").removeEventListener("click", this.close.bind(this));
+        document.getElementById("plg_system_aitiny_accept").removeEventListener("click", this.onUseResponse.bind(this));
+        document.getElementById("plg_system_aitiny_stop").removeEventListener("click", this.onStop.bind(this));
+        document.getElementById("plg_system_aitiny_send").removeEventListener("click", this.onSend.bind(this));
     }
 
     /**
@@ -120,11 +237,18 @@ export class AITinyModal
      */
     showResponse()
     {
-        document.getElementById("plg_system_aitiny_response_card").style.display = "";
-        document.getElementById("plg_system_aitiny_response").innerHTML          = "";
-        document.getElementById("plg_system_aitiny_stop").style.display          = "none";
-        document.getElementById("plg_system_aitiny_accept").style.display        = "none";
-        document.getElementById("plg_system_aitiny_response").innerHTML          = "";
+        let elResponseCard = document.getElementById("plg_system_aitiny_response_card");
+
+        if (elResponseCard.style.display !== "none")
+        {
+            return;
+        }
+
+        elResponseCard.style.display = "";
+
+        document.getElementById("plg_system_aitiny_stop").style.display   = "none";
+        document.getElementById("plg_system_aitiny_accept").style.display = "none";
+        document.getElementById("plg_system_aitiny_response").innerHTML   = this.#response ?? "";
     }
 
     /**
@@ -135,7 +259,7 @@ export class AITinyModal
      * the results may be unpredictable.
      *
      * @param {String} newResponse - The response content to be set.
-     * @param {Boolean} isMarkDown - Whether the content could possibly be in Markdown format.
+     * @param {Boolean} isMarkDown - Whether the content is likely to be in Markdown format.
      * @param {Boolean} streaming - Whether the content comes from a streaming response.
      *
      * @returns {void}
@@ -185,8 +309,9 @@ export class AITinyModal
             newResponse = cleanText(newResponse);
         }
 
-        this.response                                                   = newResponse;
-        document.getElementById("plg_system_aitiny_response").innerHTML = this.response;
+        this.#response = newResponse;
+
+        document.getElementById("plg_system_aitiny_response").innerHTML = this.#response;
     }
 
     /**
@@ -197,7 +322,7 @@ export class AITinyModal
      */
     getResponse()
     {
-        return this.response;
+        return this.#response;
     }
 
     /**
@@ -207,9 +332,9 @@ export class AITinyModal
      */
     onUseResponse()
     {
-        if (this.responseCallback)
+        if (this.#responseCallback)
         {
-            this.responseCallback(this.response);
+            this.#responseCallback(this.#response);
         }
 
         this.close();
@@ -222,9 +347,9 @@ export class AITinyModal
      */
     onStop()
     {
-        if (this.stopCallback)
+        if (this.#stopCallback)
         {
-            this.stopCallback();
+            this.#stopCallback();
         }
 
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
@@ -244,12 +369,12 @@ export class AITinyModal
      */
     onSend()
     {
-        if (!this.sendCallback)
+        if (!this.#sendCallback)
         {
             return;
         }
 
-        this.sendCallback(document.getElementById("plg_system_aitiny_prompt").value);
+        this.#sendCallback(document.getElementById("plg_system_aitiny_prompt").value);
 
         document.getElementById("plg_system_aitiny_send").style.display = "none";
         document.getElementById("plg_system_aitiny_prompt").disabled    = true;
@@ -263,7 +388,7 @@ export class AITinyModal
      */
     hasStop()
     {
-        return this.stopCallback !== null;
+        return this.#stopCallback !== null;
     }
 
     /**
@@ -274,6 +399,6 @@ export class AITinyModal
      */
     hasSend()
     {
-        return this.sendCallback !== null;
+        return this.#sendCallback !== null;
     }
 }

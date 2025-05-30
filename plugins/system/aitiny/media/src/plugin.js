@@ -5,126 +5,15 @@
  */
 
 import {AITinyModal} from "./modal";
-import {sprintf} from "sprintf-js";
-import {cleanText} from "./cleanText.js";
+import {AITinySessionStorage} from "./session_storage.js";
+import {registerFontAwesome, registerIcons} from "./icons.js";
+import {AITinyAPI} from "./api";
 
 export const AITinyPlugin = (editor) =>
 {
-    let modalAbortSignal = false;
+    let abortFlag = false;
 
     let modal = null;
-
-    /**
-     * Checks if a specific type of web storage is available and functional.
-     *
-     * @param {string} type - The type of web storage to check, one of "localStorage" or "sessionStorage".
-     * @returns {boolean} - Whether the specified storage type is available and functional.
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API
-     */
-    const isStorageAvailable = (type) =>
-    {
-        let storage;
-
-        try
-        {
-            storage = window[type];
-            const x = "__storage_test__";
-
-            storage.setItem(x, x);
-            storage.removeItem(x);
-
-            return true;
-        }
-        catch (e)
-        {
-            return (
-                e instanceof DOMException &&
-                e.name === "QuotaExceededError" &&
-                storage &&
-                storage.length !== 0
-            );
-        }
-    }
-
-    /**
-     * Registers a set of Font Awesome icons to the specified editor instance.
-     *
-     * @param  {Object} editor - The instance of the editor to register the Font Awesome icons with.
-     * @since  1.0.0
-     */
-    const registerFontAwesome = editor =>
-    {
-        const options        = Joomla.getOptions("plg_system_aitiny");
-        var fontAwesomeIcons = [];
-
-        if (typeof (options.useCase ?? null) !== "object")
-        {
-            return;
-        }
-
-        Object.keys(options.useCase).forEach(key =>
-        {
-            if (!options.useCase.hasOwnProperty(key))
-            {
-                return;
-            }
-
-            const useCase = options.useCase[key];
-
-            if (typeof useCase.icon !== "string")
-            {
-                return;
-            }
-
-            const cssClass = useCase.icon.trim();
-
-            if (cssClass.length === 0 || !cssClass.startsWith("fa-") || cssClass.indexOf(" ") > -1)
-            {
-                return;
-            }
-
-            fontAwesomeIcons.push(cssClass);
-        })
-
-        if (fontAwesomeIcons.indexOf("fa-code") === -1)
-        {
-            fontAwesomeIcons.push("fa-code");
-        }
-
-        // noinspection CssNoGenericFontName
-        fontAwesomeIcons.forEach(
-            icon => editor.ui.registry.addIcon(
-                icon,
-                `<span class="fas ${icon}" aria-hidden="true" style="font-family: Font Awesome\\ 6 Free"></span>`
-            )
-        );
-    };
-
-    /**
-     * Registers custom icons for they TinyMCE editor instance.
-     *
-     * @function
-     * @param {object} editor - The TinyMCE editor instance to which the icons will be registered.
-     *
-     * The icons are defined with unique identifiers and SVG images sourced from system paths.
-     * Icons registered include:
-     * - `aitiny-black`: A black logo icon.
-     * - `aitiny-rainbow`: A rainbow logo icon.
-     *
-     * @since   1.0.0
-     */
-    const registerIcons = editor =>
-    {
-        const systemPaths = Joomla.getOptions("system.paths");
-        editor.ui.registry.addIcon(
-            "aitiny-black",
-            `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_black.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
-        )
-        editor.ui.registry.addIcon(
-            "aitiny-rainbow",
-            `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_rainbow.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
-        )
-    };
 
     /**
      * Retrieves the current selection content from the editor.
@@ -167,402 +56,6 @@ export const AITinyPlugin = (editor) =>
     }
 
     /**
-     * Generates a promise for fetching data from an AI service using the provided use case and prompt.
-     *
-     * ARCHITECTURE REMINDER:
-     * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
-     * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
-     *
-     * This function handles two connection methods:
-     * 1. **Proxied**: Routes the request through Joomla's `com_ajax` system.
-     * 2. **Direct**: Queries the AI service endpoint directly (e.g., OpenAI-compatible or custom services).
-     *
-     * The connection details, service type, and other configurations are derived from the Joomla plugin options.
-     *
-     * @async
-     * @function
-     * @param {string} useCase - A specific use case used as part of the request configuration.
-     * @param {string|string[]} prompt - The user input to be used in the AI service query. Can either be a single
-     *     string or an array of input strings.
-     * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
-     *
-     * @throws {Error} Throws an error if the service type is unknown or unsupported.
-     * @since  1.0.0
-     */
-    const fetchFromBackend = async (useCase, prompt) =>
-    {
-        const options = Joomla.getOptions("plg_system_aitiny");
-
-        // CASE 1: PROXIED – The request is routed through Joomla's com_ajax.
-        if (options.connection === "proxy")
-        {
-            const formData = new FormData();
-            formData.append("useCase", useCase);
-            formData.append("prompt", prompt);
-            formData.append(Joomla.getOptions("csrf.token"), 1);
-
-            return await fetch(
-                options.endpoint,
-                {
-                    method: "POST",
-                    cache:  "no-cache",
-                    body:   formData
-                }
-            )
-        }
-
-        // CASE 2: DIRECT – Directly querying the service
-        if (options.try_start && options.service.toLowerCase() === "custom")
-        {
-            const useCaseOptions = options.useCase[useCase] ?? {};
-            const payload        = {
-                model: useCaseOptions.model ?? options.model
-            }
-
-            await fetch(
-                options.endpoint + "models/start",
-                {
-                    method:  "POST",
-                    mode:    "cors",
-                    cache:   "no-cache",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body:    JSON.stringify(payload)
-                }
-            );
-        }
-
-        switch (options.service.toLowerCase())
-        {
-            // Case 2a. OpenAI-compatible service
-            case "custom":
-            case "cohere":
-            case "deepseek":
-            case "google":
-            case "grok":
-            case "mistral":
-            case "openai":
-            case "openrouter":
-            case "scaleway":
-                const useCaseOptions = options.useCase[useCase] ?? {};
-
-                // Set up the prompts to send to the LLM. First, the system prompt.
-                let messages = [
-                    {role: "system", content: options.systemPrompt},
-                ];
-
-                // Then the instruction prompt (used when asking the LLM to rewrite content).
-                if (useCaseOptions.systemPrompt)
-                {
-                    messages.push({role: "user", content: useCaseOptions.systemPrompt});
-                }
-
-                // Finally, add the operator input string(s) as a user prompt.
-                if (Array.isArray(prompt))
-                {
-                    prompt.forEach(p => messages.push({role: "user", content: p}));
-                }
-                else
-                {
-                    messages.push({role: "user", content: prompt});
-                }
-
-                // Construct the payload
-                const payload = {
-                    model:       useCaseOptions.model ?? options.model,
-                    messages,
-                    n:           1,
-                    stream:      options.stream,
-                    temperature: useCaseOptions.temperature ?? 0.7,
-                    top_p:       useCaseOptions.top_p ?? 0.95
-                }
-
-                const max_completion_tokens = useCaseOptions.max_completion_tokens ?? options.max_completion_tokens;
-
-                if (max_completion_tokens > 0)
-                {
-                    payload.max_completion_tokens = max_completion_tokens;
-                }
-
-                // Filter out unsupported parameters
-                if (!options.supportedParams.model)
-                {
-                    delete payload.model;
-                }
-
-                if (!options.supportedParams.n)
-                {
-                    delete payload.n;
-                }
-
-                if (!options.supportedParams.temperature)
-                {
-                    delete payload.temperature;
-                }
-
-                if (!options.supportedParams.top_p)
-                {
-                    delete payload.top_p;
-                }
-
-                if (!options.supportedParams.max_completion_tokens)
-                {
-                    delete payload.max_completion_tokens;
-                }
-
-                let headers  = {
-                    "Content-Type": "application/json"
-                };
-                const apiKey = options.apiKey ?? "";
-
-                if (typeof apiKey === "string" && apiKey.length > 0)
-                {
-                    headers["Authorization"] = `Bearer ${apiKey}`;
-                }
-
-                return await fetch(
-                    options.endpoint + "chat/completions",
-                    {
-                        method:  "POST",
-                        mode:    "cors",
-                        cache:   "no-cache",
-                        headers: headers,
-                        body:    JSON.stringify(payload)
-                    }
-                );
-
-            // ERROR. Unknown AI service type.
-            default:
-                editor.notificationManager.open({
-                    text: sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service),
-                    type: "error"
-                });
-
-                if (modal ?? null)
-                {
-                    modal.close();
-                }
-
-                break;
-        }
-    }
-
-    /**
-     * Processes a streaming response from an AI service and updates the response modal accordingly.
-     *
-     * ARCHITECTURE REMINDER:
-     * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
-     * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
-     *
-     * This function handles streamed responses from supported services (e.g., OpenAI, custom services).
-     * It reads the streamed content, ensures proper formatting, parses the data, and updates the
-     * modal with the response content dynamically as it is received.
-     *
-     * If the response specifies completion or if an abort signal is detected, the function halts further
-     * processing.
-     *
-     * @async
-     * @function
-     * @param {Response} response - The HTTP response object containing the streamed data from the AI service.
-     * @throws {Error} Throws an error if the service specified in the options is unknown or unsupported.
-     * @since 1.0.0
-     */
-    const processStreamingResponse = async (response) =>
-    {
-        const options       = Joomla.getOptions("plg_system_aitiny");
-        let responseLiteral = "";
-        modalAbortSignal    = false;
-
-        switch (options.service.toLowerCase())
-        {
-            case "custom":
-            case "cohere":
-            case "deepseek":
-            case "google":
-            case "grok":
-            case "mistral":
-            case "openai":
-            case "openrouter":
-            case "scaleway":
-                const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
-
-                if (!reader)
-                {
-                    return;
-                }
-
-                while (true)
-                {
-                    if (modalAbortSignal)
-                    {
-                        reader.cancel();
-
-                        break;
-                    }
-
-                    const {value, done} = await reader.read();
-
-                    if (done)
-                    {
-                        break;
-                    }
-
-                    value.split("\n").forEach((data) =>
-                    {
-                        // Abort if it does not start with the string literal "data:"
-                        if (!data.startsWith("data:"))
-                        {
-                            return;
-                        }
-
-                        // Get the payload message
-                        const actualMessage = data.substring(5).trim();
-
-                        // Am I already done?
-                        if (actualMessage === "[DONE]")
-                        {
-                            modalAbortSignal = true;
-
-                            return;
-                        }
-
-                        let json;
-
-                        try
-                        {
-                            json = JSON.parse(actualMessage);
-                        }
-                        catch (e)
-                        {
-                            return;
-                        }
-
-                        if (!(json?.choices ?? []).length)
-                        {
-                            return;
-                        }
-
-                        json.choices.forEach(choice =>
-                        {
-                            responseLiteral += choice.delta?.content ?? "";
-                        });
-
-                        modal.setResponse(responseLiteral, true, true);
-                    });
-                }
-                break;
-
-            default:
-                // “Unknown AI service foobar”
-                throw new Error(
-                    sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
-        }
-
-        modal.setResponse(responseLiteral, true, false);
-    }
-
-    /**
-     * Processes a NON-streaming response from an AI service.
-     *
-     * ARCHITECTURE REMINDER:
-     * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
-     * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
-     *
-     * By default, this method will update TinyMCE directly. If a callback function is provided, that function will
-     * be called instead, with the cleaned-up AI response being its sole parameter.
-     *
-     * @async
-     * @function
-     * @param {Response} response - The HTTP response object containing the data from the AI service.
-     * @param callback - Optional function to call upon receiving the response.
-     * @throws {Error} Throws an error if the service specified in the options is unknown or unsupported.
-     * @since 1.0.0
-     */
-    const processNonStreamingResponse = async (response, callback = null) =>
-    {
-        const options  = Joomla.getOptions("plg_system_aitiny");
-        let insertText = "";
-
-        const replyBack = () =>
-        {
-            if (callback)
-            {
-                callback(insertText);
-            }
-            else
-            {
-                replaceSelectionInEditorWith(insertText);
-            }
-        };
-
-        // Proxy mode
-        if (options.connection === "proxy")
-        {
-            const comAjaxData = await response.json();
-
-            if ((comAjaxData.success ?? null) === null || (comAjaxData.success && !(comAjaxData.data ?? false)))
-            {
-                // “The AI failed to respond.”
-                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-            }
-
-            // An exception was reported
-            if (!comAjaxData.success)
-            {
-                throw new Error(comAjaxData.message ?? Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-            }
-
-            insertText = cleanText(Array.isArray(comAjaxData.data) ? comAjaxData.data[0] : comAjaxData.data);
-
-            replyBack();
-
-            return;
-        }
-
-        // Direct mode. Processing depends by service type.
-        switch (options.service.toLowerCase())
-        {
-            case "custom":
-            case "cohere":
-            case "deepseek":
-            case "google":
-            case "grok":
-            case "mistral":
-            case "openai":
-            case "openrouter":
-            case "scaleway":
-                // Check whether we got any useful response.
-                const data = await response.json();
-
-                if (!data.choices || !Array.isArray(data.choices) || !data.choices.length)
-                {
-                    // “The AI failed to respond.”
-                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-                }
-
-                const firstChoice = data.choices.pop();
-
-                if (typeof firstChoice !== "object" || !firstChoice.message || typeof firstChoice.message !== "object" || !firstChoice.message.content)
-                {
-                    // “The AI response contains no useful content.”
-                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY"));
-                }
-
-                // Insert the LLM reply into the insertion point.
-                insertText = cleanText(firstChoice.message.content);
-                break;
-
-            default:
-                // “Unknown AI service foobar”
-                throw new Error(
-                    sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), options.service));
-        }
-
-        replyBack();
-    }
-
-    /**
      * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
      *
      * ARCHITECTURE REMINDER:
@@ -583,7 +76,6 @@ export const AITinyPlugin = (editor) =>
     const generateAndInsert = async (useCase, prompt) =>
     {
         const options     = Joomla.getOptions("plg_system_aitiny");
-        const isStreaming = options.stream && options.connection === "direct";
 
         try
         {
@@ -599,47 +91,26 @@ export const AITinyPlugin = (editor) =>
                 throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
             }
 
-            const response = await fetchFromBackend(useCase, prompt);
-
-            if (!response.ok)
-            {
-                let errMessage = "";
-
-                try
-                {
-                    const messages = await response.json();
-
-                    errMessage = messages.message ?? response.statusText;
-                }
-                catch (e)
-                {
-                    errMessage = response.statusText
-                }
-
-                // “Network error. HTTP 500: Some error description, blah blah.”
-                throw new Error(
-                    sprintf(
-                        Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, errMessage));
-            }
-
-            // Non-streaming response; insert results
-            if (!isStreaming)
-            {
-                await processNonStreamingResponse(response);
-
-                return;
-            }
-
-            // Streaming response; open modal and process
             modal = new AITinyModal({
+                autoOpen:         false,
                 showPrompt:       false,
                 showContent:      false,
                 showResponse:     true,
-                stopCallback:     () => modalAbortSignal = true,
+                stopCallback:     () => abortFlag = true,
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText),
             });
 
-            await processStreamingResponse(response);
+            const api = new AITinyAPI(options, {
+                nonStreamingResponse: text => replaceSelectionInEditorWith(text),
+                streamingResponse:    text => {
+                    modal.open()
+                    modal.showResponse()
+                    modal.setResponse(text, true, true)
+                },
+                finishedStreaming:    text => modal.setResponse(text, true, false),
+            })
+
+            await api.generate(useCase, prompt);
         }
         catch (error)
         {
@@ -660,7 +131,7 @@ export const AITinyPlugin = (editor) =>
     }
 
     /**
-     * Displays a dialog allowing the user to run a custom prompt against the AI service.
+     * Displays a dialogue allowing the user to run a custom prompt against the AI service.
      *
      * Edge Cases:
      * - If the user has no content selected, the function proceeds with the prompt alone.
@@ -672,37 +143,26 @@ export const AITinyPlugin = (editor) =>
     {
         try
         {
-            let selectedContent             = getSelection();
-            const options                   = Joomla.getOptions("plg_system_aitiny");
-            const isStreaming               = options.stream && options.connection === "direct";
-            const isSessionStorageAvailable = isStorageAvailable("sessionStorage");
-            const prompt                    = (isSessionStorageAvailable ? sessionStorage.getItem(
-                "plg_system_aitiny.prompt") ?? null : null);
-            const sendCallback              = async (prompt) =>
+            let selectedContent = getSelection();
+            const options       = Joomla.getOptions("plg_system_aitiny");
+            const storage       = new AITinySessionStorage();
+            const prompt        = storage.get("plg_system_aitiny.prompt", null);
+            const sendCallback  = async (prompt) =>
             {
-                if (isSessionStorageAvailable)
-                {
-                    sessionStorage.setItem("plg_system_aitiny.prompt", prompt);
-                }
+                storage.set("plg_system_aitiny.prompt", prompt);
+                const api = new AITinyAPI(options, {
+                    nonStreamingResponse: text => replaceSelectionInEditorWith(text),
+                    streamingResponse:    text => modal.setResponse(text, true, true),
+                    finishedStreaming:    text => modal.setResponse(text, true, false),
+                })
 
-                let messages   = selectedContent ? [prompt, selectedContent] : prompt;
-                const response = await fetchFromBackend("custom", messages);
+                modal.open()
+                modal.showResponse()
 
-                modal.showResponse();
-
-                // Non-streaming response; insert results
-                if (!isStreaming)
-                {
-                    await processNonStreamingResponse(
-                        response,
-                        insertText => modal.setResponse(insertText, true, false)
-                    );
-
-                    return;
-                }
-
-                // Streaming response; use the already open modal to process
-                await processStreamingResponse(response);
+                await api.generate(
+                    "custom",
+                    selectedContent ? [prompt, selectedContent] : prompt
+                );
             };
 
             modal = new AITinyModal({
@@ -711,7 +171,7 @@ export const AITinyPlugin = (editor) =>
                 content:          selectedContent,
                 showContent:      !!selectedContent,
                 showResponse:     false,
-                stopCallback:     () => modalAbortSignal = true,
+                stopCallback:     () => abortFlag = true,
                 sendCallback:     sendCallback,
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText)
             })
@@ -961,28 +421,8 @@ export const AITinyPlugin = (editor) =>
         })
     };
 
-    /**
-     * Registers keyboard shortcuts for the editor.
-     *
-     * @since  1.0.0
-     */
-    const registerKeyboardShortcuts = () =>
-    {
-        editor.addShortcut(
-            "ctrl+shift+13",
-            Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
-            () => generateAndInsert("gen", getSelection(), true),
-        );
-        editor.addShortcut(
-            "ctrl+alt+13",
-            Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
-            () => showCustomAIDialog(),
-        );
-    }
-
     // Initialisation
     registerFontAwesome(editor);
     registerIcons(editor);
     addAIRewriteButton();
-    registerKeyboardShortcuts();
 }
