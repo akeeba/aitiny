@@ -90,7 +90,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Modify the TinyMCE options
 		$default = $tinyOpts['tinyMCE']['default'];
 
-		$default['external_plugins']['aitiny'] = Uri::root(true) . '/media/plg_system_aitiny/js/plugin.js';
+		$default['external_plugins']['aitiny'] = Uri::root(true) . '/media/plg_system_aitiny/js/main.bundle.js';
 
 		if (str_contains($default['toolbar'], 'jxtdbuttons'))
 		{

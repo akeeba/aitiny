@@ -4,41 +4,72 @@
  * @license   GNU General Public License version 3, or later
  */
 
-window.plgSystemAitiny ??= {};
-window.plgSystemAitiny.Modal = function (config)
+import {cleanText} from "./cleanText";
+
+export class AITinyModal
 {
-    let autoOpen         = true;
-    let showPrompt       = true;
-    let prompt           = "";
-    let showContent      = false;
-    let content          = "";
-    let response         = "";
-    let showResponse     = false;
-    let responseCallback = null;
-    let stopCallback     = null;
-    let sendCallback     = null;
+    autoOpen           = true;
+    showPrompt         = true;
+    prompt             = "";
+    showContent        = false;
+    content            = "";
+    response           = "";
+    shouldShowResponse = false;
+    responseCallback   = null;
+    stopCallback       = null;
+    sendCallback       = null;
+
+    /**
+     * Constructor.
+     *
+     * Note: This is a separate method solely for my sanity.
+     *
+     * @param {Object} config
+     * @since    1.0.0
+     */
+    constructor(config)
+    {
+        if (typeof config === "object")
+        {
+            this.autoOpen           = config.autoOpen ?? true;
+            this.showPrompt         = config.showPrompt ?? true;
+            this.prompt             = config.prompt ?? "";
+            this.showContent        = config.showContent ?? false;
+            this.content            = config.content ?? "";
+            this.shouldShowResponse = config.showResponse ?? false;
+            this.responseCallback   = config.responseCallback ?? null;
+            this.stopCallback       = config.stopCallback ?? null;
+            this.sendCallback       = config.sendCallback ?? null;
+        }
+
+        if (this.autoOpen)
+        {
+            this.open();
+        }
+    }
 
     /**
      * Displays the modal dialog.
      *
      * @since  1.0.0
      */
-    this.open = () =>
+    open()
     {
         // Wire events
-        document.getElementById("plg_system_aitiny_close").addEventListener("click", this.close);
-        document.getElementById("plg_system_aitiny_accept").addEventListener("click", this.onUseResponse);
-        document.getElementById("plg_system_aitiny_stop").addEventListener("click", this.onStop);
-        document.getElementById("plg_system_aitiny_send").addEventListener("click", this.onSend);
+        document.getElementById("plg_system_aitiny_close").addEventListener("click", this.close.bind(this));
+        document.getElementById("plg_system_aitiny_accept").addEventListener("click", this.onUseResponse.bind(this));
+        document.getElementById("plg_system_aitiny_stop").addEventListener("click", this.onStop.bind(this));
+        document.getElementById("plg_system_aitiny_send").addEventListener("click", this.onSend.bind(this));
 
         // Set up the modal
-        document.getElementById("plg_system_aitiny_card_prompt").style.display   = showPrompt ? "block" : "none";
-        document.getElementById("plg_system_aitiny_prompt").value                = prompt;
+        document.getElementById("plg_system_aitiny_card_prompt").style.display   = this.showPrompt ? "block" : "none";
+        document.getElementById("plg_system_aitiny_prompt").value                = this.prompt;
         document.getElementById("plg_system_aitiny_prompt").disabled             = false;
-        document.getElementById("plg_system_aitiny_send").style.display          = hasSend() ? "block" : "none";
-        document.getElementById("plg_system_aitiny_card_content").style.display  = showContent ? "block" : "none";
-        document.getElementById("plg_system_aitiny_content").innerHTML           = content;
-        document.getElementById("plg_system_aitiny_response_card").style.display = showResponse ? "block" : "none";
+        document.getElementById("plg_system_aitiny_send").style.display          = this.hasSend() ? "block" : "none";
+        document.getElementById("plg_system_aitiny_card_content").style.display  = this.showContent ? "block" : "none";
+        document.getElementById("plg_system_aitiny_content").innerHTML           = this.content;
+        document.getElementById("plg_system_aitiny_response_card").style.display =
+            this.shouldShowResponse ? "block" : "none";
         document.getElementById("plg_system_aitiny_response").innerHTML          = "";
         document.getElementById("plg_system_aitiny_stop").style.display          = "none";
         document.getElementById("plg_system_aitiny_accept").style.display        = "none";
@@ -50,15 +81,15 @@ window.plgSystemAitiny.Modal = function (config)
         // Focus elements
         document.getElementById("plg_system_aitiny_close").focus();
 
-        if (showPrompt)
+        if (this.showPrompt)
         {
             document.getElementById("plg_system_aitiny_prompt").focus();
         }
-        else if (showResponse)
+        else if (this.shouldShowResponse)
         {
             document.getElementById("plg_system_aitiny_accept").focus();
 
-            if (hasStop())
+            if (this.hasStop())
             {
                 document.getElementById("plg_system_aitiny_stop").focus();
             }
@@ -70,7 +101,7 @@ window.plgSystemAitiny.Modal = function (config)
      *
      * @since   1.0.0
      */
-    this.close = () =>
+    close()
     {
         // Hide the modal
         document.getElementById("plg_system_aitiny_modal").style.display = "none";
@@ -87,7 +118,7 @@ window.plgSystemAitiny.Modal = function (config)
      *
      * @since  1.0.0
      */
-    this.showResponse = () =>
+    showResponse()
     {
         document.getElementById("plg_system_aitiny_response_card").style.display = "";
         document.getElementById("plg_system_aitiny_response").innerHTML          = "";
@@ -110,21 +141,22 @@ window.plgSystemAitiny.Modal = function (config)
      * @returns {void}
      * @since   1.0.0
      */
-    this.setResponse = (newResponse, isMarkDown = false, streaming = false) =>
+    setResponse(newResponse, isMarkDown = false, streaming = false)
     {
         // Show / hide buttons depending on whether the content is streaming or not.
-        document.getElementById("plg_system_aitiny_stop").style.display   = streaming && hasStop() ? "" : "none";
+        document.getElementById("plg_system_aitiny_stop").style.display   = streaming && this.hasStop() ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display = streaming ? "none" : "";
 
         // Sometimes output is wrapped in a Markdown preformatted text block. We can remove it.
-        const unwrap = (newResponse) => {
-            if (newResponse.startsWith('```') && newResponse.match(/^```[a-zA-Z_\-]+\n/))
+        const unwrap = (newResponse) =>
+        {
+            if (newResponse.startsWith("```") && newResponse.match(/^```[a-zA-Z_\-]+\n/))
             {
-                newResponse = newResponse.substring(newResponse.indexOf('\n'), newResponse.length);
+                newResponse = newResponse.substring(newResponse.indexOf("\n"), newResponse.length);
 
                 if (newResponse.match(/```\n?$/))
                 {
-                    newResponse = newResponse.substring(0, newResponse.lastIndexOf('```'));
+                    newResponse = newResponse.substring(0, newResponse.lastIndexOf("```"));
                 }
             }
 
@@ -145,16 +177,16 @@ window.plgSystemAitiny.Modal = function (config)
 
             if (isMarkDown)
             {
-                newResponse = new showdown.Converter().makeHtml(unwrap(newResponse));
+                newResponse = cleanText(newResponse)
             }
         }
         else if (isMarkDown)
         {
-            newResponse = new showdown.Converter().makeHtml(unwrap(newResponse));
+            newResponse = cleanText(newResponse);
         }
 
-        response                                                        = newResponse;
-        document.getElementById("plg_system_aitiny_response").innerHTML = response;
+        this.response                                                   = newResponse;
+        document.getElementById("plg_system_aitiny_response").innerHTML = this.response;
     }
 
     /**
@@ -163,9 +195,9 @@ window.plgSystemAitiny.Modal = function (config)
      * @returns {string}
      * @since    1.0.0
      */
-    this.getResponse = () =>
+    getResponse()
     {
-        return response;
+        return this.response;
     }
 
     /**
@@ -173,11 +205,11 @@ window.plgSystemAitiny.Modal = function (config)
      *
      * @since  1.0.0
      */
-    this.onUseResponse = () =>
+    onUseResponse()
     {
-        if (responseCallback)
+        if (this.responseCallback)
         {
-            responseCallback(response);
+            this.responseCallback(this.response);
         }
 
         this.close();
@@ -188,17 +220,17 @@ window.plgSystemAitiny.Modal = function (config)
      *
      * @since  1.0.0
      */
-    this.onStop = () =>
+    onStop()
     {
-        if (stopCallback)
+        if (this.stopCallback)
         {
-            stopCallback();
+            this.stopCallback();
         }
 
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
         document.getElementById("plg_system_aitiny_accept").style.display = "";
 
-        if (hasSend())
+        if (this.hasSend())
         {
             document.getElementById("plg_system_aitiny_send").style.display = "";
             document.getElementById("plg_system_aitiny_prompt").disabled    = false;
@@ -210,14 +242,14 @@ window.plgSystemAitiny.Modal = function (config)
      *
      * @since   1.0.0
      */
-    this.onSend = () =>
+    onSend()
     {
-        if (!sendCallback)
+        if (!this.sendCallback)
         {
             return;
         }
 
-        sendCallback(document.getElementById("plg_system_aitiny_prompt").value);
+        this.sendCallback(document.getElementById("plg_system_aitiny_prompt").value);
 
         document.getElementById("plg_system_aitiny_send").style.display = "none";
         document.getElementById("plg_system_aitiny_prompt").disabled    = true;
@@ -229,9 +261,9 @@ window.plgSystemAitiny.Modal = function (config)
      * @returns {boolean}
      * @since    1.0.0
      */
-    const hasStop = () =>
+    hasStop()
     {
-        return stopCallback !== null;
+        return this.stopCallback !== null;
     }
 
     /**
@@ -240,40 +272,8 @@ window.plgSystemAitiny.Modal = function (config)
      * @returns {boolean}
      * @since    1.0.0
      */
-    const hasSend = () =>
+    hasSend()
     {
-        return sendCallback !== null;
+        return this.sendCallback !== null;
     }
-
-    /**
-     * Constructor.
-     *
-     * Note: This is a separate method solely for my sanity.
-     *
-     * @param {Object} config
-     * @since    1.0.0
-     */
-    const constructor = (config) =>
-    {
-        if (typeof config === "object")
-        {
-            autoOpen         = config.autoOpen ?? true;
-            showPrompt       = config.showPrompt ?? true;
-            prompt           = config.prompt ?? "";
-            showContent      = config.showContent ?? false;
-            content          = config.content ?? "";
-            showResponse     = config.showResponse ?? false;
-            responseCallback = config.responseCallback ?? null;
-            stopCallback     = config.stopCallback ?? null;
-            sendCallback     = config.sendCallback ?? null;
-        }
-
-        if (autoOpen)
-        {
-            this.open();
-        }
-
-    }
-
-    constructor(config);
 }
