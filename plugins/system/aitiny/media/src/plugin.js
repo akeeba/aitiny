@@ -7,14 +7,10 @@
 import {AITinyModal} from "./modal";
 import {AITinySessionStorage} from "./session_storage.js";
 import {registerFontAwesome, registerIcons} from "./icons.js";
-import {AITinyAPI} from "./api";
+import {AITinyAPI} from "./api.js";
 
 export const AITinyPlugin = (editor) =>
 {
-    let abortFlag = false;
-
-    let modal = null;
-
     /**
      * Retrieves the current selection content from the editor.
      *
@@ -54,7 +50,6 @@ export const AITinyPlugin = (editor) =>
 
         editor.selection.setContent(text);
     }
-
     /**
      * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
      *
@@ -75,7 +70,8 @@ export const AITinyPlugin = (editor) =>
      */
     const generateAndInsert = async (useCase, prompt) =>
     {
-        const options     = Joomla.getOptions("plg_system_aitiny");
+        const options = Joomla.getOptions("plg_system_aitiny");
+        let modal;
 
         try
         {
@@ -90,23 +86,23 @@ export const AITinyPlugin = (editor) =>
                 // noinspection ExceptionCaughtLocallyJS
                 throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
             }
-
             modal = new AITinyModal({
                 autoOpen:         false,
                 showPrompt:       false,
                 showContent:      false,
                 showResponse:     true,
-                stopCallback:     () => abortFlag = true,
+                stopCallback:     () => api.abort(),
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText),
             });
 
             const api = new AITinyAPI(options, {
                 nonStreamingResponse: text => replaceSelectionInEditorWith(text),
-                streamingResponse:    text => {
-                    modal.open()
-                    modal.showResponse()
-                    modal.setResponse(text, true, true)
-                },
+                streamingResponse:    text =>
+                                      {
+                                          modal.open()
+                                          modal.showResponse()
+                                          modal.setResponse(text, true, true)
+                                      },
                 finishedStreaming:    text => modal.setResponse(text, true, false),
             })
 
@@ -141,6 +137,8 @@ export const AITinyPlugin = (editor) =>
      */
     const showCustomAIDialog = () =>
     {
+        let modal;
+
         try
         {
             let selectedContent = getSelection();
@@ -150,11 +148,6 @@ export const AITinyPlugin = (editor) =>
             const sendCallback  = async (prompt) =>
             {
                 storage.set("plg_system_aitiny.prompt", prompt);
-                const api = new AITinyAPI(options, {
-                    nonStreamingResponse: text => replaceSelectionInEditorWith(text),
-                    streamingResponse:    text => modal.setResponse(text, true, true),
-                    finishedStreaming:    text => modal.setResponse(text, true, false),
-                })
 
                 modal.open()
                 modal.showResponse()
@@ -164,14 +157,18 @@ export const AITinyPlugin = (editor) =>
                     selectedContent ? [prompt, selectedContent] : prompt
                 );
             };
-
+            const api = new AITinyAPI(options, {
+                nonStreamingResponse: text => replaceSelectionInEditorWith(text),
+                streamingResponse:    text => modal.setResponse(text, true, true),
+                finishedStreaming:    text => modal.setResponse(text, true, false),
+            })
             modal = new AITinyModal({
                 showPrompt:       true,
                 prompt:           prompt,
                 content:          selectedContent,
                 showContent:      !!selectedContent,
                 showResponse:     false,
-                stopCallback:     () => abortFlag = true,
+                stopCallback:     () => api.abort(),
                 sendCallback:     sendCallback,
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText)
             })
@@ -191,6 +188,52 @@ export const AITinyPlugin = (editor) =>
     }
 
     /**
+     * Adds an AITiny preset action.
+     *
+     * @param {Array} items - The array of menu items to which the preset action will be added.
+     * @param {string} useCase - The use case identifier for which the preset action is applicable.
+     * @param {string|null} langKey - Optional. The language key for the label text. If null, defaults to the label
+     *     from options.
+     * @param {function|null} presetAction - Optional. The action function to be executed when the menu item is
+     *     selected. If null, defaults to a function that generates and inserts content based on the use case.
+     *
+     * @returns {boolean} Returns true if the preset action was successfully added, otherwise false.
+     */
+    const addPresetAction = (items, useCase, langKey = null, presetAction = null) =>
+    {
+        const options     = Joomla.getOptions("plg_system_aitiny");
+        const caseOptions = options.useCase[useCase];
+
+        if (typeof caseOptions === "undefined" || !(caseOptions.show ?? true))
+        {
+            return false;
+        }
+
+        if (!presetAction)
+        {
+            presetAction = async (_) => generateAndInsert(useCase, getSelection());
+        }
+
+        const textLabel = (langKey === null) ? caseOptions.label : Joomla.Text._(langKey);
+
+        items.push({
+            type:     "menuitem",
+            icon:     caseOptions.icon ?? "fa-code",
+            text:     textLabel,
+            onAction: presetAction
+        });
+
+        let shortcut = (caseOptions.shortcut ?? "").trim();
+
+        if (shortcut)
+        {
+            editor.addShortcut(shortcut, Joomla.Text._(langKey), presetAction);
+        }
+
+        return true;
+    }
+
+    /**
      * Adds a custom menu button to the TinyMCE editor for AI-based actions.
      *
      * @since  1.0.0
@@ -206,204 +249,57 @@ export const AITinyPlugin = (editor) =>
             options.useCase = {};
         }
 
-        if (options.useCase.gen.show ?? true)
+        const numUseCasesListed = Object.keys(options.useCase).length;
+
+        if (addPresetAction(items, "gen", "PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"))
         {
             numTopActions++;
 
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase.gen.icon ?? "fa-code",
-                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
-                onAction: async (_) => generateAndInsert("gen", getSelection())
-            });
-
-            let shortcut = (options.useCase.gen.shortcut ?? "").trim();
-
-            if (shortcut)
+            if (numUseCasesListed > numTopActions)
             {
-                editor.addShortcut(
-                    shortcut,
-                    Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"),
-                    async () => generateAndInsert("gen", getSelection()),
-                );
-            }
-
-            if (Object.keys(options.useCase).length > 1)
-            {
-                items.push({
-                    type: "separator",
-                });
+                items.push({type: "separator"});
             }
         }
 
-        if (options.useCase.proofread.show ?? true)
+        if (addPresetAction(items, "proofread", "PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"))
         {
-            numTopActions++
-
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase.proofread.icon ?? "fa-code",
-                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"),
-                onAction: async (_) => generateAndInsert("proofread", getSelection())
-            });
-
-            let shortcut = (options.useCase.proofread.shortcut ?? "").trim();
-
-            if (shortcut)
+            if (numUseCasesListed > numTopActions)
             {
-                editor.addShortcut(
-                    shortcut,
-                    Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"),
-                    async () => generateAndInsert("proofread", getSelection()),
-                );
-            }
-
-            if (Object.keys(options.useCase).length > 2)
-            {
-                items.push({
-                    type: "separator",
-                });
+                items.push({type: "separator"});
             }
         }
 
         var numPresetActions = 0;
 
-        if (options.useCase.friendly.show ?? true)
+        numPresetActions += addPresetAction(items, "friendly", "PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY") ? 1 : 0;
+        numPresetActions += addPresetAction(items, "professional", "PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL") ? 1 : 0;
+        numPresetActions += addPresetAction(items, "concise", "PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE") ? 1 : 0;
+
+        if (numPresetActions > 0 && numUseCasesListed > (numTopActions + numPresetActions))
         {
-            numPresetActions++
-
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase.friendly.icon ?? "fa-code",
-                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY"),
-                onAction: async (_) => generateAndInsert("friendly", getSelection())
-            });
-
-            let shortcut = (options.useCase.friendly.shortcut ?? "").trim();
-
-            if (shortcut)
-            {
-                editor.addShortcut(
-                    shortcut,
-                    Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY"),
-                    async () => generateAndInsert("friendly", getSelection()),
-                );
-            }
+            items.push({type: "separator"});
         }
 
-        if (options.useCase.professional.show ?? true)
+        numPresetActions +=
+            addPresetAction(
+                items, "custom", "PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM",
+                async (_) => showCustomAIDialog()
+            ) ? 1 : 0;
+
+        if (numPresetActions > 0 && numUseCasesListed > (numTopActions + numPresetActions))
         {
-            numPresetActions++
-
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase.professional.icon ?? "fa-code",
-                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL"),
-                onAction: async (_) => generateAndInsert("professional", getSelection())
-            });
-
-            let shortcut = (options.useCase.professional.shortcut ?? "").trim();
-
-            if (shortcut)
-            {
-                editor.addShortcut(
-                    shortcut,
-                    Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL"),
-                    async () => generateAndInsert("professional", getSelection()),
-                );
-            }
-        }
-
-        if (options.useCase.concise.show ?? true)
-        {
-            numPresetActions++
-
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase.concise.icon ?? "fa-code",
-                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
-                onAction: async (_) => generateAndInsert("concise", getSelection())
-            });
-
-            let shortcut = (options.useCase.concise.shortcut ?? "").trim();
-
-            if (shortcut)
-            {
-                editor.addShortcut(
-                    shortcut,
-                    Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE"),
-                    async () => generateAndInsert("concise", getSelection()),
-                );
-            }
-        }
-
-        if (numPresetActions > 0 && Object.keys(options.useCase).length > (numTopActions + numPresetActions))
-        {
-            items.push({
-                type: "separator",
-            });
-        }
-
-        if (options.useCase.custom.show ?? true)
-        {
-            numPresetActions++
-
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase.custom.icon ?? "fa-code",
-                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
-                onAction: async (_) => showCustomAIDialog()
-            });
-
-            let shortcut = (options.useCase.custom.shortcut ?? "").trim();
-
-            if (shortcut)
-            {
-                editor.addShortcut(
-                    shortcut,
-                    Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM"),
-                    async () => showCustomAIDialog,
-                );
-            }
-        }
-
-        if (numPresetActions > 0 && Object.keys(options.useCase).length > (numTopActions + numPresetActions))
-        {
-            items.push({
-                type: "separator",
-            });
+            items.push({type: "separator"});
         }
 
         // User-defined actions
         Object.keys(options.useCase).forEach(actionKey =>
         {
-            if (!options.useCase.hasOwnProperty(actionKey))
+            if (!options.useCase.hasOwnProperty(actionKey) || !actionKey.startsWith("customaction"))
             {
                 return;
             }
 
-            if (!actionKey.startsWith("customaction"))
-            {
-                return;
-            }
-
-            items.push({
-                type:     "menuitem",
-                icon:     options.useCase[actionKey].icon ?? "fa-code",
-                text:     options.useCase[actionKey].label,
-                onAction: async (_) => generateAndInsert(actionKey, getSelection()),
-            });
-
-            let shortcut = (options.useCase[actionKey].shortcut ?? "").trim();
-
-            if (shortcut)
-            {
-                editor.addShortcut(
-                    shortcut,
-                    options.useCase[actionKey].label,
-                    async () => generateAndInsert(actionKey, getSelection()),
-                );
-            }
+            addPresetAction(items, actionKey);
         })
 
         if (items.length === 0)
@@ -413,11 +309,8 @@ export const AITinyPlugin = (editor) =>
 
         editor.ui.registry.addMenuButton("aitiny", {
             icon:    "aitiny-rainbow",
-            tooltip: "AI Rewrite",
-            fetch:   (callback) =>
-                     {
-                         callback(items);
-                     }
+            tooltip: "AITiny",
+            fetch:   callback => callback(items)
         })
     };
 

@@ -12,8 +12,8 @@
  */
 export const registerFontAwesome = (editor) =>
 {
-    const options        = Joomla.getOptions("plg_system_aitiny");
-    var fontAwesomeIcons = [];
+    const options          = Joomla.getOptions("plg_system_aitiny");
+    const fontAwesomeIcons = [];
 
     if (typeof (options.useCase ?? null) !== "object")
     {
@@ -74,10 +74,12 @@ export const registerFontAwesome = (editor) =>
 export const registerIcons = (editor) =>
 {
     const systemPaths = Joomla.getOptions("system.paths");
+
     editor.ui.registry.addIcon(
         "aitiny-black",
         `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_black.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
     )
+
     editor.ui.registry.addIcon(
         "aitiny-rainbow",
         `<img src="${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_rainbow.svg" width="32" height="32" style="height: 32px; width: 32px" alt="" />`
