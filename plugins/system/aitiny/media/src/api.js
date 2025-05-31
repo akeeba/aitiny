@@ -188,6 +188,7 @@ export class AITinyAPI
         {
             // Case 2a. OpenAI-compatible service
             case "custom":
+            case "anthropic":
             case "cohere":
             case "deepseek":
             case "google":
@@ -320,6 +321,7 @@ export class AITinyAPI
         switch (this.#options.service.toLowerCase())
         {
             case "custom":
+            case "anthropic":
             case "cohere":
             case "deepseek":
             case "google":
@@ -462,6 +464,7 @@ export class AITinyAPI
         switch (this.#options.service.toLowerCase())
         {
             case "custom":
+            case "anthropic":
             case "cohere":
             case "deepseek":
             case "google":

@@ -48,6 +48,7 @@
                        default="OpenAI"
                 >
                     <option value="Custom">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_CUSTOM</option>
+                    <option value="Anthropic">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_ANTHROPIC</option>
                     <option value="Cohere">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_COHERE</option>
                     <option value="DeepSeek">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_DEEPSEEK</option>
                     <option value="Google">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GOOGLE</option>
