@@ -59,7 +59,7 @@
       <option name="program" value="$ProjectFileDir$/node_modules/.bin/webpack" />
       <option name="runOnExternalChanges" value="true" />
       <option name="scopeName" value="JavaScript" />
-      <option name="trackOnlyRoot" value="true" />
+      <option name="trackOnlyRoot" value="false" />
       <option name="workingDir" value="$ProjectFileDir$" />
       <envs />
     </TaskOptions>

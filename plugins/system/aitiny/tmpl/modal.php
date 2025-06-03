@@ -47,6 +47,10 @@ $l = $this->getApplication()->getLanguage();
 					<span class="fa fa-fw fa-check" aria-hidden="true"></span>
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ACCEPT') ?>
 				</button>
+				<button type="button" id="plg_system_aitiny_retry" style="display: none">
+					<span class="fa fa-fw fa-check" aria-hidden="true"></span>
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_RETRY') ?>
+				</button>
 			</div>
 			<div id="plg_system_aitiny_response"></div>
 		</div>
