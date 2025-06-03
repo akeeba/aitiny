@@ -2182,27 +2182,164 @@ RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
     <section xml:id="local-ai">
       <title>Using a locally hosted AI service</title>
 
-      <para/>
+      <para>There are several use cases where you don't want to connect to a
+      commercial AI service. For example:</para>
 
-      <para>- can't use localhost on a live site without tunneling (Models
-      cannot populate!)</para>
+      <itemizedlist>
+        <listitem>
+          <para>You are just getting into AI-assisted content authoring, and
+          would not like to commit to a commercial service.</para>
+        </listitem>
 
-      <para>- if the site is HTTPS and the local service isn't, you need
-      tunneling.</para>
+        <listitem>
+          <para>“Open source” / open weight models running on a local machine
+          are perfectly adequate for your use case.</para>
+        </listitem>
 
-      <para/>
+        <listitem>
+          <para>You are unwilling, or prohibited, from sending data to a
+          commercial AI service.</para>
+        </listitem>
 
-      <section xml:id="local-ai-https-ngrok">
-        <title>HTTPS using Ngrok or similar</title>
+        <listitem>
+          <para>Your company already has an AI / inference
+          infrastructure.</para>
+        </listitem>
+      </itemizedlist>
 
-        <para/>
-      </section>
+      <para>The good news is that AITiny, unlike many other solutions for
+      Joomla, does not mandate the use of a specific AI service. It can work
+      with anything that has an OpenAI-compatible API such as Ollama (see
+      their <link
+      xlink:href="https://ollama.com/blog/openai-compatibility">blog
+      post</link>), LM Studio, Jan, etc.</para>
 
-      <section xml:id="local-ai-https-expose">
-        <title>HTTPS using Expose</title>
+      <bridgehead>Local development web server</bridgehead>
 
-        <para/>
-      </section>
+      <para>If you are developing on a locally hosted web server such as MAMP,
+      WAMPserver, XAMPP etc, and you are using plain HTTP (not HTTPS) to
+      access your development site, you can set up your locally hosted AI
+      service very easily. For example, this is the configuration required for
+      LM Studio, assuming you are using the default LM Studio settings
+      (remember to start its API server from the Developer tab!):</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>AI Service</guilabel>:
+          <option>Custom</option></para>
+        </listitem>
+
+        <listitem>
+          <para><guilabel>Endpoint URL</guilabel>:
+          <uri>http://127.0.0.1:1234</uri></para>
+        </listitem>
+
+        <listitem>
+          <para><guilabel>API Key / Token</guilabel>: (leave blank)</para>
+        </listitem>
+
+        <listitem>
+          <para><guilabel>Connection mode</guilabel>:
+          <option>Direct</option></para>
+        </listitem>
+      </itemizedlist>
+
+      <para>If you are using Ollama the configuration is like above, but the
+      endpoint URL is a bit different (again, with the default Ollama
+      settings):</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>Endpoint URL</guilabel>:
+          <uri>http://localhost:11434/v1/</uri></para>
+        </listitem>
+      </itemizedlist>
+
+      <para>For other services, please consult their documentation.</para>
+
+      <bridgehead>Commercially hosted development server, or when using
+      HTTPS</bridgehead>
+
+      <para>As explained earlier in this documentation, there are some caveats
+      that have to do with the nature of networking, not AITiny itself.</para>
+
+      <para>There are two main use cases where you need extra
+      configuration</para>
+
+      <para>If your site's server cannot directly access the locally hosted AI
+      server, as is the case when your site is on a commercial hosting and
+      your locally hosted AI server is in your internal network, regardless of
+      whether you're using the Direct or Proxy connection mode. The problem
+      here is the obvious networking issue of the live server not being able
+      to access your internal network over the Internet.</para>
+
+      <para>If your site is running under HTTPS but your locally hosted AI
+      server is not, and you're using Direct mode. This is the default case
+      for most locally hosted AI servers. The problem here is that the browser
+      will reject the connection to a plain HTTP server from the HTTPS context
+      of your site.</para>
+
+      <para>You can solve these problems by using a service like Ngrok or
+      Expose to proxy your connection to an Internet-accessible domain name,
+      which has a valid TLS (HTTPS) certificate. If you are an advanced user
+      you can even <link
+      xlink:href="https://www.dionysopoulos.me/expose-your-local-web-server-to-the-internet.html">self-host
+      Expose</link> on a cloud VM, e.g. one hosted on Akamai (formerly
+      Linode).</para>
+
+      <para>You will have to tell whichever service you are using to proxy the
+      locally hosted AI service's API endpoint. For example, if you are using
+      Expose with LM Studio you can do it like this:</para>
+
+      <programlisting>expose share http://127.0.0.1:1234</programlisting>
+
+      <para>You will be given the sharing URL. In this example, Expose will
+      reply with something like this:</para>
+
+      <programlisting>Thank you for using expose.
+Local-URL:          127.0.0.1:1234
+Dashboard-URL:      http://127.0.0.1:4040
+Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphasis></programlisting>
+
+      <para>This last bit is the endpoint URL you need to use with
+      AITiny.</para>
+
+      <important>
+        <para>These services will generate a new, random URL every time you
+        run their client. Therefore, you will have to update your AITiny
+        plugin configuration and <emphasis role="bold">reload all your pages
+        with an open editor</emphasis> to apply the change.</para>
+
+        <para>You can choose to pay an additional fee / subscription to these
+        services – or self-host the server part of Expose, if you're of a more
+        technical persuasion – to get a static domain name, i.e. one which
+        will NOT change every time you run the client. This is worth it, as
+        you will no longer have to update your AITiny configuration
+        <emphasis>every. SINGLE. <emphasis
+        role="bold">TIME!</emphasis></emphasis></para>
+      </important>
+
+      <bridgehead>Reloading the list of models</bridgehead>
+
+      <para>Unlike commercial AI services, locally hosted AI services will not
+      have a fairly unchanging list of available models. You can download new
+      models to try them out, and delete ones already downloaded to free up
+      disk space.</para>
+
+      <para>The default caching time for AITiny's models list is 24 hours. If
+      you change the list of models in your locally hosted AI server within
+      that time period you need to go to your site's backend,
+      <guimenu>System</guimenu>, <guilabel>Maintenance</guilabel>,
+      <guisubmenu>Clear Cache</guisubmenu>, select the
+      <code>plg_system_aitiny</code> Cache Group and click on
+      <guibutton>Delete</guibutton> in the toolbar, then reload the plugin's
+      options page to see the new list of models.</para>
+
+      <note>
+        <para>We are working on a better user experience for reloading the
+        list of models. There are limited options in what Joomla lets us do in
+        a plugin options page.</para>
+      </note>
     </section>
 
     <section xml:id="shortcuts">
@@ -2360,7 +2497,35 @@ RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
     <section xml:id="user-groups">
       <title>How user groups are handled</title>
 
-      <para/>
+      <para>User Groups in the AITiny configuration are handled
+      STRICTLY.</para>
+
+      <para>If a user belongs in any of the User Groups selected, they are
+      allowed access. If the user belongs into none of these selected User
+      Groups, they are denied access.</para>
+
+      <para>If the user belongs into a sub-group (child group) of a group
+      already selected they will be DENIED access. This is intentional. It
+      prevents you from doing something unadvisable, like selecting the root
+      user group Public which would give access to all users, even
+      guests.</para>
+
+      <caution>
+        <para>NEVER SELECT THE Public OR Guest USER GROUPS. Giving
+        non-logged-in users access to AITiny is extremely inadvisable, and can
+        result in exorbitant charges.</para>
+
+        <para>Using commercial AI services is expensive. Even if you only
+        intend to use AI for very specific use cases, it is still possible for
+        a malicious user to write content in a way that subverts the AI
+        service integration for generic AI queries at your expense, or simply
+        run a multitude of AI queries to cause financial harm to you. It is,
+        therefore, strongly recommended that you only allow use of AITiny to a
+        small number of <emphasis role="bold">trusted</emphasis> users. We
+        also strongly recommend that you monitor the use of your AI service
+        closely and apply reasonable spending limits to avoid mishaps. An
+        ounce of caution is worth a pound of cure.</para>
+      </caution>
     </section>
 
     <section xml:id="troubleshooting">
