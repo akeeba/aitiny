@@ -218,16 +218,20 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 		// Create the basic service configuration
 		$connection = $this->params->get('connection', 'direct');
+		$stream     = $this->params->get('stream', 0) == 1;
 		$config     = [
 			'connection' => $connection,
 			'endpoint'   => match ($connection)
 			{
 				'direct' => $service->getEndpoint(),
 				'proxy' => sprintf(
-					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=generate',
+					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=' . ($stream ? 'proxy'
+						: 'generate'),
 					Uri::base()
 				),
 			},
+			'stream'          => $stream,
+			'service'         => $serviceName,
 			'useCase'    => [],
 		];
 
@@ -237,7 +241,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			$config = array_merge(
 				$config,
 				[
-					'service'         => $serviceName,
 					'apiKey'          => $serviceConfig->apiKey,
 					'supportedParams' => [
 						'model'                 => $service->supportsParameter('model'),
@@ -248,7 +251,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 					],
 					'model'           => $this->params->get('model', ''),
 					'try_start'       => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
-					'stream'          => $this->params->get('stream', 0) == 1,
 					'systemPrompt'    => $this->params->get('system_prompt', ''),
 				]
 			);

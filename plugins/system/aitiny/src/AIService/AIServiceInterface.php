@@ -65,6 +65,19 @@ interface AIServiceInterface
 	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string;
 
 	/**
+	 * Proxies the streaming results of a chat completion.
+	 *
+	 * WARNING! This may be prevented by server configuration. Experience will vary across servers.
+	 *
+	 * @param   UseCaseConfigurationInterface  $configuration
+	 * @param   string|array                   $userPrompt
+	 *
+	 * @return  never
+	 * @since   1.0.0
+	 */
+	public function proxyChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): never;
+
+	/**
 	 * Does the AI service support a specific API parameter, e.g. 'max_completion_tokens'?
 	 *
 	 * @param   string  $parameterName

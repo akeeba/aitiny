@@ -61,7 +61,8 @@ export class AITinyAPI
         this.#finishedStreaming    = callbacks?.finishedStreaming ?? null;
 
         // Normalize the callbacks
-        this.#nonStreamingResponse = typeof this.#nonStreamingResponse === "function" ? this.#nonStreamingResponse : null;
+        this.#nonStreamingResponse =
+            typeof this.#nonStreamingResponse === "function" ? this.#nonStreamingResponse : null;
         this.#streamingResponse    = typeof this.#streamingResponse === "function" ? this.#streamingResponse : null;
         this.#finishedStreaming    = typeof this.#finishedStreaming === "function" ? this.#finishedStreaming : null;
     }
@@ -84,7 +85,7 @@ export class AITinyAPI
      */
     async generate(useCase, prompt)
     {
-        const isStreaming = this.#options.stream && this.#options.connection === "direct";
+        const isStreaming = this.#options.stream;
         const response    = await this.#fetchFromBackend(useCase, prompt);
 
         if (!response.ok)

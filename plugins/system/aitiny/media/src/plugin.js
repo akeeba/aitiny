@@ -96,14 +96,14 @@ export const AITinyPlugin = (editor) =>
             });
 
             const api = new AITinyAPI(options, {
-                nonStreamingResponse: text => replaceSelectionInEditorWith(text),
-                streamingResponse:    text =>
+                nonStreamingResponse: insertText => replaceSelectionInEditorWith(insertText),
+                streamingResponse:    insertText =>
                                       {
                                           modal.open()
                                           modal.showResponse()
-                                          modal.setResponse(text, true, true)
+                                          modal.setResponse(insertText, true, true)
                                       },
-                finishedStreaming:    text => modal.setResponse(text, true, false),
+                finishedStreaming:    insertText => modal.setResponse(insertText, true, false),
             })
 
             await api.generate(useCase, prompt);
@@ -158,7 +158,7 @@ export const AITinyPlugin = (editor) =>
                 );
             };
             const api = new AITinyAPI(options, {
-                nonStreamingResponse: text => replaceSelectionInEditorWith(text),
+                nonStreamingResponse: text => modal.setResponse(text, true, false),
                 streamingResponse:    text => modal.setResponse(text, true, true),
                 finishedStreaming:    text => modal.setResponse(text, true, false),
             })

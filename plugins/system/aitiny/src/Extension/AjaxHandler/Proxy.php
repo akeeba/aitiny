@@ -1,0 +1,56 @@
+<?php
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
+
+use Akeeba\Plugin\System\AITiny\AIService\AIServiceFactory;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use RuntimeException;
+
+\defined('_JEXEC') || die;
+
+class Proxy extends AbstractHandler implements AjaxHandlerInterface
+{
+	public function handle(): mixed
+	{
+		// CSRF token check
+		if (!$this->getApplication()->checkToken('post'))
+		{
+			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
+
+		if (function_exists('set_time_limit'))
+		{
+			@set_time_limit(0);
+		}
+
+		if (function_exists('error_reporting'))
+		{
+			error_reporting(0);
+		}
+
+		// Get the input
+		$input   = $this->getApplication()->input->post;
+		$useCase = $input->getString('useCase');
+		$prompt  = $input->getRaw('prompt');
+
+		// Get plugin parameters
+		$pluginParams = $this->getPluginParams();
+		$serviceName = $pluginParams->get('service', 'openai');
+
+		$serviceConfig = AIServiceConfiguration::fromPlugin($pluginParams);
+		$service = (new AIServiceFactory())->get($serviceName, $serviceConfig);
+
+		$useCaseConfig = UseCaseConfiguration::fromPlugin($useCase, $pluginParams);
+
+		// This never returns; it will close the application
+		$service->proxyChatCompletion($useCaseConfig, $prompt);
+	}
+}

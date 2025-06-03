@@ -17,6 +17,7 @@ use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Uri\Uri;
+use Joomla\CMS\Version;
 use RuntimeException;
 use Symfony\Component\HttpClient\HttpClient;
 
@@ -94,84 +95,9 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			return '';
 		}
 
-		// Create the messages for the payload
-		$messages = [
-			[
-				'role'    => 'system',
-				'content' => $this->config->systemPrompt,
-			],
-		];
+		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt);
 
-		if ($configuration->systemPrompt)
-		{
-			$messages[] = [
-				'role'    => 'system',
-				'content' => $configuration->systemPrompt,
-			];
-		}
-
-		if (is_string($userPrompt))
-		{
-			$messages[] = [
-				'role'    => 'user',
-				'content' => $userPrompt,
-			];
-		}
-		else
-		{
-			foreach ($userPrompt as $aUserPrompt)
-			{
-				$messages[] = [
-					'role'    => 'user',
-					'content' => $aUserPrompt,
-				];
-			}
-		}
-
-		// Construct the payload
-		$payload = [
-			'model'       => $configuration->model ?: $this->config->model,
-			'messages'    => $messages,
-			'n'           => 1,
-			'stream'      => false,
-			'temperature' => $configuration->temperature ?? $this->config->temperature,
-			'top_p'       => $configuration->top_p ?? $this->config->top_p,
-		];
-
-		$max_completion_tokens = $configuration->max_completion_tokens ?? $this->config->max_completion_tokens;
-
-		if ($max_completion_tokens)
-		{
-			$payload['max_completion_tokens'] = $max_completion_tokens;
-		}
-
-		// Filter out unsupported parameters
-		if (!$this->supportsParameter('n'))
-		{
-			unset($payload['n']);
-		}
-
-		if (!$this->supportsParameter('stream'))
-		{
-			unset($payload['stream']);
-		}
-
-		if (!$this->supportsParameter('temperature'))
-		{
-			unset($payload['temperature']);
-		}
-
-		if (!$this->supportsParameter('top_p'))
-		{
-			unset($payload['top_p']);
-		}
-
-		if (!$this->supportsParameter('max_completion_tokens'))
-		{
-			unset($payload['max_completion_tokens']);
-		}
-
-		// Get response
+		// Get the response.
 		$response = $this->request('/chat/completions', 'POST', json_encode($payload));
 
 		$content = $response['choices'][0]['message']['content'] ?? null;
@@ -182,6 +108,32 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 
 		return $content;
+	}
+
+	/** @inheritDoc */
+	public function proxyChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): never
+	{
+		if (!$this->isConfigured())
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOT_CONFIGURED_FOR_STREAM'));
+		}
+
+		if (!function_exists('curl_init'))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_CURL'));
+		}
+
+		// Get the request payload
+		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt, true);
+
+		// Execute the request
+		$this->proxyRequest('/chat/completions', 'POST', json_encode($payload));
+
+		// Finally, close the application.
+		Factory::getApplication()->close();
+
+		// The following line never executes; it's here only because close() is type `void` instead of `never`.
+		throw new \LogicException('This error message should never be displayed.');
 	}
 
 	/** @inheritDoc */
@@ -221,6 +173,104 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	public function supportsParameter(string $parameterName): bool
 	{
 		return true;
+	}
+
+	/**
+	 * Prepare the request payload for a chat completion
+	 *
+	 * @param   UseCaseConfigurationInterface  $configuration
+	 * @param   string|array                   $userPrompt
+	 *
+	 * @return  array|null
+	 * @since   1.0.0
+	 */
+	protected function prepareChatCompletionPayload(
+		UseCaseConfigurationInterface $configuration, string|array $userPrompt, bool $streaming = false
+	): ?array
+	{
+		if (!$this->isConfigured())
+		{
+			return null;
+		}
+
+		// Create the messages for the payload
+		$messages = [
+			[
+				'role'    => 'system',
+				'content' => $this->config->systemPrompt,
+			],
+		];
+
+		if ($configuration->systemPrompt)
+		{
+			$messages[] = [
+				'role'    => 'system',
+				'content' => $configuration->systemPrompt,
+			];
+		}
+
+		if (is_string($userPrompt))
+		{
+			$messages[] = [
+				'role'    => 'user',
+				'content' => $userPrompt,
+			];
+		}
+		else
+		{
+			foreach ($userPrompt as $aUserPrompt)
+			{
+				$messages[] = [
+					'role'    => 'user',
+					'content' => $aUserPrompt,
+				];
+			}
+		}
+
+		// Construct the payload
+		$payload = [
+			'model'       => $configuration->model ?: $this->config->model,
+			'messages'    => $messages,
+			'n'           => 1,
+			'stream'      => $streaming,
+			'temperature' => $configuration->temperature ?? $this->config->temperature,
+			'top_p'       => $configuration->top_p ?? $this->config->top_p,
+		];
+
+		$max_completion_tokens = $configuration->max_completion_tokens ?? $this->config->max_completion_tokens;
+
+		if ($max_completion_tokens)
+		{
+			$payload['max_completion_tokens'] = $max_completion_tokens;
+		}
+
+		// Filter out unsupported parameters
+		if (!$this->supportsParameter('n'))
+		{
+			unset($payload['n']);
+		}
+
+		if (!$this->supportsParameter('stream'))
+		{
+			unset($payload['stream']);
+		}
+
+		if (!$this->supportsParameter('temperature'))
+		{
+			unset($payload['temperature']);
+		}
+
+		if (!$this->supportsParameter('top_p'))
+		{
+			unset($payload['top_p']);
+		}
+
+		if (!$this->supportsParameter('max_completion_tokens'))
+		{
+			unset($payload['max_completion_tokens']);
+		}
+
+		return $payload;
 	}
 
 	/**
@@ -273,7 +323,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	protected function request(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600): array
 	{
-		set_time_limit(10 + $timeout);;
+		set_time_limit(10 + $timeout);
 
 		if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
 		{
@@ -336,6 +386,160 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		catch (\JsonException $e)
 		{
 			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_BODY', $e->getMessage()));
+		}
+	}
+
+	/**
+	 * Make an HTTP request to the service and proxy the response to the browser.
+	 *
+	 * @param   string       $path      The relative path to the endpoint URL.
+	 * @param   string       $method    The HTTP method (default: POST).
+	 * @param   string|null  $postData  POST data to send.
+	 * @param   int          $timeout   Timeout in seconds (default: 600).
+	 *
+	 * @return  array
+	 * @since   1.0.0
+	 */
+	protected function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600
+	): void
+	{
+		// Set a reasonable time limit.
+		set_time_limit(10 + $timeout);
+
+		// Disable output compression, and try to enable implicit flush(), just in case.
+		if (function_exists('ini_set'))
+		{
+			@ini_set('zlib.output_compression', 0);
+			@ini_set('implicit_flush', 1);
+			@ini_set('output_buffering', 0);
+		}
+
+		// Disable output buffering.
+		$junk = 0;
+
+		while (@ob_end_clean())
+		{
+			// Useless junk for static analysers...
+			$junk++;
+		}
+
+		// Try enabling implicit flush another way, just in case.
+		if (function_exists('ob_implicit_flush'))
+		{
+			@ob_implicit_flush(true);
+		}
+
+		/**
+		 * THIS IS VERY IMPORTANT! DO NOT REMOVE! DO NOT CHANGE!
+		 *
+		 * If you do not set this header, window.fetch will NOT treat the response as streaming!
+		 */
+		header('Content-Type: text/event-stream; charset=utf-8');
+		// Send HTTP headers to keep the connection open
+		header('Cache-Control: no-cache');
+		header('Connection: keep-alive');
+		header('X-Content-Type-Options: nosniff');
+
+		/**
+		 * Disable buffering on NginX
+		 * @link https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering
+		 */
+		header('X-Accel-Buffering: no');
+
+		// Normalise the AI service URL.
+		if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
+		{
+			$url = $path;
+		}
+		else
+		{
+			$url = $this->getEndpoint() . ltrim($path, '/');
+		}
+
+		// Set up the request HTTP headers.
+		$headers = [
+			'Content-Type: application/json',
+			//'Accept: application/json',
+			//'Expect:',
+		];
+
+		if (trim($this->config->apiKey ?? ''))
+		{
+			$headers[] = 'Authorization: Bearer ' . trim($this->config->apiKey);
+		}
+
+		if (!empty($postData))
+		{
+			$headers[] = 'Content-Length: ' . \strlen($postData);
+		}
+
+		$cURLOptions = [
+			// This is necessary, as we are proxying using CURLOPT_WRITEFUNCTION
+			CURLOPT_RETURNTRANSFER => false,
+			CURLOPT_HTTPHEADER     => $headers,
+			CURLOPT_POSTFIELDS     => $postData,
+			CURLOPT_BUFFERSIZE     => 128,
+			CURLOPT_WRITEFUNCTION  => function ($ch, $data) {
+				echo $data;
+
+				flush();
+
+				return strlen($data);
+			},
+			CURLOPT_TIMEOUT        => $timeout,
+			CURLOPT_CONNECTTIMEOUT => $timeout,
+			CURLOPT_USERAGENT      => (new Version())->getUserAgent('Joomla', true, false),
+			CURLOPT_FOLLOWLOCATION => true,
+		];
+
+		// Proxy configuration
+		$app = Factory::getApplication();
+
+		if ($app->get('proxy_enable'))
+		{
+			$cURLOptions[CURLOPT_PROXY] = $app->get('proxy_host') . ':' . $app->get('proxy_port');
+
+			if ($user = $app->get('proxy_user'))
+			{
+				$cURLOptions[CURLOPT_PROXYUSERPWD] = $user . ':' . $app->get('proxy_pass');
+			}
+		}
+
+		// HTTP method
+		switch (strtoupper($method))
+		{
+			case 'POST':
+				$cURLOptions[CURLOPT_POST] = true;
+				break;
+
+			case 'GET':
+				$cURLOptions[CURLOPT_HTTPGET] = true;
+				break;
+
+			default:
+				$cURLOptions[CURLOPT_CUSTOMREQUEST] = strtoupper($method);
+				break;
+		}
+
+		// Run the cURL request
+		$ch = curl_init($url);
+
+		curl_setopt_array($ch, $cURLOptions);
+		curl_exec($ch);
+
+		// Cache any errors
+		$errno = curl_errno($ch);
+		$error = curl_error($ch);
+
+		// Close cURL
+		curl_close($ch);
+
+		if ($errno > 0)
+		{
+			throw new RuntimeException(
+				sprintf('cURL error #%d: %s', $errno, $error),
+				500
+			);
 		}
 	}
 
