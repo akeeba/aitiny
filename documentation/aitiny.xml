@@ -76,11 +76,17 @@
         </listitem>
 
         <listitem>
+          <para>Proposing meta descriptions, lists of keywords, and tags for
+          your articles.</para>
+        </listitem>
+
+        <listitem>
           <para>Creating abstracts.</para>
         </listitem>
 
         <listitem>
-          <para>Extracting key points.</para>
+          <para>Extracting key points (“executive summary” / “bullet
+          points”).</para>
         </listitem>
 
         <listitem>
@@ -97,6 +103,11 @@
 
         <listitem>
           <para>Machine translation.</para>
+        </listitem>
+
+        <listitem>
+          <para>Answering questions based on the content you are
+          editing.</para>
         </listitem>
       </itemizedlist>
 
@@ -116,10 +127,11 @@
 
       <para>You can limit the plugin, or specific features, to certain user
       groups. By default, only Super Users can use it. You can connect to the
-      AI service directly (WARNING! This leaks your API keys!), or by proxying
-      through your server. When using the direct connection, the plugin
-      supports streaming replies (you see the LLMs answer as it is formulated)
-      with the possibility to abort mid-generation.</para>
+      AI service by proxying through your server, or directly through the
+      browser (WARNING! This leaks your API keys!). The plugin fully supports
+      streaming replies (you see the LLMs answer as it is formulated) in
+      either connection mode, with the possibility to abort the query
+      mid-generation.</para>
 
       <para>You can use a different model –but always the same service– for
       each feature. You can fine-tune the system prompts and other parameters
@@ -416,7 +428,7 @@
         <para>Some of the following options may be hidden depending on the
         option selected in a different setting. For example, the
         <guilabel>Endpoint URL</guilabel> is only shown when the <guilabel>AI
-        Service</guilabel> selected is <option>Custom</option>. </para>
+        Service</guilabel> selected is <option>Custom</option>.</para>
 
         <para>Some model configuration options such as <guilabel>Maximum
         Completion Tokens</guilabel> may have no effect for some AI services;
@@ -503,23 +515,30 @@
 
           <listitem>
             <para>Only shown when using the <option>Custom</option> setting
-            for the <guilabel>AI Service</guilabel> option. Some local AI
-            servers allow you to use any number of free to use models you have
-            downloaded, but only one at a time (since you are constrained by
-            the memory of your system and/or your GPU memory). There are two
-            schools of thought on how to address this model.</para>
+            for the <guilabel>AI Service</guilabel> option. </para>
 
-            <para>Some providers (e.g. Ollama) handle this automatically. When
-            you ask for a model to be used that's different than the one
-            already loaded, or one is not already loaded, it will
-            automatically load the new model before processing your request.
-            In this case, this setting must be set to
-            <guilabel>No</guilabel>.</para>
+            <para>When using a commercial AI service set this to
+            <option>No</option>.</para>
 
-            <para>Other providers (e.g. Cortex, Jan) require you to explicitly
-            state that you want a different model to be loaded before you use
-            it for text generation. If this is the case, set this option to
-            <guilabel>Yes</guilabel>.</para>
+            <para>When using a locally hosted AI server (Ollama, LM Studio,
+            Cortex, Jan, etc) it depends on your service.</para>
+
+            <para>Most locally hosted AI servers (e.g. Ollama, LM Studio, ...)
+            handle model loading and unloading automatically. When using those
+            servers you can set this to <option>No</option>.</para>
+
+            <para>Other locally hosted AI servers, mostly those based on
+            Cortex.so such as Jan, require <emphasis>explicit</emphasis> model
+            loading. If you are using one of these servers you need to set
+            this option to <option>Yes</option>.</para>
+
+            <tip>
+              <para>If the API documentation for your locally hosted AI server
+              has a <uri>/models/start</uri> endpoint you need to set this
+              option to <option>Yes</option>. If no such endpoint is
+              documented, you can leave this option set to
+              <option>No</option>.</para>
+            </tip>
           </listitem>
         </varlistentry>
 
@@ -534,14 +553,16 @@
 
             <para>In <guilabel>Direct</guilabel> mode all requests to the AI
             service are made through your browser using the JavaScript Fetch
-            API. This is a faster method, it is not susceptible to server
-            timeouts, and allows for streaming responses (see below). However,
-            this means that your browser must be able to access the AI service
-            directly (not always possible, e.g. behind a company firewall),
-            and the API keys for the AI service are visible in the source code
-            of the page which can be a serious concern if you are not the sole
-            person with access to the plugin. This option is recommended for
-            solo developers.</para>
+            API. This is a faster method, and is not susceptible to server
+            timeouts. However, this means that your browser must be able to
+            access the AI service directly (which is not always possible, e.g.
+            behind a company firewall), and <emphasis>the API keys for the AI
+            service are visible in the source code of the page</emphasis>. The
+            latter point can be <emphasis>a serious security
+            concern</emphasis> if you are not the sole person with access to
+            the plugin. This option is only recommended for STRICTLY solo
+            developers, i.e. sites which only have one user, the site
+            owner.</para>
 
             <para>In <guilabel>Proxied</guilabel> mode all requests to the AI
             service are made through your web server. Your browser only
@@ -550,10 +571,20 @@
             the AI service (e.g. behind a company firewall), and the API keys
             for the AI service are NOT transmitted to the browser. However,
             since all communications have to go through your web server it's
-            overall slower, it is susceptible to server timeouts, and does not
-            support streaming responses. This is recommended when you want
-            less-trusted users to be able to use this plugin, you have a team
-            of content editors, or are managing an Intranet site.</para>
+            overall slower, and is susceptible to server timeouts. This is
+            recommended when you want less-trusted users to be able to use
+            this plugin, you have a team of content editors, or are managing
+            an Intranet site.</para>
+
+            <important>
+              <para>If you are using a locally hosted AI service with a site
+              hosted on a different subdomain, domain name, or server you MUST
+              use the <option>Direct</option> mode. </para>
+
+              <para>Moreover, if your site is accessed over HTTPS you MUST
+              proxy your locally hosted AI service through a TLS terminator
+              such as Ngrok, or Expose.</para>
+            </important>
           </listitem>
         </varlistentry>
 
@@ -561,21 +592,17 @@
           <term>Streaming</term>
 
           <listitem>
-            <para>This is only available for the <guilabel>Direct</guilabel>
-            connection mode. When enabled, the AI service is instructed to
-            return the chunks of the response as they are generated instead of
-            waiting to return the entire response as a big block when it's
-            fully ready. In this case, AITiny will show you the response as
-            it's being received. That's how AI chat on your browsers
-            works.</para>
+            <para>When enabled, the AI service is instructed to return the
+            chunks of the response as they are generated instead of waiting to
+            return the entire response as a big block when it's fully ready.
+            In this case, AITiny will show you the response as it's being
+            received. That's how AI chat on your browsers works.</para>
 
             <para>The downside of streaming replies is that they consume a lot
-            more bandwidth. The overhead of the reply is typically ten to
-            thirty times the size of the reply, as opposed to under ten
-            percent when using a non-streaming reply. Also, this is only
-            available in Direct mode which has some drawbacks; see the <link
-            linkend="direct-vs-proxied">Direct vs Proxied mode</link> section
-            of this documentation.</para>
+            more bandwidth. The overhead of the reply is typically
+            <emphasis>ten to thirty times</emphasis> the size of the reply, as
+            opposed to <emphasis>under ten percent</emphasis> when using a
+            non-streaming reply.</para>
           </listitem>
         </varlistentry>
 
@@ -598,6 +625,11 @@
               given HTML content, preserve its HTML formatting.</para>
             </blockquote>
 
+            <para>You should customise the prompt to match the content type,
+            tone of voice, and target audience of your site. Think of it as
+            giving the AI service instructions on how to “role-play” the ideal
+            person who should be writing content for the site.</para>
+
             <para><emphasis>To better understand the fundamental generative AI
             concepts please consult the section of this documentation titled
             <link linkend="crash-course-in-genai">A crash course in generative
@@ -612,7 +644,8 @@
             <para>The maximum number of tokens that can be generated by the
             generative AI service. This includes visible output tokens (the
             text you receive) and the invisible reasoning tokens (for
-            reasoning models).</para>
+            reasoning models). Some AI services may ignore this
+            setting.</para>
 
             <para>Set to <option>0</option> (default) to ignore this
             setting.</para>
@@ -670,7 +703,9 @@
 
           <listitem>
             <para>Also known as “nucleus sampling”. This setting affects how
-            many words the model considers.</para>
+            many words the model considers. Some AI services may ignore this
+            setting; use the <guilabel>Temperature</guilabel> setting
+            instead.</para>
 
             <para>Lower values (<option>0</option> to <option>0.9</option>)
             give ‘creative’, but likely nonsensical text.</para>
@@ -696,13 +731,14 @@
             editor.</para>
 
             <para>By default, this only includes the default Super User group
-            (group ID 8). The reasoning behind this default is that should you
-            choose the <guilabel>Direct</guilabel> connection mode without
-            reading any of the inline help or the documentation you will be
-            leaking your API keys to anyone who has access to this plugin.
-            Limiting it to Super Users thus limits this exposure only to the
-            most trusted users on your site which will hopefully refrain from
-            abusing said API keys.</para>
+            (group ID 8). </para>
+
+            <para>If you are using the <option>Direct</option> connection mode
+            you should only select trusted user groups, as their users can see
+            your API key. If you expose your API key to untrusted users they
+            can use it for their own purposes, and you will be left footing
+            the (very expensive) bill. This is why the default is to only
+            allow Super Users to access AITiny.</para>
 
             <important>
               <para>Please note that for this feature to work reliably you
@@ -711,10 +747,10 @@
             </important>
 
             <warning>
-              <para>You should only use User Groups which contain users you
-              trust not to abuse the generative AI.</para>
+              <para>It is strongly advised that you only use User Groups which
+              contain users you trust not to abuse the generative AI.</para>
 
-              <para>Since –at least for now– AITiny does not integrate with
+              <para>Since – at least for now – AITiny does not integrate with
               any third party AI security service to put any guardrails on the
               input text, it is possible that a malicious user overrides the
               system prompt, thereby using the generative AI to generate
@@ -1016,8 +1052,8 @@
 
             <para><important>
                 <para>The User Groups you select here must be a subset of the
-                groups (or their child groups, if any) you have selected in
-                the User Groups option in the Plugin tab.</para>
+                groups you have selected in the User Groups option in the
+                Plugin tab.</para>
               </important></para>
           </listitem>
         </varlistentry>
@@ -1163,11 +1199,19 @@
       compass (no judgement; you gotta do what you gotta do to make a
       living).</para>
 
+      <para>"Suggest a comma-separated list of up to ten keywords for the
+      following article". Copy the results and paste them into the Meta
+      Keywords field in Joomla.</para>
+
       <para>“Rewrite the following text for first grade reading level.” When
       you need to <emphasis>actually</emphasis> ELI5 (Explain Like I'm Five),
       or when you're authoring content meant for young kids. The result will
       probably exceed a first grader's reading level, but it makes for an
       excellent starting point to manually work your way through it.</para>
+
+      <para>"Does the following article contain any objectionable content or
+      language? Give me a single word reply." Quick and dirty moderation. You
+      can customise the prompt to suit your editorial needs.</para>
 
       <bridgehead>Your custom actions</bridgehead>
 
@@ -1318,7 +1362,7 @@
 
         <listitem>
           <para><emphasis role="bold">Model Families</emphasis>: DeepSeek
-          Chat, DeepSeek Reasoner </para>
+          Chat, DeepSeek Reasoner</para>
         </listitem>
 
         <listitem>
@@ -1736,7 +1780,7 @@
     <sect1 xml:id="service-scaleway">
       <title>Scaleway</title>
 
-      <para/>
+      <para>TODO</para>
     </sect1>
   </chapter>
 
@@ -1746,12 +1790,392 @@
     <section xml:id="direct-vs-proxied">
       <title>Direct vs Proxied mode</title>
 
-      <para/>
+      <para>There are two connection modes in AITiny. They govern how you make
+      requests to the selected AI service.</para>
+
+      <para>Please note that regardless of the connection mode you are using,
+      AITiny will be unable to function properly if there are networking
+      issues or outages which prevent you from connecting to, or using the AI
+      service you have chosen. It should be obvious that in those cases we
+      cannot possibly help you, as the issue is completely outside our
+      control. Please, ALWAYS check if there is an outage for the AI service
+      you are using before asking for support; these services are being
+      updated constantly, thus get a lot of unplanned outages.</para>
+
+      <bridgehead>Proxy</bridgehead>
+
+      <para>In <option>Proxy</option> mode your browser makes a request to
+      your web server. Your web server makes a request to the AI service. The
+      result is read by your server, and returned to your browser.</para>
+
+      <para>While it sounds inefficient and complicated, there are several
+      reasons why you may want to do that. </para>
+
+      <para>For starters, the API key used to access your AI service is not
+      present in the HTML page where the editor is placed. This is a major
+      security win. Remember, if someone has your API key they can make
+      requests to the AI service on your behalf. At best, they will make a lot
+      of (very expensive) requests, leaving you to foot the bill. At worst,
+      they can take over your account, or intercept your data.</para>
+
+      <para>The other major reason to use this mode is that you can use an AI
+      service even if you (and your browser!) are on a network which blocks
+      access to that particular AI service, as may be the case in some
+      corporate or educational networks.</para>
+
+      <para>That said, there are also drawbacks.</para>
+
+      <para>You cannot use this mode on a live server with a locally hosted AI
+      service without some additional configuration on your part. This is the
+      obvious problem of your local network being inaccessible from the
+      Internet. You will need to make the AI service accessible over the
+      Internet. One option is to expose the locally hosted AI service directly
+      to the Internet using port forwarding on your router. The other option
+      is to use Ngrok, Expose, or a similar service to proxy and expose the
+      locally hosted AI service to the Internet. Either way, AITiny will only
+      work when your computer is online, the port forwarding / proxying is
+      operational, and the locally hosted AI service is running. This kind of
+      use case is only recommended for solo developers, or web agencies with a
+      dedicated AI server. </para>
+
+      <para>Since the request is going through your web server, it is subject
+      to a number of timeouts in the web server stack: PHP itself, the web
+      server daemon's timeout waiting for PHP to send it back some data, the
+      web server's timeout on processing requests, and the Operating System's
+      maximum time per process (<command>ulimit -t</command>). These timeouts
+      tend to be shorter and inflexible the cheaper your hosting tier is. In
+      most cases, you can only use AITiny in Proxy mode with
+      <guilabel>Streaming</guilabel> enabled. In some cases, longer responses,
+      or working with larger content, may fail in Proxy mode. In some extreme
+      cases the timeouts are so tight that you cannot use the Proxy mode
+      altogether. If this is the case, you have to talk to your host to find a
+      solution. The solution may be switching to a more expensive hosting
+      tier, or moving to a different host altogether.</para>
+
+      <para>Many hosts apply transparent caching for all requests made from
+      code running on your server to external sites, like AI services. Most of
+      these hosts do it right, following the Internet RFCs to the letter; you
+      won't have a problem with these hosts. Some hosts, however, violate the
+      RFCs, caching replies when they MUST NOT do so. For example, we've seen
+      hosts which cache replies with explicit no-cache or Authorization
+      headers (explicitly forbidden by RFC 9111 §3). In these cases your only
+      option is to have your host respect the RFCs in their transparent
+      caching, or move to a different host.</para>
+
+      <para>Proxying the request through your site requires a pristine, raw
+      JSON (or raw text) reply. Third party plugins may break this reasonable
+      expectation because they have programming mistakes (bugs). We have
+      observed two main classes of bugs in third party plugins. First and
+      foremost, the PHP core and even some carefully written plugins may
+      generate PHP deprecation notices, notices, or warnings as they try to
+      support a multitude of PHP versions. You can fix that by setting Error
+      Reporting to None, and Debug Site to No in your Global Configuration;
+      this is the recommended configuraiton for production sites anyway.
+      Moreover, we have seen <link
+      xlink:href="https://www.dionysopoulos.me/common-mistakes-writing-joomla-plugins.html">badly
+      written plugins which violate Joomla best practices</link>, breaking
+      non-HTML output. The only solution to those problems is reporting the
+      issue to their developer, and hope they fix it.</para>
+
+      <para>Some requests MAY fail due to security restrictions on your site.
+      These may come from things under your control (.htaccess file, security
+      extensions), partially under your control (third party services in front
+      of your site, such as CloudFlare, Sucuri, etc), or completely outside
+      your control (server security features such as Immunify360, Apache
+      mod_security2 rules, etc). If it's something under your full or partial
+      control you can work around with varying degrees of effort and guidance
+      by the developers of the security software and/or services you are
+      using. If it's caused by your host's security measures you will have to
+      talk to your host and find a solution. It is usually possible, albeit it
+      often requires escalation to a second or third level of technical
+      support.</para>
+
+      <para>Finally, if you are using the Streaming option you may or may not
+      get a properly streaming reply. This depends entirely on your hosting
+      stack. If your host is using a transparent caching proxy for requests
+      made from your server to external resources, or has configured the web
+      server daemon to enforce caching there is nothing you or us can do about
+      it, and it's unlikely your host will change that configuration just for
+      you.</para>
+
+      <para>The rule of thumb is that if you are using a good quality host,
+      and extensions by reputable extension developers you will not hit most
+      of these problems. If you do, both your host and the extension
+      developers can very likely help you overcome these problems.</para>
+
+      <bridgehead>Direct</bridgehead>
+
+      <para>In <option>Direct</option> mode your browser makes a request
+      directly to the AI service. The response from the AI service is directly
+      read by your browser.</para>
+
+      <para>If this sounds extremely efficient, you are right! There is no
+      “middle man” involved. Your host, your web server, and the other
+      extensions on your site are NOT involved at all. This reduces your
+      connectivity problems to networking and service outage issues.</para>
+
+      <para>That said, there are some drawbacks to this mode.</para>
+
+      <para>First and foremost <emphasis>THIS MODE, BY DEFINITION, LEAKS YOUR
+      API KEY TO THE BROWSER</emphasis>. This is a major security issue.
+      Remember, if someone has your API key they can make requests to the AI
+      service on your behalf. At best, they will make a lot of (very
+      expensive) requests, leaving you to foot the bill. At worst, they can
+      take over your account, or intercept your data. No, this cannot be
+      “fixed” by “encrypting” the API key; the API key needs to be sent
+      unencrypted to the AI service, therefore an encrypted API key on the
+      page would also require the decryption key on the page, completely
+      negating any perceived “security” of this half-baked measure. Yes,
+      people have done this stupid thing. Yes, they regretted doing it. Yes,
+      that code was written by an AI code assistant; how did you know?</para>
+
+      <para>If you – and as a result, your browser – are behind a firewall
+      which blocks connection to AI services, as is common in some corporate
+      and educational environments, you will be unable to connect to the AI
+      service.</para>
+
+      <para>If you have a site using HTTPS and you want to connect it to a
+      locally hosted AI service you must make sure that the AI service is
+      available over HTTPS. In most cases, this requires proxying the AI
+      service through Ngrok, Expose, or a similar service which handles
+      proxying and TLS termination for you.</para>
+
+      <bridgehead>Which mode should I use?</bridgehead>
+
+      <para>If unsure, use the <option>Proxy</option> mode. It's secure by
+      default, at least as far as the API key goes.</para>
+
+      <para>If you are developing a site locally (or on an Intranet) and you
+      do not want to use a commercial AI service the <option>Direct</option>
+      mode may work better for you.</para>
 
       <section xml:id="direct-hiding-api-key">
         <title>Hiding your API keys using a web server</title>
 
-        <para/>
+        <para>If using the <option>Direct</option> mode is your only option,
+        you can set up a proxy subdomain or URL which proxies a request to the
+        AI service, adding the API key. This way, your API key remains hidden
+        from everyone, including your Super Users.</para>
+
+        <para>If you are using the Apache web server and you do not have
+        access to your server and/or VirtualHost configuration –as is the
+        typical case on commercial hosting– you can use the second Apache
+        option described under <link
+        linkend="direct-hiding-api-key-subdirectory">Using A
+        Subdirectory</link>, the one with just two lines you add to your
+        <filename>.htaccess</filename> file.</para>
+
+        <important>
+          <para>Since you are proxying the requests through your web server,
+          they are subject to server-specific timeouts, caching issues, and
+          security controls <emphasis>even though you are using the
+          <option>Direct</option> mode</emphasis>. </para>
+
+          <para>Your web server, or the Operating System of your host may
+          impose a timeout which prevents you from using the AI service for
+          requests that take longer; this may be as low as 5 seconds on some
+          restrictive servers.</para>
+
+          <para>The server-side transparent caching issues described in the
+          Proxy mode documentation above will apply to this use case as
+          well.</para>
+
+          <para>If you have a security service in front of your site, or your
+          host applies security controls on the server, these will also apply
+          in this use case as described in the Proxy mode documentation above
+          will apply to this use case as well.</para>
+
+          <para>This method is best used on servers under your extended or
+          full control such as VPS, managed servers, cloud hosting / VMs, and
+          dedicated (bare metal) servers.</para>
+        </important>
+
+        <para>The way to go about it depends on which web server you are
+        using, and whether you want to use a subdomain or a subdirectory to
+        proxy your requests.</para>
+
+        <section xml:id="direct-hiding-api-key-subdomain">
+          <title>Using a subdomain</title>
+
+          <para>Use case: Your site is <uri>https://www.example.com</uri>. You
+          want to set up the subdomain <uri>ai.example.com</uri> to proxy your
+          requests to the AI service. The API endpoint of the AI service you
+          are using is <uri>https://api.openai.com/</uri> (OpenAI) and your
+          API key for it is <code>sk-YourOpenAIKeyHere</code>.</para>
+
+          <bridgehead>Apache web server</bridgehead>
+
+          <para>You need to create a new <code>VirtualHost</code>
+          configuration like so:</para>
+
+          <programlisting>&lt;VirtualHost *:80&gt;
+    ServerName ai.example.com
+
+    # Ensure required modules are enabled:
+    # a2enmod proxy proxy_http headers
+
+    ProxyPreserveHost On
+    ProxyPass / https://api.openai.com/
+    ProxyPassReverse / https://api.openai.com/
+
+    RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"
+
+    # Add your SSL configuration here. The following lines are just an example.
+    SSLEngine on
+    SSLCertificateFile /path/to/your/cert.pem
+    SSLCertificateKeyFile /path/to/your/key.pem
+&lt;/VirtualHost&gt;</programlisting>
+
+          <warning>
+            <para>This code WILL NOT work inside a .htaccess site. Virtual
+            host configuration files MUST be included by the server
+            configuration file.</para>
+          </warning>
+
+          <bridgehead>NginX web server</bridgehead>
+
+          <para>Create a new server block, like so:</para>
+
+          <programlisting>server {
+    listen 443 ssl;
+    server_name ai.example.com;
+
+    ssl_certificate     /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+    location / {
+        proxy_pass https://api.openai.com/;
+        proxy_set_header Host api.openai.com;
+        proxy_set_header Authorization "Bearer sk-YourOpenAIKeyHere";
+    }
+}</programlisting>
+
+          <warning>
+            <para>This code WILL NOT work inside another <code>server</code>
+            block. This is what you can usually modify on commercial hosting
+            which allows you to change your NginX configuration.</para>
+          </warning>
+
+          <bridgehead>AITiny configuration</bridgehead>
+
+          <para>Here are the changes you need to make to your AITiny
+          configuration to use this custom endpoint:</para>
+
+          <itemizedlist>
+            <listitem>
+              <para><guilabel>AI Service</guilabel>:
+              <option>Custom</option></para>
+            </listitem>
+
+            <listitem>
+              <para><guilabel>Endpoint URL</guilabel>:
+              <uri>https://ai.example.com</uri></para>
+            </listitem>
+
+            <listitem>
+              <para><guilabel>API Key / Token</guilabel>: (leave blank)</para>
+            </listitem>
+
+            <listitem>
+              <para><guilabel>Connection mode</guilabel>:
+              <option>Direct</option></para>
+            </listitem>
+          </itemizedlist>
+        </section>
+
+        <section xml:id="direct-hiding-api-key-subdirectory">
+          <title>Using a subdirectory</title>
+
+          <para>Use case: Your site is <uri>https://www.example.com</uri>. You
+          want to set up the subdirectory
+          <uri>https://www.example.com/ai</uri> to proxy your requests to the
+          AI service. The API endpoint of the AI service you are using is
+          <uri>https://api.openai.com/</uri> (OpenAI) and your API key for it
+          is <code>sk-YourOpenAIKeyHere</code>.</para>
+
+          <bridgehead>Apache web server</bridgehead>
+
+          <para>Change the VirtualHost configuration for your
+          <uri>www.example.com</uri> domain name, adding the following before
+          any other <code>Location</code> directives (if any):</para>
+
+          <programlisting>&lt;Location /ai&gt;
+        ProxyPass https://api.openai.com/
+        ProxyPassReverse https://api.openai.com/
+
+        RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"
+&lt;/Location&gt;</programlisting>
+
+          <warning>
+            <para>This code WILL NOT work inside a .htaccess site. As per
+            <link
+            xlink:href="https://httpd.apache.org/docs/2.4/mod/core.html#location">Apache's
+            documentation</link> it only works in the server and virtual host
+            configuration files.</para>
+          </warning>
+
+          <para>Another option which <emphasis role="bold">DOES WORK WITH
+          <filename>.htaccess</filename> FILES</emphasis> is to use
+          RewriteRule directives to your VirtualHost configuration or your
+          Joomla! <filename>.htaccess</filename> file:</para>
+
+          <programlisting>RewriteRule ^/ai/(.*)$ https://api.openai.com/$1 [P]
+RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
+
+          <para>If you are using Admin Tools' .htaccess Maker you can add
+          these lines in the “Custom .htaccess rules at the top of the file”
+          area, under the <guilabel>Custom .htaccess rules</guilabel> header.
+          Remember to click on Save And Create .htaccess in the toolbar to
+          apply these changes.</para>
+
+          <para>This method will work as long as the <code>proxy</code>,
+          <code>proxy_http</code>, <code>headers</code>, and
+          <code>rewrite</code> Apache modules are enabled in your Apache
+          server configuration. These are enabled on most servers. Otherwise,
+          you can ask your host to enable them for you, explaining the use
+          case — showing them this documentation page will very likely
+          help.</para>
+
+          <bridgehead>NginX web server</bridgehead>
+
+          <para>Add the following code in your <code>server</code> block,
+          before any other <code>location</code> blocks:</para>
+
+          <programlisting>location /ai/ {
+    proxy_pass https://api.openai.com/;
+    proxy_set_header Host api.openai.com;
+    proxy_set_header Authorization "Bearer sk-YourOpenAIKeyHere";
+
+    # Remove /ai prefix before sending to the AI service
+    rewrite ^/ai/(.*)$ /$1 break;
+}</programlisting>
+
+          <bridgehead>AITiny configuration</bridgehead>
+
+          <para>Here are the changes you need to make to your AITiny
+          configuration to use this custom endpoint:</para>
+
+          <itemizedlist>
+            <listitem>
+              <para><guilabel>AI Service</guilabel>:
+              <option>Custom</option></para>
+            </listitem>
+
+            <listitem>
+              <para><guilabel>Endpoint URL</guilabel>:
+              <uri>https://www.example.com/ai</uri></para>
+            </listitem>
+
+            <listitem>
+              <para><guilabel>API Key / Token</guilabel>: (leave blank)</para>
+            </listitem>
+
+            <listitem>
+              <para><guilabel>Connection mode</guilabel>:
+              <option>Direct</option></para>
+            </listitem>
+          </itemizedlist>
+        </section>
       </section>
     </section>
 
@@ -1774,8 +2198,8 @@
         <para/>
       </section>
 
-      <section xml:id="local-ai-https-web-server">
-        <title>HTTPS using a local web server</title>
+      <section xml:id="local-ai-https-expose">
+        <title>HTTPS using Expose</title>
 
         <para/>
       </section>
@@ -1944,6 +2368,13 @@
 
       <section xml:id="ts-network-issues">
         <title>Problems communicating with AI services</title>
+
+        <para>Before you do anything else: <emphasis role="bold">ARE YOU SURE
+        THERE IS NO OUTAGE?</emphasis> AI services are still fairly new, they
+        iterate frequently and quickly, and for this reason they tend to have
+        frequent outages. Before you do anything else, please do check whether
+        there's an outage. You'd be surprised at how many issues are down to
+        this trite reason.</para>
 
         <para>There are some cases where it's necessary for your web server to
         “talk” to your AI service. This is necessary at the very least to
