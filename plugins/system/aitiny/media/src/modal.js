@@ -311,7 +311,13 @@ export class AITinyModal
 
         this.#response = newResponse;
 
-        document.getElementById("plg_system_aitiny_response").innerHTML = this.#response;
+        const elTextbox     = document.getElementById("plg_system_aitiny_response");
+        elTextbox.innerHTML = this.#response;
+
+        if (streaming)
+        {
+            elTextbox.scrollTop = elTextbox.scrollHeight;
+        }
     }
 
     /**

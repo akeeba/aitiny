@@ -53,8 +53,8 @@
   }
 
   & > div {
-    min-width: min(90vw, 600px);
-    max-width: min(90vw, 900px);
+    //min-width: min(90vw, 600px);
+    width: min(90vw, 900px);
     min-height: min(50vh, 300px);
     max-height: 90vh;
     overflow: auto;
