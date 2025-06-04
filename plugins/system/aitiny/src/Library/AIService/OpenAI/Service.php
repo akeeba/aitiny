@@ -5,12 +5,12 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AIService\OpenAI;
+namespace Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\AIService\AbstractOpenAICompatService;
-use Akeeba\Plugin\System\AITiny\AITypes\Messages\RoleEnum;
+use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 
 class Service extends AbstractOpenAICompatService

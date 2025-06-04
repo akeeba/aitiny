@@ -5,39 +5,40 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AITypes\Messages;
+namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
 
-class AudioMessage extends AbstractMessage
+\defined('_JEXEC') || die;
+
+class ImageMessage extends AbstractMessage
 {
-	public function __construct(private string $audioData, private ?string $format = 'wav', bool $isFile = false)
+	public function __construct(private string $imageURL, bool $isFile = false)
 	{
-		$this->setType('input_audio');
+		$this->setType('input_image');
 
 		if ($isFile)
 		{
-			$this->format    ??= $this->getMIMEType($this->audioData);
-			$this->audioData = $this->audioPathToBase64($this->audioData);
+			$this->imageURL = $this->imagePathToDataUri($this->imageURL);
 		}
+	}
 
-		$this->format ??= 'wav';
+	public static function fromURL(string $imageURL): static
+	{
+		return new static($imageURL, false);
 	}
 
 	public static function fromFile(string $file): static
 	{
-		return new static($file, null, true);
+		return new static($file, true);
 	}
 
 	protected function getPayloadKey(): string
 	{
-		return 'input_audio';
+		return 'image_url';
 	}
 
 	protected function getPayloadData(): string|array
 	{
-		return [
-			'data'   => $this->audioData,
-			'format' => $this->format,
-		];
+		return $this->imageURL;
 	}
 
 	/**
@@ -51,13 +52,16 @@ class AudioMessage extends AbstractMessage
 	 * @throws  \RuntimeException         When the file cannot be read
 	 * @since   1.0.0
 	 */
-	private function audioPathToBase64(string $path): string
+	private function imagePathToDataUri(string $path): string
 	{
 		// The file must exist, and be readable.
 		if (!is_file($path) || !is_readable($path))
 		{
 			throw new \InvalidArgumentException('Cannot read image file');
 		}
+
+		// MIME type detection.
+		$mime = $this->getMIMEType($path);
 
 		// Read and encode contents
 		$contents = file_get_contents($path);
@@ -67,7 +71,7 @@ class AudioMessage extends AbstractMessage
 			throw new \RuntimeException('Cannot read image file');
 		}
 
-		return base64_encode($contents);
+		return 'data:' . $mime . ';base64,' . base64_encode($contents);
 	}
 
 	/**
@@ -104,13 +108,12 @@ class AudioMessage extends AbstractMessage
 
 		// Fallback: guess from extension
 		$map = [
-			'mp3'  => 'audio/mpeg',
-			'wav'  => 'audio/wav',
-			'ogg'  => 'audio/ogg',
-			'oga'  => 'audio/ogg',
-			'm4a'  => 'audio/mp4',
-			'flac' => 'audio/flac',
-			'aac'  => 'audio/aac',
+			'png'  => 'image/png',
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'gif'  => 'image/gif',
+			'webp' => 'image/webp',
+			'svg'  => 'image/svg+xml',
 		];
 		$ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 

@@ -5,7 +5,9 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AITypes\Messages;
+namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
+
+\defined('_JEXEC') || die;
 
 abstract class AbstractMessage implements MessageInterface, \JsonSerializable
 {

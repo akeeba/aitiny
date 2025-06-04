@@ -7,14 +7,13 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
-use Akeeba\Plugin\System\AITiny\AIService\AIServiceFactory;
+\defined('_JEXEC') || die;
+
+use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
-use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
-
-\defined('_JEXEC') || die;
 
 class Proxy extends AbstractHandler implements AjaxHandlerInterface
 {

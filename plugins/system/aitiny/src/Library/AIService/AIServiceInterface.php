@@ -5,11 +5,11 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AIService;
+namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\AITypes\Messages\MessageInterface;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use RuntimeException;

@@ -7,7 +7,7 @@
 
 namespace Akeeba\Plugin\System\AITiny\Field;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;

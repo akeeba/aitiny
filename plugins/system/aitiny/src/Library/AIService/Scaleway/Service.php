@@ -5,11 +5,11 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AIService\Scaleway;
+namespace Akeeba\Plugin\System\AITiny\Library\AIService\Scaleway;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\AIService\OpenAI\Service as OpenAIService;
+use Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI\Service as OpenAIService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 
 class Service extends OpenAIService

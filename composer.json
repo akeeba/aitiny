@@ -14,11 +14,16 @@
 	],
 	"require": {
 		"php": "^8.1",
-		"ext-curl": "For proxied streaming responses"
+		"ext-curl": "*"
 	},
 	"config": {
 		"platform": {
 			"php": "8.1.999"
+		}
+	},
+	"autoload": {
+		"psr-4": {
+			"Akeeba\\Plugin\\System\\AITiny\\": "plugins/system/aitiny/src"
 		}
 	}
 }

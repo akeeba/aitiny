@@ -7,7 +7,7 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\Config;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 /**
  * Interface to an immutable AI use case configuration object.

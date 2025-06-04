@@ -5,13 +5,13 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AIService\Custom;
+namespace Akeeba\Plugin\System\AITiny\Library\AIService\Custom;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
-use Exception;use function PHPUnit\Framework\assertJsonFileEqualsJsonFile;
+use Exception;
 
 class Service extends AbstractOpenAICompatService
 {

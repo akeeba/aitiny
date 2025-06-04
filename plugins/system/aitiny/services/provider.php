@@ -5,7 +5,7 @@
  * @license   GNU General Public License version 3, or later
  */
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\AITiny;
 use Joomla\CMS\Extension\PluginInterface;

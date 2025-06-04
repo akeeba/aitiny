@@ -9,8 +9,8 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
+use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
 use BadMethodCallException;

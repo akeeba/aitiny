@@ -5,9 +5,9 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\AIService;
+namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Joomla\Filesystem\Folder;
