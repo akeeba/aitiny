@@ -7,13 +7,21 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
 
+use Joomla\CMS\Image\Image;
+use Joomla\Filesystem\Buffer;
+
 \defined('_JEXEC') || die;
 
 class ImageMessage extends AbstractMessage
 {
+	private const MAX_WIDTH = 1024;
+
+	private const MAX_HEIGHT = 1024;
+
 	public function __construct(private string $imageURL, bool $isFile = false)
 	{
-		$this->setType('input_image');
+//		$this->setType('input_image');
+		$this->setType('image_url');
 
 		if ($isFile)
 		{
@@ -38,7 +46,7 @@ class ImageMessage extends AbstractMessage
 
 	protected function getPayloadData(): string|array
 	{
-		return $this->imageURL;
+		return ['url' => $this->imageURL];
 	}
 
 	/**
@@ -60,63 +68,39 @@ class ImageMessage extends AbstractMessage
 			throw new \InvalidArgumentException('Cannot read image file');
 		}
 
-		// MIME type detection.
-		$mime = $this->getMIMEType($path);
+		// Resize the image if it is too large.
+		$image  = new Image($path);
+		$width  = $image->getWidth();
+		$height = $image->getHeight();
+
+		if ($width > self::MAX_WIDTH || $height > self::MAX_HEIGHT)
+		{
+			$scaleFactor = min(
+				min(1.0, self::MAX_WIDTH / $width),
+				min(1.0, self::MAX_HEIGHT / $height)
+			);
+
+			$image->resize(
+				(int) floor($width * $scaleFactor),
+				(int) floor($height * $scaleFactor)
+			);
+		}
+
+		// Save the rescaled image to a temporary file (if it's small enough it will remain in memory).
+		$memHandle = fopen('php://temp', 'r+');
+		$image->toFile($memHandle, IMAGETYPE_PNG, ['quality' => 9]);
+		unset($image);
 
 		// Read and encode contents
-		$contents = file_get_contents($path);
+		rewind($memHandle);
+		$contents = stream_get_contents($memHandle);
+		fclose($memHandle);
 
-		if ($contents === false)
+		if (empty($contents))
 		{
 			throw new \RuntimeException('Cannot read image file');
 		}
 
-		return 'data:' . $mime . ';base64,' . base64_encode($contents);
-	}
-
-	/**
-	 * Detect the MIME type of an image file.
-	 *
-	 * @param   string  $path
-	 *
-	 * @return  false|string
-	 * @since   1.0.0
-	 */
-	private function getMIMEType(string $path): string|false
-	{
-		// The file must exist, and be readable.
-		if (!is_file($path) || !is_readable($path))
-		{
-			throw new \InvalidArgumentException('Cannot read image file');
-		}
-
-		// MIME type detection.
-		$mime = 'application/octet-stream';
-
-		if (function_exists('finfo_open') && function_exists('finfo_file') && function_exists('finfo_close')
-		    && defined(
-			    'FILEINFO_MIME_TYPE'
-		    ))
-		{
-			$fi   = finfo_open(FILEINFO_MIME_TYPE);
-			$mime = finfo_file($fi, $path) ?: $mime;
-
-			finfo_close($fi);
-
-			return $mime;
-		}
-
-		// Fallback: guess from extension
-		$map = [
-			'png'  => 'image/png',
-			'jpg'  => 'image/jpeg',
-			'jpeg' => 'image/jpeg',
-			'gif'  => 'image/gif',
-			'webp' => 'image/webp',
-			'svg'  => 'image/svg+xml',
-		];
-		$ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-
-		return $map[$ext] ?? $mime;
+		return 'data:image/png;base64,' . base64_encode($contents);
 	}
 }

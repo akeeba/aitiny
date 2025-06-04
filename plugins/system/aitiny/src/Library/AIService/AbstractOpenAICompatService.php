@@ -23,6 +23,10 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\Version;
 use RuntimeException;
 use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 /**
  * An abstract implementation of an OpenAI-compatible service.
@@ -102,14 +106,16 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/** @inheritDoc */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts): string
+	public function getChatCompletion(
+		UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null
+	): string
 	{
 		if (!$this->isConfigured())
 		{
 			return '';
 		}
 
-		$payload = $this->prepareChatCompletionPayload($configuration, $prompts);
+		$payload = $this->prepareChatCompletionPayload($configuration, $prompts, $jsonSchema);
 
 		// Get the response.
 		$response = $this->request('/chat/completions', 'POST', json_encode($payload));
@@ -125,7 +131,9 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/** @inheritDoc */
-	public function proxyChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): never
+	public function proxyChatCompletion(
+		UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null
+	): never
 	{
 		if (!$this->isConfigured())
 		{
@@ -138,7 +146,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 
 		// Get the request payload
-		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt, true);
+		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt, $jsonSchema, true);
 
 		// Execute the request
 		$this->proxyRequest('/chat/completions', 'POST', json_encode($payload));
@@ -199,7 +207,8 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @since   1.0.0
 	 */
 	protected function prepareChatCompletionPayload(
-		UseCaseConfigurationInterface $configuration, string|array $userPrompt, bool $streaming = false
+		UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null,
+		bool $streaming = false
 	): ?array
 	{
 		if (!$this->isConfigured())
@@ -236,6 +245,14 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$payload['max_completion_tokens'] = $max_completion_tokens;
 		}
 
+		if (!empty($jsonSchema))
+		{
+			$payload['response_format'] = [
+				'type'        => 'json_schema',
+				'json_schema' => $jsonSchema,
+			];
+		}
+
 		// Filter out unsupported parameters
 		if (!$this->supportsParameter('n'))
 		{
@@ -260,6 +277,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		if (!$this->supportsParameter('max_completion_tokens'))
 		{
 			unset($payload['max_completion_tokens']);
+		}
+
+		if (!empty($jsonSchema) && !$this->supportsParameter('response_format'))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_JSON_SCHEMA_NOT_SUPPORTED'));
 		}
 
 		return $payload;
@@ -311,6 +333,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @param   int          $timeout   Timeout in seconds (default: 600).
 	 *
 	 * @return  array
+	 * @throws  ClientExceptionInterface
+	 * @throws  RedirectionExceptionInterface
+	 * @throws  ServerExceptionInterface
+	 * @throws  TransportExceptionInterface
 	 * @since   1.0.0
 	 */
 	protected function request(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600): array
@@ -365,7 +391,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		if ($statusCode < 200 || $statusCode >= 300)
 		{
 			throw new RuntimeException(
-				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, strip_tags($response->getContent()))
+				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, strip_tags($response->getContent(false)))
 			);
 		}
 
@@ -389,7 +415,8 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @param   string|null  $postData  POST data to send.
 	 * @param   int          $timeout   Timeout in seconds (default: 600).
 	 *
-	 * @return  array
+	 * @return  void
+	 * @throws  \Exception
 	 * @since   1.0.0
 	 */
 	protected function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600
@@ -535,6 +562,14 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 	}
 
+	/**
+	 * Retrieves the Joomla callback cache controller instance configured with specific options.
+	 *
+	 * @return  CallbackController  The cache controller instance.
+	 *
+	 * @throws  \Exception
+	 * @since   1.0.0
+	 */
 	protected function getCacheController(): CallbackController
 	{
 		$application = Factory::getApplication();
@@ -556,6 +591,17 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 	}
 
+	/**
+	 * Maps a user prompt input into an array of message objects.
+	 *
+	 * If the input is a string, it creates a single message with a user-defined role.
+	 * If the input is an array, it processes each element, ensuring all elements are message objects.
+	 *
+	 * @param   array|string  $userPrompt  The user prompt input.
+	 *
+	 * @return  array  An array of message objects derived from the provided user prompt input.
+	 * @since   1.0.0
+	 */
 	private function mapUserPrompt(array|string $userPrompt): array
 	{
 		if (is_string($userPrompt))

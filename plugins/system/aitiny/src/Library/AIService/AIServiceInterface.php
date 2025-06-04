@@ -65,7 +65,7 @@ interface AIServiceInterface
 	 * @return  string
 	 * @since   1.0.0
 	 */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts): string;
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null): string;
 
 	/**
 	 * Proxies the streaming results of a chat completion.
@@ -80,7 +80,7 @@ interface AIServiceInterface
 	 * @return  never
 	 * @since   1.0.0
 	 */
-	public function proxyChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): never;
+	public function proxyChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null): never;
 
 	/**
 	 * Does the AI service support a specific API parameter, e.g. 'max_completion_tokens'?

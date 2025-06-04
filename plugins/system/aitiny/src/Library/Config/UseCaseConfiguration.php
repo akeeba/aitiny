@@ -97,7 +97,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		$this->icon                  = trim($options['icon'] ?? '') ?: null;
 		$this->model                 = trim($options['model'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;
-		$this->max_completion_tokens = $options['max_completion_tokens'] ?: null;
+		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? null) ?: null;
 
 		if (is_int($this->max_completion_tokens))
 		{

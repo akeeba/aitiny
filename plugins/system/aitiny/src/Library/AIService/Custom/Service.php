@@ -27,11 +27,11 @@ class Service extends AbstractOpenAICompatService
 	}
 
 	/** @inheritDoc */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts): string
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null): string
 	{
 		$this->conditionalStartModel($configuration);
 
-		return parent::getChatCompletion($configuration, $prompts);
+		return parent::getChatCompletion($configuration, $prompts, $jsonSchema);
 	}
 
 	/**

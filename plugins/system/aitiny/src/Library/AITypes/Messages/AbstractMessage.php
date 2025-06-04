@@ -18,11 +18,14 @@ abstract class AbstractMessage implements MessageInterface, \JsonSerializable
 	public function asPayloadArray(): array
 	{
 		return [
-			'role' => $this->role->value,
+			'role'    => $this->role->value,
 			'content' => [
-				'type'                 => $this->type,
-				$this->getPayloadKey() => $this->getPayloadData(),
-			]
+				[
+					'type'                 => $this->type,
+					$this->getPayloadKey() => $this->getPayloadData(),
+				],
+
+			],
 		];
 	}
 
@@ -33,6 +36,11 @@ abstract class AbstractMessage implements MessageInterface, \JsonSerializable
 		return $this;
 	}
 
+	public function jsonSerialize(): mixed
+	{
+		return $this->asPayloadArray();
+	}
+
 	protected function setType(string $type): void
 	{
 		$this->type = $type;
@@ -41,9 +49,4 @@ abstract class AbstractMessage implements MessageInterface, \JsonSerializable
 	abstract protected function getPayloadKey(): string;
 
 	abstract protected function getPayloadData(): string|array;
-
-	public function jsonSerialize(): mixed
-	{
-		return $this->asPayloadArray();
-	}
 }
