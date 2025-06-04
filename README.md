@@ -48,26 +48,15 @@ Supported AI service routers:
 * [OpenRouter](https://openrouter.ai) 🇺🇸
 
 Or bring your own online, or local AI service such as:
+* [LM Studio](https://lmstudio.ai) 🍎 🪟 🐧 Use its [OpenAI Compatibility API](https://lmstudio.ai/docs/app/api/endpoints/openai)
 * [Cortex](https://cortex.so) 🍎 🪟 🐧
 * [GPT4All](https://www.nomic.ai/gpt4all) 🪟 🐧
-* [Jan](https://jan.ai) 🍎 🪟 🐧 — Developer recommended ⭐️
-* [LM Studio](https://lmstudio.ai) 🍎 🪟 🐧 Use its [OpenAI Compatibility API](https://lmstudio.ai/docs/app/api/endpoints/openai)
+* [Jan](https://jan.ai) 🍎 🪟 🐧
 * [Llamafile](https://github.com/Mozilla-Ocho/llamafile) 🍎 🪟 🐧
 * [Ollama](https://ollama.com) 🍎 🪟 🐧
 * Any third party service compatible with the OpenAI API!
 
 ## To-do
 
-* [x] (OAI) Provider: [Scaleway](https://www.scaleway.com/en/docs/generative-apis/api-cli/using-chat-api/)
-* [x] (OAI) Provider: [Deepseek](https://api-docs.deepseek.com)
-* [x] (OAI) Provider: [Mistral](https://docs.mistral.ai/api/)
-* [x] (OAI) Provider: [Grok](https://console.groq.com/docs/api-reference#chat-create)
-* [x] (OAI) Provider: [Martian](https://docs.withmartian.com/martian-model-router/getting-started/quickstart-integrating-martian-into-your-codebase/openai-curl)
-* [x] (OAI) Provider: [OpenRouter](https://openrouter.ai/docs/quickstart)
-* [x] (OAI) Provider: [Google (Gemini)](https://ai.google.dev/gemini-api/docs/openai)
-* [x] (OAI) Provider: [Cohere](https://docs.cohere.com/v2/docs/compatibility-api)
-* [x] Limit custom actions by user groups
-* [ ] Side-by-side comparison (content vs response)
 * [ ] Modal keyboard control (ESC to stop / close; ENTER to send query / accept result)
 * [ ] Stretch goal: MathJax support, see https://docs.mathjax.org/en/latest/basic/mathjax.html
-* [ ] Document how you can create a VirtualHost / NginX server definition which proxies to an online AI service, passing the API key header for privacy.
