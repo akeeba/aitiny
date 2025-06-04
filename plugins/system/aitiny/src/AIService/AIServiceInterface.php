@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\AIService;
 
 defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use RuntimeException;
@@ -56,21 +57,25 @@ interface AIServiceInterface
 	/**
 	 * Get generated text from the AI service.
 	 *
-	 * @param   UseCaseConfigurationInterface  $configuration  The use case configuration.
-	 * @param   string|array                   $userPrompt     The user prompt.
+	 * Strings in the prompts array are parsed as if they are user-originating TextMessage objects.
+	 *
+	 * @param   UseCaseConfigurationInterface          $configuration  The use case configuration.
+	 * @param   string|array<string|MessageInterface>  $prompts        The prompts to parse.
 	 *
 	 * @return  string
 	 * @since   1.0.0
 	 */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string;
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts): string;
 
 	/**
 	 * Proxies the streaming results of a chat completion.
 	 *
 	 * WARNING! This may be prevented by server configuration. Experience will vary across servers.
 	 *
-	 * @param   UseCaseConfigurationInterface  $configuration
-	 * @param   string|array                   $userPrompt
+	 * Strings in the prompts array are parsed as if they are user-originating TextMessage objects.
+	 *
+	 * @param   UseCaseConfigurationInterface          $configuration
+	 * @param   string|array<string|MessageInterface>  $userPrompt
 	 *
 	 * @return  never
 	 * @since   1.0.0

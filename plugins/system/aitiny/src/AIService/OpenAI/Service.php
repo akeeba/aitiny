@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\AIService\OpenAI;
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 
 class Service extends AbstractOpenAICompatService
@@ -17,7 +18,8 @@ class Service extends AbstractOpenAICompatService
 	/** @inheritDoc */
 	public function __construct(AIServiceConfigurationInterface $config)
 	{
-		$this->defaultEndpoint = $this->defaultEndpoint ?: 'https://api.openai.com/v1';
+		$this->defaultEndpoint         = $this->defaultEndpoint ?: 'https://api.openai.com/v1';
+		$this->defaultSystemPromptRole = RoleEnum::DEVELOPER;
 
 		parent::__construct($config);
 	}

@@ -9,6 +9,9 @@ namespace Akeeba\Plugin\System\AITiny\AIService;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\AITypes\Messages\MessageInterface;
+use Akeeba\Plugin\System\AITiny\AITypes\Messages\RoleEnum;
+use Akeeba\Plugin\System\AITiny\AITypes\Messages\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Composer\CaBundle\CaBundle;
@@ -43,6 +46,17 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @since 1.0.0
 	 */
 	protected string $defaultEndpoint = '';
+
+	/**
+	 * The default user role for system prompts.
+	 *
+	 * On OpenAI we can use DEVELOPER, so that the user prompt cannot override the system prompt. Everywhere else, we
+	 * use SYSTEM.
+	 *
+	 * @var   RoleEnum
+	 * @since 1.0.0
+	 */
+	protected RoleEnum $defaultSystemPromptRole = RoleEnum::SYSTEM;
 
 	/** @inheritDoc */
 	public function __construct(AIServiceConfigurationInterface $config)
@@ -88,14 +102,14 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/** @inheritDoc */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt): string
+	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts): string
 	{
 		if (!$this->isConfigured())
 		{
 			return '';
 		}
 
-		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt);
+		$payload = $this->prepareChatCompletionPayload($configuration, $prompts);
 
 		// Get the response.
 		$response = $this->request('/chat/completions', 'POST', json_encode($payload));
@@ -195,37 +209,15 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		// Create the messages for the payload
 		$messages = [
-			[
-				'role'    => 'system',
-				'content' => $this->config->systemPrompt,
-			],
+			TextMessage::fromString($this->config->systemPrompt)->role($this->defaultSystemPromptRole),
 		];
 
 		if ($configuration->systemPrompt)
 		{
-			$messages[] = [
-				'role'    => 'system',
-				'content' => $configuration->systemPrompt,
-			];
+			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role(RoleEnum::SYSTEM);
 		}
 
-		if (is_string($userPrompt))
-		{
-			$messages[] = [
-				'role'    => 'user',
-				'content' => $userPrompt,
-			];
-		}
-		else
-		{
-			foreach ($userPrompt as $aUserPrompt)
-			{
-				$messages[] = [
-					'role'    => 'user',
-					'content' => $aUserPrompt,
-				];
-			}
-		}
+		$messages = array_merge($messages, $this->mapUserPrompt($userPrompt));
 
 		// Construct the payload
 		$payload = [
@@ -563,4 +555,20 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			->createCacheController('callback', $options);
 
 	}
+
+	private function mapUserPrompt(array|string $userPrompt): array
+	{
+		if (is_string($userPrompt))
+		{
+			return [TextMessage::fromString($userPrompt)->role(RoleEnum::USER)];
+		}
+
+		return array_map(
+			fn($aUserPrompt) => $aUserPrompt instanceof MessageInterface
+				? $aUserPrompt
+				: TextMessage::fromString($aUserPrompt)->role(RoleEnum::USER),
+			$userPrompt
+		);
+	}
+
 }
