@@ -33,6 +33,14 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 	private const USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise', 'custom'];
 
+	/**
+	 * The media version string for static files.
+	 *
+	 * @var   string|null
+	 * @since 1.0.0
+	 */
+	private ?string $mediaVersionNumber = null;
+
 	public static function getSubscribedEvents(): array
 	{
 		return [
@@ -74,6 +82,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			return;
 		}
 
+		// Construct a media version number
+		$mediaVersion = $this->getMediaVersionNumber();
+
 		// Make sure we have the TinyMCE options which will render the page.
 		$tinyOpts = $document->getScriptOptions('plg_editor_tinymce');
 
@@ -90,7 +101,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Modify the TinyMCE options
 		$default = $tinyOpts['tinyMCE']['default'];
 
-		$default['external_plugins']['aitiny'] = Uri::root(true) . '/media/plg_system_aitiny/js/main.bundle.js';
+		$default['external_plugins']['aitiny'] = Uri::root(true) . '/media/plg_system_aitiny/js/main.bundle.js?' . $mediaVersion;
 
 		if (str_contains($default['toolbar'], 'jxtdbuttons'))
 		{
@@ -230,8 +241,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 					Uri::base()
 				),
 			},
-			'stream'          => $stream,
-			'service'         => $serviceName,
+			'stream'     => $stream,
+			'service'    => $serviceName,
 			'useCase'    => [],
 		];
 
@@ -362,4 +373,37 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER');
 	}
+
+	/**
+	 * Get the static media files version string.
+	 *
+	 * @return  string
+	 * @since   1.0.0
+	 */
+	private function getMediaVersionNumber(): string
+	{
+		if ($this->mediaVersionNumber !== null)
+		{
+			return $this->mediaVersionNumber;
+		}
+
+		$mediaPath = JPATH_SITE . '/media/plg_system_aitiny';
+		$filePath  = $mediaPath . '/js/main.bundle.js';
+		$fileMTime = @filemtime($filePath) ?: 0;
+		$fileSize  = @filesize($filePath) ?: 0;
+		$extMTime  = @filemtime(__FILE__) ?: 0;
+		$extSize   = @filesize(__FILE__) ?: 0;
+
+		return $this->mediaVersionNumber = md5(
+			sprintf(
+				"%d:%d:%d:%d:%s",
+				$fileMTime,
+				$fileSize,
+				$extMTime,
+				$extSize,
+				$this->getApplication()->get('secret', '') ?: ''
+			)
+		);
+	}
+
 }
