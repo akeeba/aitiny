@@ -52,7 +52,9 @@ $l = $this->getApplication()->getLanguage();
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_RETRY') ?>
 				</button>
 			</div>
-			<div id="plg_system_aitiny_response"></div>
+			<iframe id="plg_system_aitiny_response" class="w-100"
+					frameborder="2" allowtransparency="true" title="AI Response Preview"
+					srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe>
 		</div>
 	</div>
 </div>

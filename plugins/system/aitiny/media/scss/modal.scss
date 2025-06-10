@@ -106,7 +106,7 @@
         color: var(--aitiny-modal-muted-color);
       }
 
-      div#plg_system_aitiny_content, div#plg_system_aitiny_response {
+      div#plg_system_aitiny_content, #plg_system_aitiny_response {
         padding: .5em;
         border: 1px solid var(--aitiny-modal-border-color);
         border-radius: var(--aitiny-modal-border-radius);
@@ -118,6 +118,11 @@
         p:last-of-type {
           margin-bottom: 0;
         }
+      }
+
+      #plg_system_aitiny_response {
+        height: min(250px, 35vh);
+        max-height: none;
       }
 
       button {

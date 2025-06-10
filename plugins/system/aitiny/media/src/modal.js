@@ -174,19 +174,21 @@ export class AITinyModal
 
         // region Modal configuration
         // -- Prompt area
-        elPromptCard.style.display   = this.#showPrompt ? "block" : "none";
-        elPrompt.value               = this.#prompt;
-        elPrompt.disabled            = false;
-        btnSend.style.display        = this.hasSend() ? "block" : "none";
+        elPromptCard.style.display                                     = this.#showPrompt ? "block" : "none";
+        elPrompt.value                                                 = this.#prompt;
+        elPrompt.disabled                                              = false;
+        btnSend.style.display                                          = this.hasSend() ? "block" : "none";
         // -- Content area
-        elContentCard.style.display  = this.#showContent ? "block" : "none";
-        elContent.innerHTML          = this.#content;
+        elContentCard.style.display                                    = this.#showContent ? "block" : "none";
+        elContent.innerHTML                                            = this.#content;
         // -- Response area
-        elResponseCard.style.display = this.#shouldShowResponse ? "block" : "none";
-        elResponse.innerHTML         = "";
-        btnStop.style.display        = "none";
-        btnAccept.style.display      = "none";
-        btnRetry.style.display       = "none";
+        elResponseCard.style.display                                   = this.#shouldShowResponse ? "block" : "none";
+        elResponse.innerHTML                                           = "";
+        btnStop.style.display                                          = "none";
+        btnAccept.style.display                                        = "none";
+        btnRetry.style.display                                         = "none";
+
+        this.#resetResponseBox();
         // endregion
 
         // Show the modal
@@ -253,7 +255,8 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
         document.getElementById("plg_system_aitiny_accept").style.display = "none";
         document.getElementById("plg_system_aitiny_retry").style.display  = "none";
-        document.getElementById("plg_system_aitiny_response").innerHTML   = "";
+
+        this.#resetResponseBox();
     }
 
     /**
@@ -318,12 +321,13 @@ export class AITinyModal
 
         this.#response = newResponse;
 
-        const elTextbox     = document.getElementById("plg_system_aitiny_response");
-        elTextbox.innerHTML = this.#response;
+        const elResponse = document.getElementById("plg_system_aitiny_response");
+
+        elResponse.contentDocument.body.innerHTML = this.#response;
 
         if (streaming)
         {
-            elTextbox.scrollTop = elTextbox.scrollHeight;
+            elResponse.contentWindow.scrollTo(0, elResponse.contentDocument.body.scrollHeight);
         }
     }
 
@@ -394,7 +398,8 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_send").style.display  = "none";
         document.getElementById("plg_system_aitiny_retry").style.display = "none";
         document.getElementById("plg_system_aitiny_prompt").disabled     = true;
-        document.getElementById("plg_system_aitiny_response").innerHTML  = "";
+
+        this.#resetResponseBox();
     }
 
     onRetry()
@@ -425,5 +430,38 @@ export class AITinyModal
     hasSend()
     {
         return this.#sendCallback !== null;
+    }
+
+    #resetResponseBox()
+    {
+        const elResponse = document.getElementById("plg_system_aitiny_response");
+        const elResponseBody = elResponse.contentDocument.body;
+        const elResponseHead = elResponse.contentDocument.head;
+
+        elResponseBody.innerHTML = "";
+        elResponseHead.innerHTML = "";
+
+        const elBase = elResponse.contentDocument.createElement("base");
+        elBase.href = Joomla.getOptions('system.paths').rootFull;
+        elResponseHead.appendChild(elBase);
+
+        const elContentType = elResponse.contentDocument.createElement("meta");
+        elContentType.setAttribute('http-equiv', 'Content-Type');
+        elContentType.content = 'text/html; charset=utf-8';
+        elResponseHead.appendChild(elContentType);
+
+        const templateCss = Joomla.getOptions('plg_editor_tinymce').tinyMCE.default.content_css ?? null;
+
+        if (templateCss)
+        {
+            const elEditorStyleSheet = elResponse.contentDocument.createElement("link");
+            elEditorStyleSheet.setAttribute('rel', 'stylesheet');
+            elEditorStyleSheet.setAttribute('href', templateCss);
+            elResponseHead.appendChild(elEditorStyleSheet);
+        }
+
+
+        elResponseBody.classList.add("mce-content-body");
+        elResponseBody.ariaLabel = "AI Response Preview";
     }
 }

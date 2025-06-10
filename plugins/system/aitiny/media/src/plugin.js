@@ -68,7 +68,7 @@ export const AITinyPlugin = (editor) =>
      *                   or unsupported AI service.
      * @since  1.0.0
      */
-    const generateAndInsert = async (useCase, prompt) =>
+    const generateAndInsert            = async (useCase, prompt) =>
     {
         const options = Joomla.getOptions("plg_system_aitiny");
         let modal;
@@ -96,7 +96,12 @@ export const AITinyPlugin = (editor) =>
             });
 
             const api = new AITinyAPI(options, {
-                nonStreamingResponse: insertText => replaceSelectionInEditorWith(insertText),
+                nonStreamingResponse: insertText =>
+                                      {
+                                          modal.open()
+                                          modal.showResponse()
+                                          modal.setResponse(insertText, true, false)
+                                      },
                 streamingResponse:    insertText =>
                                       {
                                           modal.open()
@@ -157,12 +162,12 @@ export const AITinyPlugin = (editor) =>
                     selectedContent ? [prompt, selectedContent] : prompt
                 );
             };
-            const api = new AITinyAPI(options, {
+            const api           = new AITinyAPI(options, {
                 nonStreamingResponse: text => modal.setResponse(text, true, false),
                 streamingResponse:    text => modal.setResponse(text, true, true),
                 finishedStreaming:    text => modal.setResponse(text, true, false),
             })
-            modal = new AITinyModal({
+            modal               = new AITinyModal({
                 showPrompt:       true,
                 prompt:           prompt,
                 content:          selectedContent,
