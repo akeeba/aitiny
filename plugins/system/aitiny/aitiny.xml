@@ -120,7 +120,14 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_SYSTEM_PROMPT_DESC"
-                       default="You are a freelance copy editor. You will write new content, or reformat existing content given to you. If you are given HTML content, preserve its HTML formatting."
+                       default="# Identity
+
+You are an assistant copy editor. You write new content, and reformat or reply to queries about the content you are given.
+
+# Instructions
+
+* If you are given HTML content, preserve its HTML formatting.
+* If you are generating new content, return valid HTML5."
                        rows="4"
                 />
 
@@ -302,7 +309,11 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Proof-read the following text and correct any spelling and grammatical errors. Return the corrected text only, without any annotations."
+                       default="# Instructions
+
+* Proof-read the following text and correct any spelling and grammatical errors.
+* Return the corrected text only, without any annotations.
+* Return valid HTML5 source code. "
                        rows="4"
                        showon="proofread_show:1"
                 />
@@ -391,7 +402,11 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Rewrite the following text in a more friendly tone. Return the rewritten text only, without any annotations."
+                       default="# Instructions
+
+* Rewrite the following text in a more friendly tone.
+* Return the rewritten text only, without any annotations.
+* Return valid HTML5 source code."
                        rows="4"
                        showon="friendly_show:1"
                 />
@@ -481,7 +496,11 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Rewrite the following text in a more professional tone. Return the rewritten text only, without any annotations."
+                       default="# Instructions
+
+* Rewrite the following text in a more professional tone.
+* Return the rewritten text only, without any annotations.
+* Return valid HTML5 source code. "
                        rows="4"
                        showon="professional_show:1"
                 />
@@ -570,7 +589,11 @@
                        type="textarea"
                        label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
                        description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
-                       default="Rewrite the following text in a more concise form. Return the rewritten text only, without any annotations."
+                       default="# Instructions
+
+* Rewrite the following text in a more concise form.
+* Return the rewritten text only, without any annotations.
+* Return valid HTML5 source code. "
                        rows="4"
                        showon="concise_show:1"
                 />

@@ -515,7 +515,7 @@
 
           <listitem>
             <para>Only shown when using the <option>Custom</option> setting
-            for the <guilabel>AI Service</guilabel> option. </para>
+            for the <guilabel>AI Service</guilabel> option.</para>
 
             <para>When using a commercial AI service set this to
             <option>No</option>.</para>
@@ -579,7 +579,7 @@
             <important>
               <para>If you are using a locally hosted AI service with a site
               hosted on a different subdomain, domain name, or server you MUST
-              use the <option>Direct</option> mode. </para>
+              use the <option>Direct</option> mode.</para>
 
               <para>Moreover, if your site is accessed over HTTPS you MUST
               proxy your locally hosted AI service through a TLS terminator
@@ -620,9 +620,19 @@
             <para>The default System Prompt is:</para>
 
             <blockquote>
-              <para>You are a freelance copy editor. You will write new
-              content, or reformat existing content given to you. If you are
-              given HTML content, preserve its HTML formatting.</para>
+              <para># Identity</para>
+
+              <para>You are an assistant copy editor. You write new content,
+              and reformat or reply to queries about the content you are
+              given.</para>
+
+              <para># Instructions</para>
+
+              <para>* If you are given HTML content, preserve its HTML
+              formatting.</para>
+
+              <para>* If you are generating new content, return valid
+              HTML5.</para>
             </blockquote>
 
             <para>You should customise the prompt to match the content type,
@@ -731,7 +741,7 @@
             editor.</para>
 
             <para>By default, this only includes the default Super User group
-            (group ID 8). </para>
+            (group ID 8).</para>
 
             <para>If you are using the <option>Direct</option> connection mode
             you should only select trusted user groups, as their users can see
@@ -962,18 +972,28 @@
             <row>
               <entry>Additional System Prompt</entry>
 
-              <entry>Proof-read the following text and correct any spelling
-              and grammatical errors. Return the corrected text only, without
-              any annotations.</entry>
+              <entry># Instructions * Proof-read the following text and
+              correct any spelling and grammatical errors. * Return the
+              corrected text only, without any annotations. * Return valid
+              HTML5 source code.</entry>
 
-              <entry>Rewrite the following text in a more friendly tone.
-              Return the rewritten text only, without any annotations.</entry>
+              <entry># Instructions
 
-              <entry>Rewrite the following text in a more professional tone.
-              Return the rewritten text only, without any annotations.</entry>
+                * Rewrite the following text in a more friendly tone.
+                * Return the rewritten text only, without any annotations.
+                * Return valid HTML5 source code. </entry>
 
-              <entry>Rewrite the following text in a more concise form. Return
-              the rewritten text only, without any annotations.</entry>
+              <entry># Instructions
+
+                * Rewrite the following text in a more professional tone.
+                * Return the rewritten text only, without any annotations.
+                * Return valid HTML5 source code. </entry>
+
+              <entry># Instructions
+
+                * Rewrite the following text in a more concise form.
+                * Return the rewritten text only, without any annotations.
+                * Return valid HTML5 source code. </entry>
 
               <entry>NOT APPLICABLE</entry>
             </row>
@@ -1809,7 +1829,7 @@
       result is read by your server, and returned to your browser.</para>
 
       <para>While it sounds inefficient and complicated, there are several
-      reasons why you may want to do that. </para>
+      reasons why you may want to do that.</para>
 
       <para>For starters, the API key used to access your AI service is not
       present in the HTML page where the editor is placed. This is a major
@@ -1836,7 +1856,7 @@
       work when your computer is online, the port forwarding / proxying is
       operational, and the locally hosted AI service is running. This kind of
       use case is only recommended for solo developers, or web agencies with a
-      dedicated AI server. </para>
+      dedicated AI server.</para>
 
       <para>Since the request is going through your web server, it is subject
       to a number of timeouts in the web server stack: PHP itself, the web
@@ -1969,7 +1989,7 @@
           <para>Since you are proxying the requests through your web server,
           they are subject to server-specific timeouts, caching issues, and
           security controls <emphasis>even though you are using the
-          <option>Direct</option> mode</emphasis>. </para>
+          <option>Direct</option> mode</emphasis>.</para>
 
           <para>Your web server, or the Operating System of your host may
           impose a timeout which prevents you from using the AI service for
