@@ -20,7 +20,6 @@ class ImageMessage extends AbstractMessage
 
 	public function __construct(private string $imageURL, bool $isFile = false)
 	{
-//		$this->setType('input_image');
 		$this->setType('image_url');
 
 		if ($isFile)
@@ -62,7 +61,7 @@ class ImageMessage extends AbstractMessage
 	 */
 	private function imagePathToDataUri(string $path): string
 	{
-		// The file must exist, and be readable.
+		// The file must exist and be readable.
 		if (!is_file($path) || !is_readable($path))
 		{
 			throw new \InvalidArgumentException('Cannot read image file');

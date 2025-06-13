@@ -121,6 +121,37 @@ export class AITinyAPI
     }
 
     /**
+     * Convert a prompt string to a suitable chat completion message.
+     *
+     * Images are converted to image_url messages. Plain text is sent as a standard prompt.
+     *
+     * @param role  The role for the generated message, e.g. 'user'.
+     * @param prompt  The contents of the prompt to encapsulate in a message.
+     *
+     * @returns {{role, content}|{role, content: {type: string, image_url: {url}}}}
+     */
+    #promptToMessage(role, prompt)
+    {
+        if (prompt.match(/^data:image\/.*;base64,[A-Za-z0-9+\/]{0,}(=){0,3}$/))
+        {
+            return {
+                role:    role,
+                content: {
+                    type:      "image_url",
+                    image_url: {
+                        url: prompt
+                    }
+                }
+            }
+        }
+
+        return {
+            role:    role,
+            content: prompt
+        }
+    }
+
+    /**
      * Generates a promise for fetching data from an AI service using the provided use case and prompt.
      *
      * ARCHITECTURE REMINDER:
@@ -214,11 +245,11 @@ export class AITinyAPI
                 // Finally, add the operator input string(s) as a user prompt.
                 if (Array.isArray(prompt))
                 {
-                    prompt.forEach(p => messages.push({role: "user", content: p}));
+                    prompt.forEach(p => messages.push(this.#promptToMessage('user', p)));
                 }
                 else
                 {
-                    messages.push({role: "user", content: prompt});
+                    messages.push(this.#promptToMessage('user', prompt));
                 }
 
                 // Construct the payload

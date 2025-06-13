@@ -49,6 +49,11 @@ export const registerFontAwesome = (editor) =>
         fontAwesomeIcons.push("fa-code");
     }
 
+    if (fontAwesomeIcons.indexOf("fa-eye") === -1)
+    {
+        fontAwesomeIcons.push("fa-eye");
+    }
+
     // noinspection CssNoGenericFontName
     fontAwesomeIcons.forEach(
         icon => editor.ui.registry.addIcon(

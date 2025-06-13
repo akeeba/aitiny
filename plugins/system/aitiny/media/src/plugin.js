@@ -8,6 +8,7 @@ import {AITinyModal} from "./modal";
 import {AITinySessionStorage} from "./session_storage.js";
 import {registerFontAwesome, registerIcons} from "./icons.js";
 import {AITinyAPI} from "./api.js";
+import {registerImageAltContextMenu} from "./alt.js";
 
 export const AITinyPlugin = (editor) =>
 {
@@ -322,5 +323,6 @@ export const AITinyPlugin = (editor) =>
     // Initialisation
     registerFontAwesome(editor);
     registerIcons(editor);
+    registerImageAltContextMenu(editor);
     addAIRewriteButton();
 }
