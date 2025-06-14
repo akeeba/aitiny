@@ -1,0 +1,23 @@
+{
+	"$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+	"name": "com_aitiny",
+	"version": "1.0.0",
+	"description": "Akeeba AITiny",
+	"license": "GPL-3.0-or-later",
+	"assets": [
+		{
+			"name": "com_aitiny.backend",
+			"description": "CSS for backend pages",
+			"type": "style",
+			"uri": "com_aitiny/backend.css"
+		},
+
+		{
+			"name": "com_aitiny.backend",
+			"type": "preset",
+			"dependencies": [
+				"com_aitiny.backend#style"
+			]
+		}
+	]
+}

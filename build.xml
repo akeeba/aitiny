@@ -8,9 +8,62 @@
 <project name="AITiny" default="git" >
 	<import file="${phing.dir}/../buildfiles/phing/common.xml" />
 
-	<target name="package-pkg" description="Installation package" depends="new-release, setup-properties, package-plugins" />
+	<fileset dir="${dirs.component}" id="component">
+		<include name="backend/**"/>
+		<include name="frontend/**"/>
+		<include name="language/**"/>
+		<include name="media/**"/>
+		<include name="*"/>
 
-	<target name="documentation" description="The documentation" />
+		<!-- Package extension script -->
+		<exclude name="script.aitiny.php"/>
 
-	<target name="docsdeploy" />
+		<!-- XML Manifest in backend folder. This is included in the component package's root -->
+		<exclude name="backend/aitiny.xml"/>
+
+		<!-- Source JavaScript files -->
+		<exclude name="component/media/src/**"/>
+	</fileset>
+
+	<fileset dir="${dirs.release}" id="package">
+		<include name="com_*.zip"/>
+		<include name="file_*.zip"/>
+		<include name="file_fef*.zip"/>
+		<include name="mod_*.zip"/>
+		<include name="plg_*.zip"/>
+		<include name="lib_*.zip"/>
+		<include name="pkg_*.xml"/>
+		<include name="language/**"/>
+		<include name="*.txt"/>
+		<include name="script.*.php"/>
+	</fileset>
+
+	<target name="git" description="Makes only packages, not the documentation"
+			depends="new-release,setup-properties,compile-javascript,compile-css,component-packages">
+	</target>
+
+	<target name="compile-css" description="Compile SCSS to minified CSS">
+		<exec executable="sass" dir="${dirs.component}/media/css" checkreturn="true" passthru="true">
+			<arg value="${dirs.component}/media/css:${dirs.component}/media/css" />
+			<arg value="-s" />
+			<arg value="compressed" />
+		</exec>
+	</target>
+
+	<target name="compile-javascript">
+		<exec executable="npm" dir="${phing.dir}" checkreturn="true" passthru="true">
+			<arg value="run" />
+			<arg value="build" />
+		</exec>
+	</target>
+
+	<target name="documentation" description="Creates the documentation packages"
+			depends="doc-epub">
+	</target>
+
+	<target name="doc-epub" description="Documentation for Joomla! in ePub format">
+		<phingcall target="docbook-epub">
+			<property name="docs.input" value="aitiny.xml"/>
+		</phingcall>
+	</target>
 </project>

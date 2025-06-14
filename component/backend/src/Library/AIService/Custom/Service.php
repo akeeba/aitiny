@@ -1,16 +1,16 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AIService\Custom;
+namespace Akeeba\Component\AITiny\Administrator\Library\AIService\Custom;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
-use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
+use Akeeba\Component\AITiny\Administrator\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Component\AITiny\Administrator\Library\Config\UseCaseConfigurationInterface;
 use Exception;
 
 class Service extends AbstractOpenAICompatService

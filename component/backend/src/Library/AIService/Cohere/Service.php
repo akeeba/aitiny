@@ -1,16 +1,16 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AIService\Cohere;
+namespace Akeeba\Component\AITiny\Administrator\Library\AIService\Cohere;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI\Service as OpenAIService;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
+use Akeeba\Component\AITiny\Administrator\Library\AIService\OpenAI\Service as OpenAIService;
+use Akeeba\Component\AITiny\Administrator\Library\Config\AIServiceConfigurationInterface;
 
 class Service extends OpenAIService
 {

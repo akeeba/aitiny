@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ @package   AITiny
+  ~ @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @license   GNU General Public License version 3, or later
+  -->
+
+<extension version="4.0.0" type="package" method="upgrade">
+    <name>pkg_aitiny</name>
+    <version>##VERSION##</version>
+    <creationDate>##DATE##</creationDate>
+    <author>Akeeba Ltd</author>
+    <authorEmail>no-reply@akeeba.com</authorEmail>
+    <authorUrl>https://www.akeeba.com</authorUrl>
+    <packagename>aitiny</packagename>
+    <url>https://www.akeeba.com</url>
+    <packager>Akeeba Ltd</packager>
+    <packagerurl>https://www.akeeba.com</packagerurl>
+    <copyright>Copyright (c)2020-2025 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
+    <license>GNU GPL v3 or later</license>
+    <description>PKG_AITINY_XML_DESCRIPTION</description>
+    <blockChildUninstall>true</blockChildUninstall>
+
+    <files>
+        <file type="component" id="com_aitiny">com_aitiny.zip</file>
+
+        <file type="plugin" group="system" id="aitiny">plg_system_aitiny.zip</file>
+    </files>
+
+    <languages folder="language">
+        <language tag="en-GB">en-GB/pkg_aitiny.sys.ini</language>
+    </languages>
+
+    <scriptfile>script.aitiny.php</scriptfile>
+
+    <updateservers>
+        <server type="extension" priority="1" name="Akeeba AITiny">https://cdn.akeeba.com/updates/pkgaitiny.xml</server>
+    </updateservers>
+</extension>

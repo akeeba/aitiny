@@ -1,4 +1,7 @@
-### JetBrains template
+### Package XML file (copy)
+/pkg_*.xml
+
+### phpStorm
 # User-specific stuff
 .idea/**/workspace.xml
 .idea/**/tasks.xml
@@ -44,6 +47,11 @@ node_modules/
 .stylelintcache
 
 ### Akeeba
+# Generated extension files
+/component/backend/version.php
+/component/backend/aitiny.xml
+/component/media/css/.sass-cache
+
 # Files for release
 /release/**
 

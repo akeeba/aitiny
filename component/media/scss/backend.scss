@@ -1,0 +1,24 @@
+/*!
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+.comAitinyLinkExternal:before {
+  content: unset !important;
+}
+
+@media screen
+{
+  // Fix button colors in alert DIVs
+  section#content main .alert[class*="alert-"] a {
+    &[class*='btn-'] { color: var(--btn-color); }
+
+    &.btn-primary { color: var(--btn-primary-color); }
+    &.btn-secondary { color: var(--btn-secondary-color); }
+
+    &[class*='btn-outline-'] { color: var(--btn-color); }
+
+    &.btn:hover { color: var(--btn-hover-color); }
+  }
+}

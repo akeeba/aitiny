@@ -9,8 +9,8 @@ namespace Akeeba\Plugin\System\AITiny\Field;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
+use Akeeba\Component\AITiny\Administrator\Library\AIService\AIServiceFactory;
+use Akeeba\Component\AITiny\Administrator\Library\Config\AIServiceConfiguration;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Language\Text;

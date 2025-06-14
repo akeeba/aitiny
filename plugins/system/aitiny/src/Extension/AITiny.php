@@ -9,10 +9,10 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Component\AITiny\Administrator\Library\AIService\AIServiceFactory;
+use Akeeba\Component\AITiny\Administrator\Library\Config\AIServiceConfiguration;
+use Akeeba\Component\AITiny\Administrator\Library\Config\UseCaseConfiguration;
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
-use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
-use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
 use BadMethodCallException;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\BeforeRenderEvent;

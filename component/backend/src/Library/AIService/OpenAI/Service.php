@@ -1,17 +1,17 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI;
+namespace Akeeba\Component\AITiny\Administrator\Library\AIService\OpenAI;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
-use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
+use Akeeba\Component\AITiny\Administrator\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Component\AITiny\Administrator\Library\AITypes\Messages\RoleEnum;
+use Akeeba\Component\AITiny\Administrator\Library\Config\AIServiceConfigurationInterface;
 
 class Service extends AbstractOpenAICompatService
 {

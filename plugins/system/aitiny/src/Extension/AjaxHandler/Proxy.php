@@ -9,9 +9,9 @@ namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
-use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Component\AITiny\Administrator\Library\AIService\AIServiceFactory;
+use Akeeba\Component\AITiny\Administrator\Library\Config\AIServiceConfiguration;
+use Akeeba\Component\AITiny\Administrator\Library\Config\UseCaseConfiguration;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 

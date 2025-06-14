@@ -1,14 +1,13 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
+namespace Akeeba\Component\AITiny\Administrator\Library\AITypes\Messages;
 
 use Joomla\CMS\Image\Image;
-use Joomla\Filesystem\Buffer;
 
 \defined('_JEXEC') || die;
 

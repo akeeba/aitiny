@@ -5,7 +5,7 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\Config;
+namespace Akeeba\Component\AITiny\Administrator\Library\Config;
 
 \defined('_JEXEC') || die;
 
