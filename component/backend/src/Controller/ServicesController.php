@@ -24,7 +24,7 @@ class ServicesController extends AdminController
 
 	protected $text_prefix = 'COM_AITINY_SERVICES';
 
-	public function getModel($name = 'Services', $prefix = 'Administrator', $config = [])
+	public function getModel($name = 'Service', $prefix = 'Administrator', $config = [])
 	{
 		return parent::getModel($name, $prefix, $config);
 	}

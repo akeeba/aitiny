@@ -11,6 +11,7 @@ use Akeeba\Component\AITiny\Administrator\Library\ServiceType;
 use Akeeba\Component\AITiny\Administrator\Mixin\TableColumnAliasTrait;
 use Akeeba\Component\AITiny\Administrator\Mixin\TableCreateModifyTrait;
 use Akeeba\Component\AITiny\Administrator\Mixin\TriggerEventTrait;
+use Akeeba\Component\AITiny\Administrator\Table\Exception\ServiceCannotDeleteDefaultService;
 use Akeeba\Component\AITiny\Administrator\Table\Exception\ServiceEndpointInvalidScheme;
 use Akeeba\Component\AITiny\Administrator\Table\Exception\ServiceInvalidType;
 use Akeeba\Component\AITiny\Administrator\Table\Exception\ServiceNoAPIKey;
@@ -144,6 +145,16 @@ class ServiceTable extends AbstractTable
 			{
 				throw new ServiceNoAPIKey();
 			}
+		}
+	}
+
+	protected function onBeforeDelete(?int &$pk)
+	{
+		$effectivePK = $pk ?? $this->id;
+
+		if ($effectivePK == 1)
+		{
+			throw new ServiceCannotDeleteDefaultService();
 		}
 	}
 }

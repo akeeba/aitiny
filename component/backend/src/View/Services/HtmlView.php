@@ -137,7 +137,7 @@ class HtmlView extends BaseHtmlView
 
 		if ($canCreate)
 		{
-			$toolbar->addNew('services.add');
+			$toolbar->addNew('service.add');
 		}
 
 		if ($canDelete || $canEditState || $canCreate)

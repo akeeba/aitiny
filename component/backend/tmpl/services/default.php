@@ -42,7 +42,7 @@ $i = 0;
 			<div id="j-main-container" class="j-main-container">
 				<?= LayoutHelper::render('joomla.searchtools.default', ['view' => $this]) ?>
 
-				<?= $this->loadAnyTemplate('common/plugin_warning') ?>
+				<?= $this->loadAnyTemplate('common/pluginwarning') ?>
 
 				<?php if (empty($this->items)) : ?>
 					<div class="alert alert-info">
@@ -83,7 +83,7 @@ $i = 0;
 							?>
 							<tr class="row<?= $i++ % 2; ?>">
 								<td class="text-center">
-									<?= HTMLHelper::_('grid.id', $i, $item->id, !(empty($item->checked_out_time) || ($item->checked_out_time === $nullDate)), 'cid', 'cb', $item->description); ?>
+									<?= HTMLHelper::_('grid.id', $i, $item->id, !(empty($item->checked_out_time) || ($item->checked_out_time === $nullDate)), 'cid', 'cb', $item->title); ?>
 								</td>
 
 								<td>

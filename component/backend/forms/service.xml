@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ @package   AITiny
+  ~ @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @license   GNU General Public License version 3, or later
+  -->
+
+<form addfieldprefix="Akeeba\Component\AITiny\Administrator\Field">
+    <config>
+        <inlinehelp button="show"/>
+    </config>
+
+    <fieldset name="details">
+
+        <!-- This field is required for saving an edited record correctly. DO NOT REMOVE. -->
+        <field
+                name="id"
+                type="hidden"
+                readonly="true"
+                class="readonly"
+        />
+
+        <field
+                name="title"
+                type="text"
+                label="COM_AITINY_SERVICE_LBL_TITLE"
+                required="true"
+        />
+
+        <field
+                name="type"
+                type="ServiceType"
+                label="COM_AITINY_SERVICE_LBL_TYPE"
+                description="COM_AITINY_SERVICE_LBL_TYPE_DESC"
+                required="true"
+        />
+
+        <field name="endpoint"
+               type="url"
+               label="COM_AITINY_SERVICE_ENDPOINT"
+               description="COM_AITINY_SERVICE_ENDPOINT_DESC"
+               default=""
+               showon="type:custom"
+        />
+
+        <field name="apikey"
+               type="password"
+               maxlength="512"
+               label="COM_AITINY_SERVICE_APIKEY"
+               description="COM_AITINY_SERVICE_APIKEY_DESC"
+               default=""
+        />
+
+        <field name="created"
+               type="calendar"
+               label="JGLOBAL_CREATED_DATE"
+               translateformat="true"
+               showtime="true"
+               size="22"
+               filter="user_utc"
+        />
+
+        <field name="created_by"
+               type="user"
+               label="JGLOBAL_CREATED"
+               description="JGLOBAL_FIELD_CREATED_BY_DESC"
+               validate="UserId"
+        />
+
+        <field name="modified"
+               type="calendar"
+               label="JGLOBAL_FIELD_MODIFIED_LABEL"
+               class="form-control readonly"
+               translateformat="true"
+               showtime="true"
+               size="22"
+               readonly="true"
+               filter="user_utc"
+        />
+
+        <field name="modified_by"
+               type="user"
+               label="JGLOBAL_FIELD_MODIFIED_BY_LABEL"
+               description="JGLOBAL_FIELD_MODIFIED_BY_DESC"
+               class="readonly"
+               readonly="true"
+               filter="unset"
+               validate="UserId"
+        />
+
+    </fieldset>
+</form>

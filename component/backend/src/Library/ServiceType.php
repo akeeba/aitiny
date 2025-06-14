@@ -37,7 +37,9 @@ enum ServiceType: string
 	{
 		return match ($this->value)
 		{
-			'openai' => 'OpenAI',
+			'anthropic' => 'Anthropic (Claude)',
+			'cohere' => 'Cohere (Command)',
+			'openai' => 'OpenAI (ChatGPT)',
 			'openrouter' => 'OpenRouter',
 			default => ucfirst($this->value),
 		};
