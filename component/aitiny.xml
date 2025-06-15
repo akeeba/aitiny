@@ -36,6 +36,11 @@
 		<!-- Administration menu -->
 		<menu>COM_AITINY</menu>
 
+		<submenu>
+			<menu view="services">COM_AITINY_VIEW_SERVICES</menu>
+			<menu view="actions">COM_AITINY_VIEW_ACTIONS</menu>
+		</submenu>
+
 		<!-- Back-end files -->
 		<files folder="backend">
 			<folder>forms</folder>
