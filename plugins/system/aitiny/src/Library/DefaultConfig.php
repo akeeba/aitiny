@@ -50,21 +50,9 @@ abstract class DefaultConfig
 			return $system['prompt'] ?? null;
 		}
 
-		$actions = self::$defaults['actions'];
+		$ret = self::getItem($useCase, 'prompt');
 
-		if (!is_array($actions))
-		{
-			return null;
-		}
-
-		$useCaseProperties = $actions[$useCase] ?? null;
-
-		if (!is_array($useCaseProperties))
-		{
-			return null;
-		}
-
-		return $useCaseProperties['prompt'] ?? null;
+		return is_string($ret) ? $ret : null;
 	}
 
 	/**
@@ -75,7 +63,39 @@ abstract class DefaultConfig
 	 * @return  string|null  The icon. NULL if it's not found.
 	 * @since   1.0.0
 	 */
-	public static function icon(?string $useCase): ?string {
+	public static function icon(?string $useCase): ?string
+	{
+		$ret = self::getItem($useCase, 'icon');
+
+		return is_string($ret) ? $ret : null;
+	}
+
+	/**
+	 * Returns a predefined JSON schema.
+	 *
+	 * @param   string|null  $useCase  The use case.
+	 *
+	 * @return  array|null  The JSON schema. NULL if it's not found.
+	 * @since   1.0.0
+	 */
+	public static function jsonSchema(?string $useCase): ?array
+	{
+		$ret = self::getItem($useCase, 'json_schema');
+
+		return is_array($ret) ? $ret : null;
+	}
+
+	/**
+	 * Get an item from the defaults JSON file.
+	 *
+	 * @param   string  $useCase  The use case to retrieve the configuration item for.
+	 * @param   string  $key      The configuration item key to return.
+	 *
+	 * @return  mixed
+	 * @since   1.0.0
+	 */
+	private static function getItem(string $useCase, string $key): mixed
+	{
 		self::loadDefaults();
 
 		if (empty($useCase))
@@ -97,7 +117,7 @@ abstract class DefaultConfig
 			return null;
 		}
 
-		return $useCaseProperties['icon'] ?? null;
+		return $useCaseProperties[$key] ?? null;
 	}
 
 	/**

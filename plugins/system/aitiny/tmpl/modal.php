@@ -10,7 +10,7 @@ defined('_JEXEC') || die;
 $l = $this->getApplication()->getLanguage();
 
 ?>
-<div id="plg_system_aitiny_modal" style="display: none">
+<div id="plg_system_aitiny_modal" class="plg_system_aitiny_modal" style="display: none">
 	<div id="plg_system_aitiny_modal_dialog">
 		<h4>
 			<span><?= $l->_('PLG_SYSTEM_AITINY_MODAL_TITLE') ?></span>
@@ -48,7 +48,7 @@ $l = $this->getApplication()->getLanguage();
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ACCEPT') ?>
 				</button>
 				<button type="button" id="plg_system_aitiny_retry" style="display: none">
-					<span class="fa fa-fw fa-check" aria-hidden="true"></span>
+					<span class="fa fa-fw fa-rotate" aria-hidden="true"></span>
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_RETRY') ?>
 				</button>
 			</div>

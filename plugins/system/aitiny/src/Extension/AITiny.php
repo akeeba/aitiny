@@ -151,6 +151,14 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$extraContent = ob_get_clean();
 		$buffer       = $document->getBuffer('component');
 		$document->setBuffer($buffer . $extraContent, 'component');
+
+		// Append the ALT generator modal dialog markup
+		$path = PluginHelper::getLayoutPath('system', 'aitiny', 'altmodal');
+		ob_start();
+		include $path;
+		$extraContent = ob_get_clean();
+		$buffer       = $document->getBuffer('component');
+		$document->setBuffer($buffer . $extraContent, 'component');
 	}
 
 	/**
