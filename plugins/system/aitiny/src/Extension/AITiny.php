@@ -243,44 +243,16 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$service       = (new AIServiceFactory())->get($serviceName, $serviceConfig);
 
 		// Create the basic service configuration
-		$connection = $this->params->get('connection', 'direct');
 		$stream     = $this->params->get('stream', 0) == 1;
 		$config     = [
-			'connection' => $connection,
-			'endpoint'   => match ($connection)
-			{
-				'direct' => $service->getEndpoint(),
-				'proxy' => sprintf(
-					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=' . ($stream ? 'proxy'
-						: 'generate'),
-					Uri::base()
-				),
-			},
+			'endpoint'   => sprintf(
+				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=' . ($stream ? 'proxy' : 'generate'),
+				Uri::base()
+			),
 			'stream'     => $stream,
 			'service'    => $serviceName,
 			'useCase'    => [],
 		];
-
-		// Direct connection requires additional parameters
-		if ($connection === 'direct')
-		{
-			$config = array_merge(
-				$config,
-				[
-					'apiKey'          => $serviceConfig->apiKey,
-					'supportedParams' => [
-						'model'                 => $service->supportsParameter('model'),
-						'n'                     => $service->supportsParameter('n'),
-						'temperature'           => $service->supportsParameter('temperature'),
-						'top_p'                 => $service->supportsParameter('top_p'),
-						'max_completion_tokens' => $service->supportsParameter('max_completion_tokens'),
-					],
-					'model'           => $this->params->get('model', ''),
-					'try_start'       => $serviceName === 'Custom' && $this->params->get('try_start', 0) == 1,
-					'systemPrompt'    => $this->params->get('system_prompt', ''),
-				]
-			);
-		}
 
 		// Use case configuration
 		foreach (self::USE_CASES as $useCase)
@@ -299,20 +271,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 						'custom' => 'fa-keyboard',
 					},
 			];
-
-			// Direct connection requires additional parameters
-			if ($connection === 'direct')
-			{
-				$config['useCase'][$useCase]['model']        = $ucConf->model;
-				$config['useCase'][$useCase]['systemPrompt'] = $ucConf->systemPrompt;
-				$config['useCase'][$useCase]['temperature']  = $ucConf->temperature;
-				$config['useCase'][$useCase]['top_p']        = $ucConf->top_p;
-
-				if ($ucConf->max_completion_tokens > 0)
-				{
-					$config['useCase'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
-				}
-			}
 		}
 
 		// Add custom actions
@@ -348,20 +306,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				'shortcut' => $ucConf->shortcut,
 				'icon'     => $ucConf->icon ?? 'fa-code',
 			];
-
-			// Direct connection requires additional parameters
-			if ($connection === 'direct')
-			{
-				$config['useCase'][$key]['model']        = $ucConf->model;
-				$config['useCase'][$key]['systemPrompt'] = $ucConf->systemPrompt;
-				$config['useCase'][$key]['temperature']  = $ucConf->temperature;
-				$config['useCase'][$key]['top_p']        = $ucConf->top_p;
-
-				if ($ucConf->max_completion_tokens > 0)
-				{
-					$config['customAction'][$useCase]['max_completion_tokens'] = $ucConf->max_completion_tokens;
-				}
-			}
 		}
 
 		return $config;

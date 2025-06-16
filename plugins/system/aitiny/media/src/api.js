@@ -176,151 +176,19 @@ export class AITinyAPI
      */
     async #fetchFromBackend(useCase, prompt)
     {
-        // CASE 1: PROXIED – The request is routed through Joomla's com_ajax.
-        if (this.#options.connection === "proxy")
-        {
-            const formData = new FormData();
-            formData.append("useCase", useCase);
-            formData.append("prompt", prompt);
-            formData.append(Joomla.getOptions("csrf.token"), 1);
+        const formData = new FormData();
+        formData.append("useCase", useCase);
+        formData.append("prompt", prompt);
+        formData.append(Joomla.getOptions("csrf.token"), 1);
 
-            return await fetch(
-                this.#options.endpoint,
-                {
-                    method: "POST",
-                    cache:  "no-cache",
-                    body:   formData
-                }
-            )
-        }
-
-        // CASE 2: DIRECT – Directly querying the service
-        if (this.#options.try_start && this.#options.service.toLowerCase() === "custom")
-        {
-            const useCaseOptions = this.#options.useCase[useCase] ?? {};
-            const payload        = {
-                model: useCaseOptions.model ?? this.#options.model
+        return await fetch(
+            this.#options.endpoint,
+            {
+                method: "POST",
+                cache:  "no-cache",
+                body:   formData
             }
-
-            await fetch(
-                this.#options.endpoint + "models/start",
-                {
-                    method:  "POST",
-                    mode:    "cors",
-                    cache:   "no-cache",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body:    JSON.stringify(payload)
-                }
-            );
-        }
-
-        switch (this.#options.service.toLowerCase())
-        {
-            // Case 2a. OpenAI-compatible service
-            case "custom":
-            case "anthropic":
-            case "cohere":
-            case "deepseek":
-            case "google":
-            case "grok":
-            case "mistral":
-            case "openai":
-            case "openrouter":
-            case "scaleway":
-                const useCaseOptions = this.#options.useCase[useCase] ?? {};
-
-                // Set up the prompts to send to the LLM. First, the system prompt.
-                let messages = [
-                    {role: "system", content: this.#options.systemPrompt},
-                ];
-
-                // Then the instruction prompt (used when asking the LLM to rewrite content).
-                if (useCaseOptions.systemPrompt)
-                {
-                    messages.push({role: "user", content: useCaseOptions.systemPrompt});
-                }
-
-                // Finally, add the operator input string(s) as a user prompt.
-                if (Array.isArray(prompt))
-                {
-                    prompt.forEach(p => messages.push(this.#promptToMessage('user', p)));
-                }
-                else
-                {
-                    messages.push(this.#promptToMessage('user', prompt));
-                }
-
-                // Construct the payload
-                const payload = {
-                    model:       useCaseOptions.model ?? this.#options.model,
-                    messages,
-                    n:           1,
-                    stream:      this.#options.stream,
-                    temperature: useCaseOptions.temperature ?? 0.7,
-                    top_p:       useCaseOptions.top_p ?? 0.95
-                }
-
-                const max_completion_tokens = useCaseOptions.max_completion_tokens ?? this.#options.max_completion_tokens;
-
-                if (max_completion_tokens > 0)
-                {
-                    payload.max_completion_tokens = max_completion_tokens;
-                }
-
-                // Filter out unsupported parameters
-                if (!this.#options.supportedParams.model)
-                {
-                    delete payload.model;
-                }
-
-                if (!this.#options.supportedParams.n)
-                {
-                    delete payload.n;
-                }
-
-                if (!this.#options.supportedParams.temperature)
-                {
-                    delete payload.temperature;
-                }
-
-                if (!this.#options.supportedParams.top_p)
-                {
-                    delete payload.top_p;
-                }
-
-                if (!this.#options.supportedParams.max_completion_tokens)
-                {
-                    delete payload.max_completion_tokens;
-                }
-
-                let headers  = {
-                    "Content-Type": "application/json"
-                };
-                const apiKey = this.#options.apiKey ?? "";
-
-                if (typeof apiKey === "string" && apiKey.length > 0)
-                {
-                    headers["Authorization"] = `Bearer ${apiKey}`;
-                }
-
-                return await fetch(
-                    this.#options.endpoint + "chat/completions",
-                    {
-                        method:  "POST",
-                        mode:    "cors",
-                        cache:   "no-cache",
-                        headers: headers,
-                        body:    JSON.stringify(payload)
-                    }
-                );
-
-            // ERROR. Unknown AI service type.
-            default:
-                throw new Error(
-                    sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), this.#options.service))
-        }
+        )
     }
 
     /**
@@ -463,74 +331,22 @@ export class AITinyAPI
      */
     async #processNonStreamingResponse(response)
     {
-        let insertText = "";
+        let insertText    = "";
+        const comAjaxData = await response.json();
 
-        // Proxy mode
-        if (this.#options.connection === "proxy")
+        if ((comAjaxData.success ?? null) === null || (comAjaxData.success && !(comAjaxData.data ?? false)))
         {
-            const comAjaxData = await response.json();
-
-            if ((comAjaxData.success ?? null) === null || (comAjaxData.success && !(comAjaxData.data ?? false)))
-            {
-                // “The AI failed to respond.”
-                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-            }
-
-            // An exception was reported
-            if (!comAjaxData.success)
-            {
-                throw new Error(comAjaxData.message ?? Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-            }
-
-            insertText = cleanText(Array.isArray(comAjaxData.data) ? comAjaxData.data[0] : comAjaxData.data);
-
-            if (this.#nonStreamingResponse)
-            {
-                this.#nonStreamingResponse(insertText);
-            }
-
-            return;
+            // “The AI failed to respond.”
+            throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
         }
 
-        // Direct mode. Processing depends by service type.
-        switch (this.#options.service.toLowerCase())
+        // An exception was reported
+        if (!comAjaxData.success)
         {
-            case "custom":
-            case "anthropic":
-            case "cohere":
-            case "deepseek":
-            case "google":
-            case "grok":
-            case "mistral":
-            case "openai":
-            case "openrouter":
-            case "scaleway":
-                // Check whether we got any useful response.
-                const data = await response.json();
-
-                if (!data.choices || !Array.isArray(data.choices) || !data.choices.length)
-                {
-                    // “The AI failed to respond.”
-                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
-                }
-
-                const firstChoice = data.choices.pop();
-
-                if (typeof firstChoice !== "object" || !firstChoice.message || typeof firstChoice.message !== "object" || !firstChoice.message.content)
-                {
-                    // “The AI response contains no useful content.”
-                    throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY"));
-                }
-
-                // Insert the LLM reply into the insertion point.
-                insertText = cleanText(firstChoice.message.content);
-                break;
-
-            default:
-                // “Unknown AI service foobar”
-                throw new Error(
-                    sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), this.#options.service));
+            throw new Error(comAjaxData.message ?? Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
         }
+
+        insertText = cleanText(Array.isArray(comAjaxData.data) ? comAjaxData.data[0] : comAjaxData.data);
 
         if (this.#nonStreamingResponse)
         {

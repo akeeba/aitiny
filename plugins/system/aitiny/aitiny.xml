@@ -95,16 +95,6 @@
                     <option value="1">JYes</option>
                 </field>
 
-                <field name="connection"
-                       type="list"
-                       label="PLG_SYSTEM_AITINY_CONFIG_CONNECTION"
-                       description="PLG_SYSTEM_AITINY_CONFIG_CONNECTION_DESC"
-                       default="direct"
-                >
-                    <option value="direct">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_DIRECT</option>
-                    <option value="proxy">PLG_SYSTEM_AITINY_CONFIG_CONNECTION_OPT_PROXY</option>
-                </field>
-
                 <field name="stream"
                        type="radio"
                        layout="joomla.form.field.radio.switcher"
