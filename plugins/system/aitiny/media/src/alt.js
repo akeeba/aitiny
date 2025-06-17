@@ -113,7 +113,7 @@ export const registerImageAltContextMenu = (editor) =>
 
     editor.ui.registry.addMenuItem("aiimagealt", {
         icon: "fa-eye",
-        text: "AI ALT",
+        text: Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_ALTGEN"),
         onAction
     });
 

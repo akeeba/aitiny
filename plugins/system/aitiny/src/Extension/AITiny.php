@@ -92,7 +92,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 * @var   true
 	 * @since 1.0.0
 	 */
-	private bool $hasPushedScriptOptions;
+	private bool $hasPushedScriptOptions = false;
 
 	/**
 	 * Returns an array of events this plugin will listen to.
@@ -196,20 +196,25 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			$default['toolbar'] .= ' | aitiny_generate';
 		}
 
-		/**
-		 * Joomla sets `contextmenu` to `null`, i.e. "use default configuration". We need to expand this to a string
-		 * before we add our own toolbar items.
-		 */
-		$default['contextmenu'] ??= 'link linkchecker image editimage permanentpen table tinymcespellchecker';
+		$showAlt = $this->params->get('alt_show', 1) == 1;
 
-		/**
-		 * If, however, it was set to false, or an empty string, the context menu was disabled. In this case, we will
-		 * set the context menu to just our own plugin, so let's start with an empty string.
-		 */
-		$default['contextmenu'] = $default['contextmenu'] ?: '';
+		if ($showAlt)
+		{
+			/**
+			 * Joomla sets `contextmenu` to `null`, i.e. "use default configuration". We need to expand this to a string
+			 * before we add our own toolbar items.
+			 */
+			$default['contextmenu'] ??= 'link linkchecker image editimage permanentpen table tinymcespellchecker';
 
-		// And add our plugin
-		$default['contextmenu'] = ltrim($default['contextmenu'] . ' aiimagealt');
+			/**
+			 * If, however, it was set to false, or an empty string, the context menu was disabled. In this case, we will
+			 * set the context menu to just our own plugin, so let's start with an empty string.
+			 */
+			$default['contextmenu'] = $default['contextmenu'] ?: '';
+
+			// And add our plugin
+			$default['contextmenu'] = ltrim($default['contextmenu'] . ' aiimagealt');
+		}
 
 		$tinyOpts['tinyMCE']['default'] = $default;
 		$document->addScriptOptions('plg_editor_tinymce', $tinyOpts, false);
@@ -569,6 +574,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER');
+		Text::script('PLG_SYSTEM_AITINY_CONFIG_ALTGEN');
 	}
 
 	/**
