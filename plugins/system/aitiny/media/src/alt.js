@@ -35,28 +35,37 @@ export const registerImageAltContextMenu = (editor) =>
             sourceImageURI:   sourceImageURI,
             responseCallback: replaceImgAltAttribute,
             stopCallback:     () => api.abort(),
-            // retryCallback
+            retryCallback: async () =>
+                           {
+                               modal.resetDisplay();
+                               await generateAltAttribute();
+                           }
         })
 
-        try
+        const generateAltAttribute = async () =>
         {
-            await api.generateAltAttribute([
-                sourceImageURI,
-                editor.getContent({ format: "text" })
-            ]);
-        }
-        catch (error)
-        {
-            editor.notificationManager.open({
-                text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message,
-                type: "error"
-            });
-
-            if (modal ?? null)
+            try
             {
-                modal.close();
+                await api.generateAltAttribute([
+                    sourceImageURI,
+                    editor.getContent({ format: "text" })
+                ]);
+            }
+            catch (error)
+            {
+                editor.notificationManager.open({
+                    text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message,
+                    type: "error"
+                });
+
+                if (modal ?? null)
+                {
+                    modal.close();
+                }
             }
         }
+
+        await generateAltAttribute();
     }
 
     /**

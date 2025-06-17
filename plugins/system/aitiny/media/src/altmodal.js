@@ -126,10 +126,10 @@ export class AITinyModalAlt
 
         this.#isOpen = true;
 
-        this.#resetDisplay();
+        this.resetDisplay();
     }
 
-    #resetDisplay()
+    resetDisplay()
     {
         // region Element references
         // -- Modal container
@@ -275,15 +275,24 @@ export class AITinyModalAlt
      *
      * @since   1.0.0
      */
-    onRetry()
+    async onRetry()
     {
         this.#altAttribute = "";
         this.#reasoning = "";
-        this.#resetDisplay();
+        this.resetDisplay();
 
         if (this.#retryCallback)
         {
-            this.#retryCallback();
+            const AsyncFunction = (async () => {}).constructor;
+
+            if (this.#retryCallback instanceof AsyncFunction)
+            {
+                await this.#retryCallback();
+            }
+            else
+            {
+                this.#retryCallback();
+            }
         }
     }
 }
