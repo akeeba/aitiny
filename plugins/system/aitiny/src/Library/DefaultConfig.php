@@ -7,7 +7,7 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 /**
  * A class to retrieve default system prompts and icons for the predefined actions.

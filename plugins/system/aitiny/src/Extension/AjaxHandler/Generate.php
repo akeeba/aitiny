@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -15,6 +15,11 @@ use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 
+/**
+ * Handles the `generate` AJAX command which is used to generate non-streaming AI responses.
+ *
+ * @since  1.0.0
+ */
 class Generate extends AbstractHandler implements AjaxHandlerInterface
 {
 	public function handle(): mixed

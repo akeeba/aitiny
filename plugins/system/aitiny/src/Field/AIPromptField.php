@@ -12,6 +12,13 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Library\DefaultConfig;
 use Joomla\CMS\Form\Field\TextareaField;
 
+/**
+ * A field to enter an AI system prompt.
+ *
+ * Unlike a regular textbox, it will revert to a default prompt when emptied completely.
+ *
+ * @since  1.0.0
+ */
 class AIPromptField extends TextareaField
 {
 	private ?string $useCase = null;

@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -86,7 +86,10 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 */
 	private bool $try_start = false;
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function __construct(array $options = [])
 	{
 		$this->endpoint              = trim($options['endpoint'] ?? '') ?: null;
@@ -134,7 +137,10 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 		);
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function toArray(): array
 	{
 		$ret = [];
@@ -147,7 +153,10 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 		return $ret;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function get(string $key, mixed $default = null): mixed
 	{
 		return $this->{$key} ?? $default;

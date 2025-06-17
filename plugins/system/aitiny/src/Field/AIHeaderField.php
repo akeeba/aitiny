@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -13,6 +13,11 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\FormField;
 use Joomla\CMS\Plugin\PluginHelper;
 
+/**
+ * The plugin information header shown in the plugin's configuration page.
+ *
+ * @since 1.0.0
+ */
 class AIHeaderField extends FormField
 {
 	protected function getLabel()

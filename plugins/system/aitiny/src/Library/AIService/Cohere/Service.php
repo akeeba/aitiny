@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -12,9 +12,17 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Cohere;
 use Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI\Service as OpenAIService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 
+/**
+ * AI service implementation for Cohere.
+ *
+ * @since  1.0.0
+ */
 class Service extends OpenAIService
 {
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function __construct(AIServiceConfigurationInterface $config)
 	{
 		$this->defaultEndpoint = 'https://api.cohere.ai/compatibility/v1';
@@ -22,7 +30,10 @@ class Service extends OpenAIService
 		parent::__construct($config);
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function supportsParameter(string $parameterName): bool
 	{
 		return match (strtolower(trim($parameterName)))

@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -8,16 +8,39 @@
 namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
 
 use Joomla\CMS\Image\Image;
-use Joomla\Filesystem\Buffer;
 
 \defined('_JEXEC') || die;
 
+/**
+ * A message containing an image, as a base64-encoded data URI of a PNG file.
+ *
+ * @since  1.0.0
+ */
 class ImageMessage extends AbstractMessage
 {
+	/**
+	 * The maximum width to resize the image to.
+	 *
+	 * @since 1.0.0
+	 */
 	private const MAX_WIDTH = 1024;
 
+	/**
+	 * The maximum height to resize the image to.
+	 *
+	 * @since 1.0.0
+	 */
 	private const MAX_HEIGHT = 1024;
 
+	/**
+	 * Constructor method.
+	 *
+	 * @param   string  $imageURL  The URL of the image or the file path.
+	 * @param   bool    $isFile    Determines if the provided imageURL is a file path. Defaults to false.
+	 *
+	 * @return  void
+	 * @since   1.0.0
+	 */
 	public function __construct(private string $imageURL, bool $isFile = false)
 	{
 		$this->setType('image_url');
@@ -28,21 +51,45 @@ class ImageMessage extends AbstractMessage
 		}
 	}
 
+	/**
+	 * Create an instance given a data URL.
+	 *
+	 * @param   string  $imageURL  The image data URL.
+	 *
+	 * @return  static
+	 * @since   1.0.0
+	 */
 	public static function fromURL(string $imageURL): static
 	{
 		return new static($imageURL, false);
 	}
 
+	/**
+	 * Create an instance given the absolute path to a file.
+	 *
+	 * @param   string  $file  The image file path.
+	 *
+	 * @return  static
+	 * @since   1.0.0
+	 */
 	public static function fromFile(string $file): static
 	{
 		return new static($file, true);
 	}
 
+	/**
+	 * @inheritDoc
+	 * @since   1.0.0
+	 */
 	protected function getPayloadKey(): string
 	{
 		return 'image_url';
 	}
 
+	/**
+	 * @inheritDoc
+	 * @since   1.0.0
+	 */
 	protected function getPayloadData(): string|array
 	{
 		return ['url' => $this->imageURL];

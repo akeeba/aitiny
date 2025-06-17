@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -21,6 +21,8 @@ enum RoleEnum: string
 	 * Developer-provided instructions that the model should follow, regardless of messages sent by the user.
 	 *
 	 * With OpenAI's o1 models and newer, `developer` messages replace the previous `system` messages.
+	 *
+	 * @since 1.0.0
 	 */
 	case DEVELOPER = 'developer';
 
@@ -28,21 +30,29 @@ enum RoleEnum: string
 	 * Developer-provided instructions that the model should follow, regardless of messages sent by the user.
 	 *
 	 * With OpenAI's o1 models and newer, use `developer` messages for this purpose instead.
+	 *
+	 * @since 1.0.0
 	 */
 	case SYSTEM = 'system';
 
 	/**
 	 * Messages sent by an end user, containing prompts or additional context information.
+	 *
+	 * @since 1.0.0
 	 */
 	case USER = 'user';
 
 	/**
 	 * Messages sent by the model in response to user messages.
+	 *
+	 * @since 1.0.0
 	 */
 	case ASSISTANT = 'assistant';
 
 	/**
 	 * Response provided by an external tool called by the model.
+	 *
+	 * @since 1.0.0
 	 */
 	case TOOL = 'tool';
 
@@ -50,6 +60,7 @@ enum RoleEnum: string
 	 * Function message.
 	 *
 	 * @deprecated
+	 * @since 1.0.0
 	 */
 	case FUNCTION = 'function';
 }

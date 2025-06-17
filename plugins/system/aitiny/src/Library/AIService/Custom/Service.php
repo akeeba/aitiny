@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -12,10 +12,22 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Custom;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Exception;
+use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
+/**
+ * AI service implementation for custom OpenAI-compatible APIs.
+ *
+ * @since  1.0.0
+ */
 class Service extends AbstractOpenAICompatService
 {
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	protected function filterModels(array $model): bool
 	{
 		if (!isset($model['status']) || ($model['status'] ?? '') === 'downloaded')
@@ -26,7 +38,10 @@ class Service extends AbstractOpenAICompatService
 		return false;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null): string
 	{
 		$this->conditionalStartModel($configuration);
@@ -40,6 +55,10 @@ class Service extends AbstractOpenAICompatService
 	 * @param   UseCaseConfigurationInterface  $configuration
 	 *
 	 * @return  void
+	 * @throws  ClientExceptionInterface
+	 * @throws  RedirectionExceptionInterface
+	 * @throws  ServerExceptionInterface
+	 * @throws  TransportExceptionInterface
 	 * @since   1.0.0
 	 */
 	private function conditionalStartModel(UseCaseConfigurationInterface $configuration): void

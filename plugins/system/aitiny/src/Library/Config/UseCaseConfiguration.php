@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -12,7 +12,6 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
 use Exception;
 use InvalidArgumentException;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\Registry\Registry;
 use RangeException;
 
@@ -89,6 +88,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 
 	/**
 	 * @inheritDoc
+	 * @since 1.0.0
 	 */
 	public function __construct(array $options = [])
 	{
@@ -111,8 +111,8 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	/**
 	 * Returns a use case configuration based on the plugin parameters.
 	 *
-	 * @param   string          $useCase
-	 * @param   CMSPlugin|null  $registry
+	 * @param   string         $useCase
+	 * @param   Registry|null  $registry
 	 *
 	 * @return  self
 	 * @throws  Exception
@@ -152,7 +152,10 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		);
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function get(string $key, mixed $default = null): mixed
 	{
 		return $this->{$key} ?? $default;
@@ -178,7 +181,10 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		throw new InvalidArgumentException(sprintf('Unknown property "%s"', $name));
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function toArray(): array
 	{
 		$ret = [];

@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -9,8 +9,26 @@ namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
 
 \defined('_JEXEC') || die;
 
+use InvalidArgumentException;
+use RuntimeException;
+
+/**
+ * An audio message, returned as base64-encoded data.
+ *
+ * @since  1.0.0
+ */
 class AudioMessage extends AbstractMessage
 {
+	/**
+	 * Constructor for initializing the audio input object.
+	 *
+	 * @param   string       $audioData  The binary data or file path of the audio.
+	 * @param   string|null  $format     The format of the audio. Defaults to 'wav'.
+	 * @param   bool         $isFile     Specifies whether the $audioData is a file path. Defaults to false.
+	 *
+	 * @return  void
+	 * @since   1.0.0
+	 */
 	public function __construct(private string $audioData, private ?string $format = 'wav', bool $isFile = false)
 	{
 		$this->setType('input_audio');
@@ -24,16 +42,32 @@ class AudioMessage extends AbstractMessage
 		$this->format ??= 'wav';
 	}
 
+	/**
+	 * Creates an instance given an audio file.
+	 *
+	 * @param   string  $file  The audio file to use for creating the instance.
+	 *
+	 * @return  static
+	 * @since   1.0.0
+	 */
 	public static function fromFile(string $file): static
 	{
 		return new static($file, null, true);
 	}
 
+	/**
+	 * @inheritDoc
+	 * @since   1.0.0
+	 */
 	protected function getPayloadKey(): string
 	{
 		return 'input_audio';
 	}
 
+	/**
+	 * @inheritDoc
+	 * @since   1.0.0
+	 */
 	protected function getPayloadData(): string|array
 	{
 		return [
@@ -49,8 +83,8 @@ class AudioMessage extends AbstractMessage
 	 *
 	 * @return  string  The data: URI (e.g. data:image/png;base64,iVBORw0KGgo…)
 	 *
-	 * @throws  \InvalidArgumentException When the path is not a readable file
-	 * @throws  \RuntimeException         When the file cannot be read
+	 * @throws  InvalidArgumentException When the path is not a readable file
+	 * @throws  RuntimeException         When the file cannot be read
 	 * @since   1.0.0
 	 */
 	private function audioPathToBase64(string $path): string
@@ -58,7 +92,7 @@ class AudioMessage extends AbstractMessage
 		// The file must exist, and be readable.
 		if (!is_file($path) || !is_readable($path))
 		{
-			throw new \InvalidArgumentException('Cannot read image file');
+			throw new InvalidArgumentException('Cannot read image file');
 		}
 
 		// Read and encode contents
@@ -66,14 +100,14 @@ class AudioMessage extends AbstractMessage
 
 		if ($contents === false)
 		{
-			throw new \RuntimeException('Cannot read image file');
+			throw new RuntimeException('Cannot read image file');
 		}
 
 		return base64_encode($contents);
 	}
 
 	/**
-	 * Detect the MIME type of an image file.
+	 * Detect the MIME type of the image file.
 	 *
 	 * @param   string  $path
 	 *
@@ -82,10 +116,10 @@ class AudioMessage extends AbstractMessage
 	 */
 	private function getMIMEType(string $path): string|false
 	{
-		// The file must exist, and be readable.
+		// The file must exist and be readable.
 		if (!is_file($path) || !is_readable($path))
 		{
-			throw new \InvalidArgumentException('Cannot read image file');
+			throw new InvalidArgumentException('Cannot read image file');
 		}
 
 		// MIME type detection.

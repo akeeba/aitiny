@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -61,11 +61,14 @@ interface AIServiceInterface
 	 *
 	 * @param   UseCaseConfigurationInterface          $configuration  The use case configuration.
 	 * @param   string|array<string|MessageInterface>  $prompts        The prompts to parse.
+	 * @param   array|null                             $jsonSchema     Optional. Use this JSON schema for replies.
 	 *
 	 * @return  string
 	 * @since   1.0.0
 	 */
-	public function getChatCompletion(UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null): string;
+	public function getChatCompletion(
+		UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null
+	): string;
 
 	/**
 	 * Proxies the streaming results of a chat completion.
@@ -74,13 +77,16 @@ interface AIServiceInterface
 	 *
 	 * Strings in the prompts array are parsed as if they are user-originating TextMessage objects.
 	 *
-	 * @param   UseCaseConfigurationInterface          $configuration
-	 * @param   string|array<string|MessageInterface>  $userPrompt
+	 * @param   UseCaseConfigurationInterface          $configuration  The use case configuration.
+	 * @param   string|array<string|MessageInterface>  $userPrompt     The user prompt(s) to use.
+	 * @param   array|null                             $jsonSchema     Optional. JSON schema for replies.
 	 *
 	 * @return  never
 	 * @since   1.0.0
 	 */
-	public function proxyChatCompletion(UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null): never;
+	public function proxyChatCompletion(
+		UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null
+	): never;
 
 	/**
 	 * Does the AI service support a specific API parameter, e.g. 'max_completion_tokens'?

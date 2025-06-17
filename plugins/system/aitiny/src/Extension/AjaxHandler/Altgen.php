@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -16,6 +16,11 @@ use Akeeba\Plugin\System\AITiny\Library\DefaultConfig;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 
+/**
+ * Handles the `altgen` AJAX command used to generate ALT attributes for IMG tags.
+ *
+ * @since  1.0.0
+ */
 class Altgen extends AbstractHandler implements AjaxHandlerInterface
 {
 	public function handle(): mixed

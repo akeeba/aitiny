@@ -1,3 +1,9 @@
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const path = require('path');
 

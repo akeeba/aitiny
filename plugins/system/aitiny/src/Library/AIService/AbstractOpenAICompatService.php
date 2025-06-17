@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -15,6 +15,7 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Composer\CaBundle\CaBundle;
+use Exception;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Factory;
@@ -62,13 +63,19 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	protected RoleEnum $defaultSystemPromptRole = RoleEnum::SYSTEM;
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function __construct(AIServiceConfigurationInterface $config)
 	{
 		$this->config = $config;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function getModels(bool $forceReload = false, bool $withMeta = false): array
 	{
 		if (!$this->isConfigured())
@@ -105,7 +112,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		return array_map(fn($model) => $model['id'] ?? $model['name'], $modelsWithMeta);
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function getChatCompletion(
 		UseCaseConfigurationInterface $configuration, string|array $prompts, ?array $jsonSchema = null
 	): string
@@ -130,7 +140,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		return $content;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function proxyChatCompletion(
 		UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null
 	): never
@@ -158,7 +171,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		throw new \LogicException('This error message should never be displayed.');
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function getEndpoint(): string
 	{
 		// Get the configured endpoint.
@@ -176,7 +192,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		{
 			$uri = new Uri($endpoint);
 		}
-		catch (\Exception $e)
+		catch (Exception $e)
 		{
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_ENDPOINT'));
 		}
@@ -191,7 +207,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		return $endpoint;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
 	public function supportsParameter(string $parameterName): bool
 	{
 		return true;
@@ -200,8 +219,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	/**
 	 * Prepare the request payload for a chat completion
 	 *
-	 * @param   UseCaseConfigurationInterface  $configuration
-	 * @param   string|array                   $userPrompt
+	 * @param   UseCaseConfigurationInterface  $configuration  The use case configuration.
+	 * @param   string|array                   $userPrompt     The user prompt(s) to use.
+	 * @param   array|null                     $jsonSchema     Optional. Use this JSON schema in the reply.
+	 * @param   bool                           $streaming      Is it a streaming reply?
 	 *
 	 * @return  array|null
 	 * @since   1.0.0
@@ -293,6 +314,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * By default, it calls the `/models` path of the API endpoint.
 	 *
 	 * @return  array
+	 * @throws  ClientExceptionInterface
+	 * @throws  RedirectionExceptionInterface
+	 * @throws  ServerExceptionInterface
+	 * @throws  TransportExceptionInterface
 	 * @since   1.0.0
 	 */
 	protected function getModelsRawData(): array
@@ -438,7 +463,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @param   int          $timeout   Timeout in seconds (default: 600).
 	 *
 	 * @return  void
-	 * @throws  \Exception
+	 * @throws  Exception
 	 * @since   1.0.0
 	 */
 	protected function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600
@@ -589,7 +614,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 *
 	 * @return  CallbackController  The cache controller instance.
 	 *
-	 * @throws  \Exception
+	 * @throws  Exception
 	 * @since   1.0.0
 	 */
 	protected function getCacheController(): CallbackController

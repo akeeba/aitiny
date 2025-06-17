@@ -1,5 +1,5 @@
 <?php
-/*
+/**
  * @package   AITiny
  * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
@@ -15,6 +15,11 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Language\Text;
 
+/**
+ * A field to select an AI model.
+ *
+ * @since 1.0.0
+ */
 class AIModelField extends ListField
 {
 	private $modelOptions;
