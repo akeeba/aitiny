@@ -257,6 +257,10 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=' . ($stream ? 'proxy' : 'generate'),
 				Uri::base()
 			),
+			'altgenendpoint'   => sprintf(
+				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=altgen',
+				Uri::base()
+			),
 			'stream'     => $stream,
 			'service'    => $serviceName,
 			'useCase'    => [],

@@ -17,7 +17,7 @@ import {cleanText} from "./cleanText";
 export class AITinyModal
 {
     /**
-     * Indicates whether the component, feature, or system is currently open or active.
+     * Indicates whether the modal is currently open or active.
      *
      * @type {boolean}
      */

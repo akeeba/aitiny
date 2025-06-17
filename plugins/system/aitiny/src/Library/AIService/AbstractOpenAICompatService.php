@@ -112,7 +112,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	{
 		if (!$this->isConfigured())
 		{
-			return '';
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOT_CONFIGURED'));
 		}
 
 		$payload = $this->prepareChatCompletionPayload($configuration, $prompts, $jsonSchema);
@@ -390,8 +390,30 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		if ($statusCode < 200 || $statusCode >= 300)
 		{
+			$errorResponse = strip_tags($response->getContent(false));
+
+			try
+			{
+				$parsedErrorResponse = json_decode($errorResponse, false, flags: JSON_THROW_ON_ERROR);
+
+				if ($parsedErrorResponse?->error?->message)
+				{
+					throw new RuntimeException(
+						Text::sprintf(
+							'PLG_SYSTEM_AITINY_LIB_ERR_HTTP',
+							$statusCode,
+							$parsedErrorResponse?->error?->message
+						)
+					);
+				}
+			}
+			catch (\JsonException $e)
+			{
+				// Fall through.
+			}
+
 			throw new RuntimeException(
-				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, strip_tags($response->getContent(false)))
+				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $errorResponse)
 			);
 		}
 

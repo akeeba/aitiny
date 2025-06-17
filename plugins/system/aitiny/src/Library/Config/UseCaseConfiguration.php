@@ -122,7 +122,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	{
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
-		if ($useCase !== 'custom' && !$registry->exists($useCase . '_system_prompt'))
+		if ($useCase !== 'custom' && $useCase !== 'alt' && !$registry->exists($useCase . '_system_prompt'))
 		{
 			throw new InvalidArgumentException(
 				sprintf('The AI use case "%s" is not defined in this plugin.', $useCase)

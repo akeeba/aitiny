@@ -44,6 +44,8 @@ export class AITinyAPI
      */
     #options = null;
 
+    #cleanText = true;
+
     constructor(options = null, callbacks = null)
     {
         // Set the options. If none are provided, use the default options.
@@ -67,6 +69,16 @@ export class AITinyAPI
         this.#finishedStreaming    = typeof this.#finishedStreaming === "function" ? this.#finishedStreaming : null;
     }
 
+    setCleanText(cleanText)
+    {
+        this.#cleanText = cleanText;
+    }
+
+    getCleanText()
+    {
+        return this.#cleanText;
+    }
+
     /**
      * Aborts the current AI service operation or process.
      *
@@ -75,6 +87,20 @@ export class AITinyAPI
     abort()
     {
         this.#abortFlag = true;
+    }
+
+    /**
+     * Generates an ALT attribute for an image.
+     *
+     * @param   prompt
+     * @returns {Promise<void>}
+     */
+    async generateAltAttribute(prompt)
+    {
+        const response = await this.#fetchAltGenFromBackend(prompt);
+
+        await this.#checkIfResponseIsOkay(response);
+        await this.#processNonStreamingResponse(response);
     }
 
     /**
@@ -88,26 +114,7 @@ export class AITinyAPI
         const isStreaming = this.#options.stream;
         const response    = await this.#fetchFromBackend(useCase, prompt);
 
-        if (!response.ok)
-        {
-            let errMessage = "";
-
-            try
-            {
-                const messages = await response.json();
-
-                errMessage = messages.message ?? response.statusText;
-            }
-            catch (e)
-            {
-                errMessage = response.statusText
-            }
-
-            // “Network error. HTTP 500: Some error description, blah blah.”
-            throw new Error(
-                sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, errMessage)
-            );
-        }
+        await this.#checkIfResponseIsOkay(response);
 
         // Non-streaming response; insert results
         if (!isStreaming)
@@ -152,6 +159,53 @@ export class AITinyAPI
     }
 
     /**
+     * Checks if a fetch response has errors, throwing an Error exception if something's wrong.
+     *
+     * @param   response
+     * @returns {Promise<void>}
+     */
+    async #checkIfResponseIsOkay(response)
+    {
+        if (response.ok)
+        {
+            return;
+        }
+
+        let errMessage = "";
+
+        try
+        {
+            const messages = await response.json();
+
+            errMessage = messages.message ?? response.statusText;
+        }
+        catch (e)
+        {
+            errMessage = response.statusText
+        }
+
+        var parsedJson = null;
+
+        try
+        {
+            parsedJson = JSON.parse(errMessage);
+        }
+        catch (e)
+        {
+        }
+
+        if (parsedJson?.error?.message)
+        {
+            throw new Error(sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, parsedJson?.error?.message));
+        }
+
+        // “Network error. HTTP 500: Some error description, blah blah.”
+        throw new Error(
+            sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, errMessage)
+        );
+    }
+
+    /**
      * Generates a promise for fetching data from an AI service using the provided use case and prompt.
      *
      * ARCHITECTURE REMINDER:
@@ -167,7 +221,7 @@ export class AITinyAPI
      * @async
      * @function
      * @param {string} useCase - A specific use case used as part of the request configuration.
-     * @param {string|string[]} prompt - The user input to be used in the AI service query. Can either be a single
+     * @param {string|Array} prompt - The user input to be used in the AI service query. Can either be a single
      *     string or an array of input strings.
      * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
      *
@@ -176,13 +230,37 @@ export class AITinyAPI
      */
     async #fetchFromBackend(useCase, prompt)
     {
+        prompt = Array.isArray(prompt) ? prompt : [prompt];
+
         const formData = new FormData();
         formData.append("useCase", useCase);
-        formData.append("prompt", prompt);
+
+        prompt.forEach(p => formData.append("prompt", p));
+
         formData.append(Joomla.getOptions("csrf.token"), 1);
 
         return await fetch(
             this.#options.endpoint,
+            {
+                method: "POST",
+                cache:  "no-cache",
+                body:   formData
+            }
+        )
+    }
+
+    async #fetchAltGenFromBackend(prompt)
+    {
+        prompt = Array.isArray(prompt) ? prompt : [prompt];
+
+        const formData = new FormData();
+
+        prompt.forEach(p => formData.append("prompt[]", p));
+
+        formData.append(Joomla.getOptions("csrf.token"), 1);
+
+        return await fetch(
+            this.#options.altgenendpoint,
             {
                 method: "POST",
                 cache:  "no-cache",
@@ -346,7 +424,8 @@ export class AITinyAPI
             throw new Error(comAjaxData.message ?? Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
         }
 
-        insertText = cleanText(Array.isArray(comAjaxData.data) ? comAjaxData.data[0] : comAjaxData.data);
+        const rawData = comAjaxData.data;
+        insertText    = this.#cleanText ? cleanText(rawData) : rawData;
 
         if (this.#nonStreamingResponse)
         {

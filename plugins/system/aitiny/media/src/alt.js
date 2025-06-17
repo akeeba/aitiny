@@ -4,16 +4,67 @@
  * @license   GNU General Public License version 3, or later
  */
 
+import {AITinyModalAlt} from "./altmodal";
+import {AITinyAPI} from "./api";
+
 export const registerImageAltContextMenu = (editor) =>
 {
-    const onAction = async () =>
+    const replaceImgAltAttribute = (altText) =>
     {
         const currentNode = editor.selection.getNode();
-        const asBase64 = await imgToBase64(currentNode);
-
-        // TODO
+        currentNode.setAttribute("alt", altText);
     }
 
+    const onAction = async () =>
+    {
+        const sourceImageURI = await imgToBase64(editor.selection.getNode());
+        const options  = Joomla.getOptions("plg_system_aitiny");
+
+        const api      = new AITinyAPI(options, {
+            nonStreamingResponse: data =>
+                                  {
+                                      data = Array.isArray(data) ? data[0] : data;
+
+                                      modal.setResponse(data);
+                                  },
+        })
+
+        api.setCleanText(false);
+
+        const modal = new AITinyModalAlt({
+            sourceImageURI:   sourceImageURI,
+            responseCallback: replaceImgAltAttribute,
+            stopCallback:     () => api.abort(),
+            // retryCallback
+        })
+
+        try
+        {
+            await api.generateAltAttribute([
+                sourceImageURI,
+                editor.getContent({ format: "text" })
+            ]);
+        }
+        catch (error)
+        {
+            editor.notificationManager.open({
+                text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message,
+                type: "error"
+            });
+
+            if (modal ?? null)
+            {
+                modal.close();
+            }
+        }
+    }
+
+    /**
+     * Convert an image to a Base64 PNG URL for processing by the AI model.
+     *
+     * @param   imgElement  The source IMG HTML element
+     * @returns {Promise<string>}
+     */
     const imgToBase64 = async (imgElement) =>
     {
         return new Promise((resolve, reject) =>
