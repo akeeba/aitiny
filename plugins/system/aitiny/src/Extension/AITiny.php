@@ -21,9 +21,12 @@ use BadMethodCallException;
 use Exception;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\BeforeRenderEvent;
+use Joomla\CMS\Event\Model\FormEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
@@ -58,9 +61,10 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	public static function getSubscribedEvents(): array
 	{
 		return [
-			'onBeforeRender'    => 'onBeforeRender',
-			'onAjaxAitiny'      => 'onAjaxAitiny',
-			'onLoadAitinyModal' => 'onLoadAitinyModal',
+			'onBeforeRender'       => 'onBeforeRender',
+			'onAjaxAitiny'         => 'onAjaxAitiny',
+			'onLoadAitinyModal'    => 'onLoadAitinyModal',
+			'onContentPrepareForm' => 'onPreprocessForm',
 		];
 	}
 
@@ -91,7 +95,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 		// We must have an HTML document.
 		/** @var HtmlDocument $document */
-		$document = $event->getApplication()->getDocument();
+		$document = $this->getApplication()->getDocument();
 
 		if (!$document instanceof HtmlDocument)
 		{
@@ -165,6 +169,139 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Load the modals
 		$this->loadResponseModal();
 		$this->loadAltGeneratorModal();
+	}
+
+	public function onPreprocessForm(Event $event): void
+	{
+		// The event MUST be a FormEvent (that's how onContentPrepareForm is defined in Joomla 5 and later versions).
+		if (!$event instanceof FormEvent)
+		{
+			return;
+		}
+
+		// Make sure the user accessing that belongs to an allowed user group.
+		if (!$this->isAllowedUserGroup())
+		{
+			return;
+		}
+
+		// We must have an HTML document.
+		/** @var HtmlDocument $document */
+		$document = $this->getApplication()->getDocument();
+
+		if (!$document instanceof HtmlDocument)
+		{
+			return;
+		}
+
+		// Construct a media version number
+		$mediaVersion = $this->getMediaVersionNumber();
+
+		// Get references to the form and its fields
+		$form         = $event->getForm();
+		$fields       = $form->getXml()->xpath('//field');
+		$editorFields = [];
+		$numChanged   = 0;
+
+		/**
+		 * Find all editor fields.
+		 *
+		 * The contents of editor fields will be used as context when generating an ALT attribute. Passing their IDs
+		 * allows the client-side JavaScript to retrieve their contents.
+		 */
+		foreach ($fields as $field)
+		{
+			$type = strtolower((string) $field->attributes()['type']);
+
+			if ($type !== 'editor')
+			{
+				continue;
+			}
+
+			$fieldName = $this->getFieldId($form, (string) $field->attributes()['name']);
+
+			if ($fieldName)
+			{
+				$editorFields[] = $fieldName;
+			}
+		}
+
+		/**
+		 * Replace all `media` and `mediajce` fields with our "enhanced" versions.
+		 *
+		 * This allows us to inject a button under those fields which allow us to generate the ALT attribute using AI.
+		 */
+		foreach ($fields as $field)
+		{
+			// Get the `type` and `name` attributes of the form field.
+			$type = strtolower((string) $field->attributes()['type']);
+			$name = (string) $field->attributes()['name'];
+
+			// The field type must be either `media` (standard Joomla!) or `mediajce` (when using JCE Pro)
+			if (!in_array($type, ['media', 'mediajce']))
+			{
+				continue;
+			}
+
+			/**
+			 * Detect misconfiguration: JCE Pro replaced the field type, but the field type is unavailable.
+			 *
+			 * THIS SHOULD NEVER HAPPEN! It would mean that, somehow, plg_system_jcepro replaced the `media` field type
+			 * with `mediajce`, but the plg_fields_mediajce is disabled or completely broken. JCE Pro's system plugin
+			 * *SHOULD* have caught that and not replaced the media type. This code is, therefore, a paranoid precaution
+			 * for an error condition that should never occur. But that's me. I always include paranoid precautions in
+			 * my code because I've been around long enough to know that only the paranoid survive ;)
+			 */
+			if ($type === 'mediajce' && !$this->canLoadJceMediaField())
+			{
+				$type = 'media';
+			}
+
+			// Do we have a field whose name follows Joomla's default ALT attribute convention?
+			$altField = $this->getFieldId($form, $name . '_alt');
+
+			// The new field type we will inject into the form
+			$newType = match ($type)
+			{
+				'media' => 'AITinyMedia',
+				'mediajce' => 'AITinyMediaJCE',
+			};
+
+			$field->attributes()['type'] = $newType;
+
+			// Adjust the `addfieldprefix` attribute so that Joomla's Form package loads our field classes.
+			if (!$field->attributes()['addfieldprefix'])
+			{
+				$field->addAttribute('addfieldprefix', 'Akeeba\Plugin\System\AITiny\Field');
+			}
+			else
+			{
+				$field->attributes()['addfieldprefix'] = 'Akeeba\Plugin\System\AITiny\Field';
+			}
+
+			/**
+			 * Add the attributes which communicate the alt and editor fields.
+			 *
+			 * These are converted into data attributes for the BUTTON element by the custom form field's code.
+			 */
+			$field->addAttribute('altfieldname', $altField ?? '');
+			$field->addAttribute('editorFields', implode(',', $editorFields));
+
+			// Increase the tally of fields changed.
+			$numChanged++;
+		}
+
+		// If no fields were changed, I have nothing to do here.
+		if (!$numChanged)
+		{
+			return;
+		}
+
+		// Load everything I need to generate alt attributes.
+		$this->loadLanguage();
+		$this->loadDependencies();
+		$this->loadAltGeneratorModal();
+		// TODO Load JavaScript to handle the alt generator buttons
 	}
 
 	/**
@@ -254,5 +391,82 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				$this->loadAltGeneratorModal();
 				break;
 		}
+	}
+
+	/**
+	 * Returns the HTML ID of a Joomla form field.
+	 *
+	 * @param   Form    $form  The Joomla form to search the field into.
+	 * @param   string  $name  The name of the field to locate.
+	 *
+	 * @return  string|null  The field ID if found, NULL if not found.
+	 * @since   1.0.0
+	 */
+	private function getFieldId(Form $form, string $name): ?string
+	{
+		// Fields outside a fieldset.
+		if ($field = $form->getField($name))
+		{
+			return $form->getFormControl() . '_' . $name;
+		}
+
+		// Fields in a fieldset.
+		foreach ($form->getFieldsets() as $fieldsetName => $fieldsetInfo)
+		{
+			$fields = $form->getFieldset($fieldsetName);
+
+			foreach ($fields as $fieldId => $field)
+			{
+				if ($field->name === $name || str_ends_with($field->name, '[' . $name . ']'))
+				{
+					return $fieldId;
+				}
+			}
+		}
+
+		// Not found :(
+		return null;
+	}
+
+	/**
+	 * Can I load JCE Pro's extended media field class?
+	 *
+	 * @return  bool  True if I succeeded in loading the class.
+	 * @since   1.0.0
+	 */
+	private function canLoadJceMediaField(): bool
+	{
+		if (class_exists('JFormFieldMediaJce'))
+		{
+			return true;
+		}
+
+		if (!PluginHelper::isEnabled('fields', 'mediajce'))
+		{
+			return false;
+		}
+
+		if (!PluginHelper::isEnabled('system', 'jcepro'))
+		{
+			return false;
+		}
+
+		$filePath = JPATH_PLUGINS . '/fields/mediajce/fields/mediajce.php';
+
+		if (!file_exists($filePath) || !is_file($filePath) || !is_readable($filePath))
+		{
+			return false;
+		}
+
+		try
+		{
+			require_once $filePath;
+		}
+		catch (Throwable)
+		{
+			return false;
+		}
+
+		return class_exists('JFormFieldMediaJce');
 	}
 }
