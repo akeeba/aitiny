@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\TextMessage;
@@ -258,6 +259,16 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			'temperature' => $configuration->temperature ?? $this->config->temperature,
 			'top_p'       => $configuration->top_p ?? $this->config->top_p,
 		];
+
+		if ($payload['temperature'] < 0)
+		{
+			unset($payload['temperature']);
+		}
+
+		if ($payload['top_p'] < 0)
+		{
+			unset($payload['top_p']);
+		}
 
 		$max_completion_tokens = $configuration->max_completion_tokens ?? $this->config->max_completion_tokens;
 
@@ -653,15 +664,21 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	{
 		if (is_string($userPrompt))
 		{
+			// Detect Base64 images, return them as a single member ImageMessage array
+			if (preg_match('#^data:image/[a-z]+;base64,[A-Za-z0-9+/]+={0,2}$#', $userPrompt))
+			{
+				return [ImageMessage::fromURL($userPrompt)->role(RoleEnum::USER)];
+			}
+
+			// Otherwise default to a standard TextMessage
 			return [TextMessage::fromString($userPrompt)->role(RoleEnum::USER)];
 		}
 
 		return array_map(
 			fn($aUserPrompt) => $aUserPrompt instanceof MessageInterface
 				? $aUserPrompt
-				: TextMessage::fromString($aUserPrompt)->role(RoleEnum::USER),
+				: $this->mapUserPrompt($aUserPrompt)[0],
 			$userPrompt
 		);
 	}
-
 }

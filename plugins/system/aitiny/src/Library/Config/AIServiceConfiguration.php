@@ -194,10 +194,10 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 */
 	private function setTemperature(float $param): void
 	{
-		if ($param < 0 || $param > 2)
-		{
-			throw new RangeException('Temperature must be between 0 and 2');
-		}
+//		if ($param < 0 || $param > 2)
+//		{
+//			throw new RangeException('Temperature must be between 0 and 2');
+//		}
 
 		$this->temperature = $param;
 	}
@@ -214,10 +214,10 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 */
 	private function setTopP(float $top_p): void
 	{
-		if ($top_p < 0 || $top_p > 1)
-		{
-			throw new RangeException('Top_P must be between 0 and 1');
-		}
+//		if ($top_p < 0 || $top_p > 1)
+//		{
+//			throw new RangeException('Top_P must be between 0 and 1');
+//		}
 
 		$this->top_p = $top_p;
 	}

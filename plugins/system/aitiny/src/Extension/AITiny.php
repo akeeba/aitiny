@@ -23,6 +23,7 @@ use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\BeforeRenderEvent;
 use Joomla\CMS\Event\Model\FormEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -297,11 +298,19 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			return;
 		}
 
-		// Load everything I need to generate alt attributes.
+		// Load prerequisites
 		$this->loadLanguage();
 		$this->loadDependencies();
 		$this->loadAltGeneratorModal();
-		// TODO Load JavaScript to handle the alt generator buttons
+		$this->pushScriptOptions();
+
+		// Load the JavaScript
+		/** @var HtmlDocument $document */
+		$document = $this->getApplication()->getDocument();
+		$wam      = $document->getWebAssetManager();
+
+		$wam->getRegistry()->addExtensionRegistryFile('plg_system_aitiny');
+		$wam->useScript('plg_system_aitiny.altgen');
 	}
 
 	/**

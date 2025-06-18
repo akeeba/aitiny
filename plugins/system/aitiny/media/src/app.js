@@ -6,4 +6,15 @@
 
 import {AITinyPlugin} from "./plugin.js";
 
-window.tinymce.PluginManager.add("aitiny", editor => AITinyPlugin(editor))
+(function(window, tinymce) {
+    'use strict';
+
+    if (!tinymce || !tinymce.PluginManager) {
+        console.error('TinyMCE not found or PluginManager not available');
+        return;
+    }
+
+    tinymce.PluginManager.add("aitiny", function(editor) {
+        return AITinyPlugin(editor);
+    });
+})(window, window.tinymce);

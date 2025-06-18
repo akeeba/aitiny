@@ -45,6 +45,22 @@ class Altgen extends AbstractHandler implements AjaxHandlerInterface
 		$input  = $this->getApplication()->input->post;
 		$prompt = $input->getRaw('prompt', '');
 
+		// Make sure the prompt is an array of strings
+		if (is_string($prompt))
+		{
+			$prompt = [trim($prompt)];
+		}
+		elseif (!is_array($prompt))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_PROMPT'), 500);
+		}
+
+		// Trim any excessive whitespace.
+		$prompt = array_map(
+			fn($p) => preg_replace('/\s+/', ' ', trim($p)),
+			$prompt
+		);;
+
 		// Get plugin parameters
 		$pluginParams = $this->getPluginParams();
 		$serviceName  = $pluginParams->get('service', 'openai');

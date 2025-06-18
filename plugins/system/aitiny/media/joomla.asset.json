@@ -12,11 +12,24 @@
 				"plg_system_aitiny.modal#style"
 			]
 		},
+
+		{
+			"name": "plg_system_aitiny.altgen",
+			"type": "script",
+			"uri": "plg_system_aitiny/altgen.bundle.js",
+			"dependencies": [
+				"core"
+			],
+			"attributes": {
+				"type": "module",
+				"defer": true
+			}
+		},
+
 		{
 			"name": "plg_system_aitiny.modal",
 			"type": "style",
 			"uri": "plg_system_aitiny/modal.css"
 		}
-
 	]
 }

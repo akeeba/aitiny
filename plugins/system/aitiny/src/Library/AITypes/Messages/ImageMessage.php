@@ -23,14 +23,14 @@ class ImageMessage extends AbstractMessage
 	 *
 	 * @since 1.0.0
 	 */
-	private const MAX_WIDTH = 1024;
+	private const MAX_WIDTH = 512;
 
 	/**
 	 * The maximum height to resize the image to.
 	 *
 	 * @since 1.0.0
 	 */
-	private const MAX_HEIGHT = 1024;
+	private const MAX_HEIGHT = 512;
 
 	/**
 	 * Constructor method.

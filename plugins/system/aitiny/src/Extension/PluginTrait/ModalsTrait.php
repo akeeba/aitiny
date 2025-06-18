@@ -92,6 +92,16 @@ trait ModalsTrait
 
 		$extraContent = ob_get_clean();
 		$buffer       = $document->getBuffer('component');
+
+		// Echo output when called before the component outputs its content.
+		if (empty($buffer))
+		{
+			echo $extraContent;
+
+			return;
+		}
+
+		// Update the document buffer if the component has already output its content.
 		$document->setBuffer($buffer . $extraContent, 'component');
 	}
 }
