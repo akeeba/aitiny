@@ -1,0 +1,134 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
+
+defined('_JEXEC') || die;
+
+use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Exception;
+use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+
+trait ScriptOptionsTrait
+{
+	/**
+	 * Have I already pushed the AITiny script options to the frontend?
+	 *
+	 * @var   true
+	 * @since 1.0.0
+	 */
+	private bool $hasPushedScriptOptions = false;
+
+	/**
+	 * Push the AITiny script options to the frontend of the application.
+	 *
+	 * @return  void
+	 * @throws  Exception
+	 * @since   1.0.0
+	 */
+	private function pushScriptOptions(): void
+	{
+		if ($this->hasPushedScriptOptions)
+		{
+			return;
+		}
+
+		$this->hasPushedScriptOptions = true;
+
+		/** @var HtmlDocument $document */
+		$document = $this->getApplication()->getDocument();
+		$document->addScriptOptions('plg_system_aitiny', $this->getScriptOptions());
+	}
+
+	/**
+	 * Returns the associative array of plugin options to push to the front-end.
+	 *
+	 * @return  array
+	 * @throws  Exception
+	 * @since   1.0.0
+	 */
+	private function getScriptOptions(): array
+	{
+		// Get the service object and its configuration
+		$serviceName = $this->params->get('service', 'openai');
+
+		// Create the basic service configuration
+		$stream = $this->params->get('stream', 0) == 1;
+		$config = [
+			'endpoint'       => sprintf(
+				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=' . ($stream ? 'proxy'
+					: 'generate'),
+				Uri::base()
+			),
+			'altgenendpoint' => sprintf(
+				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=altgen',
+				Uri::base()
+			),
+			'stream'         => $stream,
+			'service'        => $serviceName,
+			'useCase'        => [],
+		];
+
+		// Use case configuration
+		foreach (self::USE_CASES as $useCase)
+		{
+			$ucConf                      = UseCaseConfiguration::fromPlugin($useCase, $this->params);
+			$config['useCase'][$useCase] = [
+				'show'     => $ucConf->show,
+				'shortcut' => $ucConf->shortcut,
+				'icon'     => $ucConf->icon ?? match ($useCase)
+					{
+						'gen' => 'fa-laptop-code',
+						'proofread' => 'fa-check',
+						'friendly' => 'fa-face-grin',
+						'professional' => 'fa-user-tie',
+						'concise' => 'fa-down-left-and-up-right-to-center',
+						'custom' => 'fa-keyboard',
+					},
+			];
+		}
+
+		// Add custom actions
+		$customActions = $this->params->get('customactions') ?: [];
+		$customActions = is_object($customActions) ? get_object_vars($customActions) : (array) $customActions;
+
+		foreach ($customActions as $key => $customAction)
+		{
+			if (is_object($customAction))
+			{
+				$customAction = get_object_vars($customAction);
+			}
+
+			$userGroups = $customAction['usergroups'] ?? [];
+			$userGroups = is_array($userGroups) ? $userGroups : explode(',', $userGroups);
+
+			if (!empty($userGroups) && !$this->isAllowedUserGroup($userGroups))
+			{
+				continue;
+			}
+
+			$customAction['systemPrompt'] = $customAction['system_prompt'] ?? null;
+			$ucConf                       = new UseCaseConfiguration($customAction);
+
+			if (!$ucConf->show)
+			{
+				continue;
+			}
+
+			$config['useCase'][$key] = [
+				'label'    => $customAction['title'] ?? Text::_('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOMACTION_GENERIC'),
+				'show'     => $ucConf->show,
+				'shortcut' => $ucConf->shortcut,
+				'icon'     => $ucConf->icon ?? 'fa-code',
+			];
+		}
+
+		return $config;
+	}
+}
