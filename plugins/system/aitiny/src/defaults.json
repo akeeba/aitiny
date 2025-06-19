@@ -25,16 +25,17 @@
 		},
 		"alt": {
 			"prompt": "Create an ALT attribute for an IMG HTML tag for disabled users. Try to take into account the content of the article following the image as additional context, if possible. Describe only what you see in the provided image. Do not describe any subjects, elements, or features which do not explicitly appear in the picture. If you do not understand what the picture portrays, return the alt attribute \"I do not understand what this picture shows\".",
+			"json_schema_english_text": "Output in JSON format with keys: \"reason\" (a string containing the reasoning behind composing the generated alt attribute, including why you chose to describe specific elements of the image, and what you were trying to convey to the user with disabilities), and \"alt\" (a string containing the alt attribute of the image, which is a short, concise description of the image that is accessible to users with visual impairments).",
 			"json_schema": {
 				"type": "object",
 				"properties": {
 					"reason": {
 						"type": "string",
-						"description": "The reasoning behind the ALT tag. This should include the reasoning you used to compose this ALT tag, including why you chose to describe specific elements of the image, and what you were trying to convey to the user with disabilities."
+						"description": "The reasoning behind the ALT attribute. This should include the reasoning you used to compose this ALT attribute, including why you chose to describe specific elements of the image, and what you were trying to convey to the user with disabilities."
 					},
 					"alt": {
 						"type": "string",
-						"description": "The ALT tag for the image. This should be a short, concise description of the image that is accessible to users with visual impairments."
+						"description": "The ALT attribute for the image. This should be a short, concise description of the image that is accessible to users with visual impairments."
 					}
 				},
 				"additionalProperties": false,

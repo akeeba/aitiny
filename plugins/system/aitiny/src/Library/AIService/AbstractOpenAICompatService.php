@@ -9,10 +9,10 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\ImageMessage;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
-use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Composer\CaBundle\CaBundle;
@@ -63,6 +63,38 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @since 1.0.0
 	 */
 	protected RoleEnum $defaultSystemPromptRole = RoleEnum::SYSTEM;
+
+	/**
+	 * The URI path to fetch a list of models.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	protected string $uriPathForModels = '/models';
+
+	/**
+	 * The URI path to ask the AI service for chat completion.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	protected string $uriPathForChatCompletion = '/chat/completions';
+
+	/**
+	 * The class name for creating a text message.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	protected string $textMessageClass = TextMessage::class;
+
+	/**
+	 * The class name for creating an image message.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	protected string $imageMessageClass = ImageMessage::class;
 
 	/**
 	 * @inheritDoc
@@ -129,8 +161,21 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		$payload = $this->prepareChatCompletionPayload($configuration, $prompts, $jsonSchema);
 
 		// Get the response.
-		$response = $this->request('/chat/completions', 'POST', json_encode($payload));
+		$response = $this->request($this->uriPathForChatCompletion, 'POST', json_encode($payload));
 
+		return $this->extractContentFromResponse($response);
+	}
+
+	/**
+	 * Extract the text content from the AI service's response array.
+	 *
+	 * @param   array  $response  The raw response array.
+	 *
+	 * @return  string
+	 * @since   1.0.0
+	 */
+	protected function extractContentFromResponse(array $response): string
+	{
 		$content = $response['choices'][0]['message']['content'] ?? null;
 
 		if ($content === null)
@@ -163,7 +208,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt, $jsonSchema, true);
 
 		// Execute the request
-		$this->proxyRequest('/chat/completions', 'POST', json_encode($payload));
+		$this->proxyRequest($this->uriPathForChatCompletion, 'POST', json_encode($payload));
 
 		// Finally, close the application.
 		Factory::getApplication()->close();
@@ -245,7 +290,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		if ($configuration->systemPrompt)
 		{
-			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role(RoleEnum::SYSTEM);
+			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role($this->defaultSystemPromptRole);
 		}
 
 		$messages = array_merge($messages, $this->mapUserPrompt($userPrompt));
@@ -333,7 +378,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	protected function getModelsRawData(): array
 	{
-		return $this->request('/models', 'GET');
+		return $this->request($this->uriPathForModels, 'GET');
 	}
 
 	/**
@@ -347,7 +392,10 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @return  bool
 	 * @since   1.0.0
 	 */
-	abstract protected function filterModels(array $model): bool;
+	protected function filterModels(array $model): bool
+	{
+		return true;
+	}
 
 	/**
 	 * Is the service fully and properly configured?
@@ -358,6 +406,25 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	protected function isConfigured(): bool
 	{
 		return true;
+	}
+
+	/**
+	 * Returns an associative array of HTTP headers to use when making requests to the AI service.
+	 *
+	 * @return  array
+	 * @since   1.0.0
+	 */
+	protected function requestHTTPHeaders(): array
+	{
+		$apiKey = trim($this->config->apiKey) ?: null;
+
+		return array_filter(
+			[
+				'Content-Type'  => 'application/json',
+				'Accept'        => 'application/json',
+				'Authorization' => $apiKey ? ('Bearer ' . trim($this->config->apiKey)) : null,
+			]
+		);
 	}
 
 	/**
@@ -388,15 +455,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$url = $this->getEndpoint() . ltrim($path, '/');
 		}
 
-		$headers = [
-			'Content-Type' => 'application/json',
-			'Accept'       => 'application/json',
-		];
-
-		if (trim($this->config->apiKey ?? ''))
-		{
-			$headers['Authorization'] = 'Bearer ' . trim($this->config->apiKey);
-		}
+		$headers = $this->requestHTTPHeaders();
+		$headers = array_map(
+			fn($k, $v) => $k . ': ' . $v,
+			array_keys($headers), array_values($headers),
+		);
 
 		$client = HttpClient::create(
 			[
@@ -534,21 +597,27 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 
 		// Set up the request HTTP headers.
-		$headers = [
-			'Content-Type: application/json',
-			//'Accept: application/json',
-			//'Expect:',
-		];
+		$headers = $this->requestHTTPHeaders();
 
-		if (trim($this->config->apiKey ?? ''))
+		if (isset($headers['Accept']))
 		{
-			$headers[] = 'Authorization: Bearer ' . trim($this->config->apiKey);
+			unset ($headers['Accept']);
+		}
+
+		if (isset($headers['Expect']))
+		{
+			unset ($headers['Expect']);
 		}
 
 		if (!empty($postData))
 		{
-			$headers[] = 'Content-Length: ' . \strlen($postData);
+			$headers['Content-Length'] = \strlen($postData);
 		}
+
+		$headers = array_map(
+			fn($k, $v) => $k . ': ' . $v,
+			array_keys($headers), array_values($headers),
+		);
 
 		$cURLOptions = [
 			// This is necessary, as we are proxying using CURLOPT_WRITEFUNCTION
@@ -650,7 +719,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/**
-	 * Maps a user prompt input into an array of message objects.
+	 * Maps a user prompt input to an array of message objects.
 	 *
 	 * If the input is a string, it creates a single message with a user-defined role.
 	 * If the input is an array, it processes each element, ensuring all elements are message objects.
@@ -660,18 +729,18 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @return  array  An array of message objects derived from the provided user prompt input.
 	 * @since   1.0.0
 	 */
-	private function mapUserPrompt(array|string $userPrompt): array
+	protected function mapUserPrompt(array|string $userPrompt): array
 	{
 		if (is_string($userPrompt))
 		{
 			// Detect Base64 images, return them as a single member ImageMessage array
 			if (preg_match('#^data:image/[a-z]+;base64,[A-Za-z0-9+/]+={0,2}$#', $userPrompt))
 			{
-				return [ImageMessage::fromURL($userPrompt)->role(RoleEnum::USER)];
+				return [(new $this->imageMessageClass($userPrompt))->role($this->defaultSystemPromptRole)];
 			}
 
 			// Otherwise default to a standard TextMessage
-			return [TextMessage::fromString($userPrompt)->role(RoleEnum::USER)];
+			return [(new $this->textMessageClass($userPrompt))->role($this->defaultSystemPromptRole)];
 		}
 
 		return array_map(

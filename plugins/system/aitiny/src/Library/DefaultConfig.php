@@ -86,6 +86,21 @@ abstract class DefaultConfig
 	}
 
 	/**
+	 * Returns a predefined JSON schema as English text instructions (e.g. for Anthropic).
+	 *
+	 * @param   string|null  $useCase  The use case.
+	 *
+	 * @return  string|null  The JSON schema as English text.
+	 * @since   1.0.0
+	 */
+	public static function jsonSchemaAsEnglishText(?string $useCase): ?string
+	{
+		$ret = self::getItem($useCase, 'json_schema_english_text');
+
+		return is_string($ret) ? $ret : null;
+	}
+
+	/**
 	 * Get an item from the defaults JSON file.
 	 *
 	 * @param   string  $useCase  The use case to retrieve the configuration item for.

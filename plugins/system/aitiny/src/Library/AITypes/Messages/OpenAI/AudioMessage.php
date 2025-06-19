@@ -5,15 +5,16 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
+namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * An audio message, returned as base64-encoded data.
+ * An audio message, returned as base64-encoded data for OpenAI-compatible services.
  *
  * @since  1.0.0
  */

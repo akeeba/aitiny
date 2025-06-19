@@ -58,8 +58,12 @@ export const registerImageAltContextMenu = (editor) =>
             }
             catch (error)
             {
+                const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
+
+                console.error(errorMessage);
+
                 editor.notificationManager.open({
-                    text: Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message,
+                    text: errorMessage,
                     type: "error"
                 });
 

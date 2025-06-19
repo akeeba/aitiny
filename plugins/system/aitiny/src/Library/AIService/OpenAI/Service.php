@@ -40,13 +40,4 @@ class Service extends AbstractOpenAICompatService
 	{
 		return !empty(trim($this->config->apiKey ?? ''));
 	}
-
-	/**
-	 * @inheritDoc
-	 * @since 1.0.0
-	 */
-	protected function filterModels(array $model): bool
-	{
-		return true;
-	}
 }

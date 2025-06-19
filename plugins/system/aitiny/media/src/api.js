@@ -128,37 +128,6 @@ export class AITinyAPI
     }
 
     /**
-     * Convert a prompt string to a suitable chat completion message.
-     *
-     * Images are converted to image_url messages. Plain text is sent as a standard prompt.
-     *
-     * @param role  The role for the generated message, e.g. 'user'.
-     * @param prompt  The contents of the prompt to encapsulate in a message.
-     *
-     * @returns {{role, content}|{role, content: {type: string, image_url: {url}}}}
-     */
-    #promptToMessage(role, prompt)
-    {
-        if (prompt.match(/^data:image\/.*;base64,[A-Za-z0-9+\/]{0,}(=){0,3}$/))
-        {
-            return {
-                role:    role,
-                content: {
-                    type:      "image_url",
-                    image_url: {
-                        url: prompt
-                    }
-                }
-            }
-        }
-
-        return {
-            role:    role,
-            content: prompt
-        }
-    }
-
-    /**
      * Checks if a fetch response has errors, throwing an Error exception if something's wrong.
      *
      * @param   response
@@ -196,7 +165,8 @@ export class AITinyAPI
 
         if (parsedJson?.error?.message)
         {
-            throw new Error(sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, parsedJson?.error?.message));
+            throw new Error(
+                sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_HTTP"), response.status, parsedJson?.error?.message));
         }
 
         // “Network error. HTTP 500: Some error description, blah blah.”
@@ -295,30 +265,31 @@ export class AITinyAPI
     {
         let responseLiteral = "";
         this.#abortFlag     = false;
+        const reader        = response.body?.pipeThrough(new TextDecoderStream()).getReader();
+
+        if (!reader)
+        {
+            console.error("Streaming response body is not readable");
+
+            return;
+        }
+
+        if (!reader)
+        {
+            console.error("Streaming response body is not readable");
+
+            return;
+        }
 
         switch (this.#options.service.toLowerCase())
         {
-            case "custom":
             case "anthropic":
-            case "cohere":
-            case "deepseek":
-            case "google":
-            case "grok":
-            case "mistral":
-            case "openai":
-            case "openrouter":
-            case "scaleway":
-                const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
-
-                if (!reader)
-                {
-                    return;
-                }
-
                 while (true)
                 {
                     if (this.#abortFlag)
                     {
+                        console.info("User aborted streaming AI response");
+
                         reader.cancel();
 
                         break;
@@ -328,14 +299,32 @@ export class AITinyAPI
 
                     if (done)
                     {
+                        console.debug("Streaming AI response done (no more data)");
+
                         break;
                     }
 
                     value.split("\n").forEach((data) =>
                     {
+                        // Ignore empty lines, and lines starting with "event:".
+                        if (data === "" || data.startsWith("event:"))
+                        {
+                            return;
+                        }
+
                         // Abort if it does not start with the string literal "data:"
                         if (!data.startsWith("data:"))
                         {
+                            // Is it a JSON error response?
+                            let errorMessage = this.#decodeServiceError(data);
+
+                            if (errorMessage)
+                            {
+                                throw new Error(errorMessage);
+                            }
+
+                            console.error("Streaming AI response does not start with \"data:\"", data);
+
                             return;
                         }
 
@@ -343,8 +332,10 @@ export class AITinyAPI
                         const actualMessage = data.substring(5).trim();
 
                         // Am I already done?
-                        if (actualMessage === "[DONE]")
+                        if (actualMessage === "data: {\"type\":\"message_stop\"}")
                         {
+                            console.debug("Streaming AI response done (message_stop received)");
+
                             this.#abortFlag = true;
 
                             return;
@@ -358,11 +349,144 @@ export class AITinyAPI
                         }
                         catch (e)
                         {
+                            console.error("Streaming AI response is not valid JSON", e);
+
+                            return;
+                        }
+
+                        const type = json?.type ?? "";
+
+                        if (type === "message_stop")
+                        {
+                            console.debug("Streaming AI response done (message_stop received)");
+
+                            this.#abortFlag = true;
+
+                            return;
+                        }
+
+                        if (type !== "content_block_delta")
+                        {
+                            console.debug("Ignoring message type: ", type);
+
+                            return;
+                        }
+
+                        if (type === "error")
+                        {
+                            const errorMessage = json?.error?.message ?? null;
+
+                            console.error("Error in streaming response: ", errorMessage ?? json);
+
+                            throw new Error(errorMessage ?? data);
+                        }
+
+                        if (typeof json?.delta !== "object")
+                        {
+                            console.debug("Streaming AI response does not contain a delta object");
+
+                            return;
+                        }
+
+                        if (json?.delta?.type !== "text_delta")
+                        {
+                            console.debug("Streaming AI response does not contain a text delta");
+
+                            return;
+                        }
+
+                        if (typeof json.delta.text !== "string")
+                        {
+                            console.debug("Streaming AI response does not contain a text delta string literal");
+                        }
+
+                        responseLiteral += json.delta.text;
+
+                        if (this.#streamingResponse)
+                        {
+                            this.#streamingResponse(responseLiteral);
+                        }
+                    });
+                }
+                break;
+
+            case "custom":
+            case "cohere":
+            case "deepseek":
+            case "google":
+            case "grok":
+            case "mistral":
+            case "openai":
+            case "openrouter":
+            case "scaleway":
+                while (true)
+                {
+                    if (this.#abortFlag)
+                    {
+                        console.info("User aborted streaming AI response");
+
+                        reader.cancel();
+
+                        break;
+                    }
+
+                    const {value, done} = await reader.read();
+
+                    if (done)
+                    {
+                        console.debug("Streaming AI response done (no more data)");
+
+                        break;
+                    }
+
+                    value.split("\n").forEach((data) =>
+                    {
+                        // Abort if it does not start with the string literal "data:"
+                        if (!data.startsWith("data:"))
+                        {
+                            // Is it a JSON error response?
+                            let errorMessage = this.#decodeServiceError(data);
+
+                            if (errorMessage)
+                            {
+                                throw new Error(errorMessage);
+                            }
+
+                            console.error("Streaming AI response does not start with \"data:\"", data);
+
+                            return;
+                        }
+
+                        // Get the payload message
+                        const actualMessage = data.substring(5).trim();
+
+                        // Am I already done?
+                        if (actualMessage === "[DONE]")
+                        {
+                            console.debug("Streaming AI response done ([DONE] message received)");
+
+                            this.#abortFlag = true;
+
+                            return;
+                        }
+
+                        let json;
+
+                        try
+                        {
+                            json = JSON.parse(actualMessage);
+                        }
+                        catch (e)
+                        {
+                            console.error("Streaming AI response is not valid JSON", e);
+
                             return;
                         }
 
                         if (!(json?.choices ?? []).length)
                         {
+                            console.error("Streaming AI response does not contain the choices element");
+
                             return;
                         }
 
@@ -431,5 +555,53 @@ export class AITinyAPI
         {
             this.#nonStreamingResponse(insertText);
         }
+    }
+
+    /**
+     * Try to decode an input object or string as an AI service error response.
+     *
+     * @param  {*} data  The data to decode
+     * @returns {string|null} The error message. NULL if none is found.
+     * @since 1.0.0
+     */
+    #decodeServiceError(data)
+    {
+        if (typeof data === "object" && data.error?.message)
+        {
+            return data.error?.message;
+        }
+
+        if (typeof data === "object" && data.success === false && data.message)
+        {
+            return data.message;
+        }
+
+        if (typeof data !== "string")
+        {
+            return null;
+        }
+
+        let json = null;
+
+        try
+        {
+            json = JSON.parse(data);
+        }
+        catch (e)
+        {
+            return null;
+        }
+
+        if (typeof json === "object" && json.error?.message)
+        {
+            return json.error?.message;
+        }
+
+        if (typeof json === "object" && json.success === false && json.message)
+        {
+            return json.message;
+        }
+
+        return null;
     }
 }

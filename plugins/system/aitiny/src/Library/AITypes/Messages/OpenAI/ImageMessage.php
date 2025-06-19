@@ -5,14 +5,15 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
+namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI;
 
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 use Joomla\CMS\Image\Image;
 
 \defined('_JEXEC') || die;
 
 /**
- * A message containing an image, as a base64-encoded data URI of a PNG file.
+ * A message containing an image, as an OpenAI-compatible service base64-encoded data URI of a PNG file.
  *
  * @since  1.0.0
  */
@@ -41,7 +42,7 @@ class ImageMessage extends AbstractMessage
 	 * @return  void
 	 * @since   1.0.0
 	 */
-	public function __construct(private string $imageURL, bool $isFile = false)
+	public function __construct(protected string $imageURL, bool $isFile = false)
 	{
 		$this->setType('image_url');
 
@@ -106,7 +107,7 @@ class ImageMessage extends AbstractMessage
 	 * @throws  \RuntimeException         When the file cannot be read
 	 * @since   1.0.0
 	 */
-	private function imagePathToDataUri(string $path): string
+	protected function imagePathToDataUri(string $path): string
 	{
 		// The file must exist and be readable.
 		if (!is_file($path) || !is_readable($path))

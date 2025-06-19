@@ -9,7 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Cohere;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI\Service as OpenAIService;
+use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 
 /**
@@ -17,7 +17,7 @@ use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
  *
  * @since  1.0.0
  */
-class Service extends OpenAIService
+class Service extends AbstractOpenAICompatService
 {
 	/**
 	 * @inheritDoc

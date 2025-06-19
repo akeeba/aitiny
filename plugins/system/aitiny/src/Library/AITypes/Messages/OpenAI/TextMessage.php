@@ -5,12 +5,14 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages;
+namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI;
+
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 
 \defined('_JEXEC') || die;
 
 /**
- * A text message to send to the AI service.
+ * A text message to send to the OpenAI-compatible service.
  *
  * This is the most common message type of them all. All prompts and text user data are of this type.
  *
@@ -26,7 +28,7 @@ class TextMessage extends AbstractMessage
 	 * @return  void
 	 * @since   1.0.0
 	 */
-	public function __construct(private readonly string $message)
+	public function __construct(protected readonly string $message)
 	{
 		$this->setType('input_text');
 	}
