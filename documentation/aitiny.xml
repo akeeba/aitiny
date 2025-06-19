@@ -50,22 +50,32 @@
     <section xml:id="what-is-aitiny">
       <title>What is AITiny?</title>
 
-      <para>AITiny integrates generative AI into Joomla's TinyMCE editor to
-      generate new content, and to rewrite or refine existing content.</para>
+      <para>AITiny integrates generative AI into Joomla's TinyMCE editor and
+      media fields to generate new content, rewrite or refine existing
+      content, and generate <emphasis>context-aware</emphasis> image alt
+      attributes.</para>
 
       <bridgehead>Why would you need it?</bridgehead>
 
       <para>Generative AI (Large Language Models – LLMs) have a bad
       reputation. This is a short-sighted view. LLMs are a powerful tool. Just
       like with any tool, you can use it the wrong way, creating more problems
-      for yourself; or you can use them the right way, to make your life
-      easier. Using LLMs judiciously lets you process your written content to
-      better fit the purpose and tone of your site, reducing the laborious
-      copy-editing between rounds of revision.</para>
+      for yourself and everyone around you; or you can use them the right way,
+      to improve your productivity and expand your possibilities. Using LLMs
+      judiciously lets you process your written content to better fit the
+      purpose and tone of your site, reducing the laborious copy-editing
+      between rounds of revision, as well as creating meaningful,
+      context-aware image alt tags for visitors with disabilities.</para>
 
       <bridgehead>Indicative use cases</bridgehead>
 
       <itemizedlist>
+        <listitem>
+          <para>Generating context-aware image alt attributes to correctly
+          describe visual elements of your site to visitors with
+          disabilities.</para>
+        </listitem>
+
         <listitem>
           <para>Expanding sparse content provided by the client.</para>
         </listitem>
@@ -113,14 +123,12 @@
 
       <important>
         <para>Generative AI is not meant to completely eliminate human
-        copywriters and proofreading. They are meant to be used as a tool
-        which reduces the time to augment, rewrite, summarise, and process
-        content. LLMs are statistical models, they do not possess actual
-        intelligence. As such, they can make mistakes, or “hallucinate”
-        information that's contrary to reality, or just doesn't exist. Always
-        read the generated content, using common sense and your knowledge of
-        the subject matter to eliminate any problems which may have been
-        introduced by generative AI.</para>
+        copywriters and proofreading. It is meant to be used as a tool which
+        improves your productivity, but requires a modicum of human oversight.
+        Generative AI can make mistakes, or make up (“hallucinate”)
+        information. Always read the generated content, using common sense and
+        your knowledge of the subject matter to eliminate any problems which
+        may have been introduced by generative AI.</para>
       </important>
 
       <bridgehead>Key features</bridgehead>
@@ -186,7 +194,7 @@
       intelligence. The reality is that the computer cannot “think” in the way
       us humans, or even our pets, can. It's maths all the way down. This is
       very important to remember, especially because of our human tendency to
-      anthropomorphize machines (attribute human traits to inanimate
+      anthropomorphise machines (attribute human traits to inanimate
       objects).</para>
 
       <bridgehead>Models dictate the observed behavior</bridgehead>
@@ -289,17 +297,17 @@
       “accuracy”. We can modify the randomness using two model parameters
       called Temperature and Top_p.</para>
 
-      <para>The Temperature is a decimal number that goes from 0 to 2. It
-      controls the predictability of the words used in the generated text. A
-      low setting (0.1 to 0.5) gives high reliability and accuracy. This is
-      best for rewriting text, as you do not want to introduce falsehoods
-      which are not present in the original text (“hallucinations”). A medium
-      setting (0.5 to 1.0) gives a balance between accuracy and a bit more
-      creativity, making it a good choice for generating new content. A high
-      setting (1.0 to 2.0) is very creative, but factual accuracy is thrown
-      out of the window. This is only useful for creative writing and
-      inspiration, understanding that the LLM is now very much lying and
-      making stuff up.</para>
+      <para>The Temperature is a decimal number that goes from 0 to 1, or 0 to
+      2 for most models. It controls the predictability of the words used in
+      the generated text. A low setting (0.1 to 0.5) gives high reliability
+      and accuracy. This is best for rewriting text, as you do not want to
+      introduce falsehoods which are not present in the original text
+      (“hallucinations”). A medium setting (0.5 to 1.0) gives a balance
+      between accuracy and a bit more creativity, making it a good choice for
+      generating new content. A high setting (1.0 to 2.0) is very creative,
+      but factual accuracy is thrown out of the window. This is only useful
+      for creative writing and inspiration, understanding that the LLM is now
+      very much lying and making stuff up.</para>
 
       <para>The Top_p parameter affects how many words the model considers
       before choosing one. It is a decimal number from 0.0 to 1.0. A value of
@@ -447,7 +455,7 @@
             <para>Only shown when using the <option>Custom</option> setting
             for the <guilabel>AI Service</guilabel> option. Enter the full URL
             to the API endpoint of an AI service compatible with the OpenAI
-            API specification. </para>
+            API specification.</para>
 
             <para>Local AI services –used with the Custom service provider–
             require additional considerations when used by a live site. Please
@@ -557,24 +565,6 @@
             below or, in the case of the <guilabel>Custom…</guilabel> tool,
             being provided by the user.</para>
 
-            <para>The default System Prompt is:</para>
-
-            <blockquote>
-              <para># Identity</para>
-
-              <para>You are an assistant copy editor. You write new content,
-              and reformat or reply to queries about the content you are
-              given.</para>
-
-              <para># Instructions</para>
-
-              <para>* If you are given HTML content, preserve its HTML
-              formatting.</para>
-
-              <para>* If you are generating new content, return valid
-              HTML5.</para>
-            </blockquote>
-
             <para>You should customise the prompt to match the content type,
             tone of voice, and target audience of your site. Think of it as
             giving the AI service instructions on how to “role-play” the ideal
@@ -606,6 +596,20 @@
             set up by the service and model you are using. This is typically
             fairly long, but certainly not infinite!</para>
 
+            <para>Service specific notes on maximum completion tokens:</para>
+
+            <itemizedlist>
+              <listitem>
+                <para>When using Anthropic, this option actually sets the
+                <code>max_tokens</code> parameter which only takes output into
+                account. Anthropic <emphasis role="bold">requires</emphasis>
+                setting this parameter; it can never be omitted. When you set
+                this to 0, a default value of <option>8192</option> will be
+                used. This may improper, and cause errors, or trigger a
+                message about exceeding your rate limit.</para>
+              </listitem>
+            </itemizedlist>
+
             <para><emphasis>To better understand the fundamental generative AI
             concepts please consult the section of this documentation titled
             <link linkend="crash-course-in-genai">A crash course in generative
@@ -619,7 +623,9 @@
           <listitem>
             <para>Sets the Temperature parameter of the generative AI model.
             It is a decimal value between <option>0.0</option> and
-            <option>2.0</option>.</para>
+            <option>1.0</option>, or <option>0.0</option> and
+            <option>2.0</option> depending on the AI provider and
+            model.</para>
 
             <para>This setting controls the predictability of the words used
             in the generated text. A low setting (<option>0.1</option> to
@@ -640,6 +646,23 @@
             hallucinations.</para>
 
             <para>The default value is <option>0.7</option>.</para>
+
+            <para>If you want to NOT pass this parameter to the model, set it
+            to <option>-1</option> (negative one).</para>
+
+            <para>Service specific notes on temperature:</para>
+
+            <itemizedlist>
+              <listitem>
+                <para>When using Anthropic model, the allowed range is
+                <option>0.0</option> to <option>1.0</option>. You will need to
+                change the temperature in the predefined writing tools,
+                possibly scaling them by half (i.e. when a temperature of
+                <option>0.7</option> is there by default, set it to
+                <option>0.35</option>). Failure to do so may yield unexpected
+                results, or errors.</para>
+              </listitem>
+            </itemizedlist>
 
             <para><emphasis>To better understand the fundamental generative AI
             concepts please consult the section of this documentation titled
@@ -664,6 +687,9 @@
             give repetitive, ‘safe’ text.</para>
 
             <para>The default value is <option>0.95</option>.</para>
+
+            <para>If you want to NOT pass this parameter to the model, set it
+            to <option>-1</option> (negative one).</para>
 
             <para><emphasis>To better understand the fundamental generative AI
             concepts please consult the section of this documentation titled
@@ -817,152 +843,52 @@
       <guilabel>Custom…</guilabel> items.</para>
 
       <para>The options for each feature are the same as those under the
-      Generation tab. The default settings are as follows:</para>
+      Generation tab. </para>
 
-      <informaltable rowheader="firstcol">
-        <tgroup cols="6">
-          <colspec align="center"/>
+      <tip>
+        <para>You can find the default settings, including the default system
+        prompt, for each predefined tool in the file
+        <filename>plugins/system/aitiny/src/defaults.json</filename>.</para>
 
-          <thead>
-            <row>
-              <entry align="center"/>
+        <para>Moreover, if you ever feel you have messed up your prompt big
+        time, you can revert to the default. Delete the prompt and then click
+        on the <guibutton>Save</guibutton> button <emphasis
+        role="bold">TWICE</emphasis>. The first save will reset the visible
+        prompt to the built-in default (as per the contents of the
+        <filename>defaults.json</filename> file described above), the second
+        save will actually save that default prompt you are seeing into the
+        plugin's configuration.</para>
+      </tip>
 
-              <entry align="center">Proofread</entry>
+      <bridgehead xml:id="params-altgen">ALT generator</bridgehead>
 
-              <entry align="center">Friendly</entry>
+      <para>This feature allows you to generate ALT attributes for image
+      elements. This feature is available for both inline images in the
+      TinyMCE content editor, as well as any Media field in any Joomla form
+      (e.g. the intro and full text image fields in Joomla's article
+      editor).</para>
 
-              <entry align="center">Professional</entry>
+      <important>
+        <para>You MUST use a model which supports <emphasis role="bold">image
+        input</emphasis>. Here are some examples (NOT an exhaustive list!)
+        depending on your AI provider that we have successfully tried with
+        real world content:</para>
 
-              <entry align="center">Concise</entry>
+        <itemizedlist>
+          <listitem>
+            <para>OpenAI: the latest GPT Mini model available to you</para>
+          </listitem>
 
-              <entry align="center">Custom…</entry>
-            </row>
-          </thead>
+          <listitem>
+            <para>Anthropic (Claude): the latest version of Haiku available to
+            you</para>
+          </listitem>
 
-          <tbody>
-            <row>
-              <entry>Show</entry>
-
-              <entry>Yes</entry>
-
-              <entry>Yes</entry>
-
-              <entry>Yes</entry>
-
-              <entry>Yes</entry>
-
-              <entry>Yes</entry>
-            </row>
-
-            <row>
-              <entry>Keyboard Shortcut</entry>
-
-              <entry>( empty )</entry>
-
-              <entry>( empty )</entry>
-
-              <entry>( empty )</entry>
-
-              <entry>( empty )</entry>
-
-              <entry>ctrl+alt+13</entry>
-            </row>
-
-            <row>
-              <entry>Icon Class</entry>
-
-              <entry>fa-check</entry>
-
-              <entry>fa-face-grin</entry>
-
-              <entry>fa-user-tie</entry>
-
-              <entry>fa-down-left-and- up-right-to-center</entry>
-
-              <entry>fa-keyboard</entry>
-            </row>
-
-            <row>
-              <entry>Model</entry>
-
-              <entry>- Use Default -</entry>
-
-              <entry>- Use Default -</entry>
-
-              <entry>- Use Default -</entry>
-
-              <entry>- Use Default -</entry>
-
-              <entry>- Use Default -</entry>
-            </row>
-
-            <row>
-              <entry>Additional System Prompt</entry>
-
-              <entry># Instructions * Proof-read the following text and
-              correct any spelling and grammatical errors. * Return the
-              corrected text only, without any annotations. * Return valid
-              HTML5 source code.</entry>
-
-              <entry># Instructions * Rewrite the following text in a more
-              friendly tone. * Return the rewritten text only, without any
-              annotations. * Return valid HTML5 source code.</entry>
-
-              <entry># Instructions * Rewrite the following text in a more
-              professional tone. * Return the rewritten text only, without any
-              annotations. * Return valid HTML5 source code.</entry>
-
-              <entry># Instructions * Rewrite the following text in a more
-              concise form. * Return the rewritten text only, without any
-              annotations. * Return valid HTML5 source code.</entry>
-
-              <entry>NOT APPLICABLE</entry>
-            </row>
-
-            <row>
-              <entry>Maximum Completion Tokens</entry>
-
-              <entry>0</entry>
-
-              <entry>0</entry>
-
-              <entry>0</entry>
-
-              <entry>0</entry>
-
-              <entry>0</entry>
-            </row>
-
-            <row>
-              <entry>Temperature</entry>
-
-              <entry>0.7</entry>
-
-              <entry>1.3</entry>
-
-              <entry>0.4</entry>
-
-              <entry>0.25</entry>
-
-              <entry>0.7</entry>
-            </row>
-
-            <row>
-              <entry>Top_p</entry>
-
-              <entry>0.95</entry>
-
-              <entry>0.8</entry>
-
-              <entry>0.95</entry>
-
-              <entry>0.95</entry>
-
-              <entry>0.95</entry>
-            </row>
-          </tbody>
-        </tgroup>
-      </informaltable>
+          <listitem>
+            <para>Locally hosted (LM Studio): Gemma 3, Qwen 2.5 VI</para>
+          </listitem>
+        </itemizedlist>
+      </important>
 
       <bridgehead xml:id="params-custom-actions">Custom actions</bridgehead>
 
