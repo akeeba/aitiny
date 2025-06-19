@@ -109,9 +109,25 @@ class AIModelField extends ListField
 					$this->modelOptions
 				);
 			}
+			else
+			{
+				$this->modelOptions = array_merge(
+					['' => Text::_('PLG_SYSTEM_AITINY_CONFIG_MODEL_OPT_SELECT')],
+					$this->modelOptions
+				);
+			}
 		}
 		catch (\Exception $e)
 		{
+			$message = $e->getMessage();
+
+			if (defined('JDEBUG') && JDEBUG)
+			{
+				$message .= '<br/><pre>' . $e->getTraceAsString() . '</pre>';
+			}
+
+			Factory::getApplication()->enqueueMessage($message, 'error');
+
 			$this->disabled     = true;
 			$this->readonly     = true;
 			$this->modelOptions = [
