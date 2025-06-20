@@ -133,12 +133,13 @@
 
       <bridgehead>Key features</bridgehead>
 
-      <para>You can limit the plugin, or specific features, to certain user
-      groups. By default, only Super Users can use it. You connect to the AI
-      service by proxying through your server, meaning that users of the
-      plugin do not see your API keys. The plugin fully supports streaming
-      replies (you see the LLMs answer as it is formulated), with the
-      possibility to abort the query mid-generation.</para>
+      <para>You can limit the plugin, or specific features, to certain access
+      levels. By default, only the users in the Special access level can use
+      its features. You connect to the AI service by proxying through your
+      server, meaning that users of the plugin do not see your API keys. The
+      plugin fully supports streaming replies (you see the LLMs answer as it
+      is formulated), with the possibility to abort the query
+      mid-generation.</para>
 
       <para>You can use a different model –but always the same service– for
       each feature. You can fine-tune the system prompts and other parameters
@@ -697,33 +698,6 @@
             AI</link>.</emphasis></para>
           </listitem>
         </varlistentry>
-
-        <varlistentry>
-          <term>User Groups</term>
-
-          <listitem>
-            <para>Only users in the User Groups defined in this setting will
-            be able to use this plugin's features in the TinyMCE
-            editor.</para>
-
-            <para>By default, this only includes the default Super User group
-            (group ID 8).</para>
-
-            <warning>
-              <para>It is strongly advised that you only use User Groups which
-              contain users you trust not to abuse the generative AI.</para>
-
-              <para>Since – at least for now – AITiny does not integrate with
-              any third party AI security service to put any guardrails on the
-              input text, it is possible that a malicious user overrides the
-              system prompt, thereby using the generative AI to generate
-              responses to whichever question they want while you incur the
-              usage fees (if any). This is true <emphasis>even if you do not
-              make the <guilabel>Custom…</guilabel> tool available to
-              them</emphasis>.</para>
-            </warning>
-          </listitem>
-        </varlistentry>
       </variablelist>
 
       <bridgehead xml:id="params-generation">Generation</bridgehead>
@@ -843,7 +817,7 @@
       <guilabel>Custom…</guilabel> items.</para>
 
       <para>The options for each feature are the same as those under the
-      Generation tab. </para>
+      Generation tab.</para>
 
       <tip>
         <para>You can find the default settings, including the default system
@@ -909,18 +883,20 @@
         </varlistentry>
 
         <varlistentry>
-          <term>User Groups</term>
+          <term>Access</term>
 
           <listitem>
-            <para>Only users in the following User Groups will be able to use
-            this custom action in the TinyMCE editor. Leave blank to not apply
-            a restriction (the user groups under the Plugin tab will be
+            <para>Only users authorised for this Access level will be able to
+            use this custom action. Leave blank to not apply a restriction
+            (only the Access set up in the plugin's sidebar will be
             used).</para>
 
             <para><important>
-                <para>The User Groups you select here must be a subset of the
-                groups you have selected in the User Groups option in the
-                Plugin tab.</para>
+                <para>This is a further restriction to the Joomla-provided
+                Access option in the sidebar of the plugin configuration page.
+                The user must be authorised for <emphasis>both</emphasis> the
+                access level specified here, and the one specified in the
+                sidebar of the plugin.</para>
               </important></para>
           </listitem>
         </varlistentry>
@@ -944,16 +920,22 @@
       AITiny plugin will not work with other editors, even if the other
       editors are based on a version of TinyMCE.</para>
 
-      <para>Please remember that there is a User Groups setting in the plugin.
-      If your user account is not <emphasis>explicitly</emphasis> assigned to
-      one of the assigned user groups you will not see the AI button.</para>
+      <para>Please remember that there are two Access settings. The first one
+      is provided by Joomla itself, and can be found in the sidebar of the
+      plugin configuration page. This control whether Joomla will load the
+      plugin at all; if the user is not authorised for that Access level the
+      plugin won't even load for this user, therefore its features will NOT be
+      available for this user, regardless of any other settings. The second
+      Access setting is in each predefined and custom feature. If it's not
+      empty, the user will also have to be authorised for this access level to
+      use this particular feature.</para>
 
       <para>Do keep in mind that each feature of the plugin has a toggle
-      switch which can be used to display it. Moreover, custom actions also
-      have their own user groups setting. If the combination of your options
-      is such that no AITiny features would be displayed, you will not see the
-      AI button at all; there's no point showing you a button that does
-      nothing.</para>
+      switch which can be used to display it which takes precedence over its
+      Access setting. If you turn off a feature, nobody will be able to use
+      it. If the combination of your options is such that no AITiny features
+      would be displayed, you will not see the AI button at all; there's no
+      point showing you a button that does nothing.</para>
 
       <para>The AI button will always be displayed next to the CMS Content
       (Joomla logo) button in TinyMCE. If you are using a user account which
@@ -1094,6 +1076,176 @@
       statistical model goes, both are the same: more random, less probable.
       It's your job, as a human, to understand the nuance between the
       two.</para>
+    </section>
+
+    <section xml:id="access-control">
+      <title>Access control</title>
+
+      <para>Every feature in AITiny has multiple access controls which control
+      who can use it. By default, the following options are used:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>Access (plugin level): Public</para>
+        </listitem>
+
+        <listitem>
+          <para>Access (feature level): Super Users</para>
+        </listitem>
+
+        <listitem>
+          <para>Enabled: Yes</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>This combination of option only allows Super Users to use AITiny's
+      features. This is intentional. There are no rate limits or restrictions
+      in AITiny which means that a malicious user could potentially abuse the
+      plugin for their own purposes, or just to harm you (overload your
+      server, or cause you financial harm by wasting the expensive generative
+      AI resources you're paying for). You should only allow access to trusted
+      user groups.</para>
+
+      <bridgehead>How the access control works</bridgehead>
+
+      <para>The plugin itself has an Access option provided by Joomla itself.
+      You can find that in the sidebar of the plugin edit page. This option
+      controls whether Joomla loads the plugin at all. If a user is not
+      authorised for this Access level they will NOT be able to use
+      <emphasis>any</emphasis> feature of the plugin since Joomla does not
+      load the plugin at all for them. For this reason, we recommend leaving
+      this option to Public at all times.</para>
+
+      <para>Every feature in AITiny has a toggle switch which controls whether
+      it is enabled. When the switch is set to No the feature will be
+      unavailable for all users, regardless of any other settings.</para>
+
+      <para>Each individual feature in the plugin has its own Access setting.
+      This is meant to work as a per-feature, further access restriction to
+      the plugin's Access setting. This means that a user must be authorised
+      for <emphasis>both</emphasis> the plugin's Access level
+      <emphasis>and</emphasis> the plugin's Access level to use a feature in
+      the plugin.</para>
+
+      <bridgehead>When the access control is applied</bridgehead>
+
+      <para>The access control is applied in three places:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>Joomla checks the plugin's Access level when the Joomla
+          application is loading plugins, very early in its boot-up process.
+          If the current user is not authorised for this access level, the
+          plugin is NOT loaded <emphasis>at all</emphasis>. No other checks
+          will be performed in this case, since they are only enforced by our
+          plugin code which, as we explained, is not even loaded into Joomla.
+          Note that in this case the plugin is <emphasis
+          role="bold">completely</emphasis> unavailable to the user.</para>
+        </listitem>
+
+        <listitem>
+          <para>When deciding what to show in the interface of your site
+          (TinyMCE and Joomla forms). This ensures that features which are not
+          available to the current user will not be displayed to the
+          user.</para>
+        </listitem>
+
+        <listitem>
+          <para>When an action is being taken. This makes sure that a sneaky
+          user cannot attempt to abuse direct access to the (well-known)
+          action URLs handled by the plugin. An Access Denied (403) error will
+          be returned in this case.</para>
+        </listitem>
+      </orderedlist>
+
+      <bridgehead>Should you change the plugin's Access?</bridgehead>
+
+      <para>In most cases it's not advisable as it might interfere with
+      configuring the plugin.</para>
+
+      <para>When you are configuring the plugin, the plugin needs to be
+      enabled, and its Access level must be one your user is authorised for.
+      Just because you are a Super User DOES NOT automatically mean that you
+      are authorised for all access levels! The Super Users are not authorised
+      for the Guest access level because this level is only authorised for
+      users who have not logged into the site. If you decide to change the
+      plugin's Access please keep that in mind.</para>
+
+      <para>Further to that, the plugin's Access option must always be
+      fulfilled for the plugin <emphasis>to even load at all</emphasis>. If
+      you set this option to something restrictive (e.g. the Special access
+      level) and then try to allow users with a lesser access (e.g.
+      Registered) to access a feature you will find out that's impossible.
+      Example #1 below demonstrates and explains such an erroneous use.</para>
+
+      <para>Here's our rule of thumb:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>If you know that only Super Users should be allowed to use
+          AITiny, the default configuration should be fine. If you want to be
+          even more careful, set the plugin's Access to Super Users and make
+          sure that every feature's Access is set to Super User as
+          well.</para>
+        </listitem>
+
+        <listitem>
+          <para>If you know that only users with article publishing privileges
+          should be allowed to use AITiny, you need to set up a new Access
+          level which only includes the Publisher, Manager, and Super User
+          groups. Please note that selecting Manager also includes its child
+          group Administrator; you don't have to specify this separately.
+          Then, set the plugin's Access, and ever feature's Access, to this
+          new user group.</para>
+        </listitem>
+
+        <listitem>
+          <para>If you are going to allow some features to be used by users
+          with lesser privileges (e.g. people in the Author group) set the
+          Plugin's access to Public and review each feature's Access to ensure
+          you only allow select users to access the features you want them to
+          access.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>If unsure, leave the plugin's Access to Public and review each
+      feature's access.</para>
+
+      <bridgehead>Examples of access control settings</bridgehead>
+
+      <para>Example 1: The plugin's Access is set to Special. The Generation
+      feature's Access is set to Registered. User <code>alex</code> is a user
+      who belongs only to the Registered group. They will NOT be able to use
+      the Generation feature –or any other feature– because Joomla does not
+      load the plugin for them as they are not authorised to the plugin's
+      Access level (Special).</para>
+
+      <para>Example 2: The plugin's Access is set to Registered. The
+      Generation feature's Access is set to Special. User <code>alex</code> is
+      a user who belongs only to the Registered group. They will NOT be able
+      to use the Generation feature. While Joomla loads the plugin for them
+      (they are authorised for the plugin's Public access level), they are not
+      authorised for the feature's Access level (Special).</para>
+
+      <para>Example 3: The plugin's Access is set to Registered. The
+      Generation feature's Access is set to Registered. The Enable toggle
+      switch for the Generation feature is set to No. User <code>alex</code>
+      is a user who belongs only to the Registered group. They will NOT be
+      able to use the Generation feature. While Joomla loads the plugin for
+      them (they are authorised for the plugin's Public access level), and
+      they are authorised for the feature's Access level (Registered), the
+      toggle switch is set to No which tells AITiny to disable this feature
+      for everybody.</para>
+
+      <para>Example 4: The plugin's Access is set to Public. The Generation
+      feature's Access is set to Registered. The Enable toggle switch for the
+      Generation feature is set to Yes. User <code>alex</code> is a user who
+      belongs only to the Registered group. They WILL be able to use the
+      Generation feature. Joomla loads the plugin for them (they are
+      authorised for the plugin's Public access level), they are authorised
+      for the feature's Access level (Registered), and the toggle switch is
+      set to Yes which poses no further restriction. Therefore, they are
+      allowed access to the feature.</para>
     </section>
   </chapter>
 
