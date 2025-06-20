@@ -58,7 +58,7 @@ export const registerFontAwesome = (editor) =>
     fontAwesomeIcons.forEach(
         icon => editor.ui.registry.addIcon(
             icon,
-            `<span class="fas ${icon}" aria-hidden="true" style="font-family: Font Awesome\\ 6 Free"></span>`
+            `<span class="fa fas ${icon}" aria-hidden="true" style="font-family: var(--fa-style-family, 'Font AWesome 6 Free'); font-weight: var(--fa-style, 900); font-style: normal; line-height: 1;"></span>`
         )
     );
 };
