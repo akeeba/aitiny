@@ -133,13 +133,12 @@
 
       <bridgehead>Key features</bridgehead>
 
-      <para>You can limit the plugin, or specific features, to certain access
-      levels. By default, only the users in the Special access level can use
-      its features. You connect to the AI service by proxying through your
-      server, meaning that users of the plugin do not see your API keys. The
-      plugin fully supports streaming replies (you see the LLMs answer as it
-      is formulated), with the possibility to abort the query
-      mid-generation.</para>
+      <para>You can limit the plugin, or specific features, to certain user
+      groups. By default, only Super Users can use it. You connect to the AI
+      service by proxying through your server, meaning that users of the
+      plugin do not see your API keys. The plugin fully supports streaming
+      replies (you see the LLMs answer as it is formulated), with the
+      possibility to abort the query mid-generation.</para>
 
       <para>You can use a different model –but always the same service– for
       each feature. You can fine-tune the system prompts and other parameters
@@ -698,6 +697,33 @@
             AI</link>.</emphasis></para>
           </listitem>
         </varlistentry>
+
+        <varlistentry>
+          <term>User Groups</term>
+
+          <listitem>
+            <para>Only users in the User Groups defined in this setting will
+            be able to use this plugin's features in the TinyMCE
+            editor.</para>
+
+            <para>By default, this only includes the default Super User group
+            (group ID 8).</para>
+
+            <warning>
+              <para>It is strongly advised that you only use User Groups which
+              contain users you trust not to abuse the generative AI.</para>
+
+              <para>Since – at least for now – AITiny does not integrate with
+              any third party AI security service to put any guardrails on the
+              input text, it is possible that a malicious user overrides the
+              system prompt, thereby using the generative AI to generate
+              responses to whichever question they want while you incur the
+              usage fees (if any). This is true <emphasis>even if you do not
+              make the <guilabel>Custom…</guilabel> tool available to
+              them</emphasis>.</para>
+            </warning>
+          </listitem>
+        </varlistentry>
       </variablelist>
 
       <bridgehead xml:id="params-generation">Generation</bridgehead>
@@ -817,7 +843,7 @@
       <guilabel>Custom…</guilabel> items.</para>
 
       <para>The options for each feature are the same as those under the
-      Generation tab.</para>
+      Generation tab. </para>
 
       <tip>
         <para>You can find the default settings, including the default system
@@ -883,20 +909,18 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Access</term>
+          <term>User Groups</term>
 
           <listitem>
-            <para>Only users authorised for this Access level will be able to
-            use this custom action. Leave blank to not apply a restriction
-            (only the Access set up in the plugin's sidebar will be
+            <para>Only users in the following User Groups will be able to use
+            this custom action in the TinyMCE editor. Leave blank to not apply
+            a restriction (the user groups under the Plugin tab will be
             used).</para>
 
             <para><important>
-                <para>This is a further restriction to the Joomla-provided
-                Access option in the sidebar of the plugin configuration page.
-                The user must be authorised for <emphasis>both</emphasis> the
-                access level specified here, and the one specified in the
-                sidebar of the plugin.</para>
+                <para>The User Groups you select here must be a subset of the
+                groups you have selected in the User Groups option in the
+                Plugin tab.</para>
               </important></para>
           </listitem>
         </varlistentry>
@@ -920,22 +944,16 @@
       AITiny plugin will not work with other editors, even if the other
       editors are based on a version of TinyMCE.</para>
 
-      <para>Please remember that there are two Access settings. The first one
-      is provided by Joomla itself, and can be found in the sidebar of the
-      plugin configuration page. This control whether Joomla will load the
-      plugin at all; if the user is not authorised for that Access level the
-      plugin won't even load for this user, therefore its features will NOT be
-      available for this user, regardless of any other settings. The second
-      Access setting is in each predefined and custom feature. If it's not
-      empty, the user will also have to be authorised for this access level to
-      use this particular feature.</para>
+      <para>Please remember that there is a User Groups setting in the plugin.
+      If your user account is not <emphasis>explicitly</emphasis> assigned to
+      one of the assigned user groups you will not see the AI button.</para>
 
       <para>Do keep in mind that each feature of the plugin has a toggle
-      switch which can be used to display it which takes precedence over its
-      Access setting. If you turn off a feature, nobody will be able to use
-      it. If the combination of your options is such that no AITiny features
-      would be displayed, you will not see the AI button at all; there's no
-      point showing you a button that does nothing.</para>
+      switch which can be used to display it. Moreover, custom actions also
+      have their own user groups setting. If the combination of your options
+      is such that no AITiny features would be displayed, you will not see the
+      AI button at all; there's no point showing you a button that does
+      nothing.</para>
 
       <para>The AI button will always be displayed next to the CMS Content
       (Joomla logo) button in TinyMCE. If you are using a user account which
@@ -1078,174 +1096,151 @@
       two.</para>
     </section>
 
-    <section xml:id="access-control">
-      <title>Access control</title>
+    <section xml:id="alt-generation">
+      <title>Generating alt attributes for images</title>
 
-      <para>Every feature in AITiny has multiple access controls which control
-      who can use it. By default, the following options are used:</para>
+      <para>Before generating an alt attribute for an image, you need to read
+      the entire <link
+      xlink:href="https://www.w3.org/WAI/tutorials/images/">W3C WAI section on
+      Images</link>. It contains fundamental information you need to
+      understand before deciding if, when, and how to compose an alt attribute
+      for an image.</para>
 
-      <itemizedlist>
-        <listitem>
-          <para>Access (plugin level): Public</para>
-        </listitem>
+      <tip>
+        <para>Using AI to generate alt attributes should be seen as a
+        <emphasis>tool to help you become more productive</emphasis>, not as a
+        magic solution which resolves you of the responsibility of
+        authorship.</para>
 
-        <listitem>
-          <para>Access (feature level): Super Users</para>
-        </listitem>
+        <para>The concept of this tool is that it does the heavy lifting for
+        you, generating a first (and usually pretty good) draft of an alt
+        text, and giving you the thought process behind it. You still need to
+        read it, and refine it based on your human judgement, knowledge, and
+        lived experiences.</para>
+      </tip>
 
-        <listitem>
-          <para>Enabled: Yes</para>
-        </listitem>
-      </itemizedlist>
+      <bridgehead>What is the alt attribute?</bridgehead>
 
-      <para>This combination of option only allows Super Users to use AITiny's
-      features. This is intentional. There are no rate limits or restrictions
-      in AITiny which means that a malicious user could potentially abuse the
-      plugin for their own purposes, or just to harm you (overload your
-      server, or cause you financial harm by wasting the expensive generative
-      AI resources you're paying for). You should only allow access to trusted
-      user groups.</para>
+      <para>The alt attribute of an image tag is there to describe the image,
+      within the context of the page, to users with disabilities.</para>
 
-      <bridgehead>How the access control works</bridgehead>
+      <para>There are two very important implications in this
+      statement.</para>
 
-      <para>The plugin itself has an Access option provided by Joomla itself.
-      You can find that in the sidebar of the plugin edit page. This option
-      controls whether Joomla loads the plugin at all. If a user is not
-      authorised for this Access level they will NOT be able to use
-      <emphasis>any</emphasis> feature of the plugin since Joomla does not
-      load the plugin at all for them. For this reason, we recommend leaving
-      this option to Public at all times.</para>
+      <para>First and foremost, your audience is all people with disabilities,
+      not just people who were born unable to see at all. The description of
+      the image has to make sense to all of them be it a person born unable to
+      see, a person with partial eyesight, or a person who became unable to
+      see (completely or partially) at a later point in life.</para>
 
-      <para>Every feature in AITiny has a toggle switch which controls whether
-      it is enabled. When the switch is set to No the feature will be
-      unavailable for all users, regardless of any other settings.</para>
+      <para>The other implication is that the alt attribute must make sense
+      within the context of the page. This means that the same image may
+      require a different alt attribute depending on the content you are
+      authoring. For example, let's say we have a zoomed-in photo of the full
+      moon set against a black background. The alt attribute you need to
+      author when this is used in an article talking about a. Dark Mode in
+      software, b. lunar exploration missions in the 1960s and 1970s, and c.
+      fairy tales about witches are entirely different. In the first case it's
+      a metaphor for the color scheme, in the second case it's a literal
+      representation of the subject of the exploration discussed in the
+      article, whereas in the third case it's used to invoke the "flying witch
+      on a broomstick in front of the full moon" trope of fairy tales.</para>
 
-      <para>Each individual feature in the plugin has its own Access setting.
-      This is meant to work as a per-feature, further access restriction to
-      the plugin's Access setting. This means that a user must be authorised
-      for <emphasis>both</emphasis> the plugin's Access level
-      <emphasis>and</emphasis> the plugin's Access level to use a feature in
-      the plugin.</para>
+      <bridgehead>Why you've been told not to use AI to generate alt
+      attributes</bridgehead>
 
-      <bridgehead>When the access control is applied</bridgehead>
+      <para>The two implications described above are the reason.</para>
 
-      <para>The access control is applied in three places:</para>
+      <para>The first implication is something that's fairly easy to work
+      around by giving instructions to the generative AI to take into account
+      all disabled users, not just those born unable to see at all. This has
+      been pretty much a solved problem once the world moved beyond the first,
+      fairly naive crop of generative AI.</para>
 
-      <orderedlist>
-        <listitem>
-          <para>Joomla checks the plugin's Access level when the Joomla
-          application is loading plugins, very early in its boot-up process.
-          If the current user is not authorised for this access level, the
-          plugin is NOT loaded <emphasis>at all</emphasis>. No other checks
-          will be performed in this case, since they are only enforced by our
-          plugin code which, as we explained, is not even loaded into Joomla.
-          Note that in this case the plugin is <emphasis
-          role="bold">completely</emphasis> unavailable to the user.</para>
-        </listitem>
+      <para>The second implication is far more nuanced. AITiny addresses it in
+      two ways. First, by instructing the generative AI to take the content's
+      context into account (and supplying the content to the AI model) when
+      asking it to generate the alt attribute. By itself, this yields
+      generally very accurate results, especially when using modern models.
+      The second way is by having the model show you the reasoning behind
+      composing this specific alt attribute. Even if the generated alt text is
+      not entirely what you want, being shown the reason will help you get a
+      better insight and tweak the alt text to fit your content.</para>
 
-        <listitem>
-          <para>When deciding what to show in the interface of your site
-          (TinyMCE and Joomla forms). This ensures that features which are not
-          available to the current user will not be displayed to the
-          user.</para>
-        </listitem>
+      <bridgehead>Which images can AITiny create alt attributes
+      for?</bridgehead>
 
-        <listitem>
-          <para>When an action is being taken. This makes sure that a sneaky
-          user cannot attempt to abuse direct access to the (well-known)
-          action URLs handled by the plugin. An Access Denied (403) error will
-          be returned in this case.</para>
-        </listitem>
-      </orderedlist>
+      <para>Within the TinyMCE editor itself, you can right-click (or
+      CTRL-click on a Mac) on any image and choose the Generate ALT Attribute
+      context menu item to create an alt attribute for the image taking into
+      account the context of the content you are authoring in the
+      editor.</para>
 
-      <bridgehead>Should you change the plugin's Access?</bridgehead>
+      <para>Outside of the TinyMCE editor, there's a Generate ALT Attribute
+      button added to all Media fields in standard Joomla forms. This includes
+      the intro and full text images in the articles editor. When you click
+      that button, an ALT attribute is generated for the selected image,
+      taking into account <emphasis>the content of all active Joomla
+      editors</emphasis> in the form. Due to the nature of this feature, you
+      will see this image for all Joomla Media fields, including in third
+      party components, and maybe some Joomla custom fields of the Image type.
+      The results for media fields other than the intro and full text images
+      in the articles editor may be of varying quality, as the necessary
+      context may be provided by other items on the form which are not sent to
+      the generative AI when asking it to create an ALT attribute.</para>
 
-      <para>In most cases it's not advisable as it might interfere with
-      configuring the plugin.</para>
+      <para><bridgehead>When NOT to use AI to generate alt
+      attributes</bridgehead></para>
 
-      <para>When you are configuring the plugin, the plugin needs to be
-      enabled, and its Access level must be one your user is authorised for.
-      Just because you are a Super User DOES NOT automatically mean that you
-      are authorised for all access levels! The Super Users are not authorised
-      for the Guest access level because this level is only authorised for
-      users who have not logged into the site. If you decide to change the
-      plugin's Access please keep that in mind.</para>
+      <para>There are two cases where using AI to generate an alt text is a
+      bad idea.</para>
 
-      <para>Further to that, the plugin's Access option must always be
-      fulfilled for the plugin <emphasis>to even load at all</emphasis>. If
-      you set this option to something restrictive (e.g. the Special access
-      level) and then try to allow users with a lesser access (e.g.
-      Registered) to access a feature you will find out that's impossible.
-      Example #1 below demonstrates and explains such an erroneous use.</para>
+      <para>If you have a purely decorative image, i.e. an image added purely
+      for visual flair such as chapter ornaments, you MUST use an empty alt
+      tag. You can do that by checking Joomla's "This is a decorative image"
+      option when inserting the image.</para>
 
-      <para>Here's our rule of thumb:</para>
+      <para>If you are going to include an image of text, e.g. a screenshot of
+      a deleted social media post, you should treat it as a decorative image
+      and add a visually hidden DIV or P with the verbatim text of the image
+      and any additional context information. If you're using a
+      Bootstrap-based template you can create a DIV and give it the class of
+      <code>visually-hidden</code>. If, however, the text in the image is
+      included verbatim in the main body text of your article you can either
+      treat it as a decorative image, or describe it as a photo of the text
+      which follows.</para>
 
-      <itemizedlist>
-        <listitem>
-          <para>If you know that only Super Users should be allowed to use
-          AITiny, the default configuration should be fine. If you want to be
-          even more careful, set the plugin's Access to Super Users and make
-          sure that every feature's Access is set to Super User as
-          well.</para>
-        </listitem>
+      <bridgehead>Situations when the AI-generated alt attribute may be
+      lacking</bridgehead>
 
-        <listitem>
-          <para>If you know that only users with article publishing privileges
-          should be allowed to use AITiny, you need to set up a new Access
-          level which only includes the Publisher, Manager, and Super User
-          groups. Please note that selecting Manager also includes its child
-          group Administrator; you don't have to specify this separately.
-          Then, set the plugin's Access, and ever feature's Access, to this
-          new user group.</para>
-        </listitem>
+      <para>If you try to create alt attributes before you have finished
+      authoring your text content there will not be enough context in your
+      content for the AI alt attribute generation to provide a meaningful alt
+      attribute. The correct approach is to generate the alt attributes
+      towards the end of the authoring process.</para>
 
-        <listitem>
-          <para>If you are going to allow some features to be used by users
-          with lesser privileges (e.g. people in the Author group) set the
-          Plugin's access to Public and review each feature's Access to ensure
-          you only allow select users to access the features you want them to
-          access.</para>
-        </listitem>
-      </itemizedlist>
+      <para>When you have forms in core Joomla components other than Content
+      (Articles), or in third party components, AITiny will try to use the
+      contents of any editor available on the page as the context for creating
+      an alt attribute. No other form fields will be taken into account. This
+      could lead to low quality alt attributes, erring on the side of literal
+      description of the image.</para>
 
-      <para>If unsure, leave the plugin's Access to Public and review each
-      feature's access.</para>
+      <para>If you have a complex image, such as a graph, it is possible that
+      the generative AI might miss the point. Always check that the points
+      highlighted in the alt attribute are those you are interested in.</para>
 
-      <bridgehead>Examples of access control settings</bridgehead>
+      <para>You may get an alt attribute in English instead of your local
+      language. Generally speaking, the AI will try to use the content's
+      language, but that's entirely model-dependent.</para>
 
-      <para>Example 1: The plugin's Access is set to Special. The Generation
-      feature's Access is set to Registered. User <code>alex</code> is a user
-      who belongs only to the Registered group. They will NOT be able to use
-      the Generation feature –or any other feature– because Joomla does not
-      load the plugin for them as they are not authorised to the plugin's
-      Access level (Special).</para>
-
-      <para>Example 2: The plugin's Access is set to Registered. The
-      Generation feature's Access is set to Special. User <code>alex</code> is
-      a user who belongs only to the Registered group. They will NOT be able
-      to use the Generation feature. While Joomla loads the plugin for them
-      (they are authorised for the plugin's Public access level), they are not
-      authorised for the feature's Access level (Special).</para>
-
-      <para>Example 3: The plugin's Access is set to Registered. The
-      Generation feature's Access is set to Registered. The Enable toggle
-      switch for the Generation feature is set to No. User <code>alex</code>
-      is a user who belongs only to the Registered group. They will NOT be
-      able to use the Generation feature. While Joomla loads the plugin for
-      them (they are authorised for the plugin's Public access level), and
-      they are authorised for the feature's Access level (Registered), the
-      toggle switch is set to No which tells AITiny to disable this feature
-      for everybody.</para>
-
-      <para>Example 4: The plugin's Access is set to Public. The Generation
-      feature's Access is set to Registered. The Enable toggle switch for the
-      Generation feature is set to Yes. User <code>alex</code> is a user who
-      belongs only to the Registered group. They WILL be able to use the
-      Generation feature. Joomla loads the plugin for them (they are
-      authorised for the plugin's Public access level), they are authorised
-      for the feature's Access level (Registered), and the toggle switch is
-      set to Yes which poses no further restriction. Therefore, they are
-      allowed access to the feature.</para>
+      <para>If you have a list of similar images (for example, showing
+      different stages of preparing a meal in a photo-wall kind of
+      arrangement) you need to write your alt attributes in a way that not
+      only describe the specific image, but also tie it to the collection.
+      Since AITiny processes each image separately, this is not possible. You
+      will need to edit the generated alt attribute manually to introduce this
+      tie-in.</para>
     </section>
   </chapter>
 
