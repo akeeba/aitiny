@@ -25,9 +25,11 @@ trait AccessLevelTrait
 	 *
 	 * @since   1.0.0
 	 */
-	private function isAllowedAccessLevel(?int $accessLevelToCheck = null): bool
+	protected function isAllowedAccessLevel(?int $accessLevelToCheck = null): bool
 	{
-		$user                 = $this->getApplication()->getIdentity() ??
+		$app = method_exists($this, 'getApplication') ? $this->getApplication() : Factory::getApplication();
+
+		$user                 = $app->getIdentity() ??
 		                        Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0);
 		$authorisedViewLevels = $user->getAuthorisedViewLevels();
 

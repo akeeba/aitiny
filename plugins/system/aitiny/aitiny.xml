@@ -225,6 +225,15 @@
                        default="0.95"
                        showon="gen_show:1"
                 />
+
+                <field name="gen_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
             </fieldset>
             <fieldset name="writingtools"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_WRITINGTOOLS"
@@ -313,6 +322,15 @@
                        default="0.95"
                        showon="proofread_show:1"
                 />
+
+                <field name="proofread_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
 
                 <field name="advanced_sep_03a"
                        type="spacer"
@@ -403,6 +421,15 @@
                        showon="friendly_show:1"
                 />
 
+                <field name="friendly_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
+
                 <field name="advanced_sep_03b"
                        type="spacer"
                        hr="true"
@@ -426,7 +453,7 @@
                     <option value="1">JYes</option>
                 </field>
 
-                <field name="friendly_shortcut"
+                <field name="professional_shortcut"
                        type="text"
                        default=""
                        label="PLG_SYSTEM_AITINY_CONFIG_SHORTCUT"
@@ -492,6 +519,15 @@
                        default="0.95"
                        showon="professional_show:1"
                 />
+
+                <field name="professional_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
 
                 <field name="advanced_sep_03c"
                        type="spacer"
@@ -582,6 +618,15 @@
                        showon="concise_show:1"
                 />
 
+                <field name="concise_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
+
                 <field name="advanced_sep_03d"
                        type="spacer"
                        hr="true"
@@ -661,6 +706,15 @@
                        default="0.95"
                        showon="custom_show:1"
                 />
+
+                <field name="custom_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
             </fieldset>
             <fieldset name="altgen"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_ALTGEN"
@@ -717,6 +771,15 @@
                        default="0.95"
                        showon="custom_show:1"
                 />
+
+                <field name="alt_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
             </fieldset>
             <fieldset name="customactions"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CUSTOMACTIONS"
@@ -811,7 +874,9 @@
                                label="JFIELD_ACCESS_LABEL"
                                description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
                                default="6"
-                        />
+                        >
+                            <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                        </field>
                     </form>
                 </field>
 

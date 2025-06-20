@@ -54,6 +54,11 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 
 		$useCaseConfig = UseCaseConfiguration::fromPlugin($useCase, $pluginParams);
 
+		if (!$useCaseConfig->show || !$this->isAllowedAccessLevel($useCaseConfig->accessLevel))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL'), 403);
+		}
+
 		// This never returns; it will close the application
 		$service->proxyChatCompletion($useCaseConfig, $prompt);
 	}

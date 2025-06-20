@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Plugin\CMSPlugin;
@@ -21,6 +22,8 @@ use Joomla\Registry\Registry;
  */
 abstract class AbstractHandler implements AjaxHandlerInterface
 {
+	use AccessLevelTrait;
+
 	/**
 	 * The public constructor for the AJAX handler.
 	 *

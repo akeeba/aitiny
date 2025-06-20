@@ -79,8 +79,9 @@ trait ScriptOptionsTrait
 		foreach (self::USE_CASES as $useCase)
 		{
 			$ucConf                      = UseCaseConfiguration::fromPlugin($useCase, $this->params);
+			$show                        = $ucConf->show && $this->isAllowedAccessLevel($ucConf->accessLevel);
 			$config['useCase'][$useCase] = [
-				'show'     => $ucConf->show,
+				'show'     => $show,
 				'shortcut' => $ucConf->shortcut,
 				'icon'     => $ucConf->icon ?? match ($useCase)
 					{

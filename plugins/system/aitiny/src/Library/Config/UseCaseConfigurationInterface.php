@@ -19,6 +19,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
  * @property-read int         $max_completion_tokens Maximum completion tokens.
  * @property-read float       $temperature           The model temperature (0 to 2).
  * @property-read float       $top_p                 The model top_p (0 to 1).
+ * @property-read int|null    $accessLevel           The Joomla access level.
  *
  * @since  1.0.0
  */

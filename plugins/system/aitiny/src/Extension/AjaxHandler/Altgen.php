@@ -72,6 +72,11 @@ class Altgen extends AbstractHandler implements AjaxHandlerInterface
 		$useCaseAsArray['systemPrompt'] = DefaultConfig::systemPrompt('alt');
 		$useCaseConfig                  = new UseCaseConfiguration($useCaseAsArray);
 
+		if (!$useCaseConfig->show || !$this->isAllowedAccessLevel($useCaseConfig->accessLevel))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL'), 403);
+		}
+
 		$jsonSchema = DefaultConfig::jsonSchema('alt');
 
 		$ret = $service->getChatCompletion(

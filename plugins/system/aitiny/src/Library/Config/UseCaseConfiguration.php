@@ -87,6 +87,14 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	private float $top_p = 0.95;
 
 	/**
+	 * The Joomla Access Level.
+	 *
+	 * @var   int|null
+	 * @since 1.0.0
+	 */
+	private ?int $accessLevel = null;
+
+	/**
 	 * @inheritDoc
 	 * @since 1.0.0
 	 */
@@ -98,6 +106,13 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		$this->model                 = trim($options['model'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;
 		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? null) ?: null;
+		$this->accessLevel           = $options['accessLevel'] ?? null;
+
+		if ($this->accessLevel !== null)
+		{
+			$this->accessLevel = max(0, intval($this->accessLevel));
+			$this->accessLevel = $this->accessLevel ?: null;
+		}
 
 		if (is_int($this->max_completion_tokens))
 		{
@@ -148,6 +163,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 					$useCase . '_top_p',
 					$registry->get('top_p', null)
 				),
+				'accessLevel'           => $registry->get($useCase . '_accesslevel', null),
 			]
 		);
 	}
@@ -209,11 +225,6 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 */
 	private function setTemperature(float $param): void
 	{
-//		if ($param < 0 || $param > 2)
-//		{
-//			throw new RangeException('Temperature must be between 0 and 2');
-//		}
-
 		$this->temperature = $param;
 	}
 
@@ -229,11 +240,6 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 */
 	private function setTopP(float $top_p): void
 	{
-//		if ($top_p < 0 || $top_p > 1)
-//		{
-//			throw new RangeException('Top_P must be between 0 and 1');
-//		}
-
 		$this->top_p = $top_p;
 	}
 }
