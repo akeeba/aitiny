@@ -105,10 +105,10 @@ trait ScriptOptionsTrait
 				$customAction = get_object_vars($customAction);
 			}
 
-			$userGroups = $customAction['usergroups'] ?? [];
-			$userGroups = is_array($userGroups) ? $userGroups : explode(',', $userGroups);
+			$accessLevel = $customAction['accesslevel'] ?? null;
+			$accessLevel = is_numeric($accessLevel) ? intval($accessLevel) : null;
 
-			if (!empty($userGroups) && !$this->isAllowedUserGroup($userGroups))
+			if (!empty($accessLevel) && !$this->isAllowedAccessLevel($accessLevel))
 			{
 				continue;
 			}

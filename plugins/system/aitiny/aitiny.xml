@@ -142,21 +142,6 @@
                        step="0.05"
                        default="0.95"
                 />
-
-                <field name="separator_basic_01"
-                       type="note"
-                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_ACCESS"
-                       heading="h4"
-                />
-
-                <field name="usergroups"
-                       type="usergrouplist"
-                       label="PLG_SYSTEM_AITINY_CONFIG_GROUPS"
-                       description="PLG_SYSTEM_AITINY_CONFIG_GROUPS_DESC"
-                       layout="joomla.form.field.list-fancy-select"
-                       default="8"
-                       multiple="true"
-                />
             </fieldset>
             <fieldset name="textgen"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_GENTEXT"
@@ -821,13 +806,11 @@
                                default="0.95"
                         />
 
-                        <field name="usergroups"
-                               type="usergrouplist"
-                               label="PLG_SYSTEM_AITINY_CONFIG_GROUPS"
-                               description="PLG_SYSTEM_AITINY_CONFIG_GROUPS_MULTI_DESC"
-                               layout="joomla.form.field.list-fancy-select"
-                               default=""
-                               multiple="true"
+                        <field name="accesslevel"
+                               type="accesslevel"
+                               label="JFIELD_ACCESS_LABEL"
+                               description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                               default="6"
                         />
                     </form>
                 </field>

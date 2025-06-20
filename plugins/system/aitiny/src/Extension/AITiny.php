@@ -15,7 +15,7 @@ use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\TinyMCETrait;
-use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\UserGroupsTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\WAMDependenciesTrait;
 use BadMethodCallException;
 use Exception;
@@ -47,7 +47,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	use LanguageTrait;
 	use WAMDependenciesTrait;
 	use TinyMCETrait;
-	use UserGroupsTrait;
+	use AccessLevelTrait;
 
 	private const AITINY_BUTTONS = 'aitiny';
 
@@ -84,12 +84,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	{
 		// Make sure we have TinyMCE (or at least its options) on the page.
 		if (!$this->hasTinyMCEEditorOnPage())
-		{
-			return;
-		}
-
-		// Make sure the user accessing that belongs to an allowed user group.
-		if (!$this->isAllowedUserGroup())
 		{
 			return;
 		}
@@ -172,16 +166,19 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$this->loadAltGeneratorModal();
 	}
 
+	/**
+	 * Inject the ALT attribute generator to Joomla forms.
+	 *
+	 * @param   Event  $event  The expected FormEvent we are going to be handling.
+	 *
+	 * @return  void
+	 * @throws  Exception
+	 * @since   1.0.0
+	 */
 	public function onPreprocessForm(Event $event): void
 	{
 		// The event MUST be a FormEvent (that's how onContentPrepareForm is defined in Joomla 5 and later versions).
 		if (!$event instanceof FormEvent)
-		{
-			return;
-		}
-
-		// Make sure the user accessing that belongs to an allowed user group.
-		if (!$this->isAllowedUserGroup())
 		{
 			return;
 		}
@@ -194,9 +191,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		{
 			return;
 		}
-
-		// Construct a media version number
-		$mediaVersion = $this->getMediaVersionNumber();
 
 		// Get references to the form and its fields
 		$form         = $event->getForm();
@@ -336,7 +330,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$akTask      = $this->getApplication()->input->get('aktask', '', 'string');
 		$ajaxHandler = __NAMESPACE__ . '\\AjaxHandler\\' . ucfirst($akTask);
 
-		if (empty($akTask) || !$this->isAllowedUserGroup())
+		if (empty($akTask))
 		{
 			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}

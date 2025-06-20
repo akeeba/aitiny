@@ -12,25 +12,25 @@ defined('_JEXEC') || die;
 use Joomla\CMS\Factory;
 use Joomla\CMS\User\UserFactoryInterface;
 
-trait UserGroupsTrait
+trait AccessLevelTrait
 {
 	/**
-	 * Checks if the current user belongs to any of the allowed user groups.
+	 * Checks if the current user is authorised for the access level specified.
 	 *
-	 * @param   string|array|null  $allowedUserGroups  The allowed user groups. NULL to get from plugin options.
+	 * Access will be allowed without further checks If you provide a null or numeric 0 input.
 	 *
-	 * @return  bool  True if the user belongs to at least one of the allowed groups, false otherwise.
+	 * @param   int|null  $accessLevelToCheck  The access level to check against.
+	 *
+	 * @return  bool
 	 *
 	 * @since   1.0.0
 	 */
-	private function isAllowedUserGroup(string|array|null $allowedUserGroups = null): bool
+	private function isAllowedAccessLevel(?int $accessLevelToCheck = null): bool
 	{
-		$allowedUserGroups ??= $this->params->get('usergroups', []);
-		$allowedUserGroups = is_array($allowedUserGroups) ? $allowedUserGroups : explode(',', $allowedUserGroups);;
-		$allowedUserGroups = array_filter($allowedUserGroups);
-		$user              = $this->getApplication()->getIdentity() ??
-		                     Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0);
+		$user                 = $this->getApplication()->getIdentity() ??
+		                        Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0);
+		$authorisedViewLevels = $user->getAuthorisedViewLevels();
 
-		return !empty(array_intersect($allowedUserGroups, $user->groups));
+		return empty($accessLevelToCheck) || in_array($accessLevelToCheck, $authorisedViewLevels);
 	}
 }
