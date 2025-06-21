@@ -137,33 +137,41 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	{
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
-		if ($useCase !== 'custom' && $useCase !== 'alt' && !$registry->exists($useCase . '_system_prompt'))
+		if (
+			$useCase !== 'custom' && $useCase !== 'alt'
+			&& !$registry->exists($useCase . '_system_prompt')
+			&& !$registry->exists('customactions.' . $useCase . '.system_prompt')
+		)
 		{
 			throw new InvalidArgumentException(
 				sprintf('The AI use case "%s" is not defined in this plugin.', $useCase)
 			);
 		}
 
+		$prefix = $registry->exists('customactions.' . $useCase . '.system_prompt')
+			? ('customactions.' . $useCase . '.')
+			: ($useCase . '_');
+
 		return new self(
 			[
-				'show'                  => $registry->get($useCase . '_show', true),
-				'shortcut'              => $registry->get($useCase . '_shortcut', null),
-				'icon'                  => $registry->get($useCase . '_icon', null),
-				'model'                 => $registry->get($useCase . '_model', $registry->get('model', '')),
-				'systemPrompt'          => $registry->get($useCase . '_system_prompt', ''),
+				'show'                  => $registry->get($prefix . 'show', true),
+				'shortcut'              => $registry->get($prefix . 'shortcut', null),
+				'icon'                  => $registry->get($prefix . 'icon', null),
+				'model'                 => $registry->get($prefix . 'model', $registry->get('model', '')),
+				'systemPrompt'          => $registry->get($prefix . 'system_prompt', ''),
 				'max_completion_tokens' => $registry->get(
-					$useCase . '_max_completion_tokens',
+					$prefix . 'max_completion_tokens',
 					$registry->get('max_completion_tokens', null)
 				),
 				'temperature'           => $registry->get(
-					$useCase . '_temperature',
+					$prefix . 'temperature',
 					$registry->get('temperature', null)
 				),
 				'top_p'                 => $registry->get(
-					$useCase . '_top_p',
+					$prefix . 'top_p',
 					$registry->get('top_p', null)
 				),
-				'accessLevel'           => $registry->get($useCase . '_accesslevel', null),
+				'accessLevel'           => $registry->get($prefix . 'accesslevel', null),
 			]
 		);
 	}

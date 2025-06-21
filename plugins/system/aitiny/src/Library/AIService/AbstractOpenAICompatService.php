@@ -416,7 +416,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	protected function requestHTTPHeaders(): array
 	{
-		$apiKey = trim($this->config->apiKey) ?: null;
+		$apiKey = trim($this->config->apiKey ?: '') ?: null;
 
 		return array_filter(
 			[
