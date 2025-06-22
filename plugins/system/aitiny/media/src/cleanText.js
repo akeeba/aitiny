@@ -35,6 +35,21 @@ export const cleanText = (text) =>
         "<|im_sep|>",
     ]
 
+    const unwrap = (newResponse) =>
+    {
+        if (newResponse.startsWith("```") && newResponse.match(/^```[a-zA-Z_\-]+\n/))
+        {
+            newResponse = newResponse.substring(newResponse.indexOf("\n"), newResponse.length);
+
+            if (newResponse.match(/```\n?$/))
+            {
+                newResponse = newResponse.substring(0, newResponse.lastIndexOf("```"));
+            }
+        }
+
+        return newResponse;
+    };
+
     const unmarkdown = (text) =>
     {
         return DOMPurify.sanitize(marked(text));
@@ -78,6 +93,7 @@ export const cleanText = (text) =>
         return ret;
     }
 
+    text = unwrap(text);
     text = unmarkdown(text);
     text = removeStopToken(text);
     text = unwrapBody(text);

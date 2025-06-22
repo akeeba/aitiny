@@ -205,7 +205,7 @@ export class AITinyAPI
         const formData = new FormData();
         formData.append("useCase", useCase);
 
-        prompt.forEach(p => formData.append("prompt", p));
+        prompt.forEach(p => formData.append("prompt[]", p));
 
         formData.append(Joomla.getOptions("csrf.token"), 1);
 
