@@ -90,8 +90,9 @@ export const AITinyPlugin = (editor) =>
             modal = new AITinyModal({
                 autoOpen:         false,
                 showPrompt:       false,
-                showContent:      false,
+                showContent:      true,
                 showResponse:     true,
+                content:          selectedContent,
                 stopCallback:     () => api.abort(),
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText),
             });

@@ -546,6 +546,12 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		// Set a reasonable time limit.
 		set_time_limit(10 + $timeout);
 
+		// Allow user abort
+		if (function_exists('ignore_user_abort'))
+		{
+			ignore_user_abort(false);
+		}
+
 		// Disable output compression, and try to enable implicit flush(), just in case.
 		if (function_exists('ini_set'))
 		{
@@ -621,21 +627,29 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		$cURLOptions = [
 			// This is necessary, as we are proxying using CURLOPT_WRITEFUNCTION
-			CURLOPT_RETURNTRANSFER => false,
-			CURLOPT_HTTPHEADER     => $headers,
-			CURLOPT_POSTFIELDS     => $postData,
-			CURLOPT_BUFFERSIZE     => 128,
-			CURLOPT_WRITEFUNCTION  => function ($ch, $data) {
+			CURLOPT_RETURNTRANSFER   => false,
+			CURLOPT_HTTPHEADER       => $headers,
+			CURLOPT_POSTFIELDS       => $postData,
+			CURLOPT_BUFFERSIZE       => 128,
+			CURLOPT_WRITEFUNCTION    => function ($ch, $data) {
 				echo $data;
 
 				flush();
 
 				return strlen($data);
 			},
-			CURLOPT_TIMEOUT        => $timeout,
-			CURLOPT_CONNECTTIMEOUT => $timeout,
-			CURLOPT_USERAGENT      => (new Version())->getUserAgent('Joomla', true, false),
-			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_TIMEOUT          => $timeout,
+			CURLOPT_CONNECTTIMEOUT   => $timeout,
+			CURLOPT_USERAGENT        => (new Version())->getUserAgent('Joomla', true, false),
+			CURLOPT_FOLLOWLOCATION   => true,
+			CURLOPT_PROGRESSFUNCTION => function ($ch, $download_size, $downloaded, $upload_size, $uploaded) {
+				if (connection_aborted())
+				{
+					return 1;
+				}
+
+				return 0;
+			},
 		];
 
 		// Proxy configuration
