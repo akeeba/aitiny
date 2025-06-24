@@ -7,11 +7,27 @@
 
 defined('_JEXEC') || die;
 
+use Joomla\CMS\HTML\HTMLHelper;
+
 $l = $this->getApplication()->getLanguage();
+
+HTMLHelper::_('bootstrap.toast', '.toast');
 
 ?>
 <div id="plg_system_aitiny_modal" class="plg_system_aitiny_modal" style="display: none">
 	<div id="plg_system_aitiny_modal_dialog">
+
+		<div class="toast position-absolute align-items-center text-white bg-success border-0"
+			 id="plg_system_aitiny_toast_copied"
+			 role="alert" aria-live="assertive" aria-atomic="true">
+			<div class="d-flex">
+				<div class="toast-body">
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_COPIED') ?>
+				</div>
+				<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+			</div>
+		</div>
+
 		<h4>
 			<span><?= $l->_('PLG_SYSTEM_AITINY_MODAL_TITLE') ?></span>
 			<button type="button" id="plg_system_aitiny_close">
@@ -46,6 +62,10 @@ $l = $this->getApplication()->getLanguage();
 				<button type="button" id="plg_system_aitiny_accept">
 					<span class="fa fa-fw fa-check" aria-hidden="true"></span>
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ACCEPT') ?>
+				</button>
+				<button type="button" id="plg_system_aitiny_copy">
+					<span class="fa fa-fw fa-clipboard" aria-hidden="true"></span>
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_COPY') ?>
 				</button>
 				<button type="button" id="plg_system_aitiny_retry" style="display: none">
 					<span class="fa fa-fw fa-rotate" aria-hidden="true"></span>

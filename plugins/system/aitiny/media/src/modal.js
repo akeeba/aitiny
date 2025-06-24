@@ -160,6 +160,7 @@ export class AITinyModal
         const elResponseCard   = document.getElementById("plg_system_aitiny_response_card");
         const elResponse       = document.getElementById("plg_system_aitiny_response");
         const btnAccept        = document.getElementById("plg_system_aitiny_accept");
+        const btnCopy          = document.getElementById("plg_system_aitiny_copy");
         const btnStop          = document.getElementById("plg_system_aitiny_stop");
         const btnRetry         = document.getElementById("plg_system_aitiny_retry");
         // endregion
@@ -167,6 +168,7 @@ export class AITinyModal
         // region Wire events
         btnClose.addEventListener("click", this.close.bind(this));
         btnAccept.addEventListener("click", this.onUseResponse.bind(this));
+        btnCopy.addEventListener("click", this.onCopy.bind(this));
         btnStop.addEventListener("click", this.onStop.bind(this));
         btnSend.addEventListener("click", this.onSend.bind(this));
         btnRetry.addEventListener("click", this.onRetry.bind(this));
@@ -174,19 +176,20 @@ export class AITinyModal
 
         // region Modal configuration
         // -- Prompt area
-        elPromptCard.style.display                                     = this.#showPrompt ? "block" : "none";
-        elPrompt.value                                                 = this.#prompt;
-        elPrompt.disabled                                              = false;
-        btnSend.style.display                                          = this.hasSend() ? "block" : "none";
+        elPromptCard.style.display   = this.#showPrompt ? "block" : "none";
+        elPrompt.value               = this.#prompt;
+        elPrompt.disabled            = false;
+        btnSend.style.display        = this.hasSend() ? "block" : "none";
         // -- Content area
-        elContentCard.style.display                                    = this.#showContent ? "block" : "none";
-        elContent.innerHTML                                            = this.#content;
+        elContentCard.style.display  = this.#showContent ? "block" : "none";
+        elContent.innerHTML          = this.#content;
         // -- Response area
-        elResponseCard.style.display                                   = this.#shouldShowResponse ? "block" : "none";
-        elResponse.innerHTML                                           = "";
-        btnStop.style.display                                          = "none";
-        btnAccept.style.display                                        = "none";
-        btnRetry.style.display                                         = "none";
+        elResponseCard.style.display = this.#shouldShowResponse ? "block" : "none";
+        elResponse.innerHTML         = "";
+        btnStop.style.display        = "none";
+        btnAccept.style.display      = "none";
+        btnCopy.style.display        = "none";
+        btnRetry.style.display       = "none";
 
         this.#resetResponseBox();
         // endregion
@@ -231,6 +234,7 @@ export class AITinyModal
         // Unwire events
         document.getElementById("plg_system_aitiny_close").removeEventListener("click", this.close.bind(this));
         document.getElementById("plg_system_aitiny_accept").removeEventListener("click", this.onUseResponse.bind(this));
+        document.getElementById("plg_system_aitiny_copy").removeEventListener("click", this.onCopy.bind(this));
         document.getElementById("plg_system_aitiny_stop").removeEventListener("click", this.onStop.bind(this));
         document.getElementById("plg_system_aitiny_retry").removeEventListener("click", this.onRetry.bind(this));
         document.getElementById("plg_system_aitiny_send").removeEventListener("click", this.onSend.bind(this));
@@ -254,6 +258,7 @@ export class AITinyModal
 
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
         document.getElementById("plg_system_aitiny_accept").style.display = "none";
+        document.getElementById("plg_system_aitiny_copy").style.display   = "none";
         document.getElementById("plg_system_aitiny_retry").style.display  = "none";
 
         this.#resetResponseBox();
@@ -280,6 +285,7 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_retry").style.display  =
             !streaming && this.#showPrompt ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display = streaming ? "none" : "";
+        document.getElementById("plg_system_aitiny_copy").style.display   = streaming ? "none" : "";
 
         // Sometimes output is wrapped in a Markdown preformatted text block. We can remove it.
         const unwrap = (newResponse) =>
@@ -358,6 +364,33 @@ export class AITinyModal
     }
 
     /**
+     * Copy the generated content to the system clipboard.
+     *
+     * @since 1.0.0
+     */
+    onCopy()
+    {
+        if (!navigator.clipboard)
+        {
+            return;
+        }
+
+        navigator
+            .clipboard
+            .writeText(this.#response)
+            .then(() => {
+                const toast = new bootstrap.Toast(
+                    document.getElementById('plg_system_aitiny_toast_copied')
+                )
+                toast.show()
+            })
+            .catch(() =>
+            {
+                // Silently fail if clipboard access is denied
+            });
+    }
+
+    /**
      * Event handler for the "Stop" button.
      *
      * @since  1.0.0
@@ -372,6 +405,7 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
         document.getElementById("plg_system_aitiny_retry").style.display  = this.#showPrompt ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display = "";
+        document.getElementById("plg_system_aitiny_copy").style.display   = "";
 
         if (this.hasSend())
         {
@@ -434,7 +468,7 @@ export class AITinyModal
 
     #resetResponseBox()
     {
-        const elResponse = document.getElementById("plg_system_aitiny_response");
+        const elResponse     = document.getElementById("plg_system_aitiny_response");
         const elResponseBody = elResponse.contentDocument.body;
         const elResponseHead = elResponse.contentDocument.head;
 
@@ -442,21 +476,21 @@ export class AITinyModal
         elResponseHead.innerHTML = "";
 
         const elBase = elResponse.contentDocument.createElement("base");
-        elBase.href = Joomla.getOptions('system.paths').rootFull;
+        elBase.href  = Joomla.getOptions("system.paths").rootFull;
         elResponseHead.appendChild(elBase);
 
         const elContentType = elResponse.contentDocument.createElement("meta");
-        elContentType.setAttribute('http-equiv', 'Content-Type');
-        elContentType.content = 'text/html; charset=utf-8';
+        elContentType.setAttribute("http-equiv", "Content-Type");
+        elContentType.content = "text/html; charset=utf-8";
         elResponseHead.appendChild(elContentType);
 
-        const templateCss = Joomla.getOptions('plg_editor_tinymce').tinyMCE.default.content_css ?? null;
+        const templateCss = Joomla.getOptions("plg_editor_tinymce").tinyMCE.default.content_css ?? null;
 
         if (templateCss)
         {
             const elEditorStyleSheet = elResponse.contentDocument.createElement("link");
-            elEditorStyleSheet.setAttribute('rel', 'stylesheet');
-            elEditorStyleSheet.setAttribute('href', templateCss);
+            elEditorStyleSheet.setAttribute("rel", "stylesheet");
+            elEditorStyleSheet.setAttribute("href", templateCss);
             elResponseHead.appendChild(elEditorStyleSheet);
         }
 
