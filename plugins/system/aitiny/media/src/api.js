@@ -46,6 +46,13 @@ export class AITinyAPI
 
     #cleanText = true;
 
+    /**
+     * The AbortController for the Fetch API.
+     *
+     * @param {AbortController}
+     */
+    #controller
+
     constructor(options = null, callbacks = null)
     {
         // Set the options. If none are provided, use the default options.
@@ -67,6 +74,8 @@ export class AITinyAPI
             typeof this.#nonStreamingResponse === "function" ? this.#nonStreamingResponse : null;
         this.#streamingResponse    = typeof this.#streamingResponse === "function" ? this.#streamingResponse : null;
         this.#finishedStreaming    = typeof this.#finishedStreaming === "function" ? this.#finishedStreaming : null;
+
+        this.#controller = new AbortController();
     }
 
     setCleanText(cleanText)
@@ -214,7 +223,8 @@ export class AITinyAPI
             {
                 method: "POST",
                 cache:  "no-cache",
-                body:   formData
+                body:   formData,
+                signal: this.#controller.signal,
             }
         )
     }
@@ -234,7 +244,8 @@ export class AITinyAPI
             {
                 method: "POST",
                 cache:  "no-cache",
-                body:   formData
+                body:   formData,
+                signal: this.#controller.signal,
             }
         )
     }
@@ -291,6 +302,8 @@ export class AITinyAPI
                         console.info("User aborted streaming AI response");
 
                         reader.cancel();
+                        this.#controller.abort();
+                        this.#controller = new AbortController();
 
                         break;
                     }
@@ -426,6 +439,8 @@ export class AITinyAPI
                         console.info("User aborted streaming AI response");
 
                         reader.cancel();
+                        this.#controller.abort();
+                        this.#controller = new AbortController();
 
                         break;
                     }

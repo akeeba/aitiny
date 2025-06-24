@@ -650,6 +650,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 				return 0;
 			},
+			CURLOPT_NOPROGRESS       => 0,
 		];
 
 		// Proxy configuration
