@@ -361,7 +361,7 @@
       <para>The limitations below apply equally for AI services with
       closed-source models, AI services with open-source models, and locally
       hosted open-source models. You are less likely to see them with hosted
-      services for two reasons. </para>
+      services for two reasons.</para>
 
       <para>First, all hosted services use commercial-grade AI accelerator
       server racks with tons of memory and processing power. This allows them
@@ -508,11 +508,8 @@
 
       <important>
         <para>This should download a file named something like
-        <filename>pkg_aitiny-1.2.3.zip</filename>. If you got a bunch of files
-        instead, <emphasis role="bold">STOP</emphasis>! Do NOT install the
-        <filename>plg_system_aitiny.zip</filename> file, as this will break
-        plugin updates, and cause a warning to appear about the plugin when
-        you are updating Joomla to a new minor or major version.</para>
+        <filename>plg_aitiny-1.2.3.zip</filename>. If you got a bunch of files
+        instead, <emphasis role="bold">STOP</emphasis>!</para>
 
         <para>The problem is that you're using Safari on a Mac, but its
         default settings are confusing and problematic. Go to Safari, and
@@ -520,7 +517,7 @@
         <guimenuitem>Settings…</guimenuitem> from the top menu. Click on the
         <guilabel>General</guilabel> tab, then uncheck the ‘Open “safe” files
         after downloading’ option. Download AITiny again. You now have the
-        correct package file.</para>
+        correct package ZIP file you can install on your site.</para>
       </important>
 
       <para>Go to your site's administrator back-end, and click on
@@ -1150,11 +1147,25 @@
       <para>This option allows you to generate new text using the AI service.
       The current selection is used as the prompt to the AI service. If
       nothing is selected, then the current node (the rightmost tag shown in
-      the breadcrumbs at the bottom of the editor) will be used instead. The
-      generated text will replace the selection. If you don't like the results
-      you can click on the Undo button, or click on the
-      <guimenu>Edit</guimenu>, <guimenuitem>Undo</guimenuitem> menu item on
-      the editor's menu.</para>
+      the breadcrumbs at the bottom of the editor) will be used instead.
+      </para>
+
+      <para>If you are using the Streaming option (default) you will see a
+      dialog with the AI service's response. At the end of the AI service
+      generating a response you will be given the option to insert the text
+      (replacing the selection), or copy it to the clipboard. Please note that
+      copying to clipboard is only available on browsers released after
+      February 2025, and only for sites being accessed over HTTPS – these
+      restrictions are put in place by the browsers themselves, not us. To
+      paste the text copied to the clipboard please make sure the deselect
+      (remove the checkmark) in the <guimenu>Edit</guimenu>,
+      <guimenuitem>Paste As Text</guimenuitem> menu item in your
+      editor.</para>
+
+      <para>If you are not using the Streaming option, the generated text will
+      replace the selection. If you don't like the results you can click on
+      the Undo button, or click on the <guimenu>Edit</guimenu>,
+      <guimenuitem>Undo</guimenuitem> menu item on the editor's menu.</para>
 
       <bridgehead>The writing tools features</bridgehead>
 

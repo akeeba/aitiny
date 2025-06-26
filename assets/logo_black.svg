@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  - @package   AITiny
+  - @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+  - @license   GNU General Public License version 3, or later
+  -->
+
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 256 256" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <rect id="B-W" serif:id="B&amp;W" x="0" y="0" width="256" height="256" style="fill:none;"/>
+    <g id="B-W1" serif:id="B&amp;W">
+        <circle cx="128" cy="128" r="48" style="fill:none;stroke:black;stroke-width:6.67px;"/>
+        <g>
+            <g transform="matrix(1,0,0,1,-11,-11)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(1,0,0,1,-59,19)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(1,0,0,1,37,19)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(1,0,0,0.98,0,1.6)">
+                <path d="M128,30L128,80" style="fill:none;stroke:black;stroke-width:2.69px;"/>
+            </g>
+            <g transform="matrix(1,0,0,0.38,-48,49.6)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.53px;"/>
+            </g>
+            <g transform="matrix(-0.915737,0,0,0.38,293.214,49.6)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.8px;"/>
+            </g>
+        </g>
+        <g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,267,266.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,315,236.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,219,236.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.20015e-16,-0.98,256,254.247)">
+                <path d="M128,30L128,80" style="fill:none;stroke:black;stroke-width:2.69px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,4.65366e-17,-0.38,304,206.247)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.53px;"/>
+            </g>
+            <g transform="matrix(0.915737,1.12145e-16,4.65366e-17,-0.38,-37.2143,206.247)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.8px;"/>
+            </g>
+        </g>
+        <g transform="matrix(6.12323e-17,1,-1,6.12323e-17,255.424,0.423742)">
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,267,266.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,315,236.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,219,236.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.20015e-16,-0.98,256,254.247)">
+                <path d="M128,30L128,80" style="fill:none;stroke:black;stroke-width:2.69px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,4.65366e-17,-0.38,304,206.247)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.53px;"/>
+            </g>
+            <g transform="matrix(0.915737,1.12145e-16,4.65366e-17,-0.38,-37.2143,206.247)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.8px;"/>
+            </g>
+        </g>
+        <g transform="matrix(6.12323e-17,-1,1,6.12323e-17,1.57626,256.424)">
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,267,266.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,315,236.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.22465e-16,-1,219,236.847)">
+                <circle cx="139" cy="31" r="11" style="fill:none;stroke:black;stroke-width:4px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,1.20015e-16,-0.98,256,254.247)">
+                <path d="M128,30L128,80" style="fill:none;stroke:black;stroke-width:2.69px;"/>
+            </g>
+            <g transform="matrix(-1,-1.22465e-16,4.65366e-17,-0.38,304,206.247)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.53px;"/>
+            </g>
+            <g transform="matrix(0.915737,1.12145e-16,4.65366e-17,-0.38,-37.2143,206.247)">
+                <path d="M128,30L128,80L141.847,116.441" style="fill:none;stroke:black;stroke-width:3.8px;"/>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,60,-48)">
+            <g transform="matrix(53.3333,0,0,53.3333,95.526,195.414)">
+            </g>
+            <text x="40.474px" y="195.414px" style="font-family:'ArialRoundedMTBold', 'Arial Rounded MT Bold', sans-serif;font-size:53.333px;">AI</text>
+        </g>
+    </g>
+</svg>

@@ -34,6 +34,12 @@
         <language tag="en-GB">en-GB/plg_system_aitiny.sys.ini</language>
     </languages>
 
+    <updateservers>
+        <server type="extension" priority="1" name="CAPTCHA - ALTCHA Updates">
+            <![CDATA[https://cdn.akeeba.com/updates/plgaitiny.xml]]>
+        </server>
+    </updateservers>
+
     <config>
         <fields name="params">
             <fieldset name="basic" addfieldprefix="Akeeba\Plugin\System\AITiny\Field">

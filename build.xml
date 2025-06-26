@@ -13,7 +13,11 @@
 		<exclude name="media/src/**" />
 	</patternset>
 
-	<target name="package-pkg" description="Installation package" depends="new-release, setup-properties, package-plugins" />
+	<target name="package-pkg" description="Installation package" depends="new-release, setup-properties, package-plugins">
+		<!-- Rename the generated plugin file to include the version number -->
+		<move file="${dirs.release}/plg_system_aitiny.zip"
+			  tofile="${dirs.release}/plg_system_aitiny-${version}.zip" />
+	</target>
 
 	<target name="documentation" description="The documentation" />
 
