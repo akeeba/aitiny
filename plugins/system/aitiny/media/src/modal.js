@@ -285,7 +285,9 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_retry").style.display  =
             !streaming && this.#showPrompt ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display = streaming ? "none" : "";
-        document.getElementById("plg_system_aitiny_copy").style.display   = streaming ? "none" : "";
+        document.getElementById("plg_system_aitiny_copy").style.display   = streaming
+                                                                            ? "none"
+                                                                            : (this.#canUseClipboard() ? "" : "none");
 
         // Sometimes output is wrapped in a Markdown preformatted text block. We can remove it.
         const unwrap = (newResponse) =>
@@ -364,30 +366,23 @@ export class AITinyModal
     }
 
     /**
-     * Copy the generated content to the system clipboard.
+     * Try to copy the generated content to the system clipboard and show a toast with the result.
      *
      * @since 1.0.0
      */
-    onCopy()
+    async onCopy()
     {
-        if (!navigator.clipboard)
-        {
-            return;
-        }
+        const didCopy = this.#copyAsHtml(this.#response);
 
-        navigator
-            .clipboard
-            .writeText(this.#response)
-            .then(() => {
-                const toast = new bootstrap.Toast(
-                    document.getElementById('plg_system_aitiny_toast_copied')
-                )
-                toast.show()
-            })
-            .catch(() =>
-            {
-                // Silently fail if clipboard access is denied
-            });
+        const toast = new bootstrap.Toast(
+            document.getElementById(
+                didCopy
+                ? "plg_system_aitiny_toast_copied"
+                : "plg_system_aitiny_toast_not_copied"
+            )
+        )
+
+        toast.show()
     }
 
     /**
@@ -405,7 +400,7 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_stop").style.display   = "none";
         document.getElementById("plg_system_aitiny_retry").style.display  = this.#showPrompt ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display = "";
-        document.getElementById("plg_system_aitiny_copy").style.display   = "";
+        document.getElementById("plg_system_aitiny_copy").style.display   = this.#canUseClipboard() ? "" : "none";
 
         if (this.hasSend())
         {
@@ -497,5 +492,52 @@ export class AITinyModal
 
         elResponseBody.classList.add("mce-content-body");
         elResponseBody.ariaLabel = "AI Response Preview";
+    }
+
+    /**
+     * Can we use the modern Clipboard API?
+     *
+     * @returns {boolean}
+     * @since   1.0.0
+     */
+    #canUseClipboard()
+    {
+        return !(!navigator.clipboard
+            || typeof ClipboardItem === "undefined"
+            || !ClipboardItem.supports("text/html"));
+    }
+
+    /**
+     * Copies the htmlContent as HTML into the clipboard.
+     *
+     * @param {string} htmlContent
+     * @returns {Promise<boolean>}
+     */
+    async #copyAsHtml(htmlContent)
+    {
+        if (!this.#canUseClipboard())
+        {
+            console.warn("Clipboard access is not supported in this browser.");
+
+            return false;
+        }
+
+        try
+        {
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    "text/html": new Blob([htmlContent], {type: "text/html"})
+                })
+            ]);
+
+            return true;
+        }
+        catch (err)
+        {
+            console.error("Failed to copy to clipboard:", err);
+
+            return false;
+        }
+
     }
 }

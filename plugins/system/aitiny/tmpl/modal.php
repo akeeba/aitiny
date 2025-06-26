@@ -28,6 +28,17 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 			</div>
 		</div>
 
+		<div class="toast position-absolute align-items-center text-white bg-danger border-0"
+			 id="plg_system_aitiny_toast_not_copied"
+			 role="alert" aria-live="assertive" aria-atomic="true">
+			<div class="d-flex">
+				<div class="toast-body">
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_NOT_COPIED') ?>
+				</div>
+				<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+			</div>
+		</div>
+
 		<h4>
 			<span><?= $l->_('PLG_SYSTEM_AITINY_MODAL_TITLE') ?></span>
 			<button type="button" id="plg_system_aitiny_close">
