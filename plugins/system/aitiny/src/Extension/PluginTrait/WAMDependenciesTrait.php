@@ -37,8 +37,15 @@ trait WAMDependenciesTrait
 		$this->hasLoadedDependencies = true;
 
 		/** @var HtmlDocument $document */
-		$document = $this->getApplication()->getDocument();
-		$document->getWebAssetManager()->getRegistry()->addExtensionRegistryFile('plg_system_aitiny');
-		$document->getWebAssetManager()->usePreset('plg_system_aitiny.dependencies');
+		$document    = $this->getApplication()->getDocument();
+		$wam         = $document->getWebAssetManager();
+		$wamRegistry = $wam->getRegistry();
+
+		if (!$wamRegistry->exists('preset', 'plg_system_aitiny.dependencies'))
+		{
+			$wamRegistry->addExtensionRegistryFile('plg_system_aitiny');
+		}
+
+		$wam->usePreset('plg_system_aitiny.dependencies');
 	}
 }

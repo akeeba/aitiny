@@ -7,46 +7,16 @@
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 const path = require('path');
 
-// Read further on; this is not used any more.
-const babel_setup = {
-    rules: [
-        {
-            test: /\.js$/,
-            exclude: /node_modules/,
-            use: {
-                loader: 'babel-loader',
-                options: {
-                    presets: [
-                        [
-                            "@babel/preset-env",
-                            {
-                                "useBuiltIns": "entry",
-                                "corejs": {
-                                    "version": "3.9",
-                                    "proposals": true
-                                },
-                                "targets": {
-                                    "chrome": "50",
-                                    "edge": "17",
-                                    "firefox": "44",
-                                    "opera": "42"
-                                }
-                            }
-                        ],
-                        [
-                            "minify",
-                            {
-                                "builtIns": false,
-                                "removeConsole": false
-                            }
-                        ]
-                    ]
-                }
-            }
-        },
-    ]
-};
-
+/**
+ * Unfortunately, I cannot use this with the WebAssetManager.
+ *
+ * The idea is that we'd split the common code between our modules into a separate module. On the WebAssetManager side,
+ * we would make this generated module a dependency for the other modules, therefore, Joomla would load it before them.
+ * In practice, this didn't work.
+ *
+ * I will have to come back to that and see if there is any way to make it work. For now, I need to ship something
+ * functional, thank you very much.
+ */
 const optimisation_setup = {
     splitChunks: {
         cacheGroups: {
@@ -92,30 +62,11 @@ module.exports = {
     entry: {
         main: path.resolve(__dirname, './plugins/system/aitiny/media/src/app.js'),
         altgen: path.resolve(__dirname, './plugins/system/aitiny/media/src/mediaaltgen.js'),
+        model_field: path.resolve(__dirname, './plugins/system/aitiny/media/src/fields/model_field.js'),
     },
     output: {
         filename: '[name].bundle.js',
         path: path.resolve(__dirname, './plugins/system/aitiny/media/js')
     },
-    /**
-     * Right. This does not work with WebAssetManager in Joomla. Ah, well.
-     */
     //optimization: optimisation_setup,
-    /**
-     * Ah, here we are. Commenting out the Babel configuration. There were two reasons for this.
-     *
-     * Before I realised I had to output a module to use JoomlaEditor, I just had a run-of-the-mill situation with two
-     * entry points in this here WebPack configuration file. WebPack generated the output files… and Babel couldn't find
-     * one of them. Which one was unreadable varied randomly on each execution. No rhyme. No reason.
-     *
-     * And then I realised I have to output a module to use JoomlaEditor anyway. So what's the point of using Babel to
-     * make the output compatible with browsers which don't support modules WHEN JOOMLA ITSELF REQUIRES ME TO USE
-     * MODULES SINCE VERSION 6?
-     *
-     * The second problem made me uninterested in solving the first problem, so I just shoved it to the side and
-     * shrugged it off as yet another thing that makes zero sense with the state of modern web dev.
-     *
-     * Damn kids, get off my lawn!
-     */
-    //module: babel_bollocks,
 };

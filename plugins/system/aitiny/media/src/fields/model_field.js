@@ -1,0 +1,186 @@
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+((window, document) =>
+{
+    /**
+     * Shows a loading overlay to block the interface during async operations
+     * @param {string} message Optional loading message. Defaults to "Loading..."
+     */
+    const blockInterface = (message = "Loading...") =>
+    {
+        // Create an overlay if it doesn't exist
+        let overlay = document.getElementById("aitiny-loading-overlay");
+
+        if (!overlay)
+        {
+            overlay           = document.createElement("div");
+            overlay.id        = "aitiny-loading-overlay";
+            overlay.innerHTML = `
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <div class="loading-message"></div>
+            </div>`;
+
+            // Add styles
+            const style       = document.createElement("style");
+            style.textContent = `
+            #aitiny-loading-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(255, 255, 255, 0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 10000;
+            }
+            #aitiny-loading-overlay .loading-content {
+                text-align: center;
+            }
+            #aitiny-loading-overlay .loading-spinner {
+                width: 40px;
+                height: 40px;
+                border: 4px solid #f3f3f3;
+                border-top: 4px solid #3498db;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin: 0 auto 10px;
+            }
+            #aitiny-loading-overlay .loading-message {
+                color: #333;
+                font-size: 16px;
+            }
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+            
+            html[data-color-scheme="dark"] #aitiny-loading-overlay {
+                background-color: rgba(0, 0, 0, 0.8);
+            }
+            
+            html[data-color-scheme="dark"] #aitiny-loading-overlay .loading-content {
+                color: #fff;
+            }
+            
+            html[data-color-scheme="dark"] #aitiny-loading-overlay .loading-message {
+                color: #fff;
+            }
+            
+            html[data-color-scheme="dark"] #aitiny-loading-overlay .loading-spinner {
+                border: 4px solid #333;
+                border-top: 4px solid #fff;
+            }
+            `;
+            document.head.appendChild(style);
+            document.body.appendChild(overlay);
+        }
+
+        // Update message
+        overlay.querySelector(".loading-message").textContent = message;
+
+        overlay.style.display = "flex";
+    };
+
+    /**
+     * Removes the loading overlay to unblock the interface
+     */
+    const unblockInterface = () =>
+    {
+        const overlay = document.getElementById("aitiny-loading-overlay");
+        if (overlay)
+        {
+            overlay.style.display = "none";
+        }
+    };
+
+    const onModelReloadButtonClick = async (event) =>
+    {
+        // Get the necessary AI service connection information from the plugin configuration page
+        const service  = document.forms["adminForm"]
+            ?.querySelector("select[name=\"jform[params][service]\"]")
+            ?.value ?? "";
+        const endpoint = document.forms["adminForm"]
+            ?.querySelector("input[name=\"jform[params][endpoint]\"]")
+            ?.value ?? "";
+        const apikey   = document.forms["adminForm"]
+            ?.querySelector("input[name=\"jform[params][apikey]\"]")
+            ?.value ?? "";
+
+        // Construct the POST data
+        const formData = new FormData();
+        formData.append("service", service);
+        formData.append("endpoint", endpoint);
+        formData.append("apikey", apikey);
+        formData.append(Joomla.getOptions("csrf.token"), 1);
+
+        // Block the interface
+        blockInterface(Joomla.Text._("PLG_SYSTEM_AITINY_FIELD_MODEL_LOADING") || "Loading...");
+
+        // Make an async request to the plugin through com_ajax
+        window.fetch(
+            `${Joomla.getOptions(
+                "system.paths").baseFull}index.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=models`,
+            {
+                method: "POST",
+                cache:  "no-store",
+                body:   formData,
+            }
+        )
+              .then(response => response.json())
+              .then(incoming =>
+              {
+                  // Make sure we actually got data.
+                  if (!incoming.data)
+                  {
+                      throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FIELD_MODEL_ERR_NO_RESPONSE"));
+                  }
+
+                  let options= '';
+
+                  for (var modelKey in incoming.data[0])
+                  {
+                      if (!incoming.data[0].hasOwnProperty(modelKey))
+                      {
+                          continue;
+                      }
+
+                      const modelDescription = incoming.data[0][modelKey];
+
+                      options = `${options} <option value="${modelKey}">${modelDescription}</option>`;
+                  }
+
+                  // Update all model SELECT elements.
+                  [].slice.call(
+                      document.forms["adminForm"].querySelectorAll("select[name^=\"jform[params]\"][name*=model]")
+                  ).forEach(elSelect =>
+                  {
+                      const selected = elSelect.value;
+
+                      elSelect.innerHTML = options;
+                      elSelect.value = selected;
+                  })
+              })
+              .catch(error =>
+              {
+                  Joomla.renderMessages({
+                      error: [Joomla.Text._("PLG_SYSTEM_AITINY_FIELD_MODEL_ERR_CANNOT_LOAD") + error.message]
+                  })
+              })
+              .finally(() =>
+              {
+                  // Unblock the interface
+                  unblockInterface();
+              })
+    };
+
+    // Initialise (always run after DOM is loaded since it's loaded deferred)
+    [].slice.call(document.querySelectorAll("button.aitinybtn-modelreload"))
+      .forEach(button => button.addEventListener("click", onModelReloadButtonClick));
+})(window, document);

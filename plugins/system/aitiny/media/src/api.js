@@ -222,7 +222,7 @@ export class AITinyAPI
             this.#options.endpoint,
             {
                 method: "POST",
-                cache:  "no-cache",
+                cache:  "no-store",
                 body:   formData,
                 signal: this.#controller.signal,
             }
@@ -243,7 +243,7 @@ export class AITinyAPI
             this.#options.altgenendpoint,
             {
                 method: "POST",
-                cache:  "no-cache",
+                cache:  "no-store",
                 body:   formData,
                 signal: this.#controller.signal,
             }

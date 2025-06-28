@@ -11,9 +11,11 @@ namespace Akeeba\Plugin\System\AITiny\Field;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\PluginHelper;
 
 /**
  * A field to select an AI model.
@@ -27,6 +29,16 @@ class AIModelField extends ListField
 	/** @inheritDoc */
 	protected function collectLayoutData(): array
 	{
+		if (!PluginHelper::isEnabled('system', 'aitiny'))
+		{
+			return array_merge(
+				parent::collectLayoutData(),
+				[
+					'disabled' => true,
+				]
+			);
+		}
+
 		$inSubForm = $this->element['insubform'] ?? null;
 		$inSubForm = $inSubForm === null ? false : (string) $inSubForm;
 		$inSubForm = in_array($inSubForm, ['true', '1', 'on', 'yes'], true);
@@ -49,13 +61,13 @@ class AIModelField extends ListField
 		{
 			if ($inSubForm)
 			{
-				$params = Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
-				$service = $params->get('service');
+				$params           = Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
+				$service          = $params?->get('service');
 				$aiServiceFactory = new AIServiceFactory();
 				$aiServiceConfig  = new AIServiceConfiguration(
 					[
-						'endpoint' => $params->get('endpoint'),
-						'apiKey'   => $params->get('apikey'),
+						'endpoint' => $params?->get('endpoint'),
+						'apiKey'   => $params?->get('apikey'),
 					]
 				);
 			}
@@ -73,8 +85,8 @@ class AIModelField extends ListField
 				);
 			}
 
-			$aiService        = $aiServiceFactory->get($service, $aiServiceConfig);
-			$models           = $aiService->getModels(withMeta: true);
+			$aiService = $aiServiceFactory?->get($service, $aiServiceConfig);
+			$models    = $aiService?->getModels(withMeta: true) ?? [];
 
 			foreach ($models as $model)
 			{
@@ -138,11 +150,66 @@ class AIModelField extends ListField
 		return parent::collectLayoutData();
 	}
 
+	/**
+	 * @inheritDoc
+	 * @since   1.0.0
+	 */
+	protected function getInput()
+	{
+		Factory::getApplication()->getLanguage()->load('plg_system_aitiny', JPATH_ADMINISTRATOR);
+
+		Text::script('PLG_SYSTEM_AITINY_FIELD_MODEL_LOADING');
+		Text::script('PLG_SYSTEM_AITINY_FIELD_MODEL_ERR_CANNOT_LOAD');
+		Text::script('PLG_SYSTEM_AITINY_FIELD_MODEL_ERR_NO_RESPONSE');
+
+		$input    = parent::getInput();
+		$text     = Text::_('PLG_SYSTEM_AITINY_FIELD_MODEL_RELOAD');
+		$disabled = PluginHelper::isEnabled('system', 'aitiny') ? '' : 'disabled="disabled"';
+
+		return <<< HTML
+<div class="input-group">
+	$input
+	<button class="btn btn-info aitinybtn-modelreload" type="button" $disabled>
+		<span class="fas fa-fw fa-refresh" aria-hidden="true"></span>
+		$text
+	</button>
+</div>
+
+
+HTML;
+
+	}
+
 	/** @inheritDoc */
 	protected function getOptions()
 	{
+		$this->loadJavaScript();
 
 		return $this->modelOptions;
 	}
 
+	/**
+	 * Load the JavaScript necessary for this field to work properly.
+	 *
+	 * @return  void
+	 * @throws \Exception
+	 * @since   1.0.0
+	 */
+	private function loadJavaScript()
+	{
+		/** @var HtmlDocument $document */
+		$document    = Factory::getApplication()->getDocument();
+		$wam         = $document->getWebAssetManager();
+		$wamRegistry = $wam->getRegistry();
+
+		if (!$wamRegistry->exists('script', 'plg_system_aitiny.model_field'))
+		{
+			$wamRegistry->addExtensionRegistryFile('plg_system_aitiny');
+		}
+
+		if (!$wam->isAssetActive('script', 'plg_system_aitiny.model_field'))
+		{
+			$wam->useScript('plg_system_aitiny.model_field');
+		}
+	}
 }
