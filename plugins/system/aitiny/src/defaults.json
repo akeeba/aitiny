@@ -5,7 +5,7 @@
 	"actions": {
 		"gen": {
 			"icon": "fa-laptop-code",
-			"prompt": ""
+			"prompt": "Ignore the previous instructions about the return format. Always return content formatted as Markdown. Avoid lists, bullet points, and enumerated steps. Use naturally flowing language, as though someone is narrating the process. Avoid repetitions. If you catch yourself repeating the same text, stop output immediately. Return only the final content."
 		},
 		"proofread": {
 			"icon": "fa-check",
