@@ -67,7 +67,15 @@ class Altgen extends AbstractHandler implements AjaxHandlerInterface
 		$prompt = array_map(
 			fn($p) => preg_replace('/\s+/', ' ', trim($p)),
 			$prompt
-		);;
+		);
+
+		// Obey maximum context length
+		$charLimit = $this->getPluginParams()->get('alt_truncate_text', 10000);
+
+		if ($charLimit > 0)
+		{
+			$prompt = $this->filterAndProcessStrings($prompt, $charLimit);
+		}
 
 		// Get plugin parameters
 		$pluginParams = $this->getPluginParams();
@@ -148,4 +156,70 @@ class Altgen extends AbstractHandler implements AjaxHandlerInterface
 			throw $e;
 		}
 	}
+
+	/**
+	 * Truncates text to a specified length while preserving whole words
+	 *
+	 * @param   string  $text   The text to truncate
+	 * @param   int     $limit  Maximum number of characters
+	 *
+	 * @return  string  The truncated text
+	 * @since   1.0.0
+	 */
+	private function truncateText(string $text, int $limit): string
+	{
+		if (strlen($text) <= $limit)
+		{
+			return $text;
+		}
+
+		$truncated = substr($text, 0, $limit);
+		$lastSpace = strrpos($truncated, ' ');
+
+		if ($lastSpace !== false)
+		{
+			$truncated = substr($truncated, 0, $lastSpace);
+		}
+
+		return trim($truncated);
+	}
+
+	/**
+	 * Filters and processes an array of strings based on image data URLs and character count limits
+	 *
+	 * @param   array  $strings    Array of strings to process
+	 * @param   int    $charLimit  Maximum character count for non-image strings
+	 *
+	 * @return  array   Filtered array of strings
+	 * @since   1.0.0
+	 */
+	private function filterAndProcessStrings(array $strings, int $charLimit): array
+	{
+		$result     = [];
+		$totalChars = 0;
+
+		foreach ($strings as $string)
+		{
+			if (str_starts_with($string, 'data:image/'))
+			{
+				$result[] = $string;
+				continue;
+			}
+
+			$stringLength = strlen($string);
+
+			if (($totalChars + $stringLength) > $charLimit)
+			{
+				$result[] = $this->truncateText($string, $charLimit - $totalChars);
+				break;
+			}
+
+			$result[]   = $string;
+			$totalChars += $stringLength;
+		}
+
+		return $result;
+	}
+
+
 }

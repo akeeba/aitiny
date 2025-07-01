@@ -799,6 +799,17 @@
                 >
                     <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
                 </field>
+
+                <field name="alt_truncate_text"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ALT_TRUNCATE_TEXT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ALT_TRUNCATE_TEXT_DESC"
+                       min="0"
+                       max="100000"
+                       step="1"
+                       default="10000"
+                />
+
             </fieldset>
             <fieldset name="customactions"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CUSTOMACTIONS"
