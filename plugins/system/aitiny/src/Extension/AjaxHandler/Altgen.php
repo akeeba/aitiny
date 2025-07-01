@@ -117,7 +117,7 @@ class Altgen extends AbstractHandler implements AjaxHandlerInterface
 		catch (\Throwable $e)
 		{
 			Logger::critical('Chat completion failed: ' . $e->getMessage());
-			Logger::debug($e->getFile() . ':' . $e->getLine(), $e->getTrace());
+			Logger::debug($e->getFile() . ':' . $e->getLine());
 
 			throw $e;
 		}
