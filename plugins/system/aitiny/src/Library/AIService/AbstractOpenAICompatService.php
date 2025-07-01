@@ -503,15 +503,13 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			try
 			{
 				$parsedErrorResponse = json_decode($errorResponse, false, flags: JSON_THROW_ON_ERROR);
+				$errorMessage        = $parsedErrorResponse?->error?->message ?? ($parsedErrorResponse?->error ?? null);
+				$errorMessage        = is_string($errorMessage) ? $errorMessage : null;
 
-				if ($parsedErrorResponse?->error?->message)
+				if ($errorMessage)
 				{
 					throw new RuntimeException(
-						Text::sprintf(
-							'PLG_SYSTEM_AITINY_LIB_ERR_HTTP',
-							$statusCode,
-							$parsedErrorResponse?->error?->message
-						)
+						Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $errorMessage)
 					);
 				}
 			}
