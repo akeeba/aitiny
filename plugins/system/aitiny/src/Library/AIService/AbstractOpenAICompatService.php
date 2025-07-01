@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
@@ -167,26 +168,6 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/**
-	 * Extract the text content from the AI service's response array.
-	 *
-	 * @param   array  $response  The raw response array.
-	 *
-	 * @return  string
-	 * @since   1.0.0
-	 */
-	protected function extractContentFromResponse(array $response): string
-	{
-		$content = $response['choices'][0]['message']['content'] ?? null;
-
-		if ($content === null)
-		{
-			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_CONTENT'));
-		}
-
-		return $content;
-	}
-
-	/**
 	 * @inheritDoc
 	 * @since 1.0.0
 	 */
@@ -260,6 +241,26 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	public function supportsParameter(string $parameterName): bool
 	{
 		return true;
+	}
+
+	/**
+	 * Extract the text content from the AI service's response array.
+	 *
+	 * @param   array  $response  The raw response array.
+	 *
+	 * @return  string
+	 * @since   1.0.0
+	 */
+	protected function extractContentFromResponse(array $response): string
+	{
+		$content = $response['choices'][0]['message']['content'] ?? null;
+
+		if ($content === null)
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_CONTENT'));
+		}
+
+		return $content;
 	}
 
 	/**
@@ -466,6 +467,14 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 				'cafile' => CaBundle::getBundledCaBundlePath(),
 			]
 		);
+
+		Logger::debug(sprintf('%s request to %s', strtoupper($method), $url));
+		Logger::debug('Headers:', $headers);
+
+		if (strtoupper($method) === 'POST')
+		{
+			Logger::debug('POST data: ' . $postData);
+		}
 
 		/** @var \Symfony\Contracts\HttpClient\ResponseInterface $response */
 		$response = match (strtoupper($method))
@@ -751,11 +760,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			// Detect Base64 images, return them as a single member ImageMessage array
 			if (preg_match('#^data:image/[a-z]+;base64,[A-Za-z0-9+/]+={0,2}$#', $userPrompt))
 			{
-				return [(new $this->imageMessageClass($userPrompt))->role($this->defaultSystemPromptRole)];
+				return [(new $this->imageMessageClass($userPrompt))->role(RoleEnum::USER)];
 			}
 
 			// Otherwise default to a standard TextMessage
-			return [(new $this->textMessageClass($userPrompt))->role($this->defaultSystemPromptRole)];
+			return [(new $this->textMessageClass($userPrompt))->role(RoleEnum::USER)];
 		}
 
 		return array_map(

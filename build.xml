@@ -10,6 +10,7 @@
 
 	<patternset id="plg_system_aitiny">
 		<include name="**"/>
+		<exclude name="media/scss/**" />
 		<exclude name="media/src/**" />
 	</patternset>
 

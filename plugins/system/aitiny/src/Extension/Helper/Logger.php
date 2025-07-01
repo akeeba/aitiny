@@ -1,0 +1,183 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Extension\Helper;
+
+use Joomla\CMS\Log\Log;
+use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Registry\Registry;
+
+defined('_JEXEC') || die;
+
+final class Logger
+{
+	/**
+	 * Has this helper been configured using the plugin configuration options?
+	 *
+	 * @var   bool
+	 * @since 1.0.0
+	 */
+	private static bool $configured = false;
+
+	/**
+	 * The configured API Key.
+	 *
+	 * @var   string
+	 * @since 1.0.0
+	 */
+	private static string $apiKey = '';
+
+	private function __construct() {}
+
+	public static function log(string $message, int $priority = Log::DEBUG, ?array $context = null): void
+	{
+		self::setup();
+
+		$message = self::redactAPIKey($message);
+
+		Log::add($message, $priority, 'aitiny');
+
+		// Joomla's formatted text logger does not output the context. So, we have to get creative!
+		if (!is_array($context) || empty($context))
+		{
+			return;
+		}
+
+		Log::add(
+			print_r(self::redactAPIKeyRecursive($context), true),
+			$priority,
+			'aitiny'
+		);
+	}
+
+	public static function debug(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::DEBUG, $context);
+	}
+
+	public static function info(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::INFO, $context);
+	}
+
+	public static function notice(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::NOTICE, $context);
+	}
+
+	public static function warning(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::WARNING, $context);
+	}
+
+	public static function error(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::ERROR, $context);
+	}
+
+	public static function critical(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::CRITICAL, $context);
+	}
+
+	public static function alert(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::ALERT, $context);
+	}
+
+	public static function emergency(string $message, ?array $context = null): void
+	{
+		self::log($message, Log::EMERGENCY, $context);
+	}
+
+	private static function redactAPIKey(?string $message): string
+	{
+		if (empty($message))
+		{
+			return '';
+		}
+
+		if (empty(self::$apiKey) || !str_contains($message, self::$apiKey))
+		{
+			return $message;
+		}
+
+		$apiKeyLength = strlen(self::$apiKey);
+
+		$redactedKey = substr(self::$apiKey, 0, 2)
+		               . str_repeat('*', $apiKeyLength - 4)
+		               . substr(self::$apiKey, -2);
+
+		if ($apiKeyLength < 6)
+		{
+			$redactedKey = str_repeat('*', $apiKeyLength);
+		}
+
+		return str_replace(self::$apiKey, $redactedKey, $message);
+	}
+
+	private static function redactAPIKeyRecursive(array $input): array
+	{
+		if (empty($input))
+		{
+			return [];
+		}
+
+		if (empty(self::$apiKey))
+		{
+			return $input;
+		}
+
+		return array_map(
+			function ($item) {
+				if (is_array($item))
+				{
+					return self::redactAPIKeyRecursive($item);
+				}
+
+				if (is_string($item))
+				{
+					return self::redactAPIKey($item);
+				}
+
+				return $item;
+			},
+			$input
+		);
+	}
+
+	private static function setup(): void
+	{
+		if (self::$configured)
+		{
+			return;
+		}
+
+		self::$configured = true;
+
+		$pluginConfig = new Registry(PluginHelper::getPlugin('system', 'aitiny')->params ?? '{}');
+
+		$debugEnabled = $pluginConfig->get('logging', 0) == 1;
+		self::$apiKey  = $pluginConfig->get('apikey', '') ?: '';
+
+		// We only log errors unless Site Debug is enabled
+		$logLevels = Log::ERROR | Log::CRITICAL | Log::ALERT | Log::EMERGENCY;
+
+		if ($debugEnabled || (defined('JDEBUG') && JDEBUG))
+		{
+			$logLevels = Log::ALL;
+		}
+
+		// Add a formatted text logger
+		Log::addLogger([
+			'text_file'         => "aitiny.php",
+			'text_entry_format' => '{DATETIME}	{PRIORITY} {CLIENTIP}	{MESSAGE}',
+		], $logLevels, [
+			'aitiny',
+		]);
+	}
+}

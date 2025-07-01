@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
 defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Joomla\CMS\Language\Text;
@@ -21,9 +22,13 @@ class Models extends AbstractHandler implements AjaxHandlerInterface
 	 */
 	public function handle(): mixed
 	{
+		Logger::info('Handling AJAX method: models');
+
 		// CSRF token check
 		if (!$this->getApplication()->checkToken('post'))
 		{
+			Logger::critical('Anti-CSRF token was not present in POST data');
+
 			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
@@ -50,12 +55,15 @@ class Models extends AbstractHandler implements AjaxHandlerInterface
 			]
 		);
 		$service       = (new AIServiceFactory())->get($service, $serviceConfig);
+
 		try
 		{
 			$modelData = $service->getModels(true, true);
 		}
 		catch (\Exception $e)
 		{
+			Logger::warning('Fetching models failed: ' . $e->getMessage());
+
 			return [];
 		}
 

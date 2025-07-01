@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
@@ -24,9 +25,13 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 {
 	public function handle(): mixed
 	{
+		Logger::info('Handling AJAX method: generate');
+
 		// CSRF token check
 		if (!$this->getApplication()->checkToken('post'))
 		{
+			Logger::critical('Anti-CSRF token was not present in POST data');
+
 			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
@@ -45,6 +50,15 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		$useCase = $input->getString('useCase');
 		$prompt  = $input->getRaw('prompt', '');
 
+		if (empty($useCase))
+		{
+			$effectiveUseCase = $useCase ?? '(none specified)';
+
+			Logger::alert(sprintf("Invalid use case specified: %s", $effectiveUseCase));
+
+			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_USECASE', $effectiveUseCase), 403);
+		}
+
 		// Get plugin parameters
 		$pluginParams = $this->getPluginParams();
 		$serviceName = $pluginParams->get('service', 'openai');
@@ -56,9 +70,36 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 
 		if (!$useCaseConfig->show || !$this->isAllowedAccessLevel($useCaseConfig->accessLevel))
 		{
+			if (!$useCaseConfig->show)
+			{
+				Logger::alert(sprintf('The ‘%s’ feature has been disabled.', $useCase));
+			}
+			else
+			{
+				Logger::alert(
+					sprintf(
+						'User ‘%s’ does not have access to feature ‘%s’.',
+						$this->getApplication()->getIdentity()?->name ?? '(Guest)',
+						$useCase
+					)
+				);
+			}
+
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL'), 403);
 		}
 
-		return $service->getChatCompletion($useCaseConfig, $prompt);
+		Logger::info('Sending chat completion request to the AI service and returning the final results');
+
+		try
+		{
+			return $service->getChatCompletion($useCaseConfig, $prompt);
+		}
+		catch (\Throwable $e)
+		{
+			Logger::critical('Chat completion failed: ' . $e->getMessage());
+			Logger::debug($e->getFile() . ':' . $e->getLine(), $e->getTrace());
+
+			throw $e;
+		}
 	}
 }
