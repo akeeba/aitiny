@@ -1,0 +1,9 @@
+Open a specific-size Chrome browser.
+
+macOS:
+
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --app=https://demo.akeeba.dev/administrator --window-size="1920,1080" --window-position="0,0"
+
+Linux:
+
+chrome --app=https://demo.akeeba.dev/administrator --window-size="1920,1080" --window-position="0,0"
