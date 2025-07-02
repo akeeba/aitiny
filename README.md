@@ -51,7 +51,6 @@ Or bring your own online, or local AI service such as:
 
 ## To-do
 
-* [ ] Modal keyboard control (ESC to stop / close; ENTER to send query / accept result)
 * [ ] Stretch goal: MathJax support, see https://docs.mathjax.org/en/latest/basic/mathjax.html
 
 ## Go live checklist
