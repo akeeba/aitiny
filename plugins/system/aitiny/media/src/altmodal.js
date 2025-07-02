@@ -78,6 +78,13 @@ export class AITinyModalAlt
     #retryCallback = null;
 
     /**
+     * A reference to the key-down event handler used to close the modal with ESC.
+     *
+     * @type {Function|null}
+     */
+    #onKeyDownHandler = null;
+
+    /**
      * Constructor.
      *
      * Note: This is a separate method solely for my sanity.
@@ -179,6 +186,9 @@ export class AITinyModalAlt
         // Show the modal
         elModalContainer.style.display = "flex";
 
+        // Register the ESC key handler
+        this.#setupEscClose();
+
         // region Focus elements
         btnClose.focus();
 
@@ -214,6 +224,46 @@ export class AITinyModalAlt
         btnStop.outerHTML   = btnStop.outerHTML;
         btnAccept.outerHTML = btnAccept.outerHTML;
         btnRetry.outerHTML  = btnRetry.outerHTML;
+
+        // Remove the ESC key handler
+        if (this.#onKeyDownHandler)
+        {
+            document.removeEventListener("keydown", this.#onKeyDownHandler);
+
+            this.#onKeyDownHandler = null;
+        }
+
+        // Mark the modal closed.
+        this.#isOpen = false;
+    }
+
+    /**
+     * Registers a one-off key-down listener that closes the modal when the user presses the ESC key.
+     *
+     * The listener is removed automatically in close() and re-added every time open() is called.
+     *
+     * @since 1.0.0
+     * @private
+     */
+    #setupEscClose()
+    {
+        // Make sure we are not double-binding.
+        if (this.#onKeyDownHandler)
+        {
+            document.removeEventListener("keydown", this.#onKeyDownHandler);
+        }
+
+        this.#onKeyDownHandler = (evt) =>
+        {
+            // Modern browsers use 'Escape', some older ones still send 'Esc'.
+            if (evt.key === "Escape" || evt.key === "Esc")
+            {
+                evt.preventDefault();
+                this.close();
+            }
+        };
+
+        document.addEventListener("keydown", this.#onKeyDownHandler);
     }
 
     /**
