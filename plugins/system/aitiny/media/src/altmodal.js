@@ -209,11 +209,11 @@ export class AITinyModalAlt
         // Hide the modal
         elModalContainer.style.display = "none";
 
-        // Unwire events
-        btnClose.removeEventListener("click", this.close.bind(this));
-        btnStop.removeEventListener("click", this.onStop.bind(this));
-        btnAccept.removeEventListener("click", this.onUseAlt.bind(this));
-        btnRetry.removeEventListener("click", this.onRetry.bind(this));
+        // This weird trick reconstructs the element in the DOM, removing all of its event handlers.
+        btnClose.outerHTML  = btnClose.outerHTML;
+        btnStop.outerHTML   = btnStop.outerHTML;
+        btnAccept.outerHTML = btnAccept.outerHTML;
+        btnRetry.outerHTML  = btnRetry.outerHTML;
     }
 
     /**

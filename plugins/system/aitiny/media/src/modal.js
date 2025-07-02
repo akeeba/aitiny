@@ -228,16 +228,24 @@ export class AITinyModal
             return;
         }
 
-        // Hide the modal
-        document.getElementById("plg_system_aitiny_modal").style.display = "none";
+        const elModalContainer = document.getElementById("plg_system_aitiny_modal");
+        const btnClose         = document.getElementById("plg_system_aitiny_close");
+        const btnAccept        = document.getElementById("plg_system_aitiny_accept");
+        const btnCopy          = document.getElementById("plg_system_aitiny_copy");
+        const btnStop          = document.getElementById("plg_system_aitiny_stop");
+        const btnSend          = document.getElementById("plg_system_aitiny_send");
+        const btnRetry         = document.getElementById("plg_system_aitiny_retry");
 
-        // Unwire events
-        document.getElementById("plg_system_aitiny_close").removeEventListener("click", this.close.bind(this));
-        document.getElementById("plg_system_aitiny_accept").removeEventListener("click", this.onUseResponse.bind(this));
-        document.getElementById("plg_system_aitiny_copy").removeEventListener("click", this.onCopy.bind(this));
-        document.getElementById("plg_system_aitiny_stop").removeEventListener("click", this.onStop.bind(this));
-        document.getElementById("plg_system_aitiny_retry").removeEventListener("click", this.onRetry.bind(this));
-        document.getElementById("plg_system_aitiny_send").removeEventListener("click", this.onSend.bind(this));
+        // Hide the modal
+        elModalContainer.style.display = "none";
+
+        // This weird trick reconstructs the element in the DOM, removing all of its event handlers.
+        btnClose.outerHTML = btnClose.outerHTML;
+        btnAccept.outerHTML = btnAccept.outerHTML;
+        btnCopy.outerHTML = btnCopy.outerHTML;
+        btnStop.outerHTML = btnStop.outerHTML;
+        btnSend.outerHTML = btnSend.outerHTML;
+        btnRetry.outerHTML = btnRetry.outerHTML;
     }
 
     /**
