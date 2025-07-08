@@ -564,7 +564,31 @@ export class AITinyAPI
         }
 
         const rawData = comAjaxData.data;
-        insertText    = this.#cleanText ? cleanText(rawData) : rawData;
+
+        if (Array.isArray(rawData))
+        {
+            insertText = "";
+
+            rawData.forEach(data =>
+                {
+                    if (this.#cleanText)
+                    {
+                        insertText += cleanText(data) + "\n\n";
+
+                        return;
+                    }
+
+                    data = typeof data === "string" ? data : "";
+
+                    insertText += data + "\n\n";
+                }
+            )
+        }
+        else
+        {
+            insertText = this.#cleanText ? cleanText(rawData) : rawData;
+        }
+
 
         if (this.#nonStreamingResponse)
         {

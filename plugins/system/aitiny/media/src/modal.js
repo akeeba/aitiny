@@ -347,22 +347,6 @@ export class AITinyModal
                                                                             ? "none"
                                                                             : (this.#canUseClipboard() ? "" : "none");
 
-        // Sometimes output is wrapped in a Markdown preformatted text block. We can remove it.
-        const unwrap = (newResponse) =>
-        {
-            if (newResponse.startsWith("```") && newResponse.match(/^```[a-zA-Z_\-]+\n/))
-            {
-                newResponse = newResponse.substring(newResponse.indexOf("\n"), newResponse.length);
-
-                if (newResponse.match(/```\n?$/))
-                {
-                    newResponse = newResponse.substring(0, newResponse.lastIndexOf("```"));
-                }
-            }
-
-            return newResponse;
-        };
-
         if (streaming)
         {
             try

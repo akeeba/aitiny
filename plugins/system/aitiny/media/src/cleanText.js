@@ -22,75 +22,9 @@ import {marked} from "marked";
  */
 export const cleanText = (text) =>
 {
-    const END_TOKENS = [
-        "<|end|>",
-        "<end_of_turn>",
-        "<|end_of_text|>",
-        "<|eot_id|>",
-        "<|eom_id|>",
-        "<|endoftext|>",
-        "<|im_end|>",
-        "<|END_OF_TURN_TOKEN|>",
-        "<| end▁of▁sentence |>",
-        "<|im_sep|>",
-    ]
-
-    const unwrap = (newResponse) =>
+    if (typeof text !== "string")
     {
-        if (newResponse.startsWith("```") && newResponse.match(/^```[a-zA-Z_\-]+\n/))
-        {
-            newResponse = newResponse.substring(newResponse.indexOf("\n"), newResponse.length);
-
-            if (newResponse.match(/```\n?$/))
-            {
-                newResponse = newResponse.substring(0, newResponse.lastIndexOf("```"));
-            }
-        }
-
-        return newResponse;
-    };
-
-    const unmarkdown = (text) =>
-    {
-        return DOMPurify.sanitize(marked(text));
-    }
-
-    const removeStopToken = (text) =>
-    {
-        END_TOKENS.forEach(token =>
-        {
-            const tokenLength = token.length;
-
-            if (text.endsWith(token))
-            {
-                return text.slice(0, -tokenLength);
-            }
-        })
-
-        return text;
-    }
-
-    const unwrapBody = (content) =>
-    {
-        let myHtml = null;
-
-        try
-        {
-            myHtml = new DOMParser().parseFromString(content, "text/html");
-        }
-        catch (e)
-        {
-            return content;
-        }
-
-        let ret = myHtml.body.innerHTML || null;
-
-        if (ret === "")
-        {
-            return content;
-        }
-
-        return ret;
+        return "";
     }
 
     text = unwrap(text);
@@ -99,4 +33,75 @@ export const cleanText = (text) =>
     text = unwrapBody(text);
 
     return text;
+}
+
+const END_TOKENS = [
+    "<|end|>",
+    "<end_of_turn>",
+    "<|end_of_text|>",
+    "<|eot_id|>",
+    "<|eom_id|>",
+    "<|endoftext|>",
+    "<|im_end|>",
+    "<|END_OF_TURN_TOKEN|>",
+    "<| end▁of▁sentence |>",
+    "<|im_sep|>",
+]
+
+const unwrap = (newResponse) =>
+{
+    if (newResponse.startsWith("```") && newResponse.match(/^```[a-zA-Z_\-]+\n/))
+    {
+        newResponse = newResponse.substring(newResponse.indexOf("\n"), newResponse.length);
+
+        if (newResponse.match(/```\n?$/))
+        {
+            newResponse = newResponse.substring(0, newResponse.lastIndexOf("```"));
+        }
+    }
+
+    return newResponse;
+};
+
+const unmarkdown = (text) =>
+{
+    return DOMPurify.sanitize(marked(text));
+}
+
+const removeStopToken = (text) =>
+{
+    END_TOKENS.forEach(token =>
+    {
+        const tokenLength = token.length;
+
+        if (text.endsWith(token))
+        {
+            return text.slice(0, -tokenLength);
+        }
+    })
+
+    return text;
+}
+
+const unwrapBody = (content) =>
+{
+    let myHtml = null;
+
+    try
+    {
+        myHtml = new DOMParser().parseFromString(content, "text/html");
+    }
+    catch (e)
+    {
+        return content;
+    }
+
+    let ret = myHtml.body.innerHTML || null;
+
+    if (ret === "")
+    {
+        return content;
+    }
+
+    return ret;
 }
