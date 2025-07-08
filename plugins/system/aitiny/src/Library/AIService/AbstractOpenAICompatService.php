@@ -204,8 +204,19 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	public function getEndpoint(): string
 	{
-		// Get the configured endpoint.
-		$endpoint = trim($this->config->endpoint ?: $this->defaultEndpoint);;
+		return $this->sanitiseEndpoint($this->defaultEndpoint);
+	}
+
+	/**
+	 * Sanitises the AI service's endpoint URL.
+	 *
+	 * @param   string  $endpoint  The endpoint URL.
+	 *
+	 * @return  string  The sanitised endpoint URL.
+	 * @since   1.0.0
+	 */
+	protected function sanitiseEndpoint(string $endpoint): string
+	{
 		$endpoint = rtrim($endpoint, '/');;
 
 		// Sanity check: the endpoint cannot be empty.

@@ -12,6 +12,9 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Custom;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Exception;
+use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
+use RuntimeException;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
@@ -50,6 +53,18 @@ class Service extends AbstractOpenAICompatService
 	}
 
 	/**
+	 * @inheritDoc
+	 * @since 1.0.0
+	 */
+	public function getEndpoint(): string
+	{
+		// Get the configured endpoint.
+		$endpoint = trim($this->config->endpoint ?: $this->defaultEndpoint);;
+
+		return $this->sanitiseEndpoint($endpoint);
+	}
+
+	/**
 	 * Auto-starts the model if necessary.
 	 *
 	 * @param   UseCaseConfigurationInterface  $configuration
@@ -85,6 +100,4 @@ class Service extends AbstractOpenAICompatService
 			// Ignore failure at this stage.
 		}
 	}
-
-
 }
