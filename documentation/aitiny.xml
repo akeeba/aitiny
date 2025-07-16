@@ -1698,7 +1698,7 @@
       </orderedlist>
     </sect1>
 
-    <sect1 xml:id="service-grok">
+    <sect1 xml:id="service-groq">
       <title>Groq</title>
 
       <para>This allows you to use TinyAI with the API of Groq, an American

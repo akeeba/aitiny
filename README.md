@@ -31,7 +31,7 @@ First-party supported AI services are:
 * [Anthropic](https://www.anthropic.com) 🇺🇸
 * [Cohere](https://cohere.com) 🇨🇦
 * [DeepSeek](https://www.deepseek.com/en) 🇨🇳
-* [Grok](https://groq.com) 🇺🇸
+* [Groq](https://groq.com) 🇺🇸
 * [Mistral](mistral.ai) 🇫🇷
 * [OpenAI](https://openai.com) 🇺🇸 (ChatGPT)
 * [Scaleway](https://www.scaleway.com/en/docs/generative-apis/) 🇫🇷
