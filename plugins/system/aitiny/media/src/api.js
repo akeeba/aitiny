@@ -427,7 +427,7 @@ export class AITinyAPI
             case "cohere":
             case "deepseek":
             case "google":
-            case "grok":
+            case "groq":
             case "mistral":
             case "openai":
             case "openrouter":

@@ -5,7 +5,7 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library\AIService\Grok;
+namespace Akeeba\Plugin\System\AITiny\Library\AIService\Groq;
 
 \defined('_JEXEC') || die;
 
@@ -13,7 +13,7 @@ use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 
 /**
- * AI service implementation for Grok.
+ * AI service implementation for Groq.
  *
  * @since  1.0.0
  */
