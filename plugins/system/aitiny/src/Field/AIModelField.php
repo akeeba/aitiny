@@ -31,10 +31,33 @@ class AIModelField extends ListField
 	{
 		if (!PluginHelper::isEnabled('system', 'aitiny'))
 		{
+			$this->modelOptions = !empty($this->value) ? [
+				$this->value => $this->value
+			] : [];
+
+			$inherit = $this->element['inherit'] ?? null;
+			$inherit = $inherit === null ? false : (string) $inherit;
+			$inherit = in_array($inherit, ['true', '1', 'on', 'yes'], true);
+
+			if ($inherit)
+			{
+				$this->modelOptions = array_merge(
+					['' => Text::_('PLG_SYSTEM_AITINY_CONFIG_MODEL_OPT_INHERIT')],
+					$this->modelOptions
+				);
+			}
+			else
+			{
+				$this->modelOptions = array_merge(
+					['' => Text::_('PLG_SYSTEM_AITINY_CONFIG_MODEL_OPT_SELECT')],
+					$this->modelOptions
+				);
+			}
+
 			return array_merge(
 				parent::collectLayoutData(),
 				[
-					'disabled' => true,
+					'class' => 'disabled',
 				]
 			);
 		}
