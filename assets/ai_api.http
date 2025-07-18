@@ -31,3 +31,69 @@ Authorization: Bearer {{apiKey}}
 }
 
 >> {{$historyFolder}}/chat.json
+
+###
+POST {{endpoint}}/v1/images/generations
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+    "prompt": "Create an image of a data center corridor. There are server racks on either side. Use a cartoonish, cyberpunk aesthetic using retrofuturistic elements and a neon palette.",
+    "model": "dall-e-2",
+    "n": 1,
+    "response_format": "b64_json",
+    "size": "256x256"
+}
+
+>> {{$historyFolder}}/image_generation.json
+
+###
+POST {{endpoint}}/v1/images/generations
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+	"prompt": "Create an image of a data center corridor. There are server racks on either side. Use a cartoonish, cyberpunk aesthetic using retrofuturistic elements and a neon palette.",
+	"model": "dall-e-3",
+	"n": 1,
+    "quality": "hd",
+	"response_format": "b64_json",
+	"size": "1024x1024",
+    "style": "vivid"
+}
+
+>> {{$historyFolder}}/dalle3_generation.json
+
+###
+POST {{endpoint}}/v1/images/generations
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+	"prompt": "A stylized, cartoonish cyberpunk café scene with a neon palette, where a futuristic developer sips coffee while coding on a holographic terminal. The environment blends retrofuturistic tech with cozy café elements — glowing mugs, floating code windows, robotic baristas, and synthwave colors (purple, teal, magenta). Abstract cityscape outside with circuit-like streets and neon billboards displaying code snippets. Exaggerated, playful art style with bold lines and surreal tech details.",
+	"model": "dall-e-3",
+	"n": 1,
+    "quality": "hd",
+	"response_format": "b64_json",
+	"size": "1024x1024",
+    "style": "vivid"
+}
+
+>> {{$historyFolder}}/cyber_cafe.json
+
+###
+POST {{endpoint}}/v1/images/generations
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+	"prompt": "Create an image of a data center corridor. There are server racks on either side. Use a cartoonish, cyberpunk aesthetic using retrofuturistic elements and a neon palette.",
+	"model": "gpt-image-1",
+    "moderation": "low",
+	"n": 1,
+    "output_format": "png",
+	"quality": "high",
+	"size": "1024x1024"
+}
+
+>> {{$historyFolder}}/gptimage_generation.json
