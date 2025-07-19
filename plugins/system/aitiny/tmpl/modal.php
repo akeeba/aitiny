@@ -47,6 +47,11 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 			</button>
 		</h4>
 
+		<details id="plg_system_aitiny_card_conversation" class="plg_system_aitiny_card" open>
+			<summary><?= $l->_('PLG_SYSTEM_AITINY_MODAL_CONVERSATION') ?></summary>
+			<div id="plg_system_aitiny_conversation"></div>
+		</details>
+
 		<div id="plg_system_aitiny_card_prompt" class="plg_system_aitiny_card">
 			<label for="plg_system_aitiny_prompt"><?= $l->_('PLG_SYSTEM_AITINY_MODAL_PROMPT') ?></label>
 			<textarea id="plg_system_aitiny_prompt" cols="30" rows="10"></textarea>

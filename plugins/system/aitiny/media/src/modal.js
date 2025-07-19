@@ -163,24 +163,27 @@ export class AITinyModal
 
         // region Element references
         // -- Modal container
-        const elModalContainer = document.getElementById("plg_system_aitiny_modal");
+        const elModalContainer   = document.getElementById("plg_system_aitiny_modal");
         // -- Header
-        const btnClose         = document.getElementById("plg_system_aitiny_close");
+        const btnClose           = document.getElementById("plg_system_aitiny_close");
+        // -- Conversation area
+        const elConversationCard = document.getElementById("plg_system_aitiny_card_conversation");
+        const elConversation     = document.getElementById("plg_system_aitiny_conversation");
         // -- Prompt area
-        const elPromptCard     = document.getElementById("plg_system_aitiny_card_prompt");
-        const elPrompt         = document.getElementById("plg_system_aitiny_prompt");
-        const btnSend          = document.getElementById("plg_system_aitiny_send");
+        const elPromptCard       = document.getElementById("plg_system_aitiny_card_prompt");
+        const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
+        const btnSend            = document.getElementById("plg_system_aitiny_send");
         // -- Content area
-        const elContentCard    = document.getElementById("plg_system_aitiny_card_content");
-        const elContent        = document.getElementById("plg_system_aitiny_content");
+        const elContentCard      = document.getElementById("plg_system_aitiny_card_content");
+        const elContent          = document.getElementById("plg_system_aitiny_content");
         // -- Response area
-        const elResponseCard   = document.getElementById("plg_system_aitiny_response_card");
-        const elResponse       = document.getElementById("plg_system_aitiny_response");
-        const btnAccept        = document.getElementById("plg_system_aitiny_accept");
-        const btnCopy          = document.getElementById("plg_system_aitiny_copy");
-        const btnStop          = document.getElementById("plg_system_aitiny_stop");
-        const btnRetry         = document.getElementById("plg_system_aitiny_retry");
-        const btnConverse      = document.getElementById("plg_system_aitiny_converse");
+        const elResponseCard     = document.getElementById("plg_system_aitiny_response_card");
+        const elResponse         = document.getElementById("plg_system_aitiny_response");
+        const btnAccept          = document.getElementById("plg_system_aitiny_accept");
+        const btnCopy            = document.getElementById("plg_system_aitiny_copy");
+        const btnStop            = document.getElementById("plg_system_aitiny_stop");
+        const btnRetry           = document.getElementById("plg_system_aitiny_retry");
+        const btnConverse        = document.getElementById("plg_system_aitiny_converse");
         // endregion
 
         // region Wire events
@@ -194,22 +197,25 @@ export class AITinyModal
         // endregion
 
         // region Modal configuration
+        // -- Conversation area
+        elConversationCard.style.display = this.#history.length > 0 ? "block" : "none";
+        elConversation.innerHTML         = "";
         // -- Prompt area
-        elPromptCard.style.display   = this.#showPrompt ? "block" : "none";
-        elPrompt.value               = this.#prompt;
-        elPrompt.disabled            = false;
-        btnSend.style.display        = this.hasSend() ? "block" : "none";
+        elPromptCard.style.display       = this.#showPrompt ? "block" : "none";
+        elPrompt.value                   = this.#prompt;
+        elPrompt.disabled                = false;
+        btnSend.style.display            = this.hasSend() ? "block" : "none";
         // -- Content area
-        elContentCard.style.display  = this.#showContent ? "block" : "none";
-        elContent.innerHTML          = this.#content;
+        elContentCard.style.display      = this.#showContent ? "block" : "none";
+        elContent.innerHTML              = this.#content;
         // -- Response area
-        elResponseCard.style.display = this.#shouldShowResponse ? "block" : "none";
-        elResponse.innerHTML         = "";
-        btnStop.style.display        = "none";
-        btnAccept.style.display      = "none";
-        btnCopy.style.display        = "none";
-        btnRetry.style.display       = "none";
-        btnConverse.style.display    = "none";
+        elResponseCard.style.display     = this.#shouldShowResponse ? "block" : "none";
+        elResponse.innerHTML             = "";
+        btnStop.style.display            = "none";
+        btnAccept.style.display          = "none";
+        btnCopy.style.display            = "none";
+        btnRetry.style.display           = "none";
+        btnConverse.style.display        = "none";
 
         this.#resetResponseBox();
         // endregion
@@ -285,6 +291,35 @@ export class AITinyModal
 
         // Mark the modal closed.
         this.#isOpen = false;
+    }
+
+    #renderHistory()
+    {
+        const elConversationCard = document.getElementById("plg_system_aitiny_card_conversation");
+        const elConversation = document.getElementById("plg_system_aitiny_conversation");
+
+        if (this.#history.length === 0)
+        {
+            elConversationCard.style.display = "none";
+            elConversation.innerHTML = "";
+
+            return;
+        }
+
+        elConversationCard.style.display = "block";
+        elConversation.innerHTML = "";
+
+        this.#history.forEach((item) => {
+            const cssClass = item.role === "user"
+                             ? ['border-start', 'border-4', 'border-primary', 'ms-3', 'me-1', 'mb-2', 'px-2', 'py-1', 'rounded-4', 'bg-primary-subtle']
+                             : ['border-end', 'border-4', 'border-success', 'ms-5', 'me-1', 'mb-2', 'pe-2', 'ps-2', 'py-1', 'rounded-4', 'bg-success-subtle'];
+            const elItem = document.createElement("div");
+            cssClass.forEach((theClass) => {
+                elItem.classList.add(theClass);
+            })
+            elItem.innerHTML = item.message;
+            elConversation.appendChild(elItem);
+        });
     }
 
     /**
@@ -411,6 +446,15 @@ export class AITinyModal
         {
             elResponse.contentWindow.scrollTo(0, elResponse.contentDocument.body.scrollHeight);
         }
+
+        if (this.#history.length > 0)
+        {
+            elResponse.scrollIntoView({
+                "behavior": "smooth",
+                "block":    "end",
+                "inline":   "end"
+            })
+        }
     }
 
     /**
@@ -525,6 +569,7 @@ export class AITinyModal
     onRetry()
     {
         this.#history = [];
+        this.#renderHistory();
 
         document.getElementById("plg_system_aitiny_stop").style.display     = "none";
         document.getElementById("plg_system_aitiny_send").style.display     = "";
@@ -538,6 +583,8 @@ export class AITinyModal
 
     onConverse()
     {
+        this.#renderHistory();
+
         document.getElementById("plg_system_aitiny_stop").style.display     = "none";
         document.getElementById("plg_system_aitiny_send").style.display     = "";
         document.getElementById("plg_system_aitiny_retry").style.display    = "none";
