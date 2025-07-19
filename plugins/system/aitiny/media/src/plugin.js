@@ -156,16 +156,28 @@ export const AITinyPlugin = (editor) =>
             const options       = Joomla.getOptions("plg_system_aitiny");
             const storage       = new AITinySessionStorage();
             const prompt        = storage.get("plg_system_aitiny.prompt", null);
-            const sendCallback  = async (prompt) =>
+            const sendCallback  = async (prompt, context) =>
             {
+                // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", prompt);
+
+                // Filter the context
+                context = Array.isArray(context) ? context : [];
+                context = context.filter(item =>
+                    typeof item === "object"
+                    && item !== null
+                    && ["user", "assistant"].includes(item.role)
+                    && typeof item.message === "string"
+                    && item.message.length > 0
+                );
 
                 modal.open()
                 modal.showResponse()
 
                 await api.generate(
                     "custom",
-                    selectedContent ? [prompt, selectedContent] : prompt
+                    selectedContent ? [prompt, selectedContent] : prompt,
+                    context
                 );
             };
             const api           = new AITinyAPI(options, {

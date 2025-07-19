@@ -82,6 +82,10 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 					<span class="fa fa-fw fa-rotate" aria-hidden="true"></span>
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_RETRY') ?>
 				</button>
+				<button type="button" id="plg_system_aitiny_converse" style="display: none">
+					<span class="fa fa-fw fa-comments" aria-hidden="true"></span>
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_CONVERSE') ?>
+				</button>
 			</div>
 			<iframe id="plg_system_aitiny_response" class="w-100"
 					frameborder="2" allowtransparency="true" title="AI Response Preview"

@@ -776,6 +776,13 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			return [(new $this->textMessageClass($userPrompt))->role(RoleEnum::USER)];
 		}
 
+		// These are context messages, giving us the chat history.
+		if (isset($userPrompt['role']) && isset($userPrompt['message']))
+		{
+			return [(new $this->textMessageClass($userPrompt['message']))
+				->role(RoleEnum::tryFrom($userPrompt['role']) ?? RoleEnum::USER)];
+		}
+
 		return array_map(
 			fn($aUserPrompt) => $aUserPrompt instanceof MessageInterface
 				? $aUserPrompt

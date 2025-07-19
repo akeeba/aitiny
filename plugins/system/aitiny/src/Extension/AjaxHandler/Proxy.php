@@ -49,6 +49,7 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 		$input   = $this->getApplication()->input->post;
 		$useCase = $input->getString('useCase');
 		$prompt  = $input->getRaw('prompt');
+		$context = $input->getString('context');
 
 		if (empty($useCase))
 		{
@@ -90,9 +91,24 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 
 		Logger::info('Sending chat completion request to the AI service and proxying the streaming results');
 
-		// This never returns; it will close the application
+		// Normalise the context, if any
+		if (!is_array($context) || empty($context))
+		{
+			$context = [];
+		}
+
+		// The prompt must be an array of strings, handled by AbstractOpenAICompatService::mapUserPrompt.
+		if (!is_array($prompt))
+		{
+			$prompt = [$prompt];
+		}
+
+		// The context precedes the prompt, giving the LLM the correct timeline for chat completions.
+		$prompt = array_merge($context, $prompt);
+
 		try
 		{
+			// This never returns; it will close the application
 			$service->proxyChatCompletion($useCaseConfig, $prompt);
 		}
 		catch (\Throwable $e)

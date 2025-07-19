@@ -117,11 +117,12 @@ export class AITinyAPI
      *
      * @param {string} useCase - The specific use case for which to generate the response.
      * @param {string} prompt - The input prompt used to generate the response.
+     * @param {array} context
      */
-    async generate(useCase, prompt)
+    async generate(useCase, prompt, context)
     {
         const isStreaming = this.#options.stream;
-        const response    = await this.#fetchFromBackend(useCase, prompt);
+        const response    = await this.#fetchFromBackend(useCase, prompt, context);
 
         await this.#checkIfResponseIsOkay(response);
 
@@ -202,19 +203,36 @@ export class AITinyAPI
      * @param {string} useCase - A specific use case used as part of the request configuration.
      * @param {string|Array} prompt - The user input to be used in the AI service query. Can either be a single
      *     string or an array of input strings.
+     * @param {array} context - The conversation history
      * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
      *
      * @throws {Error} Throws an error if the service type is unknown or unsupported.
      * @since  1.0.0
      */
-    async #fetchFromBackend(useCase, prompt)
+    async #fetchFromBackend(useCase, prompt, context)
     {
         prompt = Array.isArray(prompt) ? prompt : [prompt];
+
+        // Filter the context
+        context = Array.isArray(context) ? context : [];
+        context = context.filter(item =>
+            typeof item === "object"
+            && item !== null
+            && ["user", "assistant"].includes(item.role)
+            && typeof item.message === "string"
+            && item.message.length > 0
+        );
 
         const formData = new FormData();
         formData.append("useCase", useCase);
 
         prompt.forEach(p => formData.append("prompt[]", p));
+
+        context.forEach((item, index) =>
+        {
+            formData.append(`context[${index}][role]`, item.role);
+            formData.append(`context[${index}][message]`, item.message);
+        });
 
         formData.append(Joomla.getOptions("csrf.token"), 1);
 

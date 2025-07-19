@@ -94,6 +94,13 @@ export class AITinyModal
     #sendCallback = null;
 
     /**
+     * The chat history. This is sent as context when the "Send" button is pressed.
+     *
+     * @type {string[]}
+     */
+    #history = [];
+
+    /**
      * A reference to the key-down event handler used to close the modal with ESC.
      *
      * @type {Function|null}
@@ -151,6 +158,9 @@ export class AITinyModal
 
         this.#isOpen = true;
 
+        // Reset the history
+        this.#history = [];
+
         // region Element references
         // -- Modal container
         const elModalContainer = document.getElementById("plg_system_aitiny_modal");
@@ -170,6 +180,7 @@ export class AITinyModal
         const btnCopy          = document.getElementById("plg_system_aitiny_copy");
         const btnStop          = document.getElementById("plg_system_aitiny_stop");
         const btnRetry         = document.getElementById("plg_system_aitiny_retry");
+        const btnConverse      = document.getElementById("plg_system_aitiny_converse");
         // endregion
 
         // region Wire events
@@ -179,6 +190,7 @@ export class AITinyModal
         btnStop.addEventListener("click", this.onStop.bind(this));
         btnSend.addEventListener("click", this.onSend.bind(this));
         btnRetry.addEventListener("click", this.onRetry.bind(this));
+        btnConverse.addEventListener("click", this.onConverse.bind(this));
         // endregion
 
         // region Modal configuration
@@ -197,6 +209,7 @@ export class AITinyModal
         btnAccept.style.display      = "none";
         btnCopy.style.display        = "none";
         btnRetry.style.display       = "none";
+        btnConverse.style.display    = "none";
 
         this.#resetResponseBox();
         // endregion
@@ -238,6 +251,9 @@ export class AITinyModal
             return;
         }
 
+        // Reset the history
+        this.#history = [];
+
         const elModalContainer = document.getElementById("plg_system_aitiny_modal");
         const btnClose         = document.getElementById("plg_system_aitiny_close");
         const btnAccept        = document.getElementById("plg_system_aitiny_accept");
@@ -245,17 +261,19 @@ export class AITinyModal
         const btnStop          = document.getElementById("plg_system_aitiny_stop");
         const btnSend          = document.getElementById("plg_system_aitiny_send");
         const btnRetry         = document.getElementById("plg_system_aitiny_retry");
+        const btnConverse      = document.getElementById("plg_system_aitiny_converse");
 
         // Hide the modal
         elModalContainer.style.display = "none";
 
         // This weird trick reconstructs the element in the DOM, removing all of its event handlers.
-        btnClose.outerHTML = btnClose.outerHTML;
-        btnAccept.outerHTML = btnAccept.outerHTML;
-        btnCopy.outerHTML = btnCopy.outerHTML;
-        btnStop.outerHTML = btnStop.outerHTML;
-        btnSend.outerHTML = btnSend.outerHTML;
-        btnRetry.outerHTML = btnRetry.outerHTML;
+        btnClose.outerHTML    = btnClose.outerHTML;
+        btnAccept.outerHTML   = btnAccept.outerHTML;
+        btnCopy.outerHTML     = btnCopy.outerHTML;
+        btnStop.outerHTML     = btnStop.outerHTML;
+        btnSend.outerHTML     = btnSend.outerHTML;
+        btnRetry.outerHTML    = btnRetry.outerHTML;
+        btnConverse.outerHTML = btnConverse.outerHTML;
 
         // Remove the ESC key handler
         if (this.#onKeyDownHandler)
@@ -314,10 +332,11 @@ export class AITinyModal
 
         elResponseCard.style.display = "";
 
-        document.getElementById("plg_system_aitiny_stop").style.display   = "none";
-        document.getElementById("plg_system_aitiny_accept").style.display = "none";
-        document.getElementById("plg_system_aitiny_copy").style.display   = "none";
-        document.getElementById("plg_system_aitiny_retry").style.display  = "none";
+        document.getElementById("plg_system_aitiny_stop").style.display     = "none";
+        document.getElementById("plg_system_aitiny_accept").style.display   = "none";
+        document.getElementById("plg_system_aitiny_copy").style.display     = "none";
+        document.getElementById("plg_system_aitiny_retry").style.display    = "none";
+        document.getElementById("plg_system_aitiny_converse").style.display = "none";
 
         this.#resetResponseBox();
     }
@@ -339,13 +358,14 @@ export class AITinyModal
     setResponse(newResponse, isMarkDown = false, streaming = false)
     {
         // Show / hide buttons depending on whether the content is streaming or not.
-        document.getElementById("plg_system_aitiny_stop").style.display   = streaming && this.hasStop() ? "" : "none";
-        document.getElementById("plg_system_aitiny_retry").style.display  =
+        document.getElementById("plg_system_aitiny_stop").style.display     = streaming && this.hasStop() ? "" : "none";
+        document.getElementById("plg_system_aitiny_retry").style.display    =
             !streaming && this.#showPrompt ? "" : "none";
-        document.getElementById("plg_system_aitiny_accept").style.display = streaming ? "none" : "";
-        document.getElementById("plg_system_aitiny_copy").style.display   = streaming
-                                                                            ? "none"
-                                                                            : (this.#canUseClipboard() ? "" : "none");
+        document.getElementById("plg_system_aitiny_converse").style.display =
+            !streaming && this.#showPrompt ? "" : "none";
+        document.getElementById("plg_system_aitiny_accept").style.display   = streaming ? "none" : "";
+        document.getElementById("plg_system_aitiny_copy").style.display     =
+            streaming ? "none" : (this.#canUseClipboard() ? "" : "none");
 
         if (streaming)
         {
@@ -367,6 +387,18 @@ export class AITinyModal
         else if (isMarkDown)
         {
             newResponse = cleanText(newResponse);
+        }
+
+        if (this.#history.length > 0 && this.#history[this.#history.length - 1].role === "assistant")
+        {
+            this.#history[this.#history.length - 1].message = newResponse;
+        }
+        else
+        {
+            this.#history.push({
+                "role":    "assistant",
+                "message": newResponse
+            });
         }
 
         this.#response = newResponse;
@@ -439,16 +471,18 @@ export class AITinyModal
             this.#stopCallback();
         }
 
-        document.getElementById("plg_system_aitiny_stop").style.display   = "none";
-        document.getElementById("plg_system_aitiny_retry").style.display  = this.#showPrompt ? "" : "none";
-        document.getElementById("plg_system_aitiny_accept").style.display = "";
-        document.getElementById("plg_system_aitiny_copy").style.display   = this.#canUseClipboard() ? "" : "none";
+        document.getElementById("plg_system_aitiny_stop").style.display     = "none";
+        document.getElementById("plg_system_aitiny_retry").style.display    = this.#showPrompt ? "" : "none";
+        document.getElementById("plg_system_aitiny_converse").style.display = this.#showPrompt ? "" : "none";
+        document.getElementById("plg_system_aitiny_accept").style.display   = "";
+        document.getElementById("plg_system_aitiny_copy").style.display     = this.#canUseClipboard() ? "" : "none";
 
         if (this.hasSend())
         {
-            document.getElementById("plg_system_aitiny_retry").style.display = "none";
-            document.getElementById("plg_system_aitiny_send").style.display  = "";
-            document.getElementById("plg_system_aitiny_prompt").disabled     = false;
+            document.getElementById("plg_system_aitiny_retry").style.display    = "none";
+            document.getElementById("plg_system_aitiny_converse").style.display = "none";
+            document.getElementById("plg_system_aitiny_send").style.display     = "";
+            document.getElementById("plg_system_aitiny_prompt").disabled        = false;
         }
     }
 
@@ -464,21 +498,55 @@ export class AITinyModal
             return;
         }
 
-        this.#sendCallback(document.getElementById("plg_system_aitiny_prompt").value);
+        const prompt = document.getElementById("plg_system_aitiny_prompt").value;
 
-        document.getElementById("plg_system_aitiny_send").style.display  = "none";
-        document.getElementById("plg_system_aitiny_retry").style.display = "none";
-        document.getElementById("plg_system_aitiny_prompt").disabled     = true;
+        // Send the prompt and history
+        this.#sendCallback(prompt, this.#history);
+
+        // Push the user prompt to the history
+        this.#history.push({
+            "role":    "user",
+            "message": prompt
+        });
+        // Push an empty assistant response to the history
+        this.#history.push({
+            "role":    "assistant",
+            "message": ""
+        });
+
+        document.getElementById("plg_system_aitiny_send").style.display     = "none";
+        document.getElementById("plg_system_aitiny_retry").style.display    = "none";
+        document.getElementById("plg_system_aitiny_converse").style.display = "none";
+        document.getElementById("plg_system_aitiny_prompt").disabled        = true;
 
         this.#resetResponseBox();
     }
 
     onRetry()
     {
-        document.getElementById("plg_system_aitiny_stop").style.display  = "none";
-        document.getElementById("plg_system_aitiny_send").style.display  = "";
-        document.getElementById("plg_system_aitiny_retry").style.display = "none";
-        document.getElementById("plg_system_aitiny_prompt").disabled     = false;
+        this.#history = [];
+
+        document.getElementById("plg_system_aitiny_stop").style.display     = "none";
+        document.getElementById("plg_system_aitiny_send").style.display     = "";
+        document.getElementById("plg_system_aitiny_retry").style.display    = "none";
+        document.getElementById("plg_system_aitiny_converse").style.display = "none";
+
+        const elPrompt    = document.getElementById("plg_system_aitiny_prompt");
+        elPrompt.disabled = false;
+        elPrompt.focus();
+    }
+
+    onConverse()
+    {
+        document.getElementById("plg_system_aitiny_stop").style.display     = "none";
+        document.getElementById("plg_system_aitiny_send").style.display     = "";
+        document.getElementById("plg_system_aitiny_retry").style.display    = "none";
+        document.getElementById("plg_system_aitiny_converse").style.display = "none";
+
+        const elPrompt    = document.getElementById("plg_system_aitiny_prompt");
+        elPrompt.disabled = false;
+        elPrompt.value    = "";
+        elPrompt.focus();
     }
 
     /**

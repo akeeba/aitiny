@@ -48,6 +48,7 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		// Get the input
 		$input   = $this->getApplication()->input->post;
 		$useCase = $input->getString('useCase');
+		$context = $input->getString('context');
 		$prompt  = $input->getRaw('prompt', '');
 
 		if (empty($useCase))
@@ -89,6 +90,21 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		Logger::info('Sending chat completion request to the AI service and returning the final results');
+
+		// Normalise the context, if any.
+		if (!is_array($context) || empty($context))
+		{
+			$context = [];
+		}
+
+		// The prompt must be an array of strings, handled by AbstractOpenAICompatService::mapUserPrompt.
+		if (!is_array($prompt))
+		{
+			$prompt = [$prompt];
+		}
+
+		// The context precedes the prompt, giving the LLM the correct timeline for chat completions.
+		$prompt = array_merge($context, $prompt);
 
 		try
 		{
