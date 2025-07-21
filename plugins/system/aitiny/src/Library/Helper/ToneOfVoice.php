@@ -59,6 +59,22 @@ TEXT;
 	}
 
 	/**
+	 * Returns an array of voices as key => label.
+	 *
+	 * @return  array
+	 * @since   1.0.0
+	 */
+	public static function getVoicesLabels(): array
+	{
+		self::load();
+
+		$keys   = array_keys(self::$voices);
+		$labels = array_map(fn($v) => $v['label'], self::$voices);
+
+		return array_combine($keys, $labels);
+	}
+
+	/**
 	 * Returns an array of voices for use by Joomla's drop-down select field.
 	 *
 	 * @return  array
@@ -102,7 +118,7 @@ TEXT;
 
 		try
 		{
-			$jsonContents   = @file_get_contents($sourceFile);
+			$jsonContents = @file_get_contents($sourceFile);
 			self::$voices = @json_decode($jsonContents ?: '{}', true);
 		}
 		catch (\Throwable $e)

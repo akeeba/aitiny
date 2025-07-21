@@ -159,6 +159,11 @@ final class Logger
 
 		self::$configured = true;
 
+		if (defined('AKEEBA_AITINY_DISABLE_LOGGING'))
+		{
+			return;
+		}
+
 		$pluginConfig = new Registry(PluginHelper::getPlugin('system', 'aitiny')->params ?? '{}');
 
 		$debugEnabled = $pluginConfig->get('logging', 0) == 1;
