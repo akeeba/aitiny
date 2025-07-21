@@ -15,7 +15,7 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
-use Akeeba\Plugin\System\AITiny\Library\DefaultConfig;
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 

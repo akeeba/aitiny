@@ -9,6 +9,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Exception;
 use InvalidArgumentException;
 use Joomla\CMS\Factory;
@@ -63,6 +65,14 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	private ?string $systemPrompt;
 
 	/**
+	 * The tone of voice prompt to use.
+	 *
+	 * @var   string|null
+	 * @since 1.0.0
+	 */
+	private ?string $tonePrompt;
+
+	/**
 	 * The maximum completion tokens.
 	 *
 	 * @var   int|null
@@ -105,6 +115,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		$this->icon                  = trim($options['icon'] ?? '') ?: null;
 		$this->model                 = trim($options['model'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;
+		$this->tonePrompt            = trim($options['tonePrompt'] ?? '') ?: null;
 		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? null) ?: null;
 		$this->accessLevel           = $options['accessLevel'] ?? null;
 
@@ -148,7 +159,8 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 			);
 		}
 
-		$prefix = $registry->exists('customactions.' . $useCase . '.system_prompt')
+		$defaultTone = $registry->get('tone', DefaultConfig::tone());
+		$prefix      = $registry->exists('customactions.' . $useCase . '.system_prompt')
 			? ('customactions.' . $useCase . '.')
 			: ($useCase . '_');
 
@@ -159,6 +171,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 				'icon'                  => $registry->get($prefix . 'icon', null),
 				'model'                 => $registry->get($prefix . 'model', $registry->get('model', '')),
 				'systemPrompt'          => $registry->get($prefix . 'system_prompt', ''),
+				'tonePrompt'            => ToneOfVoice::getPrompt($registry->get($prefix . 'tone', $defaultTone)),
 				'max_completion_tokens' => $registry->get(
 					$prefix . 'max_completion_tokens',
 					$registry->get('max_completion_tokens', null)

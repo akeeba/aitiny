@@ -120,6 +120,14 @@
                        rows="4"
                 />
 
+                <field name="tone"
+                       type="AIToneOfVoice"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                       inherit="false"
+                       unchanged="false"
+                />
+
                 <field name="max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
@@ -211,6 +219,18 @@
                        rows="4"
                        showon="gen_show:1"
                 />
+
+                <field name="gen_tone"
+                       type="AIToneOfVoice"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                       usecase="gen"
+                       inherit="true"
+                       unchanged="false"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_INHERIT</option>
+                    <option value="none">PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_NONE</option>
+                </field>
 
                 <field name="gen_max_completion_tokens"
                        type="number"
@@ -309,6 +329,15 @@
                        showon="proofread_show:1"
                 />
 
+                <field name="proofread_tone"
+                       type="AIToneOfVoice"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                       usecase="proofread"
+                       inherit="true"
+                       unchanged="true"
+                />
+
                 <field name="proofread_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
@@ -405,6 +434,15 @@
                        usecase="friendly"
                        rows="4"
                        showon="friendly_show:1"
+                />
+
+                <field name="friendly_tone"
+                       type="AIToneOfVoice"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                       usecase="friendly"
+                       inherit="true"
+                       unchanged="false"
                 />
 
                 <field name="friendly_completion_tokens"
@@ -506,6 +544,15 @@
                        showon="professional_show:1"
                 />
 
+                <field name="professional_tone"
+                       type="AIToneOfVoice"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                       usecase="professional"
+                       inherit="true"
+                       unchanged="false"
+                />
+
                 <field name="professional_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
@@ -602,6 +649,15 @@
                        usecase="concise"
                        rows="4"
                        showon="concise_show:1"
+                />
+
+                <field name="concise_tone"
+                       type="AIToneOfVoice"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                       usecase="concise"
+                       inherit="true"
+                       unchanged="false"
                 />
 
                 <field name="concise_completion_tokens"
@@ -867,6 +923,16 @@
                                default=""
                                usecase="custom"
                                rows="4"
+                        />
+
+                        <field name="tone"
+                               type="AIToneOfVoice"
+                               label="PLG_SYSTEM_AITINY_CONFIG_TONE"
+                               description="PLG_SYSTEM_AITINY_CONFIG_TONE_DESC"
+                               default=""
+                               usecase="custom"
+                               inherit="true"
+                               unchanged="true"
                         />
 
                         <field name="max_completion_tokens"

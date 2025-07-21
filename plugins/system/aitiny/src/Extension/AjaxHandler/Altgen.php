@@ -13,7 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
-use Akeeba\Plugin\System\AITiny\Library\DefaultConfig;
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 

@@ -5,7 +5,7 @@
  * @license   GNU General Public License version 3, or later
  */
 
-namespace Akeeba\Plugin\System\AITiny\Library;
+namespace Akeeba\Plugin\System\AITiny\Library\Helper;
 
 \defined('_JEXEC') || die;
 
@@ -53,6 +53,31 @@ abstract class DefaultConfig
 		$ret = self::getItem($useCase, 'prompt');
 
 		return is_string($ret) ? $ret : null;
+	}
+
+	/**
+	 * Returns a predefined tone of voice.
+	 *
+	 * @param   string|null  $useCase  The use case.
+	 *
+	 * @return  string|null  The tone of voice. Defaults to 'none' if nto found.
+	 * @since   1.0.0
+	 */
+	public static function tone(?string $useCase = null): string
+	{
+		if (empty($useCase))
+		{
+			$system = self::$defaults['system'] ?? [];
+
+			if (!is_array($system))
+			{
+				return 'none';
+			}
+
+			return $system['tone'] ?? 'none';
+		}
+
+		return self::getItem($useCase, 'tone') ?? 'none';
 	}
 
 	/**
@@ -152,7 +177,7 @@ abstract class DefaultConfig
 
 		self::$defaults = [];
 
-		$sourceFile = realpath(__DIR__ . '/../defaults.json');
+		$sourceFile = realpath(__DIR__ . '/../../defaults.json');
 
 		if (!@file_exists($sourceFile) || !@is_file($sourceFile) || !@is_readable($sourceFile))
 		{

@@ -9,7 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Field;
 
 defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\DefaultConfig;
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Joomla\CMS\Form\Field\TextareaField;
 
 /**

@@ -9,7 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
 
 \defined('_JEXEC') || die;
 
-use Akeeba\Plugin\System\AITiny\Library\DefaultConfig;
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use InvalidArgumentException;
 use Joomla\CMS\Factory;
 use Joomla\Registry\Registry;

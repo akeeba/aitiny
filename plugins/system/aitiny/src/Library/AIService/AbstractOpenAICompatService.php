@@ -305,6 +305,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role($this->defaultSystemPromptRole);
 		}
 
+		if ($configuration->tonePrompt)
+		{
+			$messages[] = TextMessage::fromString($configuration->tonePrompt)->role($this->defaultSystemPromptRole);
+		}
+
 		$messages = array_merge($messages, $this->mapUserPrompt($userPrompt));
 
 		// Construct the payload
