@@ -75,5 +75,6 @@ trait LanguageTrait
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_EMPTY');
 		Text::script('PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER');
 		Text::script('PLG_SYSTEM_AITINY_CONFIG_ALTGEN');
+		Text::script('PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN');
 	}
 }

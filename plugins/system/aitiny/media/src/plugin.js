@@ -334,6 +334,20 @@ export const AITinyPlugin = (editor) =>
             return;
         }
 
+        // Plugin edit button
+        if (options.edit_plugin_url !== null)
+        {
+            items.push({type: "separator"});
+            items.push({
+                type:     "menuitem",
+                icon:     "fa-plug",
+                text:     Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
+                onAction: () => {
+                    window.open(options.edit_plugin_url, "_blank");
+                }
+            });
+        }
+
         editor.ui.registry.addMenuButton("aitiny", {
             icon:    "aitiny-rainbow",
             tooltip: "AITiny",
