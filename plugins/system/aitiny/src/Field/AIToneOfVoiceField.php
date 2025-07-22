@@ -12,6 +12,7 @@ namespace Akeeba\Plugin\System\AITiny\Field;
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Joomla\CMS\Form\Field\ListField;
+use Joomla\CMS\Language\Text;
 
 /**
  * A field to select an AI model.
@@ -82,8 +83,13 @@ class AIToneOfVoiceField extends ListField
 		}
 
 		$this->useCase   = ((string) $this->element['usecase']) ?: null;
-		$this->inherit   = ((string) $this->element['inherit']) ?: 'false';
+		$this->inherit   = in_array(
+			strtolower((string) $this->element['inherit'] ?: 'false'), ['true', 'yes', 'on', '1']
+		);
 		$this->unchanged = ((string) $this->element['unchanged']) ?: 'false';
+		$this->unchanged = in_array(
+			strtolower((string) $this->element['unchanged'] ?: 'false'), ['true', 'yes', 'on', '1']
+		);
 
 		if (empty($this->default))
 		{
@@ -102,9 +108,14 @@ class AIToneOfVoiceField extends ListField
 		$options      = parent::getOptions() ?: [];
 		$extraOptions = ToneOfVoice::getVoicesOptions();
 
-		if (!$this->inherit)
+		if ($this->inherit)
 		{
-			unset($extraOptions['inherit']);
+			$options = array_merge(
+				[
+					'' => Text::_('PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_INHERIT'),
+				],
+				$options
+			);
 		}
 
 		if (!$this->unchanged)
