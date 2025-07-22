@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Exception;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;

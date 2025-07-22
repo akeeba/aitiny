@@ -63,6 +63,26 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 			</div>
 		</div>
 
+		<div id="plg_system_aitiny_card_tone" class="plg_system_aitiny_card" style="display: none">
+			<label for="plg_system_aitiny_tone"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_TONE') ?></label>
+			<?= HTMLHelper::_(
+				'select.genericlist',
+				array_merge(
+						['' => \Joomla\CMS\Language\Text::_('PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_INHERIT')],
+					\Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice::getVoicesOptions()
+				),
+				'plg_system_aitiny_tone',
+				[
+						'class' => 'form-select',
+				],
+				'value',
+				'text',
+				'',
+				'plg_system_aitiny_tone',
+				false
+			) ?>
+		</div>
+
 		<details id="plg_system_aitiny_card_content" class="plg_system_aitiny_card">
 			<summary><?= $l->_('PLG_SYSTEM_AITINY_MODAL_CONTENT') ?></summary>
 			<div id="plg_system_aitiny_content"></div>

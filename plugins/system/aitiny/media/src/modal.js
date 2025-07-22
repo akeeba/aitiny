@@ -173,6 +173,9 @@ export class AITinyModal
         const elPromptCard       = document.getElementById("plg_system_aitiny_card_prompt");
         const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
         const btnSend            = document.getElementById("plg_system_aitiny_send");
+        // -- Tone of Voice area
+        const elToneOfVoiceCard  = document.getElementById("plg_system_aitiny_card_tone");
+        const elToneOfVoice  = document.getElementById("plg_system_aitiny_tone");
         // -- Content area
         const elContentCard      = document.getElementById("plg_system_aitiny_card_content");
         const elContent          = document.getElementById("plg_system_aitiny_content");
@@ -205,6 +208,9 @@ export class AITinyModal
         elPrompt.value                   = this.#prompt;
         elPrompt.disabled                = false;
         btnSend.style.display            = this.hasSend() ? "block" : "none";
+        // -- Tone of Voice area
+        elToneOfVoiceCard.style.display  = this.#showPrompt ? "block" : "none";
+        elToneOfVoice.disabled            = false;
         // -- Content area
         elContentCard.style.display      = this.#showContent ? "block" : "none";
         elContent.innerHTML              = this.#content;
@@ -527,6 +533,7 @@ export class AITinyModal
             document.getElementById("plg_system_aitiny_converse").style.display = "none";
             document.getElementById("plg_system_aitiny_send").style.display     = "";
             document.getElementById("plg_system_aitiny_prompt").disabled        = false;
+            document.getElementById("plg_system_aitiny_tone").disabled        = false;
         }
     }
 
@@ -542,10 +549,12 @@ export class AITinyModal
             return;
         }
 
-        const prompt = document.getElementById("plg_system_aitiny_prompt").value;
+        const elTone = document.getElementById("plg_system_aitiny_tone");
+        const prompt      = document.getElementById("plg_system_aitiny_prompt").value;
+        const tone = elTone.disabled ? "" : elTone.value;
 
         // Send the prompt and history
-        this.#sendCallback(prompt, this.#history);
+        this.#sendCallback(prompt, this.#history, tone);
 
         // Push the user prompt to the history
         this.#history.push({
@@ -562,6 +571,7 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_retry").style.display    = "none";
         document.getElementById("plg_system_aitiny_converse").style.display = "none";
         document.getElementById("plg_system_aitiny_prompt").disabled        = true;
+        elTone.disabled        = true;
 
         this.#resetResponseBox();
     }
@@ -579,6 +589,8 @@ export class AITinyModal
         const elPrompt    = document.getElementById("plg_system_aitiny_prompt");
         elPrompt.disabled = false;
         elPrompt.focus();
+
+        document.getElementById("plg_system_aitiny_tone").disabled        = false;
     }
 
     onConverse()
@@ -594,6 +606,8 @@ export class AITinyModal
         elPrompt.disabled = false;
         elPrompt.value    = "";
         elPrompt.focus();
+
+        document.getElementById("plg_system_aitiny_tone").disabled        = false;
     }
 
     /**
