@@ -866,6 +866,16 @@
                        default="10000"
                 />
 
+                <field name="alt_maxsize"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ALT_MAXSIZE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ALT_MAXSIZE_DESC"
+                       min="128"
+                       max="4096"
+                       step="1"
+                       default="768"
+                />
+
             </fieldset>
             <fieldset name="customactions"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CUSTOMACTIONS"

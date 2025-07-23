@@ -8,7 +8,9 @@
 namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI;
 
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Image\Image;
+use Joomla\Registry\Registry;
 
 \defined('_JEXEC') || die;
 
@@ -19,20 +21,6 @@ use Joomla\CMS\Image\Image;
  */
 class ImageMessage extends AbstractMessage
 {
-	/**
-	 * The maximum width to resize the image to.
-	 *
-	 * @since 1.0.0
-	 */
-	private const MAX_WIDTH = 512;
-
-	/**
-	 * The maximum height to resize the image to.
-	 *
-	 * @since 1.0.0
-	 */
-	private const MAX_HEIGHT = 512;
-
 	/**
 	 * Constructor method.
 	 *
@@ -97,6 +85,24 @@ class ImageMessage extends AbstractMessage
 	}
 
 	/**
+	 * Get the plugin parameters
+	 *
+	 * @return  Registry|null The plugin parameters
+	 * @since   1.0.0
+	 */
+	private function getPluginParams(): ?Registry
+	{
+		try
+		{
+			return Factory::getApplication()->bootPlugin('aitiny', 'system')->getParams();
+		}
+		catch (\Exception $e)
+		{
+			return null;
+		}
+	}
+
+	/**
 	 * Convert an image file to a data-URI.
 	 *
 	 * @param   string  $path  Absolute path to the image file.
@@ -115,16 +121,20 @@ class ImageMessage extends AbstractMessage
 			throw new \InvalidArgumentException('Cannot read image file');
 		}
 
+		// Get the maximum size from plugin parameters
+		$params  = $this->getPluginParams();
+		$maxSize = $params?->get('alt_maxsize', 768) ?? 768;
+
 		// Resize the image if it is too large.
 		$image  = new Image($path);
 		$width  = $image->getWidth();
 		$height = $image->getHeight();
 
-		if ($width > self::MAX_WIDTH || $height > self::MAX_HEIGHT)
+		if ($width > $maxSize || $height > $maxSize)
 		{
 			$scaleFactor = min(
-				min(1.0, self::MAX_WIDTH / $width),
-				min(1.0, self::MAX_HEIGHT / $height)
+				min(1.0, $maxSize / $width),
+				min(1.0, $maxSize / $height)
 			);
 
 			$image->resize(

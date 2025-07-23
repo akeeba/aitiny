@@ -31,6 +31,7 @@ use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Event\Event;
 use Joomla\Event\SubscriberInterface;
+use Joomla\Registry\Registry;
 use RuntimeException;
 use Throwable;
 
@@ -394,6 +395,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				$this->loadAltGeneratorModal();
 				break;
 		}
+	}
+
+	public function getParams(): ?Registry
+	{
+		return $this->params;
 	}
 
 	/**
