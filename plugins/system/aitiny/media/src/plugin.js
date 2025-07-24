@@ -156,7 +156,7 @@ export const AITinyPlugin = (editor) =>
             const options       = Joomla.getOptions("plg_system_aitiny");
             const storage       = new AITinySessionStorage();
             const prompt        = storage.get("plg_system_aitiny.prompt", null);
-            const sendCallback  = async (prompt, context) =>
+            const sendCallback  = async (prompt, context, tone) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", prompt);
@@ -177,7 +177,8 @@ export const AITinyPlugin = (editor) =>
                 await api.generate(
                     "custom",
                     selectedContent ? [prompt, selectedContent] : prompt,
-                    context
+                    context,
+                    tone ?? "",
                 );
             };
             const api           = new AITinyAPI(options, {
@@ -332,6 +333,20 @@ export const AITinyPlugin = (editor) =>
         if (items.length === 0)
         {
             return;
+        }
+
+        // Plugin edit button
+        if (options.edit_plugin_url !== null)
+        {
+            items.push({type: "separator"});
+            items.push({
+                type:     "menuitem",
+                icon:     "fa-plug",
+                text:     Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
+                onAction: () => {
+                    window.open(options.edit_plugin_url, "_blank");
+                }
+            });
         }
 
         editor.ui.registry.addMenuButton("aitiny", {

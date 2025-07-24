@@ -1234,33 +1234,84 @@
       <para>Many times you'll find yourself having to tell the generative AI
       to perform an action on a piece of content that is not described by the
       aforementioned writing tools. This is where the
-      <guilabel>Custom…</guilabel> feature comes in. Select some content and
-      click on <guibutton>AI</guibutton>, <guilabel>Custom…</guilabel> to open
-      a modal dialog with a Prompt textbox. Enter your instructions in that
-      textbox and click on the <guibutton>Send</guibutton> button. The system
-      prompt, your prompt, and the selected text will be sent to the
-      generative AI which will try to follow your instructions. The results
-      will be shown in the dialog box below. If you would like to insert that
-      into your editor, replacing your selection, use the Apply button.
-      Otherwise, just click the dialog by clicking the circled X mark found at
-      its top right corner.</para>
+      <guilabel>Custom…</guilabel> feature comes in. </para>
 
-      <para>Here are some examples of actions you can use.</para>
+      <para>Select some content and click on <guibutton>AI</guibutton>,
+      <guilabel>Custom…</guilabel> to open a modal dialog with a Prompt
+      textbox. Enter your instructions in that textbox and click on the
+      <guibutton>Send</guibutton> button. You can optionally change the tone
+      of voice by selecting a different option from the
+      <guilabel>Tone</guilabel> drop-down/</para>
+
+      <para>The system prompt, your prompt, and the selected text will be sent
+      to the generative AI which will try to follow your instructions. The
+      results will be shown in the <guilabel>AI Response</guilabel> area
+      below.</para>
+
+      <para> If you would like to insert that into your editor, replacing your
+      selection, use the Apply button. Otherwise, just click the dialog by
+      clicking the circled X mark found at its top right corner.</para>
+
+      <para>When the AI comes back with a result you can do one of several
+      actions:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guibutton>Accept</guibutton>. Inserts the contents of the
+          <guilabel>AI Response</guilabel> area into your text editor,
+          overwriting the selected text.</para>
+        </listitem>
+
+        <listitem>
+          <para><guibutton>Copy to Clipboard</guibutton>. Copies the contents
+          of the <guilabel>AI Response</guilabel> area into your
+          clipboard.</para>
+        </listitem>
+
+        <listitem>
+          <para><guibutton>Try Again</guibutton>. Clears the conversation and
+          starts over. This is just like closing the dialog box, selecting the
+          same text, and clicking on <guimenuitem>Custom...</guimenuitem>
+          again.</para>
+        </listitem>
+
+        <listitem>
+          <para><guibutton>Continue Conversation</guibutton>. Clears the
+          prompt, but remembers the conversation so far. This lets you enter a
+          new prompt to further refine the AI response. This works
+          <emphasis>exactly</emphasis> like an AI chat; the AI is given the
+          previous parts of your conversation as context. You could, for
+          example, use this feature to say something like "Make the
+          introduction paragraph shorter. Expand the section on security and
+          privacy controls. Use a more assertive tone".</para>
+
+          <para>When you use this feature, you can see the previous prompts
+          and responses under the new Conversation area which appears at the
+          top of the dialog. Left aligned blue bubbles are your prompts, right
+          aligned green bubbles are the AI responses.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>Here are some examples of actions you can use with this powerful
+      tool.</para>
 
       <para>“Translate the following text to German.” This will have the
       generative AI translate the selection into German. We have found that
-      the Aya model is very good at translating text, with only minor changes
-      needed for some awkward words that don't translate very well.</para>
+      the Aya Expanse model is very good at translating text, with only minor
+      changes needed for some awkward words that don't translate very
+      well.</para>
 
       <para>“Give me the top five key points as bullet points.” Have the
       generative AI give you the main points in an easily digestible format.
       This can come in handy when you need to include a TL;DR / executive
-      summary of a longer article in your site.</para>
+      summary of a longer article in your site. This works best with a
+      succinct tone of voice, e.g. Concise &amp; Direct.</para>
 
       <para>“Write an abstract of the following article. Keep it strictly
       under 30 words.” Create an abstract. Note that the generative AI tends
       to overshoot the target word count, so do tell it to aim lower than your
-      intended target word count.</para>
+      intended target word count. Best use the None option as your tone of
+      voice.</para>
 
       <para>“Create a title for the following article.” Got stuck trying to
       make a decent title for your article? Generative AI to the rescue! Add
@@ -1279,8 +1330,9 @@
       excellent starting point to manually work your way through it.</para>
 
       <para>"Does the following article contain any objectionable content or
-      language? Give me a single word reply." Quick and dirty moderation. You
-      can customise the prompt to suit your editorial needs.</para>
+      language? Give me a single word reply." Quick and dirty moderation,
+      especially if you're not fluent in that language. You can customise the
+      prompt to suit your editorial needs.</para>
 
       <bridgehead>Your custom actions</bridgehead>
 
@@ -2715,7 +2767,7 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
 
       <para>When you decide to do that, you need to include the
       characteristics you want to express, such as formal, casual, friendly,
-      assertive, empathetic, or humorous. </para>
+      assertive, empathetic, or humorous.</para>
 
       <para>Moreover, you should describe how this tone should influence the
       writing style and content. Some good points to include are:</para>
@@ -2872,7 +2924,7 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
     <title>Tone of Voice samples</title>
 
     <para>The following content was generated using AITiny, a custom action,
-    and the different Tone of Voice presets available for it. </para>
+    and the different Tone of Voice presets available for it.</para>
 
     <para>We used OpenAI's GPT-4.1 model (<code>gpt-4.1-2025-04-14</code>) on
     July 21st, 2025, using programmatic iteration of the available tone of

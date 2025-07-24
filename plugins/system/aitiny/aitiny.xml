@@ -227,10 +227,7 @@
                        usecase="gen"
                        inherit="true"
                        unchanged="false"
-                >
-                    <option value="">PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_INHERIT</option>
-                    <option value="none">PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_NONE</option>
-                </field>
+                />
 
                 <field name="gen_max_completion_tokens"
                        type="number"

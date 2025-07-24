@@ -117,12 +117,13 @@ export class AITinyAPI
      *
      * @param {string} useCase - The specific use case for which to generate the response.
      * @param {string} prompt - The input prompt used to generate the response.
-     * @param {array} context
+     * @param {array} context - The conversation so far
+     * @param {string} tone - Tone of Voice
      */
-    async generate(useCase, prompt, context)
+    async generate(useCase, prompt, context, tone)
     {
         const isStreaming = this.#options.stream;
-        const response    = await this.#fetchFromBackend(useCase, prompt, context);
+        const response    = await this.#fetchFromBackend(useCase, prompt, context, tone);
 
         await this.#checkIfResponseIsOkay(response);
 
@@ -204,12 +205,13 @@ export class AITinyAPI
      * @param {string|Array} prompt - The user input to be used in the AI service query. Can either be a single
      *     string or an array of input strings.
      * @param {array} context - The conversation history
+     * @param {string} tone - Tone of voice
      * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
      *
      * @throws {Error} Throws an error if the service type is unknown or unsupported.
      * @since  1.0.0
      */
-    async #fetchFromBackend(useCase, prompt, context)
+    async #fetchFromBackend(useCase, prompt, context, tone)
     {
         prompt = Array.isArray(prompt) ? prompt : [prompt];
 
@@ -233,6 +235,11 @@ export class AITinyAPI
             formData.append(`context[${index}][role]`, item.role);
             formData.append(`context[${index}][message]`, item.message);
         });
+
+        if (typeof tone === "string" && tone !== "")
+        {
+            formData.append("tone", tone);
+        }
 
         formData.append(Joomla.getOptions("csrf.token"), 1);
 

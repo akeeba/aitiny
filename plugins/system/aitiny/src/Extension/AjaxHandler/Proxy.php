@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 
@@ -50,6 +51,7 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 		$useCase = $input->getString('useCase');
 		$prompt  = $input->getRaw('prompt');
 		$context = $input->getString('context');
+		$tone    = $input->getCmd('tone', '');
 
 		if (empty($useCase))
 		{
@@ -87,6 +89,16 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 			}
 
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL'), 403);
+		}
+
+		// Applying tone of voice
+		$tonePrompt = empty($tone) ? null : ToneOfVoice::getPrompt($tone);
+
+		if ($tonePrompt !== null)
+		{
+			$tempConfigSource               = $useCaseConfig->toArray();
+			$tempConfigSource['tonePrompt'] = $tonePrompt;
+			$useCaseConfig                  = new UseCaseConfiguration($tempConfigSource);;
 		}
 
 		Logger::info('Sending chat completion request to the AI service and proxying the streaming results');

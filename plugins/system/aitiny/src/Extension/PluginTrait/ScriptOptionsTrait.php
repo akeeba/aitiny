@@ -10,9 +10,11 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Exception;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 
 trait ScriptOptionsTrait
@@ -61,19 +63,37 @@ trait ScriptOptionsTrait
 		// Create the basic service configuration
 		$stream = $this->params->get('stream', 0) == 1;
 		$config = [
-			'endpoint'       => sprintf(
+			'endpoint'        => sprintf(
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=' . ($stream ? 'proxy'
 					: 'generate'),
 				Uri::base()
 			),
-			'altgenendpoint' => sprintf(
+			'altgenendpoint'  => sprintf(
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=altgen',
 				Uri::base()
 			),
-			'stream'         => $stream,
-			'service'        => $serviceName,
-			'useCase'        => [],
+			// https://boot6.akeeba.dev/administrator/index.php?option=com_plugins&task=plugin.edit&extension_id=718
+			'edit_plugin_url' => 'index.php?option=com_plugins&task=plugin.edit&extension_id=' .
+			                     PluginHelper::getPlugin($this->_type, $this->_name)->id,
+			'stream'          => $stream,
+			'service'         => $serviceName,
+			'useCase'         => [],
 		];
+
+		// The edit_plugin_url can only be populated if the user is allowed to edit this plugin
+		try
+		{
+			$user = $this->getApplication()->getIdentity();
+		}
+		catch (\Throwable)
+		{
+			$user = null;
+		}
+
+		if (!($user?->authorise('core.edit', 'com_plugins') ?? false))
+		{
+			unset($config['edit_plugin_url']);
+		}
 
 		// Use case configuration
 		foreach (self::USE_CASES as $useCase)
