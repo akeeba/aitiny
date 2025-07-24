@@ -583,6 +583,16 @@ export class AITinyAPI
 
         const rawData = comAjaxData.data;
 
+        if (!this.#cleanText)
+        {
+            if (this.#nonStreamingResponse)
+            {
+                this.#nonStreamingResponse(rawData);
+            }
+
+            return;
+        }
+
         if (Array.isArray(rawData))
         {
             insertText = "";

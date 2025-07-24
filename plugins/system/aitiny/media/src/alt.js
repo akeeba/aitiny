@@ -7,7 +7,7 @@
 import {AITinyModalAlt} from "./altmodal";
 import {AITinyAPI} from "./api";
 import {imgToBase64} from "./img2base64";
-import DOMPurify from 'dompurify';
+import DOMPurify from "dompurify";
 
 export const registerImageAltContextMenu = (editor) =>
 {
@@ -24,12 +24,7 @@ export const registerImageAltContextMenu = (editor) =>
         const options  = Joomla.getOptions("plg_system_aitiny");
 
         const api      = new AITinyAPI(options, {
-            nonStreamingResponse: data =>
-                                  {
-                                      data = Array.isArray(data) ? data[0] : data;
-
-                                      modal.setResponse(data);
-                                  },
+            nonStreamingResponse: data => modal.setResponse(Array.isArray(data) ? data[0] : data),
         })
 
         api.setCleanText(false);
