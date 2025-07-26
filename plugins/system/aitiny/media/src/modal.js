@@ -650,7 +650,16 @@ export class AITinyModal
         elContentType.content = "text/html; charset=utf-8";
         elResponseHead.appendChild(elContentType);
 
-        const templateCss = Joomla.getOptions("plg_editor_tinymce").tinyMCE.default.content_css ?? null;
+        let templateCss = null;
+
+        try
+        {
+            templateCss = Joomla.getOptions("plg_editor_tinymce").tinyMCE.default.content_css ?? null;
+        }
+        catch (e)
+        {
+            // Swallow the exception.
+        }
 
         if (templateCss)
         {

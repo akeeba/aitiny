@@ -63,6 +63,7 @@ module.exports = {
         main: path.resolve(__dirname, './plugins/system/aitiny/media/src/app.js'),
         altgen: path.resolve(__dirname, './plugins/system/aitiny/media/src/mediaaltgen.js'),
         model_field: path.resolve(__dirname, './plugins/system/aitiny/media/src/fields/model_field.js'),
+        jce: path.resolve(__dirname, './plugins/system/aitiny/media/src/jce.js'),
     },
     output: {
         filename: '[name].bundle.js',

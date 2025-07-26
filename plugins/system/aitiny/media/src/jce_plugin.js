@@ -1,0 +1,396 @@
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+import {AITinyModal} from "./modal";
+import {AITinyAPI} from "./api";
+import {AITinySessionStorage} from "./session_storage";
+
+/**
+ * For documentation:
+ *
+ * - https://github.com/widgetfactory/jce-custom/blob/master/plugins/jce/editor-custom/editor_plugin.js
+ * -
+ * https://web.archive.org/web/20091201004136/http://tinymce.moxiecode.com/js/tinymce/docs/api/index.html#class_tinymce.html
+ */
+export class AITinyJCEPlugin
+{
+    #editor;
+
+    #items;
+
+    constructor(editor)
+    {
+        this.#editor = editor;
+    }
+
+    init(editor, url)
+    {
+        this.#editor = editor;
+        this.#addAIRewriteButton();
+    }
+
+    createControl(name, controlManager)
+    {
+        if (name !== 'aitiny_generate')
+        {
+            return null;
+        }
+
+        if (this.#items.length < 1)
+        {
+            return null;
+        }
+
+        const systemPaths = Joomla.getOptions("system.paths");
+        const control = controlManager.createSplitButton(
+            'aitiny_generate',
+            {
+                title: 'AITiny',
+                image: `${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_rainbow.svg`,
+            }
+        )
+
+        control.onRenderMenu.add((control, menu) => {
+            this.#items.forEach((item) => {
+                menu.add(item);
+            });
+        });
+
+        this.#editor.onRemove.add(() => control.destroy())
+
+        return control;
+    }
+
+    /**
+     * Adds a custom menu button to the JCE editor for AI-based actions.
+     *
+     * @since  1.0.0
+     */
+    #addAIRewriteButton()
+    {
+        const options     = Joomla.getOptions("plg_system_aitiny");
+        var numTopActions = 0;
+
+        this.#items = [];
+
+        if (typeof (options.useCase ?? null) !== "object")
+        {
+            options.useCase = {};
+        }
+
+        const numUseCasesListed = Object.keys(options.useCase).length;
+
+        if (this.#addPresetAction(this.#items, "gen", "PLG_SYSTEM_AITINY_FE_BTN_AI_GENERATE"))
+        {
+            numTopActions++;
+
+            if (numUseCasesListed > numTopActions)
+            {
+                this.#items.push({type: "menuitem", separator: "after"});
+            }
+        }
+
+        if (this.#addPresetAction(this.#items, "proofread", "PLG_SYSTEM_AITINY_FE_BTN_AI_PROOFREAD"))
+        {
+            if (numUseCasesListed > numTopActions)
+            {
+                this.#items.push({type: "menuitem", separator: "after"});
+            }
+        }
+
+        var numPresetActions = 0;
+
+        numPresetActions += this.#addPresetAction(this.#items, "friendly", "PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY") ? 1 : 0;
+        numPresetActions +=
+            this.#addPresetAction(this.#items, "professional", "PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL") ? 1 : 0;
+        numPresetActions += this.#addPresetAction(this.#items, "concise", "PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE") ? 1 : 0;
+
+        if (numPresetActions > 0 && numUseCasesListed > (numTopActions + numPresetActions))
+        {
+            this.#items.push({type: "menuitem", separator: "after"});
+        }
+
+        numPresetActions +=
+            this.#addPresetAction(
+                this.#items, "custom", "PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOM",
+                async (_) => this.#showCustomAIDialog()
+            ) ? 1 : 0;
+
+        if (numPresetActions > 0 && numUseCasesListed > (numTopActions + numPresetActions))
+        {
+            this.#items.push({type: "menuitem", separator: "after"});
+        }
+
+        // User-defined actions
+        Object.keys(options.useCase).forEach(actionKey =>
+        {
+            if (!options.useCase.hasOwnProperty(actionKey) || !actionKey.startsWith("customaction"))
+            {
+                return;
+            }
+
+            this.#addPresetAction(this.#items, actionKey);
+        })
+
+        if (this.#items.length === 0)
+        {
+            return;
+        }
+
+        // Plugin edit button
+        if (options.edit_plugin_url !== null)
+        {
+            this.#items.push({type: "menuitem", separator: "after"});
+            this.#items.push({
+                type:    "menuitem",
+                icon:    "fa-plug",
+                text:    Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
+                onclick: () =>
+                         {
+                             window.open(options.edit_plugin_url, "_blank");
+                         }
+            });
+        }
+    }
+
+    /**
+     * Adds an AITiny preset action.
+     *
+     * @param {Array} items - The array of menu items to which the preset action will be added.
+     * @param {string} useCase - The use case identifier for which the preset action is applicable.
+     * @param {string|null} langKey - Optional. The language key for the label text. If null, defaults to the label
+     *     from options.
+     * @param {function|null} presetAction - Optional. The action function to be executed when the menu item is
+     *     selected. If null, defaults to a function that generates and inserts content based on the use case.
+     *
+     * @returns {boolean} Returns true if the preset action was successfully added, otherwise false.
+     */
+    #addPresetAction(items, useCase, langKey = null, presetAction = null)
+    {
+        const options     = Joomla.getOptions("plg_system_aitiny");
+        const caseOptions = options.useCase[useCase];
+
+        if (typeof caseOptions === "undefined" || !(caseOptions.show ?? true))
+        {
+            return false;
+        }
+
+        if (!presetAction)
+        {
+            presetAction = async (_) => this.#generateAndInsert(useCase, this.#getSelection());
+        }
+
+        const textLabel = (langKey === null) ? caseOptions.label : Joomla.Text._(langKey);
+
+        items.push({
+            //id:      this.#editor.dom.uniqueId(),
+            title:   textLabel,
+            icon:    caseOptions.icon ?? "fa-code",
+            onclick: presetAction
+        });
+
+        let shortcut = (caseOptions.shortcut ?? "").trim();
+
+        if (shortcut)
+        {
+            this.#editor.addShortcut(shortcut, Joomla.Text._(langKey), presetAction);
+        }
+
+        return true;
+    }
+
+    /**
+     * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
+     *
+     * ARCHITECTURE REMINDER:
+     * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+     * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
+     *
+     * The function supports both streaming and non-streaming responses, depending on the configuration provided
+     * in the Joomla plugin options.
+     *
+     * @param {string} useCase - The specified use case for the AI response, describing the context or purpose.
+     * @param {string} prompt - The input text or question for the AI to generate a response.
+     * @returns {Promise<void>} - A promise that resolves after processing the AI response and updating
+     *                            the editor content.
+     * @throws {Error} - Throws an error when there is a selection issue, network error, invalid AI response,
+     *                   or unsupported AI service.
+     * @since  1.0.0
+     */
+    async #generateAndInsert(useCase, prompt)
+    {
+        const options = Joomla.getOptions("plg_system_aitiny");
+        let modal;
+
+        try
+        {
+            this.#editor.setProgressState(true);
+
+            // Make sure we have a selection
+            let selectedContent = this.#getSelection();
+
+            if (!selectedContent)
+            {
+                // “You must select some text, or put the cursor inside some text, to get an AI response.”
+                // noinspection ExceptionCaughtLocallyJS
+                throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
+            }
+
+            modal = new AITinyModal({
+                autoOpen:         false,
+                showPrompt:       false,
+                showContent:      true,
+                showResponse:     true,
+                content:          selectedContent,
+                stopCallback:     () => api.abort(),
+                responseCallback: insertText => this.#replaceSelectionInEditorWith(insertText),
+            });
+
+            const api = new AITinyAPI(options, {
+                nonStreamingResponse: insertText =>
+                                      {
+                                          modal.open()
+                                          modal.showResponse()
+                                          modal.setResponse(insertText, true, false)
+                                      },
+                streamingResponse:    insertText =>
+                                      {
+                                          modal.open()
+                                          modal.showResponse()
+                                          modal.setResponse(insertText, true, true)
+                                      },
+                finishedStreaming:    insertText => modal.setResponse(insertText, true, false),
+            })
+
+            await api.generate(useCase, prompt);
+        }
+        catch (error)
+        {
+            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
+
+            console.error(errorMessage);
+
+            Joomla.renderMessages({
+                error: [errorMessage]
+            });
+
+            if (modal ?? null)
+            {
+                modal.close();
+            }
+        }
+        finally
+        {
+            this.#editor.setProgressState(false);
+        }
+    }
+
+    /**
+     * Displays a dialogue allowing the user to run a custom prompt against the AI service.
+     *
+     * Edge Cases:
+     * - If the user has no content selected, the function proceeds with the prompt alone.
+     * - If session storage is unavailable, prompts are not stored persistently across executions.
+     *
+     * @since 1.0.0
+     */
+    #showCustomAIDialog()
+    {
+        let modal;
+
+        try
+        {
+            let selectedContent = this.#getSelection();
+            const options       = Joomla.getOptions("plg_system_aitiny");
+            const storage       = new AITinySessionStorage();
+            const prompt        = storage.get("plg_system_aitiny.prompt", null);
+            const sendCallback  = async (prompt, context, tone) =>
+            {
+                // Save the prompt to browser storage
+                storage.set("plg_system_aitiny.prompt", prompt);
+
+                // Filter the context
+                context = Array.isArray(context) ? context : [];
+                context = context.filter(item =>
+                    typeof item === "object"
+                    && item !== null
+                    && ["user", "assistant"].includes(item.role)
+                    && typeof item.message === "string"
+                    && item.message.length > 0
+                );
+
+                modal.open()
+                modal.showResponse()
+
+                await api.generate(
+                    "custom",
+                    selectedContent ? [prompt, selectedContent] : prompt,
+                    context,
+                    tone ?? "",
+                );
+            };
+            const api           = new AITinyAPI(options, {
+                nonStreamingResponse: text => modal.setResponse(text, true, false),
+                streamingResponse:    text => modal.setResponse(text, true, true),
+                finishedStreaming:    text => modal.setResponse(text, true, false),
+            })
+            modal               = new AITinyModal({
+                showPrompt:       true,
+                prompt:           prompt,
+                content:          selectedContent,
+                showContent:      !!selectedContent,
+                showResponse:     false,
+                stopCallback:     () => api.abort(),
+                sendCallback:     sendCallback,
+                responseCallback: insertText => this.#replaceSelectionInEditorWith(insertText)
+            })
+        }
+        catch (error)
+        {
+            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
+
+            console.error(errorMessage);
+
+            Joomla.renderMessages({
+                error: [errorMessage]
+            });
+
+            if (modal ?? null)
+            {
+                modal.close();
+            }
+        }
+    }
+
+    #getSelection()
+    {
+        let selectedContent = this.#editor.selection.getContent();
+
+        if (!selectedContent)
+        {
+            const currentNode = this.#editor.selection.getNode();
+            selectedContent   = currentNode.textContent || currentNode.innerText;
+        }
+
+        return selectedContent;
+    }
+
+    /**
+     * Replaces the current selection in the editor with the provided text.
+     *
+     * @param  {string} text - The text to replace the current selection in the editor.
+     * @since  1.0.0
+     */
+    #replaceSelectionInEditorWith(text)
+    {
+        if (!this.#editor.selection.getContent())
+        {
+            this.#editor.selection.select(this.#editor.selection.getNode(), true);
+        }
+
+        this.#editor.selection.setContent(text);
+    }
+}

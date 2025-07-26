@@ -11,6 +11,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
@@ -47,6 +48,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	use LanguageTrait;
 	use WAMDependenciesTrait;
 	use TinyMCETrait;
+	use JceTrait;
 	use AccessLevelTrait;
 
 	private const AITINY_BUTTONS = 'aitiny';
@@ -62,10 +64,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	public static function getSubscribedEvents(): array
 	{
 		return [
-			'onBeforeRender'       => 'onBeforeRender',
-			'onAjaxAitiny'         => 'onAjaxAitiny',
-			'onLoadAitinyModal'    => 'onLoadAitinyModal',
-			'onContentPrepareForm' => 'onPreprocessForm',
+			'onBeforeRender'         => 'onBeforeRender',
+			'onBeforeWfEditorRender' => 'onBeforeWfEditorRender',
+			'onAjaxAitiny'           => 'onAjaxAitiny',
+			'onLoadAitinyModal'      => 'onLoadAitinyModal',
+			'onContentPrepareForm'   => 'onPreprocessForm',
 		];
 	}
 
@@ -97,9 +100,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			return;
 		}
 
-		// Construct a media version number
-		$mediaVersion = $this->getMediaVersionNumber();
-
 		// Make sure we have the TinyMCE options which will render the page.
 		$tinyOpts = $document->getScriptOptions('plg_editor_tinymce');
 
@@ -114,56 +114,10 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		}
 
 		// Modify the TinyMCE options
-		$default = $tinyOpts['tinyMCE']['default'];
-
-		$default['external_plugins']['aitiny'] =
-			Uri::root(true) . '/media/plg_system_aitiny/js/main.bundle.js?' . $mediaVersion;
-
-		if (str_contains($default['toolbar'], 'jxtdbuttons'))
-		{
-			$default['toolbar'] = str_replace(
-				'jxtdbuttons',
-				sprintf('jxtdbuttons | %s | ', self::AITINY_BUTTONS),
-				$default['toolbar']
-			);
-		}
-		else
-		{
-			$default['toolbar'] .= ' | aitiny_generate';
-		}
-
-		$showAlt = $this->params->get('alt_show', 1) == 1;
-
-		if ($showAlt)
-		{
-			/**
-			 * Joomla sets `contextmenu` to `null`, i.e. "use default configuration". We need to expand this to a string
-			 * before we add our own toolbar items.
-			 */
-			$default['contextmenu'] ??= 'link linkchecker image editimage permanentpen table tinymcespellchecker';
-
-			/**
-			 * If, however, it was set to false, or an empty string, the context menu was disabled. In this case, we will
-			 * set the context menu to just our own plugin, so let's start with an empty string.
-			 */
-			$default['contextmenu'] = $default['contextmenu'] ?: '';
-
-			// And add our plugin
-			$default['contextmenu'] = ltrim($default['contextmenu'] . ' aiimagealt');
-		}
-
-		$tinyOpts['tinyMCE']['default'] = $default;
+		$tinyOpts['tinyMCE']['default'] = $this->applyTinyMCEProfileOptions($tinyOpts['tinyMCE']['default']);
 		$document->addScriptOptions('plg_editor_tinymce', $tinyOpts, false);
 
-		// Add the plugin options, translations, and the JS/CSS dependencies to the page.
-		$this->loadLanguage();
-		$this->pushScriptOptions();
-		$this->pushTranslations();
-		$this->loadDependencies();
-
-		// Load the modals
-		$this->loadResponseModal();
-		$this->loadAltGeneratorModal();
+		$this->loadAllRequirements();
 	}
 
 	/**
@@ -476,5 +430,64 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		}
 
 		return class_exists('JFormFieldMediaJce');
+	}
+
+	private function applyTinyMCEProfileOptions(array $tinyMceProfileOptions): array
+	{
+		$tinyMceProfileOptions['external_plugins']['aitiny'] =
+			Uri::root(true) . '/media/plg_system_aitiny/js/main.bundle.js?' . $this->getMediaVersionNumber();
+
+		if (str_contains($tinyMceProfileOptions['toolbar'], 'jxtdbuttons'))
+		{
+			$tinyMceProfileOptions['toolbar'] = str_replace(
+				'jxtdbuttons',
+				sprintf('jxtdbuttons | %s | ', self::AITINY_BUTTONS),
+				$tinyMceProfileOptions['toolbar']
+			);
+		}
+		else
+		{
+			$tinyMceProfileOptions['toolbar'] .= ' | aitiny_generate';
+		}
+
+		$showAlt = $this->params->get('alt_show', 1) == 1;
+
+		if ($showAlt)
+		{
+			/**
+			 * Joomla sets `contextmenu` to `null`, i.e. "use default configuration". We need to expand this to a string
+			 * before we add our own toolbar items.
+			 */
+			$tinyMceProfileOptions['contextmenu'] ??= 'link linkchecker image editimage permanentpen table tinymcespellchecker';
+
+			/**
+			 * If, however, it was set to false, or an empty string, the context menu was disabled. In this case, we will
+			 * set the context menu to just our own plugin, so let's start with an empty string.
+			 */
+			$tinyMceProfileOptions['contextmenu'] = $tinyMceProfileOptions['contextmenu'] ?: '';
+
+			// And add our plugin
+			$tinyMceProfileOptions['contextmenu'] = ltrim($tinyMceProfileOptions['contextmenu'] . ' aiimagealt');
+		}
+
+		return $tinyMceProfileOptions;
+	}
+
+	/**
+	 * @return  void
+	 * @throws Exception
+	 * @since   1.0.0
+	 */
+	private function loadAllRequirements(): void
+	{
+// Add the plugin options, translations, and the JS/CSS dependencies to the page.
+		$this->loadLanguage();
+		$this->pushScriptOptions();
+		$this->pushTranslations();
+		$this->loadDependencies();
+
+		// Load the modals
+		$this->loadResponseModal();
+		$this->loadAltGeneratorModal();
 	}
 }

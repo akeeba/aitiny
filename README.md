@@ -1,10 +1,10 @@
 # AITiny
 
-AI service integration for Joomla's built-in TinyMCE editor
+AI service integration for Joomla's built-in TinyMCE editor, and the JCE Editor.
 
 ## What does it do?
 
-AITiny integrates generative AI into Joomla's TinyMCE editor and article edit pages to create context-specific alt text for images, generate new content, and to rewrite, refine, or process existing content. 
+AITiny integrates generative AI into Joomla. The AI features are added to the TinyMCE and JCE editors, as well as the article edit pages. You can use these features to create context-specific alt text for images, generate new content, and to rewrite, refine, or process existing content.
 
 ### Our philosophy
 
@@ -48,6 +48,17 @@ Or bring your own online, or local AI service such as:
 * [Llamafile](https://github.com/Mozilla-Ocho/llamafile)
 * [Ollama](https://ollama.com) using the OpenAI-comaptible API available in post–February 2025 versions
 * Any third-party service compatible with the OpenAI API!
+
+## JCE limitations
+
+JCE support is still considered **experimental**. The major hurdle is that JCE is using a customised TinyMCE fork of TinyMCE 3 without any public documentation or source code.
+
+The following features do not work under JCE:
+
+- Custom icons for the drop-down menu of generative AI features.
+- Keyboard shortcuts for generative AI features.
+- Alt–text generation for inline images.
+- Alt-text generation when using JCE's image field override (a feature of the System - JCE plugin).
 
 ## To-do
 
