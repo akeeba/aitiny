@@ -72,9 +72,9 @@ trait ScriptOptionsTrait
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=altgen',
 				Uri::base()
 			),
-			// https://boot6.akeeba.dev/administrator/index.php?option=com_plugins&task=plugin.edit&extension_id=718
 			'edit_plugin_url' => 'index.php?option=com_plugins&task=plugin.edit&extension_id=' .
 			                     PluginHelper::getPlugin($this->_type, $this->_name)->id,
+			'alt_maxsize'     => $this->params->get('alt_maxsize', 768),
 			'stream'          => $stream,
 			'service'         => $serviceName,
 			'useCase'         => [],

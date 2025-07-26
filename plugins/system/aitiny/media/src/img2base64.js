@@ -16,7 +16,7 @@ export const imgToBase64 = async (imgElement) =>
 {
     return new Promise((resolve, reject) =>
     {
-        const maxDimension = 512;
+        const maxDimension = Joomla?.getOptions("plg_system_aitiny").alt_maxsize ?? 768;
         let width          = imgElement.width;
         let height         = imgElement.height;
 
