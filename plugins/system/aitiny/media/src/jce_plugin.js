@@ -198,7 +198,51 @@ export class AITinyJCEPlugin
 
         if (shortcut)
         {
-            this.#editor.addShortcut(shortcut, Joomla.Text._(langKey), presetAction);
+            // Convert two-digit keycodes to key names since TinyMCE 3 works like that.
+            if (shortcut.match(/\+\d{2,3}$/))
+            {
+                const matches = shortcut.match(/\+(\d{2,3})$/);
+                const keyCode = parseInt(matches[1]);
+                const keyMap  = {
+                    13:  "ENTER",
+                    27:  "ESCAPE",
+                    32:  "SPACE",
+                    37:  "LEFT",
+                    38:  "UP",
+                    39:  "RIGHT",
+                    40:  "DOWN",
+                    46:  "DELETE",
+                    19:  "PAUSE",
+                    20:  "CAPSLOCK",
+                    33:  "PAGEUP",
+                    34:  "PAGEDOWN",
+                    35:  "END",
+                    36:  "HOME",
+                    45:  "INSERT",
+                    96:  "NUM0",
+                    97:  "NUM1",
+                    98:  "NUM2",
+                    99:  "NUM3",
+                    100: "NUM4",
+                    101: "NUM5",
+                    102: "NUM6",
+                    103: "NUM7",
+                    104: "NUM8",
+                    105: "NUM9"
+                };
+                
+                if (keyMap[keyCode])
+                {
+                    shortcut = shortcut.slice(0, -matches[1].length) + keyMap[keyCode];
+                }
+            }
+
+            console.log(shortcut.toLowerCase());
+
+            this.#editor.addShortcut(shortcut.toLowerCase(), Joomla.Text._(langKey), function() {
+                console.log('Custom control shortcut triggered: ' + shortcut.toLowerCase());
+                presetAction();
+            });
         }
 
         return true;

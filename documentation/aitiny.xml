@@ -50,10 +50,10 @@
     <section xml:id="what-is-aitiny">
       <title>What is AITiny?</title>
 
-      <para>AITiny integrates generative AI into Joomla's TinyMCE editor and
-      media fields to generate new content, rewrite or refine existing
-      content, and generate <emphasis>context-aware</emphasis> image alt
-      attributes.</para>
+      <para>AITiny integrates generative AI into Joomla's TinyMCE editor, the
+      JCE editor, and media fields to generate new content, rewrite or refine
+      existing content, and generate <emphasis>context-aware</emphasis> image
+      alt attributes.</para>
 
       <bridgehead>Why would you need it?</bridgehead>
 
@@ -533,9 +533,10 @@
       configure and enable it.</para>
 
       <para>Once the plugin is enabled <emphasis>and configured</emphasis> you
-      will see a new AI button in your TinyMCE toolbar – wherever you are
-      editing any kind of content using TinyMCE. Do note that this plugin only
-      works with Joomla's TinyMCE editor. It does not work with other
+      will see a new AI button in your TinyMCE / JCE toolbar – wherever you
+      are editing any kind of content using TinyMCE / JCE. Do note that this
+      plugin only works with Joomla's TinyMCE editor and JCE (both the free
+      version, and the Professional version). It does not work with other
       editors.</para>
 
       <para>If you want to uninstall the plugin go to
@@ -572,6 +573,120 @@
       have an active subscription to AITiny on our site. If this still doesn't
       work, wait 24 hours for Joomla's updates cache to expire. If you still
       have a problem, please file a support ticket on our site.</para>
+    </section>
+
+    <section xml:id="where-does-it-show-up">
+      <title>When and where does AITiny show up?</title>
+
+      <para>The AITiny button appears in your TinyMCE or JCE editor toolbar.
+      It's the little colourful button with the small AI text inside
+      it.</para>
+
+      <para>The button will only appear if the plugin is enabled and
+      configured, and your user has access to <emphasis>at least
+      one</emphasis> of the AITiny features. Please remember that there is a
+      User Groups setting in the plugin. If your user account is not
+      <emphasis>explicitly</emphasis> assigned to one of the assigned user
+      groups you will not see the AI button.</para>
+
+      <para>Do keep in mind that each feature of the plugin has a toggle
+      switch which can be used to display it. Moreover, custom actions also
+      have their own user groups setting. If the combination of your options
+      is such that no AITiny features would be displayed, you will not see the
+      AI button at all; there's no point showing you a button that does
+      nothing.</para>
+
+      <para>AITiny only supports Joomla's built-in TinyMCE editor
+      (<guilabel>Editor - TinyMCE</guilabel> plugin) and the third-party JCE
+      editor (<guilabel>Editor - JCE</guilabel> plugin). When it comes to JCE,
+      it supports both the free of charge version, and the for-a-fee
+      Professional version.</para>
+
+      <para>The exact location of the button depends on which editor you are
+      using, and how you have configured it.</para>
+
+      <bridgehead>Joomla's built-in TinyMCE editor</bridgehead>
+
+      <para>If you are using Joomla's built-in TinyMCE editor, the button will
+      appear next to the Joomla drop-down button. That's the drop-down with
+      all of the extra editor buttons (the published plugins in the
+      <code>editor-xtd</code> group). If there is no such drop-down button—for
+      example, if you have created a custom TinyMCE profile which does not
+      have this button, or if there are no published plugins in the
+      <code>editor-xtd</code> group either at all or available to your user—
+      the AITiny button will be placed at the end of the editor toolbar. If
+      your toolbar is multiple rows, it will be at the end of the last
+      row.</para>
+
+      <para>AITiny works by injecting configuration options into the default
+      profile of the TinyMCE editor at runtime. Unlike other TinyMCE plugins
+      you do not have to edit the Editor - TinyMCE options yourself. The
+      process used is similar to and builds on the way Joomla itself works. As
+      such, it's generally safe when using caching. That is to say, Joomla's
+      caching should not interfere with whether and to whom the plugin's
+      features appear, <emphasis>as long as</emphasis> the edit page is either
+      in the back-end of the site, or if it's a front-end page which correctly
+      sets itself as not-cacheable (all built-in Joomla components handle that
+      correctly).</para>
+
+      <para>That said, if you are using a caching proxy or CDN in front of
+      your site you must make sure that it does not override Joomla's caching
+      settings by caching the edit page. If this happens, you might not see
+      the AI button in your editor, or the features of this plugin may appear
+      to be broken.</para>
+
+      <bridgehead>JCE editor from JoomlaContentEditor.net</bridgehead>
+
+      <para>If you are using the JCE editor, the button will appear next to
+      the Joomla drop-down button. That's the drop-down with all of the extra
+      editor buttons (the published plugins in the <code>editor-xtd</code>
+      group). If there is no such drop-down button—for example, if you have
+      created a custom JCE profile which does not have this button, or if
+      there are no published plugins in the <code>editor-xtd</code> group
+      either at all or available to your user— the AITiny button will be
+      placed at the end of the first row of the editor's toolbar.</para>
+
+      <para>AITiny works by injecting configuration options to the currently
+      used JCE profile at runtime. The notes about caching made with regards
+      to the TinyMCE editor apply here as well.</para>
+    </section>
+
+    <section xml:id="jce-limitations">
+      <title>Limitations when using the JCE editor</title>
+
+      <note>
+        <para>JCE support in AITiny is currently considered
+        <emphasis>experimental</emphasis>.</para>
+      </note>
+
+      <para>The JCE editor uses a fork of the TinyMCE 3 editor, with
+      backported features and security fixes. However, it is functionally
+      identical to TinyMCE 3 from 2008, a version which became End of Life in
+      2012. As a result, there is no available source code or documentation
+      for that old version of TinyMCE that JCE forked off from. This lack of
+      documentation, and the limitations of the design choices made in that
+      old version of TinyMCE, makes it very difficult to implement some
+      features or otherwise has some limitations which cannot be
+      overcome.</para>
+
+      <para>We have confirmed through extensive testing that JCE will NOT
+      accept keyboard shortcuts with special keys such as ENTER, TAB, the
+      F-row keys etc. You will have to create shortcuts which only use
+      modifiers (CTRL, SHIFT, ALT) and printable character keys on your
+      keyboard, e.g. CTRL+SHIFT+X. Moreover, the only modifier keys it
+      supports are CTRL, SHIFT, and ALT. You cannot use the META and ACCESS
+      modifiers. This is a hard limitation. We cannot overcome it using custom
+      code on our end.</para>
+
+      <para>JCE handles the context (right-click) menu in its own plugin. We
+      have not yet found a viable way to add entries into it. Moreover, the
+      image editor is a built-in JCE plugin which has no support for adding
+      new features to it through third-party code. As a result, we cannot
+      implement ALT text generation for inline images when you are using JCE.
+      We are, however, exploring an alternative approach.</para>
+
+      <para>If these features are important to you, we recommend using
+      Joomla's built-in TinyMCE editor.</para>
     </section>
 
     <section xml:id="plugin-params">
@@ -880,7 +995,7 @@
 
           <listitem>
             <para>Only users in the User Groups defined in this setting will
-            be able to use this plugin's features in the TinyMCE
+            be able to use this plugin's features in the TinyMCE / JCE
             editor.</para>
 
             <para>By default, this only includes the default Super User group
@@ -1116,58 +1231,20 @@
     </section>
 
     <section xml:id="using-in-tinymce">
-      <title>Using in TinyMCE</title>
+      <title>Using in your editor</title>
 
       <bridgehead>When and where you will see the AI button</bridgehead>
 
-      <para>AITiny inserts an AI button to your site's TinyMCE editor,
+      <para>AITiny inserts an AI button to your site's TinyMCE or JCE editor,
       wherever this editor appears. This means that you will see it not just
       when editing content (articles), but anywhere you edit anything using
       the WYSIWYG editor. This includes, for example, banner descriptions,
       categories, contacts information, and any third party developer software
       editing content using the editor.</para>
 
-      <para>The AI button only appears if you are using Joomla's built-in
-      TinyMCE editor (the <guilabel>Editor - TinyMCE</guilabel> plugin). The
-      AITiny plugin will not work with other editors, even if the other
-      editors are based on a version of TinyMCE.</para>
-
-      <para>Please remember that there is a User Groups setting in the plugin.
-      If your user account is not <emphasis>explicitly</emphasis> assigned to
-      one of the assigned user groups you will not see the AI button.</para>
-
-      <para>Do keep in mind that each feature of the plugin has a toggle
-      switch which can be used to display it. Moreover, custom actions also
-      have their own user groups setting. If the combination of your options
-      is such that no AITiny features would be displayed, you will not see the
-      AI button at all; there's no point showing you a button that does
-      nothing.</para>
-
-      <para>The AI button will always be displayed next to the CMS Content
-      (Joomla logo) button in TinyMCE. If you are using a user account which
-      has access to <emphasis>none</emphasis> of the plugins in the
-      <option>editors-xtd</option> group you will see neither the CMS Content
-      (Joomla logo) button, nor the AITiny's AI button. Practically, this
-      means that you have disabled all of Joomla's built-in editors-xtd
-      plugins which is something we've never seen, nor ever heard of a
-      compelling use case for it.</para>
-
-      <para>AITiny works by injecting configuration options into the default
-      profile of the TinyMCE editor at runtime. Unlike other TinyMCE plugins
-      you do not have to edit the Editor - TinyMCE options yourself. The
-      process used is similar to and builds on the way Joomla itself works. As
-      such, it's generally safe when using caching. That is to say, Joomla's
-      caching should not interfere with whether and to whom the plugin's
-      features appear, <emphasis>as long as</emphasis> the edit page is either
-      in the back-end of the site, or if it's a front-end page which correctly
-      sets itself as not-cacheable (all built-in Joomla components handle that
-      correctly).</para>
-
-      <para>That said, if you are using a caching proxy or CDN in front of
-      your site you must make sure that it does not override Joomla's caching
-      settings by caching the edit page. If this happens, you might not see
-      the AI button in your editor, or the features of this plugin may appear
-      to be broken.</para>
+      <para>For information on when and where the button appears, please refer
+      to <link linkend="where-does-it-show-up">the relevant documentation
+      section</link>.</para>
 
       <bridgehead>The AI Generate feature</bridgehead>
 
@@ -1234,21 +1311,21 @@
       <para>Many times you'll find yourself having to tell the generative AI
       to perform an action on a piece of content that is not described by the
       aforementioned writing tools. This is where the
-      <guilabel>Custom…</guilabel> feature comes in. </para>
+      <guilabel>Custom…</guilabel> feature comes in.</para>
 
       <para>Select some content and click on <guibutton>AI</guibutton>,
       <guilabel>Custom…</guilabel> to open a modal dialog with a Prompt
       textbox. Enter your instructions in that textbox and click on the
       <guibutton>Send</guibutton> button. You can optionally change the tone
       of voice by selecting a different option from the
-      <guilabel>Tone</guilabel> drop-down/</para>
+      <guilabel>Tone</guilabel> drop-down.</para>
 
       <para>The system prompt, your prompt, and the selected text will be sent
       to the generative AI which will try to follow your instructions. The
       results will be shown in the <guilabel>AI Response</guilabel> area
       below.</para>
 
-      <para> If you would like to insert that into your editor, replacing your
+      <para>If you would like to insert that into your editor, replacing your
       selection, use the Apply button. Otherwise, just click the dialog by
       clicking the circled X mark found at its top right corner.</para>
 
@@ -1361,16 +1438,23 @@
       for an image.</para>
 
       <tip>
+        <para>The objective of providing alt text is to give a visually
+        impaired visitor the same kind of emotional experience as that of a
+        visitor with perfect eyesight. They can tell there's something there,
+        they can't know <emphasis>what</emphasis> it is, or
+        <emphasis>why</emphasis> it's there unless you explicitly tell them.
+        Think about all the context a seeing person with perfect vision gets
+        from the image and convey that in words. </para>
+
         <para>Using AI to generate alt attributes should be seen as a
         <emphasis>tool to help you become more productive</emphasis>, not as a
-        magic solution which resolves you of the responsibility of
-        authorship.</para>
-
-        <para>The concept of this tool is that it does the heavy lifting for
-        you, generating a first (and usually pretty good) draft of an alt
-        text, and giving you the thought process behind it. You still need to
-        read it, and refine it based on your human judgement, knowledge, and
-        lived experiences.</para>
+        magic solution which resolves you of the responsibility of authorship.
+        After all, it cannot always understand the exact context in which you
+        selected to use this image, or the information you were trying to
+        convey. It can infer, but—just like asking a random person—its
+        inference might not align with your expectations. Ultimately, it's up
+        to you to read the alt text, and refine it based on your human
+        judgement, knowledge, and lived experiences.</para>
       </tip>
 
       <bridgehead>What is the alt attribute?</bridgehead>
@@ -1398,7 +1482,31 @@
       a metaphor for the color scheme, in the second case it's a literal
       representation of the subject of the exploration discussed in the
       article, whereas in the third case it's used to invoke the "flying witch
-      on a broomstick in front of the full moon" trope of fairy tales.</para>
+      on a broomstick in front of the full moon" trope of fairy tales. The alt
+      text you use in each case needs to link to the purpose of the image, not
+      just visually describe its contents. Here are some alt texts for each
+      use case to help you understand the difference:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>A close-up shot of a full moon against a dark sky, acting as a
+          metaphor for the dark color scheme which is characterised by
+          contrasting, low-saturation colors, and which is typically used at
+          nighttime.</para>
+        </listitem>
+
+        <listitem>
+          <para>A close-up shot of the full moon, the Earth's satellite which
+          was visited by the lunar exploration missions in the 1960s and
+          1970s.</para>
+        </listitem>
+
+        <listitem>
+          <para>A close-up shot of the full moon, evoking the fairy tale trope
+          of witches and magical creatures making their appearance during a
+          full moon.</para>
+        </listitem>
+      </itemizedlist>
 
       <bridgehead>Why you've been told not to use AI to generate alt
       attributes</bridgehead>
@@ -1411,15 +1519,18 @@
       been pretty much a solved problem once the world moved beyond the first,
       fairly naive crop of generative AI.</para>
 
-      <para>The second implication is far more nuanced. AITiny addresses it in
-      two ways. First, by instructing the generative AI to take the content's
-      context into account (and supplying the content to the AI model) when
-      asking it to generate the alt attribute. By itself, this yields
-      generally very accurate results, especially when using modern models.
-      The second way is by having the model show you the reasoning behind
-      composing this specific alt attribute. Even if the generated alt text is
-      not entirely what you want, being shown the reason will help you get a
-      better insight and tweak the alt text to fit your content.</para>
+      <para>The second implication is far more nuanced. It boils down to the
+      fact that asking a generative AI to describe an image usually does so
+      <emphasis>literally</emphasis>, describing the visual elements of the
+      image but not how they are related to the content. AITiny addresses it
+      in two ways. First, by instructing the generative AI to take the
+      content's context into account (and supplying the content to the AI
+      model) when asking it to generate the alt attribute. By itself, this
+      yields generally very accurate results, especially when using modern
+      models. The second way is by having the model show you the reasoning
+      behind composing this specific alt attribute. Even if the generated alt
+      text is not entirely what you want, being shown the reason will help you
+      get a better insight and tweak the alt text to fit your content.</para>
 
       <bridgehead>Which images can AITiny create alt attributes
       for?</bridgehead>
@@ -1443,6 +1554,9 @@
       context may be provided by other items on the form which are not sent to
       the generative AI when asking it to create an ALT attribute.</para>
 
+      <para>This feature works with BOTH Joomla's standard Media field AND the
+      overridden Media field provided by the JCE editor.</para>
+
       <para><bridgehead>When NOT to use AI to generate alt
       attributes</bridgehead></para>
 
@@ -1453,6 +1567,14 @@
       for visual flair such as chapter ornaments, you MUST use an empty alt
       tag. You can do that by checking Joomla's "This is a decorative image"
       option when inserting the image.</para>
+
+      <important>
+        <para>You should use decorative images sparingly and keep them fairly
+        small in size. Good examples of decorative images are fleurons
+        (chapter ornaments), and image-based bullets. Bad examples of
+        decorative images (you should NOT mark them as decorative!) are
+        graphs, and portrait photos of individuals.</para>
+      </important>
 
       <para>If you are going to include an image of text, e.g. a screenshot of
       a deleted social media post, you should treat it as a decorative image
@@ -1472,6 +1594,13 @@
       content for the AI alt attribute generation to provide a meaningful alt
       attribute. The correct approach is to generate the alt attributes
       towards the end of the authoring process.</para>
+
+      <para>Images which are too small, low quality, too abstract, or too
+      tenuously related to your content might confuse the generative AI in the
+      same way a human would. As a rule of thumb, it's best to replace the
+      image when possible. Otherwise, consider adding a caption <emphasis>in
+      addition to</emphasis> the alt-text. Captions shouldn't visually
+      describe the image; they should provide the context for its use.</para>
 
       <para>When you have forms in core Joomla components other than Content
       (Articles), or in third party components, AITiny will try to use the
@@ -1495,6 +1624,19 @@
       Since AITiny processes each image separately, this is not possible. You
       will need to edit the generated alt attribute manually to introduce this
       tie-in.</para>
+
+      <para>When you are creating alt text for a portrait photograph depicting
+      a person (think a contact's photo, or a list of key people in a
+      business) the generated alt text <emphasis>MAY</emphasis> be lacking. A
+      good alt text for such a photograph should describe the physical
+      appearance of the person in detail, not just their name. For example, a
+      good alt text would be "Portrait photo of John Smith, a Caucasian male
+      in his mid-40s with a receding brown hairline and a trimmed, neat
+      salt-and-pepper beard. He has brown eyes, and is wearing wire frame
+      spectacles. The photo is set against a plain maroon background". A bad
+      alt text (do NOT use!) would be "Portrait photo of a middle-aged man",
+      or "Portrait photo of John Smith", or even worse "Photo of John
+      Smith".</para>
     </section>
   </chapter>
 
@@ -2558,6 +2700,19 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
 
       <para>AITiny allows you to set up shortcuts for any prebuilt or custom
       action.</para>
+
+      <warning>
+        <para>The information below applies mostly to the TinyMCE editor
+        shipped with Joomla itself. JCE is a fork of a much older version of
+        TinyMCE; it does not support shortcuts with special keys such as TAB,
+        ENTER, the F-row keys etc. If you or your users are going to be using
+        JCE you should only use shortcuts consisting of modifiers and
+        printable character keys on your keyboard such as CTRL+SHIFT+X.</para>
+
+        <para>Further to that, JCE only supports the SHIFT, CTRL, and ALT
+        modifiers. It does NOT support the Meta and Access modifiers which
+        change semantics based on the Operating System.</para>
+      </warning>
 
       <bridgehead>Shortcut expressions</bridgehead>
 
