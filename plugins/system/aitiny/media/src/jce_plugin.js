@@ -7,6 +7,7 @@
 import {AITinyModal} from "./modal";
 import {AITinyAPI} from "./api";
 import {AITinySessionStorage} from "./session_storage";
+import {registerFontAwesome} from "./icons.js";
 
 /**
  * For documentation:
@@ -29,6 +30,7 @@ export class AITinyJCEPlugin
     init(editor, url)
     {
         this.#editor = editor;
+        registerFontAwesome(this.#editor, 'jce');
         this.#addAIRewriteButton();
     }
 

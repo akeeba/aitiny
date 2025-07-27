@@ -55,7 +55,6 @@ JCE support is still considered **experimental**. The major hurdle is that JCE i
 
 The following features do not work under JCE:
 
-- Custom icons for the drop-down menu of generative AI features.
 - Keyboard shortcuts for generative AI features.
 - Alt–text generation for inline images.
 - Alt-text generation when using JCE's image field override (a feature of the System - JCE plugin).
