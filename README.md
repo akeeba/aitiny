@@ -49,15 +49,20 @@ Or bring your own online, or local AI service such as:
 * [Ollama](https://ollama.com) using the OpenAI-comaptible API available in post–February 2025 versions
 * Any third-party service compatible with the OpenAI API!
 
+## TinyMCE limitations
+
+You cannot currently place the AITiny icon wherever you want. It will always be placed right next to the `joomla` icon, i.e. the drop-down of `editor-xtd` button plugins. If this button is not present, it will be added at the very end of the toolbar (i.e. the last toolbar row). This may cause layout artefacts if the last toolbar row is crowded.
+
 ## JCE limitations
 
 JCE support is still considered **experimental**. The major hurdle is that JCE is using a customised TinyMCE fork of TinyMCE 3 without any public documentation or source code.
+
+You cannot currently place the AITiny icon wherever you want. It will always be placed right next to the `joomla` icon, i.e. the drop-down of `editor-xtd` button plugins. If this button is not present, it will be added at the very end of the first toolbar row. This may cause layout artefacts if the first toolbar row is crowded.
 
 The following features do not work under JCE:
 
 - Keyboard shortcuts for generative AI features.
 - Alt–text generation for inline images.
-- Alt-text generation when using JCE's image field override (a feature of the System - JCE plugin).
 
 ## To-do
 
