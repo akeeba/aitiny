@@ -8,6 +8,7 @@ import {AITinyModal} from "./modal";
 import {AITinyAPI} from "./api";
 import {AITinySessionStorage} from "./session_storage";
 import {registerFontAwesome} from "./icons.js";
+import {registerImageAltContextMenu} from "./alt.js";
 
 /**
  * For documentation:
@@ -30,13 +31,14 @@ export class AITinyJCEPlugin
     init(editor, url)
     {
         this.#editor = editor;
-        registerFontAwesome(this.#editor, 'jce');
+        registerFontAwesome(this.#editor, "jce");
         this.#addAIRewriteButton();
+        registerImageAltContextMenu(editor, "jce");
     }
 
     createControl(name, controlManager)
     {
-        if (name !== 'aitiny_generate')
+        if (name !== "aitiny_generate")
         {
             return null;
         }
@@ -47,16 +49,18 @@ export class AITinyJCEPlugin
         }
 
         const systemPaths = Joomla.getOptions("system.paths");
-        const control = controlManager.createSplitButton(
-            'aitiny_generate',
+        const control     = controlManager.createSplitButton(
+            "aitiny_generate",
             {
-                title: 'AITiny',
+                title: "AITiny",
                 image: `${systemPaths.rootFull}media/plg_system_aitiny/icon/logo_rainbow.svg`,
             }
         )
 
-        control.onRenderMenu.add((control, menu) => {
-            this.#items.forEach((item) => {
+        control.onRenderMenu.add((control, menu) =>
+        {
+            this.#items.forEach((item) =>
+            {
                 menu.add(item);
             });
         });
@@ -105,10 +109,12 @@ export class AITinyJCEPlugin
 
         var numPresetActions = 0;
 
-        numPresetActions += this.#addPresetAction(this.#items, "friendly", "PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY") ? 1 : 0;
+        numPresetActions +=
+            this.#addPresetAction(this.#items, "friendly", "PLG_SYSTEM_AITINY_FE_BTN_AI_FRIENDLY") ? 1 : 0;
         numPresetActions +=
             this.#addPresetAction(this.#items, "professional", "PLG_SYSTEM_AITINY_FE_BTN_AI_PROFESSIONAL") ? 1 : 0;
-        numPresetActions += this.#addPresetAction(this.#items, "concise", "PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE") ? 1 : 0;
+        numPresetActions +=
+            this.#addPresetAction(this.#items, "concise", "PLG_SYSTEM_AITINY_FE_BTN_AI_CONCISE") ? 1 : 0;
 
         if (numPresetActions > 0 && numUseCasesListed > (numTopActions + numPresetActions))
         {
@@ -230,7 +236,7 @@ export class AITinyJCEPlugin
                     104: "NUM8",
                     105: "NUM9"
                 };
-                
+
                 if (keyMap[keyCode])
                 {
                     shortcut = shortcut.slice(0, -matches[1].length) + keyMap[keyCode];
@@ -239,8 +245,9 @@ export class AITinyJCEPlugin
 
             console.log(shortcut.toLowerCase());
 
-            this.#editor.addShortcut(shortcut.toLowerCase(), Joomla.Text._(langKey), function() {
-                console.log('Custom control shortcut triggered: ' + shortcut.toLowerCase());
+            this.#editor.addShortcut(shortcut.toLowerCase(), Joomla.Text._(langKey), function ()
+            {
+                console.log("Custom control shortcut triggered: " + shortcut.toLowerCase());
                 presetAction();
             });
         }

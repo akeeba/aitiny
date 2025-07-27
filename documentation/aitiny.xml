@@ -651,44 +651,6 @@
       to the TinyMCE editor apply here as well.</para>
     </section>
 
-    <section xml:id="jce-limitations">
-      <title>Limitations when using the JCE editor</title>
-
-      <note>
-        <para>JCE support in AITiny is currently considered
-        <emphasis>experimental</emphasis>.</para>
-      </note>
-
-      <para>The JCE editor uses a fork of the TinyMCE 3 editor, with
-      backported features and security fixes. However, it is functionally
-      identical to TinyMCE 3 from 2008, a version which became End of Life in
-      2012. As a result, there is no available source code or documentation
-      for that old version of TinyMCE that JCE forked off from. This lack of
-      documentation, and the limitations of the design choices made in that
-      old version of TinyMCE, makes it very difficult to implement some
-      features or otherwise has some limitations which cannot be
-      overcome.</para>
-
-      <para>We have confirmed through extensive testing that JCE will NOT
-      accept keyboard shortcuts with special keys such as ENTER, TAB, the
-      F-row keys etc. You will have to create shortcuts which only use
-      modifiers (CTRL, SHIFT, ALT) and printable character keys on your
-      keyboard, e.g. CTRL+SHIFT+X. Moreover, the only modifier keys it
-      supports are CTRL, SHIFT, and ALT. You cannot use the META and ACCESS
-      modifiers. This is a hard limitation. We cannot overcome it using custom
-      code on our end.</para>
-
-      <para>JCE handles the context (right-click) menu in its own plugin. We
-      have not yet found a viable way to add entries into it. Moreover, the
-      image editor is a built-in JCE plugin which has no support for adding
-      new features to it through third-party code. As a result, we cannot
-      implement ALT text generation for inline images when you are using JCE.
-      We are, however, exploring an alternative approach.</para>
-
-      <para>If these features are important to you, we recommend using
-      Joomla's built-in TinyMCE editor.</para>
-    </section>
-
     <section xml:id="plugin-params">
       <title>The plugin parameters</title>
 
@@ -1444,7 +1406,7 @@
         they can't know <emphasis>what</emphasis> it is, or
         <emphasis>why</emphasis> it's there unless you explicitly tell them.
         Think about all the context a seeing person with perfect vision gets
-        from the image and convey that in words. </para>
+        from the image and convey that in words.</para>
 
         <para>Using AI to generate alt attributes should be seen as a
         <emphasis>tool to help you become more productive</emphasis>, not as a
@@ -2702,16 +2664,15 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
       action.</para>
 
       <warning>
-        <para>The information below applies mostly to the TinyMCE editor
-        shipped with Joomla itself. JCE is a fork of a much older version of
-        TinyMCE; it does not support shortcuts with special keys such as TAB,
-        ENTER, the F-row keys etc. If you or your users are going to be using
-        JCE you should only use shortcuts consisting of modifiers and
-        printable character keys on your keyboard such as CTRL+SHIFT+X.</para>
+        <para>JCE is based on an older version of TinyMCE. It appears that
+        shortcuts using some special keys –such as ENTER, or the F-row keys–
+        do not work with JCE even though they do work with TinyMCE. </para>
 
-        <para>Further to that, JCE only supports the SHIFT, CTRL, and ALT
-        modifiers. It does NOT support the Meta and Access modifiers which
-        change semantics based on the Operating System.</para>
+        <para>If you have users who will be using JCE on your site and you
+        want them to access certain features using keyboard shortcuts you
+        should use shortcuts which consist only of modifiers (CTRL, ALT, SHIFT
+        etc) and printable character keys (letters A-Z, and numbers
+        0-9).</para>
       </warning>
 
       <bridgehead>Shortcut expressions</bridgehead>

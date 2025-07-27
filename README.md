@@ -62,7 +62,6 @@ You cannot currently place the AITiny icon wherever you want. It will always be 
 The following features do not work under JCE:
 
 - Keyboard shortcuts for generative AI features cannot use special keys.
-- Alt–text generation for inline images.
 
 ## To-do
 

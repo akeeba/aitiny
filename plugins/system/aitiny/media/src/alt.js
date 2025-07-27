@@ -9,8 +9,10 @@ import {AITinyAPI} from "./api";
 import {imgToBase64} from "./img2base64";
 import DOMPurify from "dompurify";
 
-export const registerImageAltContextMenu = (editor) =>
+export const registerImageAltContextMenu = (editor, method) =>
 {
+    method = (typeof method === "string" && ["tinymce", "jce"].includes(method)) ? method : "tinymce";
+
     const replaceImgAltAttribute = (altText) =>
     {
         const currentNode = editor.selection.getNode();
@@ -72,13 +74,35 @@ export const registerImageAltContextMenu = (editor) =>
         await generateAltAttribute();
     }
 
-    editor.ui.registry.addMenuItem("aiimagealt", {
-        icon: "fa-eye",
-        text: Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_ALTGEN"),
-        onAction
-    });
+    // TinyMCE method
+    if (method === "tinymce")
+    {
+        editor.ui.registry.addMenuItem("aiimagealt", {
+            icon: "fa-eye",
+            text: Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_ALTGEN"),
+            onAction
+        });
 
-    editor.ui.registry.addContextMenu("aiimagealt", {
-        update: (element) => !element.src ? "" : "aiimagealt"
+        editor.ui.registry.addContextMenu("aiimagealt", {
+            update: (element) => !element.src ? "" : "aiimagealt"
+        });
+
+        return;
+    }
+
+    // JCE method
+    if (!editor || !editor.plugins || !editor.plugins.contextmenu)
+    {
+        return;
+    }
+
+    editor.plugins.contextmenu.onContextMenu.add((th, menu, editor) => {
+        menu.addSeparator();
+
+        menu.add({
+            title: Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_ALTGEN"),
+            icon: "fa-eye",
+            onclick: onAction
+        });
     });
 }
