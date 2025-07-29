@@ -139,8 +139,9 @@ const getFAInlineCSS = (method, iconClass) =>
 
     if (method === "tinymce")
     {
-        inlineStyle =
-            `font-family: ${compStyle.fontFamily ?? "inherit"}; font-weight: ${compStyle.fontWeight ?? 400}; font-style: ${compStyle.fontStyle ?? "normal"}; line-height: ${compStyle.lineHeight ?? 1}`
+        const fontFamily = (compStyle.fontFamily ?? "inherit").replaceAll("\"", "'");
+        inlineStyle    =
+            `font-family: ${fontFamily}; font-weight: ${compStyle.fontWeight ?? 400}; font-style: ${compStyle.fontStyle ?? "normal"}; line-height: ${compStyle.lineHeight ?? 1}`
     }
     else
     {
