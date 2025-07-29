@@ -80,7 +80,7 @@ trait ScriptOptionsTrait
 			'useCase'         => [],
 		];
 
-		// The edit_plugin_url can only be populated if the user is allowed to edit this plugin
+		// The edit_plugin_url can only be populated if the user is allowed to edit this plugin, and it's the backend
 		try
 		{
 			$user = $this->getApplication()->getIdentity();
@@ -90,7 +90,10 @@ trait ScriptOptionsTrait
 			$user = null;
 		}
 
-		if (!($user?->authorise('core.edit', 'com_plugins') ?? false))
+		if (
+			!$this->getApplication()->isClient('administrator')
+		    || !($user?->authorise('core.edit', 'com_plugins') ?? false)
+		)
 		{
 			unset($config['edit_plugin_url']);
 		}

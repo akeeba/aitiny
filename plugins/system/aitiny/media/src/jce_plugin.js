@@ -149,7 +149,7 @@ export class AITinyJCEPlugin
         }
 
         // Plugin edit button
-        if (options.edit_plugin_url !== null)
+        if (options.edit_plugin_url ?? null)
         {
             this.#items.push({type: "menuitem", separator: "after"});
             this.#items.push({

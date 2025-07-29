@@ -336,7 +336,7 @@ export const AITinyPlugin = (editor) =>
         }
 
         // Plugin edit button
-        if (options.edit_plugin_url !== null)
+        if (options.edit_plugin_url ?? null)
         {
             items.push({type: "separator"});
             items.push({
