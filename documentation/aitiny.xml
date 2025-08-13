@@ -1715,6 +1715,18 @@
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>Only the Command A Vision model can be used for alt text
+      generation. The Aya Vision model DOES NOT support structured text (JSON)
+      output which is required for this use case.</para>
+
+      <para>Cohere's models seem very resistant to following prompt
+      instructions. Vision models may not return alt text in the content's
+      language despite being explicitly instructed to do so. Proof-reading
+      always rewrites the source text, even though the model is instructed not
+      to.</para>
     </sect1>
 
     <sect1 xml:id="service-deepseek">
@@ -1786,6 +1798,11 @@
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>DeepSeek does not support vision in its models. Therefore, you
+      cannot use the alt text generator feature with it.</para>
     </sect1>
 
     <sect1 xml:id="service-google">
@@ -1879,6 +1896,10 @@
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para/>
     </sect1>
 
     <sect1 xml:id="service-groq">
@@ -2556,8 +2577,8 @@ RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
         <para>The default caching time for AITiny's models list is 24 hours.
         If you change the list of models in your locally hosted AI server
         within that time period you need to click the Reload button next to
-        the model drop-down list in the AITiny plugin's configuration page.
-        </para>
+        the model drop-down list in the AITiny plugin's configuration
+        page.</para>
 
         <para>Due to Joomla restrictions, there are two cases where the Reload
         button will not work:</para>

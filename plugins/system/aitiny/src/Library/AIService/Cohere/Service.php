@@ -11,8 +11,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Cohere;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
-use Joomla\CMS\Application\CMSApplication;
-use Joomla\CMS\Factory;
+use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Throwable;
 
 /**
@@ -107,7 +106,6 @@ class Service extends AbstractOpenAICompatService
 			return false;
 		}
 
-		return in_array('generate', $model['endpoints']);
-
+		return in_array('generate', $model['endpoints']) || in_array('chat', $model['endpoints']);
 	}
 }
