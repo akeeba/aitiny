@@ -18,6 +18,7 @@ use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Composer\CaBundle\CaBundle;
 use Exception;
+use Joomla\CMS\Application\CMSApplication;
 use Joomla\CMS\Cache\CacheControllerFactoryInterface;
 use Joomla\CMS\Cache\Controller\CallbackController;
 use Joomla\CMS\Factory;
@@ -30,6 +31,7 @@ use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Throwable;
 
 /**
  * An abstract implementation of an OpenAI-compatible service.
@@ -119,7 +121,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		$cacheId = hash(
 			'sha1',
-			sprintf('%s:%s:%s', static::class, $this->getEndpoint(), $this->config->apiKey)
+			sprintf('%s:%s:%s:%s', static::class, $this->getEndpoint(), $this->config->apiKey, $withMeta ? 'meta' : 'nometa')
 		);
 
 		$cache = $this->getCacheController();
@@ -130,6 +132,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 
 		$response = $cache->get(fn() => $this->getModelsRawData(), [], $cacheId);
+
+		if ($response instanceof Throwable)
+		{
+			throw $response;
+		}
 
 		if (!is_array($response) || !isset($response['data']))
 		{
@@ -393,9 +400,18 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 * @throws  TransportExceptionInterface
 	 * @since   1.0.0
 	 */
-	protected function getModelsRawData(): array
+	protected function getModelsRawData(): array|Throwable
 	{
-		return $this->request($this->uriPathForModels, 'GET');
+		try
+		{
+			$data = $this->request($this->uriPathForModels, 'GET', timeout: 5);
+		}
+		catch (Throwable $e)
+		{
+			return $e;
+		}
+
+		return $data;
 	}
 
 	/**

@@ -2545,113 +2545,175 @@ RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
       xlink:href="https://ollama.com/blog/openai-compatibility">blog
       post</link>), LM Studio, Jan, etc.</para>
 
-      <bridgehead>Local development web server</bridgehead>
+      <section xml:id="local-ai-reload-models">
+        <title>Reloading the list of models</title>
 
-      <para>If you are developing on a locally hosted web server such as MAMP,
-      WAMPserver, XAMPP etc, and you are using plain HTTP (not HTTPS) to
-      access your development site, you can set up your locally hosted AI
-      service very easily. For example, this is the configuration required for
-      LM Studio, assuming you are using the default LM Studio settings
-      (remember to start its API server from the Developer tab!):</para>
+        <para>Unlike commercial AI services, locally hosted AI services will
+        not have a fairly unchanging list of available models. You can
+        download new models to try them out, and delete ones already
+        downloaded to free up disk space.</para>
 
-      <itemizedlist>
-        <listitem>
-          <para><guilabel>AI Service</guilabel>:
-          <option>Custom</option></para>
-        </listitem>
+        <para>The default caching time for AITiny's models list is 24 hours.
+        If you change the list of models in your locally hosted AI server
+        within that time period you need to click the Reload button next to
+        the model drop-down list in the AITiny plugin's configuration page.
+        </para>
 
-        <listitem>
-          <para><guilabel>Endpoint URL</guilabel>:
-          <uri>http://127.0.0.1:1234</uri></para>
-        </listitem>
+        <para>Due to Joomla restrictions, there are two cases where the Reload
+        button will not work:</para>
 
-        <listitem>
-          <para><guilabel>API Key / Token</guilabel>: (leave blank)</para>
-        </listitem>
-      </itemizedlist>
+        <itemizedlist>
+          <listitem>
+            <para>The System - AITiny plugin is unpublished, or otherwise its
+            Access is set to such that your current user cannot access the
+            plugin (e.g. you are a Super User and the plugin's access is set
+            to Guest).</para>
+          </listitem>
 
-      <para>If you are using Ollama the configuration is like above, but the
-      endpoint URL is a bit different (again, with the default Ollama
-      settings):</para>
+          <listitem>
+            <para>The model selection drop-down field was disabled due to an
+            error when you first opened the AITiny plugin's configuration
+            page.</para>
+          </listitem>
+        </itemizedlist>
 
-      <itemizedlist>
-        <listitem>
-          <para><guilabel>Endpoint URL</guilabel>:
-          <uri>http://localhost:11434/v1/</uri></para>
-        </listitem>
-      </itemizedlist>
+        <para>In those cases, you must try a workaround to reload the model
+        list.</para>
 
-      <para>For other services, please consult their documentation.</para>
+        <para>First, make sure the AI service configuration is correct, then
+        click on the <guibutton>Save</guibutton> button. In most cases this is
+        enough.</para>
 
-      <bridgehead>Commercially hosted development server</bridgehead>
+        <para>If that was not enough, you can go for the more thorough
+        workaround:</para>
 
-      <para>When your site's server cannot directly access the locally hosted
-      AI server, as is the case when your site is on a commercial hosting and
-      your locally hosted AI server is in your internal network, you need some
-      additional configuration. The problem here is the obvious networking
-      issue of the live server not being able to access your internal network
-      over the Internet.</para>
+        <orderedlist>
+          <listitem>
+            <para>Go to your site's backend.</para>
+          </listitem>
 
-      <para>You can solve these problems by using a service like Ngrok or
-      Expose to proxy your connection to an Internet-accessible domain name,
-      which has a valid TLS (HTTPS) certificate. If you are an advanced user
-      you can even <link
-      xlink:href="https://www.dionysopoulos.me/expose-your-local-web-server-to-the-internet.html">self-host
-      Expose</link> on a cloud VM, e.g. one hosted on Akamai (formerly
-      Linode).</para>
+          <listitem>
+            <para>From the sidebar, click on <guimenu>System</guimenu>.</para>
+          </listitem>
 
-      <para>You will have to tell whichever service you are using to proxy the
-      locally hosted AI service's API endpoint. For example, if you are using
-      Expose with LM Studio you can do it like this:</para>
+          <listitem>
+            <para>In the System page look under the
+            <guilabel>Maintenance</guilabel> card and click on
+            <guisubmenu>Clear Cache</guisubmenu>.</para>
+          </listitem>
 
-      <programlisting>expose share http://127.0.0.1:1234</programlisting>
+          <listitem>
+            <para>Select the <code>plg_system_aitiny</code> Cache
+            Group.</para>
+          </listitem>
 
-      <para>You will be given the sharing URL. In this example, Expose will
-      reply with something like this:</para>
+          <listitem>
+            <para>Click on <guibutton>Delete</guibutton> in the toolbar</para>
+          </listitem>
 
-      <programlisting>Thank you for using expose.
+          <listitem>
+            <para>Go back to the AITiny plugin's settings page to see the new
+            list of models.</para>
+          </listitem>
+        </orderedlist>
+      </section>
+
+      <section xml:id="local-ai-localdev">
+        <title>Local development web server</title>
+
+        <para>If you are developing on a locally hosted web server such as
+        MAMP, WAMPserver, XAMPP etc, and you are using plain HTTP (not HTTPS)
+        to access your development site, you can set up your locally hosted AI
+        service very easily. For example, this is the configuration required
+        for LM Studio, assuming you are using the default LM Studio settings
+        (remember to start its API server from the Developer tab!):</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><guilabel>AI Service</guilabel>:
+            <option>Custom</option></para>
+          </listitem>
+
+          <listitem>
+            <para><guilabel>Endpoint URL</guilabel>:
+            <uri>http://127.0.0.1:1234/v1</uri></para>
+
+            <important>
+              <para>Note the <code>/v1</code> at the end of the endpoint URL.
+              LM Studio gives you an endpoint URL <emphasis>without</emphasis>
+              it, such as <code>http://127.0.0.1:1234</code>. You
+              <emphasis>must</emphasis> add <code>/v1</code> yourself!</para>
+            </important>
+          </listitem>
+
+          <listitem>
+            <para><guilabel>API Key / Token</guilabel>: (leave blank)</para>
+          </listitem>
+        </itemizedlist>
+
+        <para>If you are using Ollama the configuration is like above, but the
+        endpoint URL is a bit different (again, with the default Ollama
+        settings):</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><guilabel>Endpoint URL</guilabel>:
+            <uri>http://localhost:11434/v1/</uri></para>
+          </listitem>
+        </itemizedlist>
+
+        <para>For other services, please consult their documentation.</para>
+      </section>
+
+      <section xml:id="local-ai-commercial-host">
+        <title>Commercially hosted development server</title>
+
+        <para>When your site's server cannot directly access the locally
+        hosted AI server, as is the case when your site is on a commercial
+        hosting and your locally hosted AI server is in your internal network,
+        you need some additional configuration. The problem here is the
+        obvious networking issue of the live server not being able to access
+        your internal network over the Internet.</para>
+
+        <para>You can solve these problems by using a service like Ngrok or
+        Expose to proxy your connection to an Internet-accessible domain name,
+        which has a valid TLS (HTTPS) certificate. If you are an advanced user
+        you can even <link
+        xlink:href="https://www.dionysopoulos.me/expose-your-local-web-server-to-the-internet.html">self-host
+        Expose</link> on a cloud VM, e.g. one hosted on Akamai (formerly
+        Linode).</para>
+
+        <para>You will have to tell whichever service you are using to proxy
+        the locally hosted AI service's API endpoint. For example, if you are
+        using Expose with LM Studio you can do it like this:</para>
+
+        <programlisting>expose share http://127.0.0.1:1234</programlisting>
+
+        <para>You will be given the sharing URL. In this example, Expose will
+        reply with something like this:</para>
+
+        <programlisting>Thank you for using expose.
 Local-URL:          127.0.0.1:1234
 Dashboard-URL:      http://127.0.0.1:4040
 Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphasis></programlisting>
 
-      <para>This last bit is the endpoint URL you need to use with
-      AITiny.</para>
+        <para>This last bit is the endpoint URL you need to use with
+        AITiny.</para>
 
-      <important>
-        <para>These services will generate a new, random URL every time you
-        run their client. Therefore, you will have to update your AITiny
-        plugin configuration and <emphasis role="bold">reload all your pages
-        with an open editor</emphasis> to apply the change.</para>
+        <important>
+          <para>These services will generate a new, random URL every time you
+          run their client. Therefore, you will have to update your AITiny
+          plugin configuration and <emphasis role="bold">reload all your pages
+          with an open editor</emphasis> to apply the change.</para>
 
-        <para>You can choose to pay an additional fee / subscription to these
-        services – or self-host the server part of Expose, if you're of a more
-        technical persuasion – to get a static domain name, i.e. one which
-        will NOT change every time you run the client. This is worth it, as
-        you will no longer have to update your AITiny configuration
-        <emphasis>every single time.</emphasis></para>
-      </important>
-
-      <bridgehead>Reloading the list of models</bridgehead>
-
-      <para>Unlike commercial AI services, locally hosted AI services will not
-      have a fairly unchanging list of available models. You can download new
-      models to try them out, and delete ones already downloaded to free up
-      disk space.</para>
-
-      <para>The default caching time for AITiny's models list is 24 hours. If
-      you change the list of models in your locally hosted AI server within
-      that time period you need to go to your site's backend,
-      <guimenu>System</guimenu>, <guilabel>Maintenance</guilabel>,
-      <guisubmenu>Clear Cache</guisubmenu>, select the
-      <code>plg_system_aitiny</code> Cache Group and click on
-      <guibutton>Delete</guibutton> in the toolbar, then reload the plugin's
-      options page to see the new list of models.</para>
-
-      <note>
-        <para>We are working on a better user experience for reloading the
-        list of models. There are limited options in what Joomla lets us do in
-        a plugin options page.</para>
-      </note>
+          <para>You can choose to pay an additional fee / subscription to
+          these services – or self-host the server part of Expose, if you're
+          of a more technical persuasion – to get a static domain name, i.e.
+          one which will NOT change every time you run the client. This is
+          worth it, as you will no longer have to update your AITiny
+          configuration <emphasis>every single time.</emphasis></para>
+        </important>
+      </section>
     </section>
 
     <section xml:id="shortcuts">
@@ -2666,7 +2728,7 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
       <warning>
         <para>JCE is based on an older version of TinyMCE. It appears that
         shortcuts using some special keys –such as ENTER, or the F-row keys–
-        do not work with JCE even though they do work with TinyMCE. </para>
+        do not work with JCE even though they do work with TinyMCE.</para>
 
         <para>If you have users who will be using JCE on your site and you
         want them to access certain features using keyboard shortcuts you
