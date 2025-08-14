@@ -57,8 +57,8 @@
 
       <bridgehead>Why would you need it?</bridgehead>
 
-      <para>Generative AI (Large Language Models – LLMs) have a bad
-      reputation. This is a short-sighted view. LLMs are a powerful tool. Just
+      <para>Generative AI (Large Language Models – LLMs) have got a bad
+      reputation for all the wrong reasons. LLMs are a powerful tool. Just
       like with any tool, you can use it the wrong way, creating more problems
       for yourself and everyone around you; or you can use them the right way,
       to improve your productivity and expand your possibilities. Using LLMs
@@ -153,8 +153,9 @@
 
       <para>Joomla's policy is not to add features which require a third party
       service. This is, for example, why Joomla removed the reCAPTCHA
-      integration from the core. You cannot have AI features without a third
-      party service, making such an implementation moot.</para>
+      integration from the core in the middle of the Joomla 5 release cycle.
+      You cannot have AI features without a third party service, making such
+      an implementation moot.</para>
 
       <para>Further to that, Joomla's conservative approach to development is
       great for stability, but does not work very well with a fast changing
@@ -1899,7 +1900,44 @@
 
       <bridgehead>Notes and Caveats</bridgehead>
 
-      <para/>
+      <para>Due to limitations in Google's API you will see models which
+      cannot be used with AITiny (the list is current as of August
+      2025):</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>AQA. These models are only designed for question answering
+          based on the provided content. Technically you
+          <emphasis>could</emphasis> use these models for the "Custom..."
+          feature in AITiny, but only if are only going to use this feature to
+          ask questions about the article you're editing – which does not seem
+          like a good idea.</para>
+        </listitem>
+
+        <listitem>
+          <para>Embedding. These models can only be used for AI-assisted
+          searching.</para>
+        </listitem>
+
+        <listitem>
+          <para>Imagen. Image generation model. Not supported by AITiny's
+          text-focused features.</para>
+        </listitem>
+
+        <listitem>
+          <para>Veo. Video generation model. Not supported by AITiny.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>You will have to edit the prompts to tell the Gemini model to
+      return the full text, regardless of changes performed, without any
+      additional commentary. These prompt modifications don't work well on
+      most other models, which is why they have not been included by
+      default.</para>
+
+      <para>If you are primarily writing content in a language other than
+      English you may want to modify the default prompts to hint the model as
+      to which language you would like to use instead.</para>
     </sect1>
 
     <sect1 xml:id="service-groq">
@@ -1982,6 +2020,13 @@
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>Please note that very few models support vision (required for use
+      in the alt text generation feature). As of August 2025, we found that
+      <code>meta-llama/llama-4-maverick-17b-128e-instruct</code> works fairly
+      well for this use case.</para>
     </sect1>
 
     <sect1 xml:id="service-mistral">
@@ -2084,6 +2129,18 @@
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>Alt text generation requires vision capabilities. As of August
+      2025, that's only provided by the Pixtral models. Using any other model
+      will return a confusing error claiming the service is
+      unavailable.</para>
+
+      <para>Text rewriting tasks –especially proofreading when no changes to
+      the text take place– may return HTML source code instead of text in the
+      editor <emphasis>despite the model being explicitly told not to do
+      that</emphasis>.</para>
     </sect1>
 
     <sect1 xml:id="service-openai">
@@ -2150,35 +2207,192 @@
         <listitem>
           <para>When the page reloads, select your
           <guilabel>Model</guilabel>.</para>
-
-          <note>
-            <para>Keep in mind that some models such as DALL•E, Whisper, etc
-            as well as models with Audio or Transcribe in their name are not
-            applicable for text generation and cannot be used with
-            AITiny.</para>
-
-            <para>The o family of models (o1, o2, …) are reasoning models
-            which can answer more complex questions but cost a lot more. The
-            more generic GPT models are fine for most AITiny use cases.</para>
-          </note>
         </listitem>
 
         <listitem>
           <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
         </listitem>
       </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>Keep in mind that some models such as DALL•E, Whisper, etc as well
+      as models with Audio or Transcribe in their name are not applicable for
+      text generation and cannot be used with AITiny.</para>
+
+      <para>The o family of models (o1, o2, …) are reasoning models which can
+      answer more complex questions but cost a lot more. The more generic GPT
+      models are fine for most AITiny use cases.</para>
+
+      <para>You will need to use a model with Image listed under Input in its
+      model card for the alt text generation feature. Please refer to <link
+      xlink:href="https://platform.openai.com/docs/models">OpenAI's Models
+      page</link> and click through each model to find out if it supports
+      image input, and how much it costs.</para>
     </sect1>
 
     <sect1 xml:id="service-openrouter">
       <title>OpenRouter</title>
 
-      <para>TODO</para>
+      <para>This allows you to use TinyAI with the API of OpenRouter, an
+      American AI company.</para>
+
+      <note>
+        <para>Unlike most other AI service providers, OpenRouter does not have
+        its own models and does not run inference (generative AI) on its own
+        infrastructure. They just provide a common API which can "talk" to
+        several other companies providing inference. You get access to a lot
+        more models, but the pricing may be higher in some cases, depending on
+        which inference provider your request is routed to.</para>
+      </note>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://openai.com">OpenRouter</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Several,
+          including Jamba, Aion, Nova, Magnum, Claude, Arcee, QwQ, Ernie,
+          TARS, Mistral, Command, DeepSeek R1, Gemini, Gemma, Mercury,
+          Inflection, LFM, Weaver, Llama, Phi, MiniMax, Kimi, Hermes, OpenAI
+          GPT, Perplexity R1, Perplexity Sonar, Qwen, Grok, and many
+          more.</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Yes, for the
+          models marked as “(free)”.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with OpenRouter follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>Log into your OpenRouter account and go to the <link
+          xlink:href="https://openrouter.ai/settings/keys">API keys</link>
+          page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Create API Key</guibutton> to create a new
+          API key, and note it down.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>OpenRouter</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+        </listitem>
+      </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>Not all models are suitable for text generation and/or alt text
+      generation. Moreover, some models are only provided by a single provider
+      which may make them unreliable. If you keep getting errors, or seemingly
+      nothing happens when you use AITiny try using a different model.</para>
     </sect1>
 
     <sect1 xml:id="service-scaleway">
       <title>Scaleway</title>
 
-      <para>TODO</para>
+      <para>This allows you to use TinyAI with the API of ScaleWay, a French
+      Platform as a Service (PaaS) company which also offers a generative AI
+      feature.</para>
+
+      <note>
+        <para>Scaleway offers generative AI with a small selection of open
+        source / open weight models. They do not produce their own models, but
+        inference (generative AI) runs on their own infrastructure, hosted in
+        the European Union.</para>
+      </note>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://openai.com">Scaleway</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Qwen, Gemma,
+          Mistral, Llama, DeepSeek R1, Pixtral. For the full list, please
+          consult the <link
+          xlink:href="https://console.scaleway.com/generative-api/models">Generative
+          AI console page</link>.</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with Scaleway follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link xlink:href="https://account.scaleway.com/">Log
+          into</link> your ScaleWay account </para>
+        </listitem>
+
+        <listitem>
+          <para>Follow <link
+          xlink:href="https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/">Scaleway's
+          instructions to create an API key</link>.</para>
+
+          <warning>
+            <para>You generate a key pair consisting of an Access Key ID and a
+            Secret Key. It is the <emphasis>Secret Key</emphasis> you need to
+            use with AITiny.</para>
+          </warning>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>Scaleway</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your <emphasis>Secret Key</emphasis> in the
+          <guilabel>API Key / Token</guilabel> area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+        </listitem>
+      </orderedlist>
     </sect1>
   </chapter>
 

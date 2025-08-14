@@ -30,7 +30,7 @@
 			"tone": "minimalist_crisp"
 		},
 		"alt": {
-			"prompt": "Create an accessibility-focused alt text for the attached image, taking into account the article which follows. The target audience is visually-impaired. Focus on contextual information. If you do not understand what the picture portrays, return the alt attribute \"I do not understand what this picture shows\".",
+			"prompt": "Create an accessibility-focused alt text for the attached image, taking into account the article which follows. The target audience is visually-impaired. Focus on contextual information. If you do not understand what the picture portrays, return the alt attribute \"I do not understand what this picture shows\". The alt text and the reasoning MUST be returned in the same language as the provided article.",
 			"tone": "none",
 			"json_schema_english_text": "Output in JSON format with keys: \"reason\" (a string containing the reasoning behind composing the generated alt attribute, including why you chose to describe specific elements of the image, and what you were trying to convey to the user with disabilities), and \"alt\" (a string containing the alt attribute of the image, which is a short, concise description of the image that is accessible to users with visual impairments).",
 			"json_schema": {
@@ -38,11 +38,11 @@
 				"properties": {
 					"reason": {
 						"type": "string",
-						"description": "The reasoning behind the ALT attribute. This should include the reasoning you used to compose this ALT attribute, including why you chose to describe specific elements of the image, and what you were trying to convey to the user with disabilities."
+						"description": "The reasoning behind the ALT attribute. This should include the reasoning you used to compose this ALT attribute, including why you chose to describe specific elements of the image, and what you were trying to convey to the user with disabilities. This text MUST be in the same language as the provided article."
 					},
 					"alt": {
 						"type": "string",
-						"description": "The ALT attribute for the image. This should be a short, concise description of the image that is accessible to users with visual impairments."
+						"description": "The ALT attribute for the image. This should be a short, concise description of the image that is accessible to users with visual impairments. This text MUST be in the same language as the provided article."
 					}
 				},
 				"additionalProperties": false,
