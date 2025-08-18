@@ -138,9 +138,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		}
 
 		// We must have an HTML document.
-		/** @var HtmlDocument $document */
 		try
 		{
+			/** @var HtmlDocument $document */
 			$document = $this->getApplication()->getDocument();
 		}
 		catch (Throwable)
