@@ -58,6 +58,7 @@
                     <option value="Anthropic">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_ANTHROPIC</option>
                     <option value="Cohere">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_COHERE</option>
                     <option value="DeepSeek">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_DEEPSEEK</option>
+                    <option value="GitHub">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GITHUB</option>
                     <option value="Google">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GOOGLE</option>
                     <option value="Groq">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GROQ</option>
                     <option value="Mistral">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MISTRAL</option>

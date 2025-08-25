@@ -1560,10 +1560,11 @@
 
       <para>Images which are too small, low quality, too abstract, or too
       tenuously related to your content might confuse the generative AI in the
-      same way a human would. As a rule of thumb, it's best to replace the
-      image when possible. Otherwise, consider adding a caption <emphasis>in
-      addition to</emphasis> the alt-text. Captions shouldn't visually
-      describe the image; they should provide the context for its use.</para>
+      same way a human would get confused. As a rule of thumb, it's best to
+      replace the image when possible. Otherwise, consider adding a caption
+      <emphasis>in addition to</emphasis> the alt-text. Captions shouldn't
+      visually describe the image; they should provide the context for its
+      use.</para>
 
       <para>When you have forms in core Joomla components other than Content
       (Articles), or in third party components, AITiny will try to use the
@@ -1575,6 +1576,16 @@
       <para>If you have a complex image, such as a graph, it is possible that
       the generative AI might miss the point. Always check that the points
       highlighted in the alt attribute are those you are interested in.</para>
+
+      <para>Trying to run the same alt-text generation with the same model, on
+      the same image and content will yield completely different results.
+      Sometimes one run will be fairly useless, in the wrong language etc but
+      the very next run will be the perfect example of how the alt-text
+      generation should work. This is not a bug, nor is it under your or our
+      control. The root cause of this is that generative AI models are
+      <emphasis role="bold">non-deterministic</emphasis> by nature. They use a
+      random number generator to vary their output between successive
+      runs.</para>
 
       <para>You may get an alt attribute in English instead of your local
       language. Generally speaking, the AI will try to use the content's
@@ -1806,11 +1817,104 @@
       cannot use the alt text generator feature with it.</para>
     </sect1>
 
+    <sect1 xml:id="service-github">
+      <title>GitHub Models</title>
+
+      <para>This allows you to use TinyAI with the API of GitHub, a subsidiary
+      of Microsoft, a USA-based company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://github.com/features/models">GitHub</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Several
+          supported, including models from OpenAI, Microsoft, Meta, Cohere,
+          xAI, Mistral, etc.</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Depending on the
+          model</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with GitHub follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para><link xlink:href="https://github.com/login">Log into</link>
+          your GitHub account.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to GitHub's <link
+          xlink:href="https://github.com/settings/personal-access-tokens">Personal
+          Access Tokens</link> page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Generate a new Personal Access Token and note it down.</para>
+
+          <important>
+            <para>Under <guilabel>Permissions</guilabel> you need to select
+            <option>Models</option>.</para>
+          </important>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>GitHub</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your Personal Access Token in the <guilabel>API Key /
+          Token</guilabel> area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+
+          <note>
+            <para>If you do not have billing information in your account you
+            will only be able to use the models with a free tier. You can
+            check the available models and their free tiers, if any, on <link
+            xlink:href="https://github.com/marketplace?type=models">GitHub's
+            Models catalog page</link>.</para>
+          </note>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>GitHub provides different free usage tiers depending on the model
+      you choose, and they are fairly low. Some models do not have a free tier
+      at all. There is no guarantee that free tiers will continue existing at
+      all in the future.</para>
+    </sect1>
+
     <sect1 xml:id="service-google">
       <title>Google</title>
 
-      <para>This allows you to use TinyAI with the API of Google, an American
-      Big Tech company.</para>
+      <para>This allows you to use TinyAI with the API of Google, a USA-based
+      company.</para>
 
       <para>Good to know:</para>
 
@@ -1944,7 +2048,7 @@
       <title>Groq</title>
 
       <para>This allows you to use TinyAI with the API of Groq, an American
-      company.</para>
+      company providing inference (AI model execution) services.</para>
 
       <note>
         <para>This integration has <emphasis role="bold">ABSOLUTELY
@@ -2338,9 +2442,9 @@
         </listitem>
 
         <listitem>
-          <para><emphasis role="bold">Model Families</emphasis>: Qwen, Gemma,
-          Mistral, Llama, DeepSeek R1, Pixtral. For the full list, please
-          consult the <link
+          <para><emphasis role="bold">Model Families</emphasis>: GPT OSS,
+          Qwen, Gemma, Mistral, Llama, DeepSeek, etc. For the full list,
+          please consult the <link
           xlink:href="https://console.scaleway.com/generative-api/models">Generative
           AI console page</link>.</para>
         </listitem>
@@ -2355,7 +2459,7 @@
       <orderedlist>
         <listitem>
           <para><link xlink:href="https://account.scaleway.com/">Log
-          into</link> your ScaleWay account </para>
+          into</link> your ScaleWay account</para>
         </listitem>
 
         <listitem>
@@ -3233,6 +3337,39 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
 
     <section xml:id="troubleshooting">
       <title>Troubleshooting</title>
+
+      <section xml:id="ts-reload-models">
+        <title>Reloading / listing models does not work</title>
+
+        <para>If you do not see the list of models reloading or loading at all
+        when editing the plugin, first make sure that you have selected the
+        correct service and the API key you have entered is correct, and
+        allows for both listing models and running inference (generating
+        content).</para>
+
+        <para>If you are sure this information is correct, try clicking the
+        Reload button next to the list of models. This will attempt to
+        override the cache and reload the list of models from scratch.</para>
+
+        <para>If this doesn't work, click on <guibutton>Save &amp;
+        Close</guibutton> to exit the plugin edit page. Then, go to Joomla's
+        <guimenu>System</guimenu>, <guilabel>Maintenance</guilabel>,
+        <guilabel>Clear Cache</guilabel>. Select the
+        <code>plg_system_aitiny</code> group, then click on
+        <guibutton>Delete</guibutton> in the toolbar. When the page reloads
+        make sure that the <code>plg_system_aitiny</code> cache group either
+        doesn't appear at all, or it appears and has exactly 0 items; if this
+        is not the case, your Joomla cache is stuck. Now go back to
+        <guimenu>System</guimenu>, <guilabel>Manage</guilabel>,
+        <guilabel>Plugins</guilabel>, and edit the <guilabel>System - AI Tiny
+        plugin</guilabel>. AITiny will try to reload the list of models
+        through the API of the AI service you have selected.</para>
+
+        <para>If you still do not see a list of models it would appear that
+        AITiny cannot communicate with the AI service you have selected.
+        Please read the “<link linkend="ts-network-issues">Problems
+        communicating with AI services</link>” troubleshooting page.</para>
+      </section>
 
       <section xml:id="ts-network-issues">
         <title>Problems communicating with AI services</title>

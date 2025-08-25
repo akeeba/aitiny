@@ -138,12 +138,12 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			throw $response;
 		}
 
-		if (!is_array($response) || !isset($response['data']))
+		if (!is_array($response))
 		{
 			return [];
 		}
 
-		$modelsWithMeta = array_filter($response['data'], [$this, 'filterModels']);
+		$modelsWithMeta = array_filter($response['data'] ?? $response, [$this, 'filterModels']);
 
 		if ($withMeta)
 		{
