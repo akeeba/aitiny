@@ -65,6 +65,14 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	private ?string $systemPrompt;
 
 	/**
+	 * Should the additional prompt provided override the system prompt?
+	 *
+	 * @var   bool
+	 * @since 1.0.0
+	 */
+	private bool $overrideSystem = false;
+
+	/**
 	 * The tone of voice prompt to use.
 	 *
 	 * @var   string|null
@@ -115,6 +123,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		$this->icon                  = trim($options['icon'] ?? '') ?: null;
 		$this->model                 = trim($options['model'] ?? '') ?: null;
 		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;
+		$this->overrideSystem        = (bool) ($options['overrideSystem'] ?? false);
 		$this->tonePrompt            = trim($options['tonePrompt'] ?? '') ?: null;
 		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? null) ?: null;
 		$this->accessLevel           = $options['accessLevel'] ?? null;
@@ -171,6 +180,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 				'icon'                  => $registry->get($prefix . 'icon', null),
 				'model'                 => $registry->get($prefix . 'model', $registry->get('model', '')),
 				'systemPrompt'          => $registry->get($prefix . 'system_prompt', ''),
+				'overrideSystem'        => $registry->get($prefix . 'override_system', false),
 				'tonePrompt'            => ToneOfVoice::getPrompt($registry->get($prefix . 'tone', $defaultTone)),
 				'max_completion_tokens' => $registry->get(
 					$prefix . 'max_completion_tokens',

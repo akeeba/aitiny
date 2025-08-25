@@ -933,6 +933,17 @@
                                rows="4"
                         />
 
+                        <field name="override_system"
+                               type="radio"
+                               layout="joomla.form.field.radio.switcher"
+                               default="0"
+                               label="PLG_SYSTEM_AITINY_CONFIG_OVERRIDE_SYSTEM"
+                               description="PLG_SYSTEM_AITINY_CONFIG_OVERRIDE_SYSTEM_DESC"
+                        >
+                            <option value="0">JNo</option>
+                            <option value="1">JYes</option>
+                        </field>
+
                         <field name="tone"
                                type="AIToneOfVoice"
                                label="PLG_SYSTEM_AITINY_CONFIG_TONE"

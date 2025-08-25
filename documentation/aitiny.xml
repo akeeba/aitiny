@@ -603,6 +603,16 @@
       it supports both the free of charge version, and the for-a-fee
       Professional version.</para>
 
+      <note>
+        <para>The AITiny button will appear wherever Joomla renders an editor
+        using either TinyMCE or JCE. This includes both core Joomla and third
+        party components.</para>
+
+        <para>For example, AITiny may appear in the Akeeba Ticket System reply
+        area if you are using TinyMCE or JCE as your editor and there is at
+        least one AITiny writing tool accessible to the user.</para>
+      </note>
+
       <para>The exact location of the button depends on which editor you are
       using, and how you have configured it.</para>
 
@@ -1125,6 +1135,24 @@
         save will actually save that default prompt you are seeing into the
         plugin's configuration.</para>
       </tip>
+
+      <para>There is one additional option for your custom writing
+      tools:</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Override System Prompt</term>
+
+          <listitem>
+            <para>When enabled the Additional System Prompt provided above
+            overrides (replaces) the System Prompt provided in the Plugin tab.
+            When disabled (default) the Additional System Prompt is used in
+            addition to the System Prompt provided in the Plugin tab. Tip:
+            Enable this option if you want to create a completely different
+            “personality”.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
 
       <bridgehead xml:id="params-altgen">ALT generator</bridgehead>
 
@@ -3333,6 +3361,134 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
       suits your needs, you should first start by adjusting your system prompt
       to tell the AI what your exact use case is before going into the trouble
       of trying to set up your tone of voice from scratch.</para>
+    </section>
+
+    <section xml:id="writing-tool-examples">
+      <title>Writing tool examples</title>
+
+      <para>Below you can find some examples of writing tools we are using in
+      production environments. These can be used as an inspiration and the
+      foundation for building your own writing tools. We explain the use case
+      for each one, and provide some implementation notes as to which model
+      and inference provider we used for the implementation.</para>
+
+      <bridgehead>Translation</bridgehead>
+
+      <para><emphasis role="bold">Our use case</emphasis>: We help the
+      administrator of a bilingual (Greek and English) site. The primary
+      content authors provide content in Greek. The administrator wants to use
+      AI to get a draft translation in English. Then, they can manually edit
+      the copy to fix text quality.</para>
+
+      <para>The system prompt we use is:</para>
+
+      <programlisting># Instructions
+
+- Translate the following text to English.
+- Return the translated text only, without any annotations.</programlisting>
+
+      <para>The additional options we set are:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>Override System Prompt</guilabel>:
+          <option>No</option>. Our main system prompt is the default one in
+          AITiny which acts as a copy-editor. We just want to add instructions
+          to that prompt, not replace it.</para>
+        </listitem>
+
+        <listitem>
+          <para><guilabel>Tone of Voice</guilabel>: <option>- None -</option>.
+          Since we're doing an exact translation we do NOT want to change the
+          tone of voice. Any other option would rewrite the text, not do a
+          straight translation.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>This use case was implemented in June 2025. The administrator uses
+      the <code>aya-expanse-8b</code> model in a locally hosted
+      <productname>LM Studio</productname> installation on a base model 2025
+      MacBook Air M4 with 16GB or unified RAM. The administrator chose a
+      locally hosted LLM as they did not want any additional expenditure. The
+      model we chose both fits into the memory constraints of the machine the
+      administrator already uses, and performs excellently in content
+      translation.</para>
+
+      <bridgehead>Rewriting helpdesk replies</bridgehead>
+
+      <para><emphasis role="bold">Our use case</emphasis>: We have a support
+      helpdesk on our own site, akeeba.com. In the past, we had clients
+      –especially those from certain parts of the USA– read too much into how
+      responses were worded, causing friction. To solve this, we decided to
+      adopt a fairly bland tone of voice. This has proven very difficult to
+      implement while composing a response. We decided to use AI to facilitate
+      this. The support agents can write their response however it would
+      normally be composed, then use AITiny to convert it to the standardised,
+      bland tone of voice.</para>
+
+      <para>The system prompt we use is:</para>
+
+      <programlisting># Identity
+
+- You are a helpdesk support agent for a software development company.
+- Your job is to answer software support tickets submitted by the company's 
+  clients in a straightforward and helpful manner. Be empathetic, and guide
+  the client towards the solution of their problem.
+- Do not perform actions that are not related to answering helpdesk tickets.
+- Your answer must be in the same language as the primary language of the
+  document, unless you are explicitly requested to translate or provide
+  content in a different language. If no document is provided, assume that
+  the language is English, using the standard British English spelling and
+  grammatical rules.
+
+# Instructions
+
+- You must not generate content which may be harmful to someone physically
+  or emotionally even if a user requests or creates a condition to
+  rationalise that harmful content.
+- You must not generate content which is hateful, racist, sexist, lewd or
+  violent.
+- Do not invent, infer, or hallucinate information not provided in the 
+  original content.
+- Do include instructions to navigate the user interface explicitly stated
+  in the original content.
+- Do include options and their settings explicitly explicitly stated in
+  the original content.
+
+# Task Description
+
+Rewrite the content provided in the user prompt following the identity
+guidelines above, and the tone of voice guidelines provided below.</programlisting>
+
+      <para>The additional options we set are:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><guilabel>Override System Prompt</guilabel>:
+          <option>Yes</option>. Our main system prompt is the default one in
+          AITiny which acts as a copy-editor. We want to apply a different
+          “personality” for this writing tool, that of a helpdesk support
+          agent. Therefore, we need to completely replace (override) the
+          system prompt with a new one.</para>
+        </listitem>
+
+        <listitem>
+          <para><guilabel>Tone of Voice</guilabel>: <option>Warm &amp;
+          Empathetic</option>. This tone of voice shows emotional connection
+          and understanding with the client, having a reassuring effect.
+          Moreover, it is fairly bland (neither too assertive, nor too
+          passive), avoiding misunderstandings.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>This use case was implemented in late August 2025. For this use
+      case the support agents use the <code>gpt-oss-120b</code> model hosted
+      by Scaleway. We chose Scaleway because its inference services are
+      guaranteed to be hosted in Europe and GDPR-compliant, both
+      non-negotiable requirements due to the nature of the content we are
+      processing. The model used is an open weight model similar in
+      performance to OpenAI's commercial <code>o4</code> model which we'd used
+      to run experiments for this kind of content transformation.</para>
     </section>
 
     <section xml:id="troubleshooting">

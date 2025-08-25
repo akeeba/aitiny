@@ -309,6 +309,11 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		if ($configuration->systemPrompt)
 		{
+			if ($configuration->overrideSystem)
+			{
+				$messages = [];
+			}
+
 			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role($this->defaultSystemPromptRole);
 		}
 
