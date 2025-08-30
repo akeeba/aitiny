@@ -451,6 +451,7 @@ export class AITinyAPI
             case "custom":
             case "cohere":
             case "deepseek":
+            case "github":
             case "google":
             case "groq":
             case "mistral":

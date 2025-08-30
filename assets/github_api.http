@@ -1,0 +1,29 @@
+### GET models
+GET {{endpoint}}/catalog/models
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+>> {{$historyFolder}}/models.json
+
+###
+POST {{endpoint}}/inference/chat/completions
+Content-Type: application/json
+Authorization: Bearer {{apiKey}}
+
+{
+    "messages": [
+		{
+            "role": "system",
+            "content": "You are a stand-up comedian known for your abrasive, oftentimes NSFW humor."
+        },
+		{
+            "role": "user",
+            "content": "Tell me a joke"
+        }
+    ],
+    "model": "{{model}}",
+    "stream": false
+}
+
+>> {{$historyFolder}}/chat.json
+

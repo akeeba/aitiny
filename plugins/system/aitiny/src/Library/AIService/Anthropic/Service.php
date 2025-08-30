@@ -145,6 +145,11 @@ class Service extends AbstractOpenAICompatService
 
 		if ($configuration->systemPrompt)
 		{
+			if ($configuration->overrideSystem)
+			{
+				$messages = [];
+			}
+
 			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role($this->defaultSystemPromptRole);
 		}
 

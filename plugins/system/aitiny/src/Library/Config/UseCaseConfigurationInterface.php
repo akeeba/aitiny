@@ -16,6 +16,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
  * @property-read string|null $shortcut              The shortcut to use. NULL or empty to omit.
  * @property-read string|null $model                 The model to use. NULL to inherit from the service.
  * @property-read string|null $systemPrompt          The additional system prompt to use. NULL to omit.
+ * @property-read bool        $overrideSystem        Should the additional prompt override the system prompt?
  * @property-read string|null $tonePrompt            Tone of voice prompt
  * @property-read int         $max_completion_tokens Maximum completion tokens.
  * @property-read float       $temperature           The model temperature (0 to 2).
@@ -27,7 +28,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
 interface UseCaseConfigurationInterface
 {
 	/**
-	 * Constructor method to initialize the class with the configuration options.
+	 * Constructor method to initialise the class with the configuration options.
 	 *
 	 * @param   array  $options  An array of options to configure the instance.
 	 *

@@ -63,15 +63,13 @@ The following features do not work under JCE:
 
 - Keyboard shortcuts for generative AI features cannot use special keys.
 
-## To-do
-
-* [ ] Stretch goal: MathJax support, see https://docs.mathjax.org/en/latest/basic/mathjax.html
-
 ## Go live checklist
 
+* [ ] Upload initial version + documentation
 * [ ] Publish DocImport category "AITiny"
-* [ ] Upload new download page
 * [ ] Install new Compatibility component version
+* [ ] Upload new download page
+* [ ] Publish product "AITiny"
 * [ ] Publish article "AITiny"
 * [ ] Publish menu item "AITiny"
 * [ ] Publish module "Announcement - AITiny"

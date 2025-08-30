@@ -11,6 +11,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Cohere;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
+use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
+use Throwable;
 
 /**
  * AI service implementation for Cohere.
@@ -82,11 +84,19 @@ class Service extends AbstractOpenAICompatService
 	}
 
 	/** @inheritDoc */
-	protected function getModelsRawData(): array
+	protected function getModelsRawData(): array|Throwable
 	{
-		$data = $this->request('https://api.cohere.ai/v1/models?page_size=1000', 'GET');
+		try
+		{
+			$data = $this->request('https://api.cohere.ai/v1/models?page_size=1000', 'GET', timeout: 5);
+			$data = ['data' => $data['models']];
+		}
+		catch (Throwable $e)
+		{
+			return $e;
+		}
 
-		return ['data' => $data['models']];
+		return $data;
 	}
 
 	protected function filterModels(array $model): bool
@@ -96,7 +106,6 @@ class Service extends AbstractOpenAICompatService
 			return false;
 		}
 
-		return in_array('generate', $model['endpoints']);
-
+		return in_array('generate', $model['endpoints']) || in_array('chat', $model['endpoints']);
 	}
 }
