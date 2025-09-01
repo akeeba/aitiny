@@ -43,7 +43,7 @@ files:
   -
     title: 'AITiny for Joomla'
     connection: sftp
-    directory: '%%SFTP.DIR%%/files/normal/akeeba'
+    directory: '%%SFTP.DIR%%/files/normal/aitiny'
     source: '%%RELEASEDIR%%/plg_system_*.zip'
     access: 26
   -
