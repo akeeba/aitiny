@@ -65,7 +65,7 @@ The following features do not work under JCE:
 
 ## Go live checklist
 
-* [ ] Upload initial version + documentation
+* [x] Upload initial version + documentation
 * [ ] Publish DocImport category "AITiny"
 * [ ] Install new Compatibility component version
 * [ ] Upload new download page
