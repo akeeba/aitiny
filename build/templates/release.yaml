@@ -59,6 +59,6 @@ updates:
     connection: bunny
     directory: 'updates'
     stream: 52
-    base_name: 'aitiny'
+    base_name: 'plgaitiny'
     formats:
       - 'xml'
