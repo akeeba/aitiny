@@ -62,14 +62,3 @@ You cannot currently place the AITiny icon wherever you want. It will always be 
 The following features do not work under JCE:
 
 - Keyboard shortcuts for generative AI features cannot use special keys.
-
-## Go live checklist
-
-* [x] Upload initial version + documentation
-* [ ] Publish DocImport category "AITiny"
-* [ ] Install new Compatibility component version
-* [ ] Upload new download page
-* [ ] Publish product "AITiny"
-* [ ] Publish article "AITiny"
-* [ ] Publish menu item "AITiny"
-* [ ] Publish module "Announcement - AITiny"
