@@ -1,4 +1,8 @@
 <?php die(); ?>
+AITiny 1.0.1
+--------------------------------------------------------------------------------
+# [HIGH] JavaScript error on forms with an image field but without an editor field
+
 AITiny 1.0.0
 --------------------------------------------------------------------------------
 + Initial release

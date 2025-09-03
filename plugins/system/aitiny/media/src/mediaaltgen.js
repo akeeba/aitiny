@@ -4,7 +4,17 @@
  * @license   GNU General Public License version 3, or later
  */
 
-import {JoomlaEditor} from "editor-api";
+var JoomlaEditor = null;
+
+try {
+    const mod = await import("editor-api");
+    JoomlaEditor = mod.JoomlaEditor;
+} catch (err) {
+    //console.warn("editor-api not available:", err);
+    JoomlaEditor = null; // or fallback implementation
+}
+
+//import {JoomlaEditor} from "editor-api";
 import {imgToBase64} from "./img2base64";
 import {AITinyModalAlt} from "./altmodal";
 import {AITinyAPI} from "./api";
@@ -126,10 +136,17 @@ const onAltGenButtonClick = async (event) =>
     }
 
     const sourceImageURI = await imgToBase64(elPreview);
-    const editorTexts    = (elButton.dataset["editorfields"] ?? "")
-        .split(",")
-        .map(editorid => JoomlaEditor.get(editorid)?.getValue() ?? null)
-        .filter(text => text !== null);
+
+    var editorTexts = [];
+
+    if (JoomlaEditor)
+    {
+        editorTexts    = (elButton.dataset["editorfields"] ?? "")
+            .split(",")
+            .map(editorid => JoomlaEditor.get(editorid)?.getValue() ?? null)
+            .filter(text => text !== null);
+    }
+
     const options        = Joomla.getOptions("plg_system_aitiny");
     const api            = new AITinyAPI(options, {
         nonStreamingResponse: data => modal.setResponse(Array.isArray(data) ? data[0] : data),
