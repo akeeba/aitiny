@@ -2,6 +2,7 @@
 AITiny 1.0.1
 --------------------------------------------------------------------------------
 # [HIGH] JavaScript error on forms with an image field but without an editor field
+# [HIGH] Some forms' media fields ended up as text fields when alt text generation is enabled
 
 AITiny 1.0.0
 --------------------------------------------------------------------------------

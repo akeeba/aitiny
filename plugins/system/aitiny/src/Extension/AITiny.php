@@ -25,6 +25,7 @@ use Joomla\CMS\Event\Application\BeforeRenderEvent;
 use Joomla\CMS\Event\Model\FormEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -253,6 +254,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		{
 			return;
 		}
+
+		\Joomla\CMS\Form\FormHelper::addFieldPrefix('Akeeba\Plugin\System\AITiny\Field');
 
 		// Load prerequisites
 		$this->loadLanguage();
