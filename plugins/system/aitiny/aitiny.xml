@@ -6,8 +6,8 @@
   -->
 <extension type="plugin" group="system" method="upgrade">
     <name>PLG_SYSTEM_AITINY</name>
-    <version>1.0.0</version>
-    <creationDate>2025-09-01</creationDate>
+    <version>1.0.1</version>
+    <creationDate>2025-09-26</creationDate>
     <author>Akeeba Ltd</author>
     <authorEmail>no-reply@akeeba.com</authorEmail>
     <authorUrl>https://www.akeeba.com</authorUrl>
