@@ -2,7 +2,7 @@
  * Returns the value of ${NAME}.
  *
  * @return  ${TYPE_HINT}
- * @since   1.0.0
+ * @since   2.0.0
  */
 public ${STATIC} function ${GET_OR_IS}${NAME}()#if(${RETURN_TYPE}): ${RETURN_TYPE}#else#end
 {

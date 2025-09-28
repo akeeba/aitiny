@@ -2,5 +2,5 @@
 ${PARAM_DOC}
 * @return  ${TYPE_HINT}
 ${THROWS_DOC}
-* @since   1.0.0
+* @since   2.0.0
 */
