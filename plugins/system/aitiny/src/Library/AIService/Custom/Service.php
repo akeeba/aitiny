@@ -85,14 +85,12 @@ class Service extends AbstractOpenAICompatService
 
 		try
 		{
-			$response = $this->request(
-				'/models/start',
-				'POST',
-				json_encode(
-					[
-						'model' => $configuration->model ?: $this->config->model,
-					]
-				)
+			$response = $this->requestProcessor->request(
+				'/models/start', 'POST', json_encode(
+				[
+					'model' => $configuration->model ?: $this->config->model,
+				]
+			), 600
 			);
 		}
 		catch (Exception)
