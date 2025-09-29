@@ -67,6 +67,14 @@ interface ImageServiceInterface
 	public function hasCapability(int $capability): bool;
 
 	/**
+	 * Returns the (hard-coded) list of supported models as an array (modelSlug => humanReadableName).
+	 *
+	 * @return  string[]
+	 * @since   2.0.0
+	 */
+	public function getModels(): array;
+
+	/**
 	 * Converts a given text prompt into an image, optionally using a reference image to influence the output.
 	 *
 	 * Requires the CAP_TXT2IMG capability. Lack of capability raises a RuntimeException.

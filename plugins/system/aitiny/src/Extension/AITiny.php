@@ -67,7 +67,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 *
 	 * @since   2.0.0
 	 */
-	public function __construct(array $config = [], protected CommandFactoryInterface $cliCommandFactory)
+	public function __construct(array $config, protected CommandFactoryInterface $cliCommandFactory)
 	{
 		parent::__construct($config);
 	}

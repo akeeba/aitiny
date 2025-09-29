@@ -7,17 +7,20 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\Config;
 
+use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
+
 \defined('_JEXEC') || die;
 
 /**
  * Interface to an immutable AI image service configuration object.
  *
- * @property-read  string|null $endpoint        Custom endpoint URL.
- * @property-read  string|null $apiKey          The API key to use.
- * @property-read  string      $model           The model to use.
- * @property-read  string      $promptTemplate  The prompt template to use.
- * @property-read  string      $aspectRatio     The aspect ratio of the image.
- * @property-read  string      $size            The image size.
+ * @property-read  string|null     $endpoint        Custom endpoint URL.
+ * @property-read  string|null     $apiKey          The API key to use.
+ * @property-read  string          $model           The model to use.
+ * @property-read  string          $promptTemplate  The prompt template to use.
+ * @property-read  AspectRatioEnum $aspectRatio     The aspect ratio of the image.
+ * @property-read  ImageSizeEnum   $size            The image size.
  *
  * @since  2.0.0
  */

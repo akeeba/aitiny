@@ -9,6 +9,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
 
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
+use Joomla\CMS\Factory;
+use Joomla\Registry\Registry;
 
 defined('_JEXEC') || die;
 
@@ -76,6 +78,32 @@ class AIImageConfig implements AIImageConfigurationInterface
 	public function __construct(array $options = [])
 	{
 		$this->populateFromArray($options);
+	}
+
+	/**
+	 * Get the AI image service configuration instance from the plugin configuration.
+	 *
+	 * @param   Registry|null  $registry  The plugin parameters store. NULL to fetch it automatically.
+	 *
+	 * @return  self
+	 * @throws  \Exception
+	 * @since   1.0.0
+	 */
+	public static function fromPlugin(?Registry $registry = null): self
+	{
+		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
+		$isCustom = strtolower($registry->get('service', '') ?: '') === 'custom';
+
+		return new self(
+			[
+				'endpoint'       => $isCustom ? $registry->get('image_endpoint', '') : null,
+				'apiKey'         => $registry->get('image_apikey', ''),
+				'model'          => $registry->get('image_model', ''),
+				'promptTemplate' => $registry->get('image_prompt_template', ''),
+				'aspectRatio'    => $registry->get('image_aspect', ''),
+				'size'           => $registry->get('image_size', null),
+			]
+		);
 	}
 
 	protected function setEndpoint(?string $value): void

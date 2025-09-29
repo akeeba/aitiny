@@ -996,6 +996,80 @@
                 </field>
 
             </fieldset>
+            <fieldset name="images"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_IMAGES"
+                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_GENTEXT_IMAGES"
+            >
+                <field name="image_service"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_DESC"
+                       default="Imagen"
+                >
+                    <option value="Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_IMAGEN</option>
+                </field>
+
+                <field name="endpoint"
+                       type="url"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT_DESC"
+                       default=""
+                       showon="image_service:Custom"
+                />
+
+                <field name="image_apikey"
+                       type="password"
+                       maxlength="512"
+                       label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_APIKEY_DESC"
+                       default=""
+                />
+
+                <field name="image_model"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_DESC"
+                       default=""
+                       validate="options"
+                >
+                    <option value="imagen-4.0-generate-001"       showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4</option>
+                    <option value="imagen-4.0-ultra-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4ULTRA</option>
+                    <option value="imagen-4.0-fast-generate-001"  showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST</option>
+                    <option value="imagen-3.0-generate-002"       showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3</option>
+                </field>
+
+                <!-- TODO: image_prompt_template -->
+
+                <field name="image_aspect"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_DESC"
+                       default="1:1"
+                       validate="options"
+                >
+                    <option value="1:1" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_1_1</option>
+                    <option value="3:4" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_4</option>
+                    <option value="4:3" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_4_3</option>
+                    <option value="2:3" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_2_3</option>
+                    <option value="3:2" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_2</option>
+                    <option value="9:16">PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_9_16</option>
+                    <option value="16:9">PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_16_9</option>
+                    <option value="21:9">PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_21_9</option>
+                </field>
+
+                <field name="image_size"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_DESC"
+                       default="medium"
+                       validate="options"
+                >
+                    <option value="small">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL</option>
+                    <option value="medium">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_MEDIUM</option>
+                    <option value="large">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_LARGE</option>
+                </field>
+
+            </fieldset>
         </fields>
     </config>
 </extension>

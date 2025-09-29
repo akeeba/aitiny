@@ -12,7 +12,7 @@ use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
 
-abstract class AbstractServices implements ImageServiceInterface
+abstract class AbstractService implements ImageServiceInterface
 {
 	/**
 	 * Constructor.
