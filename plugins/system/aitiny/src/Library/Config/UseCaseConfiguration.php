@@ -24,6 +24,8 @@ use RangeException;
  */
 class UseCaseConfiguration implements UseCaseConfigurationInterface
 {
+	use ImmutableConfigTrait;
+
 	/**
 	 * Determines whether to show the feature in the UI.
 	 *
@@ -38,7 +40,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 * @var   string|null
 	 * @since 1.0.0
 	 */
-	private ?string $shortcut;
+	private ?string $shortcut = null;
 
 	/**
 	 * The CSS icon class to use. NULL or empty to disable.
@@ -46,7 +48,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 * @var   string|null
 	 * @since 1.0.0
 	 */
-	private ?string $icon;
+	private ?string $icon = null;
 
 	/**
 	 * The model to use. NULL to inherit from the service definition.
@@ -54,7 +56,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 * @var   string|null
 	 * @since 1.0.0
 	 */
-	private ?string $model;
+	private ?string $model = null;
 
 	/**
 	 * The system prompt to use.
@@ -62,7 +64,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 * @var   string|null
 	 * @since 1.0.0
 	 */
-	private ?string $systemPrompt;
+	private ?string $systemPrompt = null;
 
 	/**
 	 * Should the additional prompt provided override the system prompt?
@@ -118,29 +120,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 */
 	public function __construct(array $options = [])
 	{
-		$this->show                  = boolval($options['show'] ?? true);
-		$this->shortcut              = trim($options['shortcut'] ?? '') ?: null;
-		$this->icon                  = trim($options['icon'] ?? '') ?: null;
-		$this->model                 = trim($options['model'] ?? '') ?: null;
-		$this->systemPrompt          = trim($options['systemPrompt'] ?? '') ?: null;
-		$this->overrideSystem        = (bool) ($options['overrideSystem'] ?? false);
-		$this->tonePrompt            = trim($options['tonePrompt'] ?? '') ?: null;
-		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? null) ?: null;
-		$this->accessLevel           = $options['accessLevel'] ?? null;
-
-		if ($this->accessLevel !== null)
-		{
-			$this->accessLevel = max(0, intval($this->accessLevel));
-			$this->accessLevel = $this->accessLevel ?: null;
-		}
-
-		if (is_int($this->max_completion_tokens))
-		{
-			$this->max_completion_tokens = min($this->max_completion_tokens, 50000);
-		}
-
-		$this->setTemperature(floatval($options['temperature'] ?? $this->temperature));
-		$this->setTopP(floatval($options['top_p'] ?? $this->top_p));
+		$this->populateFromArray($options);
 	}
 
 	/**
@@ -199,78 +179,74 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		);
 	}
 
-	/**
-	 * @inheritDoc
-	 * @since 1.0.0
-	 */
-	public function get(string $key, mixed $default = null): mixed
+	protected function setShow(bool $value): void
 	{
-		return $this->{$key} ?? $default;
+		$this->show = $value;
 	}
 
-	/**
-	 * Magic method to access object properties.
-	 *
-	 * @param   string  $name  Name of the property to access.
-	 *
-	 * @return  mixed  The value of the property.
-	 *
-	 * @throws  InvalidArgumentException If the requested property does not exist.
-	 * @since   1.0.0
-	 */
-	public function __get(string $name)
+	protected function setShortcut(?string $shortcut): void
 	{
-		if (property_exists($this, $name))
+		$this->shortcut = trim($shortcut ?? '') ?: null;
+	}
+
+	protected function setIcon(?string $icon): void
+	{
+		$this->icon = trim($icon ?? '') ?: null;
+	}
+
+	protected function setModel(?string $model): void
+	{
+		$this->model = trim($model ?? '') ?: null;
+	}
+
+	protected function setSystemPrompt(?string $systemPrompt): void
+	{
+		$this->systemPrompt = trim($systemPrompt ?? '') ?: null;
+	}
+
+	protected function setOverrideSystem(bool $value): void
+	{
+		$this->overrideSystem = $value;
+	}
+
+	protected function setTonePrompt(?string $tonePrompt): void
+	{
+		$this->tonePrompt = trim($tonePrompt ?? '') ?: null;
+	}
+
+	protected function setMaxCompletionTokens(?int $value): void
+	{
+		$value = ($value ?? 0) ?: null;
+
+		if ($value === null || $value < 0)
 		{
-			return $this->{$name};
+			$this->max_completion_tokens = $value;
+
+			return;
 		}
 
-		throw new InvalidArgumentException(sprintf('Unknown property "%s"', $name));
+		$this->max_completion_tokens = min($value, 50000);
 	}
 
-	/**
-	 * @inheritDoc
-	 * @since 1.0.0
-	 */
-	public function toArray(): array
+	protected function setAccessLevel(?string $accessLevel): void
 	{
-		$ret = [];
-
-		foreach ($this as $key => $value)
+		if ($accessLevel === null)
 		{
-			$ret[$key] = $value;
+			$this->accessLevel = null;
+
+			return;
 		}
 
-		return $ret;
+		$this->accessLevel = max(0, intval($accessLevel)) ?: null;
 	}
 
-	/**
-	 * Sets the temperature value.
-	 *
-	 * @param   float  $param  The temperature value to set, which must be between 0 and 2.
-	 *
-	 * @return  void
-	 *
-	 * @throws  RangeException If the temperature value is not within the range of 0 to 2.
-	 * @since   1.0.0
-	 */
-	private function setTemperature(float $param): void
+	protected function setTemperature(?float $value): void
 	{
-		$this->temperature = $param;
+		$this->temperature = max(0.0, min($value ?? 0, 2.0));
 	}
 
-	/**
-	 * Sets the top_p value.
-	 *
-	 * @param   float  $top_p  The top_p value to set, which must be between 0 and 1.
-	 *
-	 * @return  void
-	 *
-	 * @throws  RangeException If the top_p value is not within the range of 0 to 1.
-	 * @since   1.0.0
-	 */
-	private function setTopP(float $top_p): void
+	protected function setTopP(?float $value): void
 	{
-		$this->top_p = $top_p;
+		$this->top_p = max(0.0, min($value ?? 0, 1.0));
 	}
 }

@@ -10,10 +10,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
-use InvalidArgumentException;
 use Joomla\CMS\Factory;
 use Joomla\Registry\Registry;
-use RangeException;
 
 /**
  * An immutable AI service configuration object.
@@ -22,6 +20,8 @@ use RangeException;
  */
 class AIServiceConfiguration implements AIServiceConfigurationInterface
 {
+	use ImmutableConfigTrait;
+
 	/**
 	 * Custom endpoint URL.
 	 *
@@ -36,7 +36,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 * @var   string|null
 	 * @since 1.0.0
 	 */
-	private ?string $apiKey;
+	private ?string $apiKey = null;
 
 	/**
 	 * The model to use.
@@ -60,7 +60,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 * @var   int|null
 	 * @since 1.0.0
 	 */
-	private ?int $max_completion_tokens;
+	private ?int $max_completion_tokens = null;
 
 	/**
 	 * The temperature to use (0 to 2)
@@ -92,21 +92,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 	 */
 	public function __construct(array $options = [])
 	{
-		$this->endpoint              = trim($options['endpoint'] ?? '') ?: null;
-		$this->apiKey                = trim($options['apiKey'] ?? '') ?: null;
-		$this->systemPrompt          = trim($options['systemPrompt'] ?? '')
-			?: DefaultConfig::systemPrompt();
-		$this->model                 = trim($options['model'] ?? '');
-		$this->max_completion_tokens = ($options['max_completion_tokens'] ?? 0) ?: null;
-		$this->try_start             = boolval($options['try_start'] ?? false);
-
-		if (is_int($this->max_completion_tokens))
-		{
-			$this->max_completion_tokens = min($this->max_completion_tokens, 50000);
-		}
-
-		$this->setTemperature(floatval($options['temperature'] ?? $this->temperature));
-		$this->setTopP(floatval($options['top_p'] ?? $this->top_p));
+		$this->populateFromArray($options);
 	}
 
 	/**
@@ -137,88 +123,49 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 		);
 	}
 
-	/**
-	 * @inheritDoc
-	 * @since 1.0.0
-	 */
-	public function toArray(): array
-	{
-		$ret = [];
 
-		foreach ($this as $key => $value)
+	protected function setEndpoint(?string $value): void
+	{
+		$this->endpoint = trim($value ?? '') ?: null;
+	}
+
+	protected function setApiKey(?string $value): void
+	{
+		$this->apiKey = trim($value ?? '') ?: null;
+	}
+
+	protected function setSystemPrompt(?string $value): void
+	{
+		$this->systemPrompt = trim($value ?? '') ?: null;
+		$this->systemPrompt ??= DefaultConfig::systemPrompt();
+	}
+
+	protected function setMaxCompletionTokens(?int $value): void
+	{
+		$value = ($value ?? 0) ?: null;
+
+		if ($value === null || $value < 0)
 		{
-			$ret[$key] = $value;
+			$this->max_completion_tokens = $value;
+
+			return;
 		}
 
-		return $ret;
+		$this->max_completion_tokens = min($value, 50000);
 	}
 
-	/**
-	 * @inheritDoc
-	 * @since 1.0.0
-	 */
-	public function get(string $key, mixed $default = null): mixed
+	protected function setTryStart(bool $tryStart): void
 	{
-		return $this->{$key} ?? $default;
+		$this->try_start = $tryStart;
 	}
 
-	/**
-	 * Magic method to access object properties.
-	 *
-	 * @param   string  $name  Name of the property to access.
-	 *
-	 * @return  mixed  The value of the property.
-	 *
-	 * @throws  InvalidArgumentException If the requested property does not exist.
-	 * @since   1.0.0
-	 */
-	public function __get(string $name)
+	protected function setTemperature(?float $value): void
 	{
-		if (property_exists($this, $name))
-		{
-			return $this->{$name};
-		}
-
-		throw new InvalidArgumentException(sprintf('Unknown property "%s"', $name));
+		$this->temperature = max(0.0, min($value ?? 0, 2.0));
 	}
 
-	/**
-	 * Sets the temperature value.
-	 *
-	 * @param   float  $param  The temperature value to set, which must be between 0 and 2.
-	 *
-	 * @return  void
-	 *
-	 * @throws  RangeException If the temperature value is not within the range of 0 to 2.
-	 * @since   1.0.0
-	 */
-	private function setTemperature(float $param): void
+	protected function setTopP(?float $value): void
 	{
-//		if ($param < 0 || $param > 2)
-//		{
-//			throw new RangeException('Temperature must be between 0 and 2');
-//		}
-
-		$this->temperature = $param;
-	}
-
-	/**
-	 * Sets the top_p value.
-	 *
-	 * @param   float  $top_p  The top_p value to set, which must be between 0 and 1.
-	 *
-	 * @return  void
-	 *
-	 * @throws  RangeException If the top_p value is not within the range of 0 to 1.
-	 * @since   1.0.0
-	 */
-	private function setTopP(float $top_p): void
-	{
-//		if ($top_p < 0 || $top_p > 1)
-//		{
-//			throw new RangeException('Top_P must be between 0 and 1');
-//		}
-
-		$this->top_p = $top_p;
+		$this->top_p = max(0.0, min($value ?? 0, 1.0));
 	}
 }
