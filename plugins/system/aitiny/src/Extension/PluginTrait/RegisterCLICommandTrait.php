@@ -36,7 +36,7 @@ trait RegisterCLICommandTrait
 		// Try to find all commands in the CliCommand subdirectory of the plugin's src directory.
 		try
 		{
-			$files = Folder::files(JPATH_PLUGINS . '/system/aitiny/src/CliCommand', '.php');
+			$files = Folder::files(JPATH_PLUGINS . '/system/aitiny/src/Extension/CliCommand', '.php');
 		}
 		catch (\Exception $e)
 		{

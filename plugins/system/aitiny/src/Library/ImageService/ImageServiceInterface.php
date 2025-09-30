@@ -87,7 +87,7 @@ interface ImageServiceInterface
 	 * @return  string  The generated image as binary data.
 	 * @since   2.0.0
 	 */
-	public function textToImage(string $prompt, ?string $referenceImage): string;
+	public function textToImage(string $prompt, ?string $referenceImage = null): string;
 
 	/**
 	 * Generates a new image based on the provided prompt and reference image(s).

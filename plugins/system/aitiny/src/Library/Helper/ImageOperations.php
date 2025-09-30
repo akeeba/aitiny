@@ -32,14 +32,45 @@ abstract class ImageOperations
 	 * @throws \Exception
 	 * @since   2.0.0
 	 */
-	public static function makeMediaURI(string $fileName = null): string
+	public static function makeMediaURI(?string $fileName = null): string
 	{
 		$params   = new Registry(PluginHelper::getPlugin('system', 'aitiny')->params ?? '{}');
 		$adapter  = $params->get('image_adapter', self::getMediaProviderHelper()->getDefaultAdapterName());
-		$basePath = trim($params->get('image_subdirectory', ''), '/');
-		$basePath .= empty($basePath) ? '' : '/';
+		$basePath = '/' . trim($params->get('image_subdirectory', ''), '/');
+		$basePath .= '/';
 
 		return $adapter . ':' . $basePath . $fileName;
+	}
+
+	public static function ensureDirectory(string $mediaUri): void
+	{
+		$mpHelper  = self::getMediaProviderHelper();
+		$uriInfo   = $mpHelper->splitMediaPath($mediaUri);
+		$adapter   = $mpHelper->getAdapter($uriInfo['adapter']);
+		$directory = trim(dirname($uriInfo['path']), '/');
+
+		if (empty($directory))
+		{
+			return;
+		}
+
+		$pathParts = explode('/', $uriInfo['path']);
+		$curDir    = '';
+
+		while (!empty($pathParts)) {
+			$name   = array_shift($pathParts);
+
+			try
+			{
+				$adapter->createFolder($name, $curDir);
+			}
+			catch (\Exception)
+			{
+				// This will throw if the folder exists.
+			}
+
+			$curDir = ltrim($curDir . '/' . $name, '/');
+		}
 	}
 
 	/**
@@ -61,23 +92,35 @@ abstract class ImageOperations
 			$mediaURI = self::makeMediaURI(md5(random_bytes(32)) . '.png');
 		}
 
+		self::ensureDirectory(dirname($mediaURI));
+
 		$mpHelper = self::getMediaProviderHelper();
 		$uriInfo  = $mpHelper->splitMediaPath($mediaURI);
 		$adapter  = $mpHelper->getAdapter($uriInfo['adapter']);
 
 		$fullPath  = $uriInfo['path'];
 		$directory = dirname($fullPath);
-		$fileName = basename($fullPath);
+		$fileName  = basename($fullPath);
 		$imageBlob = ImageConversion::convertToPng($imageBlob);
+
+		$exists = true;
 
 		try
 		{
 			$adapter->getFile($uriInfo['path']);
-			$fileName = $adapter->createFile($fileName, $directory, $imageBlob);
 		}
 		catch (FileNotFoundException)
 		{
+			$exists = false;
+		}
+
+		if ($exists)
+		{
 			$adapter->updateFile($fileName, $directory, $imageBlob);
+		}
+		else
+		{
+			$fileName = $adapter->createFile($fileName, $directory, $imageBlob);
 		}
 
 		return $uriInfo['adapter'] . ':' . $directory . (!empty($directory) ? '/' : '') . $fileName;

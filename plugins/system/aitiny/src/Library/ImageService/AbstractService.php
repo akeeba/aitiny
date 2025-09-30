@@ -43,7 +43,7 @@ abstract class AbstractService implements ImageServiceInterface
 	 * @inheritDoc
 	 * @since 2.0.0
 	 */
-	final public function textToImage(string $prompt, ?string $referenceImage): string
+	final public function textToImage(string $prompt, ?string $referenceImage = null): string
 	{
 		if (!$this->hasCapability(self::CAP_TXT2IMG))
 		{
