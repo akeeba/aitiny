@@ -8,10 +8,16 @@
 namespace Akeeba\Plugin\System\AITiny\Library\ImageService;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfigurationInterface;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ImageConversion;
 use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
 
+/**
+ * Abstract implementation of an AI image service.
+ *
+ * @since  2.0.0
+ */
 abstract class AbstractService implements ImageServiceInterface
 {
 	/**
@@ -47,13 +53,13 @@ abstract class AbstractService implements ImageServiceInterface
 		// Convert the reference image to PNG, if one is provided and the service supports it.
 		$needsImageProcessing = $referenceImage !== null && $this->hasCapability(self::CAP_IMG_REFERENCE);
 
-		if ($needsImageProcessing && !$this->hasPhpGd() && !$this->hasPhpImagick())
+		if ($needsImageProcessing && !ImageConversion::hasPhpGd() && !ImageConversion::hasPhpImagick())
 		{
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION'));
 		}
 
 		$referenceImage   = $needsImageProcessing
-			? $this->convertToPng($referenceImage)
+			? ImageConversion::convertToPng($referenceImage)
 			: null;
 
 		// Process the prompt and return the image
@@ -74,7 +80,7 @@ abstract class AbstractService implements ImageServiceInterface
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
 		}
 
-		if (!$this->hasPhpGd() && !$this->hasPhpImagick())
+		if (!ImageConversion::hasPhpGd() && !ImageConversion::hasPhpImagick())
 		{
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION'));
 		}
@@ -91,7 +97,7 @@ abstract class AbstractService implements ImageServiceInterface
 			$referenceImages = [$referenceImages[0]];
 		}
 
-		$referenceImages = array_map(fn($img) => $this->convertToPng($img, false), $referenceImages);
+		$referenceImages = array_map(fn($img) => ImageConversion::convertToPng($img, false), $referenceImages);
 
 		if (empty($referenceImages))
 		{
@@ -123,106 +129,4 @@ abstract class AbstractService implements ImageServiceInterface
 	 * @since   2.0.0
 	 */
 	abstract protected function imageEditing(string $prompt, array $referenceImages): string;
-
-	/**
-	 * Converts an image to PNG format using either GD or Imagick.
-	 *
-	 * @param   string  $imageData  Binary image data.
-	 * @param   bool    $throw      Throw exceptions?
-	 *
-	 * @return  string  Binary PNG data. NULL if $throw is false and the conversion fails.
-	 * @throws  \RuntimeException  If the image is invalid, conversion fails, or no converter is available.
-	 * @since   2.0.0
-	 */
-	protected function convertToPng(string $imageData, bool $throw = true): ?string
-	{
-		// Check if we have any supported image libraries
-		$hasGd      = $this->hasPhpGd();
-		$hasImagick = $this->hasPhpImagick();
-
-		if (!$hasGd && !$hasImagick)
-		{
-			if (!$throw)
-			{
-				return null;
-			}
-
-			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
-		}
-
-		// Try Imagick first
-		if ($hasImagick)
-		{
-			try
-			{
-				$imagick = new \Imagick();
-				$imagick->readImageBlob($imageData);
-
-				if (!in_array($imagick->getImageFormat(), ['WEBP', 'PNG', 'JPEG', 'GIF', 'BMP']))
-				{
-					throw new \RuntimeException('Invalid image format');
-				}
-
-				$imagick->setImageFormat('PNG');
-				$pngData = $imagick->getImageBlob();
-				$imagick->clear();
-				$imagick->destroy();
-
-				return $pngData;
-			}
-			catch (\Throwable)
-			{
-				// Fall through to try GD
-			}
-		}
-
-		// Try GD
-		if ($hasGd)
-		{
-			$image = @imagecreatefromstring($imageData);
-
-			if ($image === false)
-			{
-				throw new \RuntimeException('Invalid image data');
-			}
-
-			ob_start();
-			imagepng($image);
-			$pngData = ob_get_clean();
-			imagedestroy($image);
-
-			return $pngData;
-		}
-
-		if (!$throw)
-		{
-			return null;
-		}
-
-		throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_CANNOT_CONVERT_IMAGE'));
-	}
-
-	/**
-	 * Checks if the PHP GD library is available.
-	 *
-	 * @return  bool  Returns true if the PHP GD library is installed, and the required functions exist.
-	 * @since   2.0.0
-	 */
-	private function hasPhpGd(): bool
-	{
-		return function_exists('imagecreatefromstring')
-		       && function_exists('imagepng')
-		       && function_exists('imagedestroy');
-	}
-
-	/**
-	 * Checks if the PHP Imagick extension is available.
-	 *
-	 * @return  bool  Returns true if the PHP Imagick extension is installed, and the Imagick class exists.
-	 * @since   2.0.0
-	 */
-	private function hasPhpImagick(): bool
-	{
-		return class_exists('Imagick');
-	}
 }

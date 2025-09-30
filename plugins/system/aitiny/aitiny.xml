@@ -1069,6 +1069,30 @@
                     <option value="large">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_LARGE</option>
                 </field>
 
+                <field name="image_adapter"
+                       type="MediaAdapters"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ADAPTER"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ADAPTER_DESC"
+                       default="local-images"
+                />
+
+                <field name="image_subdirectory"
+                       type="text"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SUBDIRECTORY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SUBDIRECTORY_DESC"
+                       default="aitiny"
+                />
+
+                <field name="image_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
+
+
             </fieldset>
         </fields>
     </config>

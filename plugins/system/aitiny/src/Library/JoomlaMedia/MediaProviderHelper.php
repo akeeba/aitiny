@@ -58,7 +58,7 @@ final class MediaProviderHelper
 	/**
 	 * Returns all filesystem providers known to Joomla!.
 	 *
-	 * @return  array
+	 * @return  array<ProviderInterface>
 	 * @since   2.0.0
 	 */
 	public function getProviders(): array
