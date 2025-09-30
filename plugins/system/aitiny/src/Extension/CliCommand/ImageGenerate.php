@@ -7,12 +7,15 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\CliCommand;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
+use Joomla\CMS\Log\Log;
 use Joomla\Console\Command\AbstractCommand;
+use Psr\Log\LogLevel;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -45,6 +48,13 @@ class ImageGenerate extends AbstractCommand
 	 */
 	protected function doExecute(InputInterface $input, OutputInterface $output): int
 	{
+		Logger::setCliOutput($output);
+
+		if (JDEBUG)
+		{
+			Logger::setCliEchoLevelFromVerbosity($output->getVerbosity());
+		}
+
 		$outputType      = $input->getOption('output') ?: 'mediauri';
 		$prompt          = $input->getArgument('prompt');
 		$filename        = $input->getOption('filename') ?: (hash('sha256', $prompt) . '.png');
@@ -78,7 +88,6 @@ class ImageGenerate extends AbstractCommand
 				$output->write($imageData);
 				break;
 		}
-
 
 		return 0;
 	}

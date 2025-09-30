@@ -1007,6 +1007,11 @@
                        default="Imagen"
                 >
                     <option value="Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_IMAGEN</option>
+                    <option value="Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_GEMINI</option>
+<!--                    <option value="Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_FLUX</option>-->
+<!--                    <option value="Kling">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_KLING</option>-->
+<!--                    <option value="Minimax">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_MINIMAX</option>-->
+<!--                    <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_OPENAI</option>-->
                 </field>
 
                 <field name="endpoint"
@@ -1036,6 +1041,7 @@
                     <option value="imagen-4.0-ultra-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4ULTRA</option>
                     <option value="imagen-4.0-fast-generate-001"  showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST</option>
                     <option value="imagen-3.0-generate-002"       showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3</option>
+                    <option value="gemini-2.5-flash-image-preview"       showon="image_service:Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_GEMINI_NANO_BANANA</option>
                 </field>
 
                 <!-- TODO: image_prompt_template -->

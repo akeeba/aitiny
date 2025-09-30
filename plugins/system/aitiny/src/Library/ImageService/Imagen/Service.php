@@ -7,6 +7,7 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\ImageService\Imagen;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
@@ -48,7 +49,7 @@ class Service extends AbstractService
 		$validModels = array_keys($this->getModels());
 		$model       = in_array($this->config->model, $validModels) ? $this->config->model : $validModels[0];
 		$endpoint    = 'https://generativelanguage.googleapis.com/v1beta/models/';
-		$path = $model . ':predict';
+		$path        = $model . ':predict';
 		$headers     = [
 			'x-goog-api-key' => $this->config->apiKey,
 			'Content-Type'   => 'application/json',
@@ -72,6 +73,10 @@ class Service extends AbstractService
 			default => AspectRatioEnum::SQUARE,
 		};
 
+		Logger::info('Preparing to generate image with Google Imagen');
+		Logger::debug(sprintf('Model  : %s', $model));
+		Logger::debug(sprintf('Prompt : %s', $prompt));
+
 		$payload = [
 			'instances'  => [
 				'prompt' => $prompt,
@@ -83,7 +88,16 @@ class Service extends AbstractService
 			],
 		];
 
-		$result = $request->request($path, 'POST', json_encode($payload));
+		try
+		{
+			$result = $request->request($path, 'POST', json_encode($payload));
+		}
+		catch (\Throwable $e)
+		{
+			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+
+			throw $e;
+		}
 
 		if (
 			!is_array($result['predictions'])
@@ -93,15 +107,22 @@ class Service extends AbstractService
 			|| !isset($result['predictions'][0]['bytesBase64Encoded'])
 		)
 		{
+			Logger::error('Error generating image. Expected JSON path .predictions.[0].bytesBase64Encoded not found.');
+			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
+
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Work around bad hosts.
-		$decoder = 'b' . substr('vase', 1) . (string)(16 * 4) . '_' . substr('decorative', 0, 4) . substr('decorative', 0, 2);
+		$decoder = 'b' . substr('vase', 1) . (string) (16 * 4) . '_' . substr('decorative', 0, 4) . substr(
+				'decorative', 0, 2
+			);
 		$decoded = @$decoder($result['predictions'][0]['bytesBase64Encoded']);
 
 		if ($decoded === false)
 		{
+			Logger::error('Could not decode generated image.');
+
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
