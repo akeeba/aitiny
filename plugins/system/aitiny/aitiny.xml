@@ -1006,20 +1006,21 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_DESC"
                        default="Imagen"
                 >
-                    <option value="Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_IMAGEN</option>
+                    <option value="A1111">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_A1111</option>
                     <option value="Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_GEMINI</option>
+                    <option value="Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_IMAGEN</option>
 <!--                    <option value="Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_FLUX</option>-->
 <!--                    <option value="Kling">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_KLING</option>-->
 <!--                    <option value="Minimax">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_MINIMAX</option>-->
 <!--                    <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_OPENAI</option>-->
                 </field>
 
-                <field name="endpoint"
+                <field name="image_endpoint"
                        type="url"
                        label="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT"
                        description="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT_DESC"
                        default=""
-                       showon="image_service:Custom"
+                       showon="image_service:A1111"
                 />
 
                 <field name="image_apikey"
@@ -1028,6 +1029,7 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
                        description="PLG_SYSTEM_AITINY_CONFIG_APIKEY_DESC"
                        default=""
+                       showon="image_service!:A1111"
                 />
 
                 <field name="image_model"
@@ -1037,11 +1039,12 @@
                        default=""
                        validate="options"
                 >
-                    <option value="imagen-4.0-generate-001"       showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4</option>
+                    <option value="" showon="image_service:A1111">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_DEFAULT</option>
+                    <option value="imagen-4.0-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4</option>
                     <option value="imagen-4.0-ultra-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4ULTRA</option>
-                    <option value="imagen-4.0-fast-generate-001"  showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST</option>
-                    <option value="imagen-3.0-generate-002"       showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3</option>
-                    <option value="gemini-2.5-flash-image-preview"       showon="image_service:Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_GEMINI_NANO_BANANA</option>
+                    <option value="imagen-4.0-fast-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST</option>
+                    <option value="imagen-3.0-generate-002" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3</option>
+                    <option value="gemini-2.5-flash-image-preview" showon="image_service:Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_GEMINI_NANO_BANANA</option>
                 </field>
 
                 <!-- TODO: image_prompt_template -->
@@ -1074,6 +1077,44 @@
                     <option value="medium">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_MEDIUM</option>
                     <option value="large">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_LARGE</option>
                 </field>
+
+                <field name="image_sampler"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_DESC"
+                       validate="options"
+                       default="Euler"
+                       showon="image_service:A1111"
+                >
+                    <option value="DPM2">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPM2</option>
+                    <option value="DPM++ 2M">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPMPP2M</option>
+                    <option value="DPM++ SDE">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPMPPSDE</option>
+                    <option value="DPM++ 2M SDE">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPMPP2MSDE</option>
+                    <option value="DPM++ 3M SDE">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPMPP3MSDE</option>
+                    <option value="Euler">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_EULER</option>
+                </field>
+
+                <field name="image_steps"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_STEPS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_STEPS_DESC"
+                       min="1"
+                       max="150"
+                       step="1"
+                       default="20"
+                       showon="image_service:A1111"
+                />
+
+                <field name="image_cfg_scale"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_CFG_SCALE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_CFG_SCALE_DESC"
+                       min="0"
+                       max="30"
+                       step="0.1"
+                       default="7"
+                       showon="image_service:A1111"
+                />
 
                 <field name="image_adapter"
                        type="MediaAdapters"

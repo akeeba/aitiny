@@ -21,6 +21,9 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
  * @property-read  string          $promptTemplate  The prompt template to use.
  * @property-read  AspectRatioEnum $aspectRatio     The aspect ratio of the image.
  * @property-read  ImageSizeEnum   $size            The image size.
+ * @property-read  string          $sampler         A1111 sampling method.
+ * @property-read  int             $steps           A1111 number of sampling steps.
+ * @property-read  float           $cfg_scale       A1111 distilled CFG scale.
  *
  * @since  2.0.0
  */

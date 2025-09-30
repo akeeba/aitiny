@@ -72,6 +72,30 @@ class AIImageConfig implements AIImageConfigurationInterface
 	private ImageSizeEnum $size;
 
 	/**
+	 * A1111 sampling method.
+	 *
+	 * @var   string
+	 * @since 2.0.0
+	 */
+	private string $sampler = 'Euler';
+
+	/**
+	 * A1111 number of sampling steps.
+	 *
+	 * @var   float
+	 * @since 2.0.0
+	 */
+	private int $steps = 20;
+
+	/**
+	 * A1111 distilled CFG scale.
+	 *
+	 * @var   float
+	 * @since 2.0.0
+	 */
+	private float $cfg_scale = 7.0;
+
+	/**
 	 * @inheritDoc
 	 * @since 2.0.0
 	 */
@@ -102,6 +126,9 @@ class AIImageConfig implements AIImageConfigurationInterface
 				'promptTemplate' => $registry->get('image_prompt_template', ''),
 				'aspectRatio'    => $registry->get('image_aspect', ''),
 				'size'           => $registry->get('image_size', null),
+				'sampler'        => $registry->get('image_sampler', null),
+				'steps'          => $registry->get('image_steps', null),
+				'cfg_scale'      => $registry->get('image_cfg_scale', null),
 			]
 		);
 	}
@@ -154,5 +181,44 @@ class AIImageConfig implements AIImageConfigurationInterface
 
 		$normalised = trim($imageSize ?? '') ?: 'small';
 		$this->size = ImageSizeEnum::tryFrom($normalised) ?: ImageSizeEnum::MEDIUM;
+	}
+
+	protected function setSampler(string $sampler): void
+	{
+		$validSamplers = [
+			'DPM2',
+			'DPM++ 2M',
+			'DPM++ SDE',
+			'DPM++ 2M SDE',
+			'DPM++ 3M SDE',
+			'Euler',
+		];
+
+		if (!in_array($sampler, $validSamplers))
+		{
+			$sampler = 'Euler';
+		}
+
+		$this->sampler = $sampler;
+	}
+
+	protected function setSteps(int $steps): void
+	{
+		$this->steps = max(1, min((int)$steps, 150));
+	}
+
+	protected function setCfgScale(float $cfgScale): void
+	{
+		if ($cfgScale < 1.0)
+		{
+			$cfgScale = 1.0;
+		}
+
+		if ($cfgScale > 30.0)
+		{
+			$cfgScale = 30.0;
+		}
+
+		$this->cfg_scale = $cfgScale;
 	}
 }

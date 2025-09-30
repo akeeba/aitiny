@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\ImageService\Imagen;
 
+defined('_JEXEC') || die;
+
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
@@ -14,8 +16,11 @@ use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
 
-defined('_JEXEC') || die;
-
+/**
+ * AI Image service integration with Google's Imagen.
+ *
+ * @since  2.0.0
+ */
 class Service extends AbstractService
 {
 	/**
@@ -134,6 +139,6 @@ class Service extends AbstractService
 	 */
 	protected function imageEditing(string $prompt, array $referenceImages): string
 	{
-		// TODO: Implement imageEditing() method.
+		throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
 	}
 }

@@ -12,13 +12,14 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
-use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\ServerExceptionInterface;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 
 defined('_JEXEC') || die;
 
+/**
+ * AI Image service integration with Google Gemini (Nano Banana).
+ *
+ * @since  2.0.0
+ */
 class Service extends AbstractService
 {
 
