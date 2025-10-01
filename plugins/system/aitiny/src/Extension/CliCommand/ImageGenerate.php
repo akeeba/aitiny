@@ -13,15 +13,19 @@ use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Log\Log;
+use Joomla\CMS\Language\Text;
 use Joomla\Console\Command\AbstractCommand;
-use Psr\Log\LogLevel;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 defined('_JEXEC') || die;
 
+/**
+ * CLI command to generate an image using AI
+ *
+ * @since  2.0.0
+ */
 class ImageGenerate extends AbstractCommand
 {
 	protected static $defaultName = 'aitiny:image:generate';
@@ -31,16 +35,14 @@ class ImageGenerate extends AbstractCommand
 	 */
 	protected function configure(): void
 	{
-		$this->addOption('filename', 'f', InputOption::VALUE_OPTIONAL, 'The filename for the generated image.', null);
+		$this->addOption('filename', 'f', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FILENAME'), null);
 		$this->addOption(
-			'output', 'o', InputOption::VALUE_OPTIONAL, 'What to output: mediauri (default), url, image, or imagebase64.', null
+			'output', 'o', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
 		);
-		$this->addArgument('prompt', InputOption::VALUE_REQUIRED, 'The prompt used to generate image.');
+		$this->addArgument('prompt', InputOption::VALUE_REQUIRED, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_ARG_PROMPT'));
 
-		$this->setDescription('Generates an image using AI.');
-		$this->setHelp(
-			'<info>%command.name%</info> uses AI to generate an image.\nUsage: <info>php %command.full_name%</info>'
-		);
+		$this->setDescription(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_DESC'));
+		$this->setHelp(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_HELP'));
 	}
 
 	/**
