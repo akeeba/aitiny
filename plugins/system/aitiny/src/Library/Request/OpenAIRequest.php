@@ -23,7 +23,7 @@ class OpenAIRequest extends AbstractRequest
 	 * @inheritDoc
 	 * @since   2.0.0
 	 */
-	public function request(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600): array
+	public function request(string $path, string $method = 'POST', string|array|null $postData = '', int $timeout = 600): array
 	{
 		set_time_limit(10 + $timeout);
 
@@ -50,7 +50,7 @@ class OpenAIRequest extends AbstractRequest
 		Logger::debug(sprintf('%s request to %s', strtoupper($method), $url));
 		Logger::debug('Headers:', $headers);
 
-		if (strtoupper($method) === 'POST')
+		if (strtoupper($method) === 'POST' && is_string($postData))
 		{
 			Logger::debug('POST data: ' . $postData);
 		}

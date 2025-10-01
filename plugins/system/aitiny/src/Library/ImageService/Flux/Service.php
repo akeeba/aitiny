@@ -142,8 +142,6 @@ class Service extends AbstractService
 				continue;
 			}
 
-			Logger::debug('DEBUG DEBUG DEBUG JSON RESPONSE: ' . json_encode($pollingResult));
-
 			$imageUrl = $pollingResult['result']['sample'];
 
 			Logger::debug('Flux returned a temporary image URL: ' . $imageUrl);
