@@ -59,7 +59,7 @@ class Service extends AbstractService
 			'Content-Type' => 'application/json',
 		];
 		$model    = $this->config->model;
-		$model    = in_array($model, $this->getModels()) ? $model : array_keys($this->getModels())[0];
+		$model    = in_array($model, array_keys($this->getModels())) ? $model : array_keys($this->getModels())[0];
 
 		$request = new OpenAIRequest($endpoint, $headers);
 

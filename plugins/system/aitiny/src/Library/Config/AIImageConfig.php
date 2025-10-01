@@ -116,11 +116,18 @@ class AIImageConfig implements AIImageConfigurationInterface
 	public static function fromPlugin(?Registry $registry = null): self
 	{
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
-		$isCustom = strtolower($registry->get('service', '') ?: '') === 'custom';
+		$isCustom = strtolower($registry->get('service', '') ?: '') === 'A1111';
+		$endpoint = $isCustom ? $registry->get('image_endpoint', '') : null;
+
+		// Special case: Flux
+		if ($registry->get('image_service') === 'Flux')
+		{
+			$endpoint = 'https://' . $registry->get('image_flux_endpoint', 'api.bfl.ai') . '/v1/';
+		}
 
 		return new self(
 			[
-				'endpoint'       => $isCustom ? $registry->get('image_endpoint', '') : null,
+				'endpoint'       => $endpoint,
 				'apiKey'         => $registry->get('image_apikey', ''),
 				'model'          => $registry->get('image_model', ''),
 				'promptTemplate' => $registry->get('image_prompt_template', ''),
