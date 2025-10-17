@@ -278,6 +278,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$this->loadLanguage();
 		$this->loadDependencies();
 		$this->loadAltGeneratorModal();
+		$this->loadImageGeneratorModal();
 		$this->pushScriptOptions();
 
 		// Load the JavaScript
@@ -374,6 +375,10 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 			case 'alt':
 				$this->loadAltGeneratorModal();
+				break;
+
+			case 'image':
+				$this->loadImageGeneratorModal();
 				break;
 		}
 	}
@@ -508,7 +513,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	private function loadAllRequirements(): void
 	{
-// Add the plugin options, translations, and the JS/CSS dependencies to the page.
+		// Add the plugin options, translations, and the JS/CSS dependencies to the page.
 		$this->loadLanguage();
 		$this->pushScriptOptions();
 		$this->pushTranslations();
@@ -517,5 +522,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Load the modals
 		$this->loadResponseModal();
 		$this->loadAltGeneratorModal();
+		$this->loadImageGeneratorModal();
 	}
 }

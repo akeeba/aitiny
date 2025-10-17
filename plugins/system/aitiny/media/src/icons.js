@@ -43,8 +43,16 @@ export const registerFontAwesome = (editor, method) =>
             return;
         }
 
-        fontAwesomeIcons.push(cssClass);
+        if (fontAwesomeIcons.indexOf(cssClass) === -1)
+        {
+            fontAwesomeIcons.push(cssClass);
+        }
     })
+
+    if (fontAwesomeIcons.indexOf(options.image.icon) === -1)
+    {
+        fontAwesomeIcons.push(options.image.icon);
+    }
 
     if (fontAwesomeIcons.indexOf("fa-code") === -1)
     {

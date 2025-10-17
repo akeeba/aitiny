@@ -31,6 +31,14 @@ trait ModalsTrait
 	private bool $hasLoadedAltGenModal = false;
 
 	/**
+	 * Is the HTML for the image generator modal already loaded?
+	 *
+	 * @var   bool
+	 * @since 2.0.0
+	 */
+	private bool $hasLoadedImageModal = false;
+
+	/**
 	 * Inject the HTML for the AI response modal into the Joomla HTML document buffer.
 	 *
 	 * @return  void
@@ -64,6 +72,24 @@ trait ModalsTrait
 		$this->hasLoadedAltGenModal = true;
 
 		$this->outputTemplate('altmodal');
+	}
+
+	/**
+	 * Inject the HTML for the AI image generator modal into the Joomla HTML document buffer.
+	 *
+	 * @return  void
+	 * @since   2.0.0
+	 */
+	private function loadImageGeneratorModal(): void
+	{
+		if ($this->hasLoadedImageModal)
+		{
+			return;
+		}
+
+		$this->hasLoadedImageModal = true;
+
+		$this->outputTemplate('imagemodal');
 	}
 
 	/**

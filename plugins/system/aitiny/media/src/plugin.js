@@ -5,9 +5,11 @@
  */
 
 import {AITinyModal} from "./modal";
+import {AITinyImageModal} from "./imagemodal";
 import {AITinySessionStorage} from "./session_storage.js";
 import {registerFontAwesome, registerIcons} from "./icons.js";
 import {AITinyAPI} from "./api.js";
+import {AITinyImageAPI} from "./imageapi.js";
 import {registerImageAltContextMenu} from "./alt.js";
 
 export const AITinyPlugin = (editor) =>
@@ -55,7 +57,7 @@ export const AITinyPlugin = (editor) =>
      * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
      *
      * ARCHITECTURE REMINDER:
-     * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+     * - Presets: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
      * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
      *
      * The function supports both streaming and non-streaming responses, depending on the configuration provided
@@ -135,6 +137,11 @@ export const AITinyPlugin = (editor) =>
         {
             editor.setProgressState(false);
         }
+    }
+
+    const generateAndInsertImage = async (prompt) =>
+    {
+        // TODO
     }
 
     /**
@@ -330,6 +337,29 @@ export const AITinyPlugin = (editor) =>
             addPresetAction(items, actionKey);
         })
 
+        // TODO Image generation
+        if (options.image.show)
+        {
+            items.push({type: "separator"});
+
+            ((presetAction) => {
+                items.push({
+                    type:     "menuitem",
+                    icon:     options.image.icon,
+                    text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
+                    onAction: () => presetAction
+                });
+
+                let shortcut = (options.image.shortcut ?? "").trim();
+
+                if (shortcut)
+                {
+                    editor.addShortcut(shortcut, Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"), presetAction);
+                }
+
+            })(async (_) => generateAndInsertImage(getSelection()));
+        }
+
         if (items.length === 0)
         {
             return;
@@ -343,9 +373,10 @@ export const AITinyPlugin = (editor) =>
                 type:     "menuitem",
                 icon:     "fa-plug",
                 text:     Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
-                onAction: () => {
-                    window.open(options.edit_plugin_url, "_blank");
-                }
+                onAction: () =>
+                          {
+                              window.open(options.edit_plugin_url, "_blank");
+                          }
             });
         }
 

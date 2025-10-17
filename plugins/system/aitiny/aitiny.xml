@@ -1000,11 +1000,23 @@
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_IMAGES"
                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_GENTEXT_IMAGES"
             >
+                <field name="image_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
                 <field name="image_service"
                        type="list"
                        label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE"
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_DESC"
                        default="Imagen"
+                       showon="image_show:1"
                 >
                     <option value="A1111">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_A1111</option>
                     <option value="Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE_OPT_GEMINI</option>
@@ -1019,7 +1031,7 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT"
                        description="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT_DESC"
                        default=""
-                       showon="image_service:A1111"
+                       showon="image_show:1[AND]image_service:A1111"
                 />
 
                 <field name="image_flux_endpoint"
@@ -1027,7 +1039,7 @@
                        label="PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT"
                        description="PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_DESC"
                        default=""
-                       showon="image_service:Flux"
+                       showon="image_show:1[AND]image_service:Flux"
                 >
                     <option value="api.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_GLOBAL</option>
                     <option value="api.eu.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_EU</option>
@@ -1042,7 +1054,7 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
                        description="PLG_SYSTEM_AITINY_CONFIG_APIKEY_DESC"
                        default=""
-                       showon="image_service!:A1111"
+                       showon="image_show:1[AND]image_service!:A1111"
                 />
 
                 <field name="image_model"
@@ -1051,6 +1063,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_DESC"
                        default=""
                        validate="options"
+                       showon="image_show:1"
                 >
                     <option value="" showon="image_service:A1111">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_DEFAULT</option>
                     <option value="imagen-4.0-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4</option>
@@ -1078,6 +1091,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_DESC"
                        default="1:1"
                        validate="options"
+                       showon="image_show:1"
                 >
                     <option value="1:1" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_1_1</option>
                     <option value="3:4" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_4</option>
@@ -1095,6 +1109,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_DESC"
                        default="medium"
                        validate="options"
+                       showon="image_show:1"
                 >
                     <option value="small">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL</option>
                     <option value="medium">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_MEDIUM</option>
@@ -1107,7 +1122,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_DESC"
                        validate="options"
                        default="Euler"
-                       showon="image_service:A1111"
+                       showon="image_show:1[AND]image_service:A1111"
                 >
                     <option value="DPM2">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPM2</option>
                     <option value="DPM++ 2M">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SAMPLER_OPT_DPMPP2M</option>
@@ -1125,7 +1140,7 @@
                        max="150"
                        step="1"
                        default="20"
-                       showon="image_service:A1111"
+                       showon="image_show:1[AND]image_service:A1111"
                 />
 
                 <field name="image_cfg_scale"
@@ -1136,7 +1151,7 @@
                        max="30"
                        step="0.1"
                        default="7"
-                       showon="image_service:A1111"
+                       showon="image_show:1[AND]image_service:A1111"
                 />
 
                 <field name="image_adapter"
@@ -1144,6 +1159,7 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ADAPTER"
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ADAPTER_DESC"
                        default="local-images"
+                       showon="image_show:1"
                 />
 
                 <field name="image_subdirectory"
@@ -1151,6 +1167,23 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SUBDIRECTORY"
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SUBDIRECTORY_DESC"
                        default="aitiny"
+                       showon="image_show:1"
+                />
+
+                <field name="image_shortcut"
+                       type="text"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SHORTCUT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SHORTCUTT_DESC"
+                       showon="image_show:1"
+                />
+
+                <field name="image_icon"
+                       type="text"
+                       default="fa-laptop-code"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ICON_DESC"
+                       showon="image_show:1"
                 />
 
                 <field name="image_accesslevel"
@@ -1158,6 +1191,7 @@
                        label="JFIELD_ACCESS_LABEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
                        default="6"
+                       showon="image_show:1"
                 >
                     <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
                 </field>
