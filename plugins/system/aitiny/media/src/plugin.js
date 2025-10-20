@@ -9,10 +9,10 @@ import {AITinyImageModal} from "./imagemodal";
 import {AITinySessionStorage} from "./session_storage.js";
 import {registerFontAwesome, registerIcons} from "./icons.js";
 import {AITinyAPI} from "./api.js";
-import {AITinyImageAPI} from "./imageapi.js";
 import {registerImageAltContextMenu} from "./alt.js";
+import {AITinyImageAPI} from "./imageapi";
 
-export const AITinyPlugin = (editor) =>
+const AITinyPlugin = (editor) =>
 {
     /**
      * Retrieves the current selection content from the editor.
@@ -141,7 +141,46 @@ export const AITinyPlugin = (editor) =>
 
     const generateAndInsertImage = async (prompt) =>
     {
-        // TODO
+        const options = Joomla.getOptions("plg_system_aitiny");
+        let modal;
+
+        try
+        {
+            modal = new AITinyImageModal({
+                autoOpen:         true,
+                prompt:           prompt,
+                stopCallback:     () => api.abort(),
+                responseCallback: (imageUrl, imageMediaUri) => replaceSelectionInEditorWith(
+                    `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
+                ),
+                sendCallback: prompt => api.generateImage(prompt),
+            });
+
+            const api = new AITinyImageAPI(options, {
+                responseCallback: (data) =>
+                                      {
+                                          modal.open()
+                                          modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '')
+                                          modal.showResponse()
+                                      },
+            })
+        }
+        catch (error)
+        {
+            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
+
+            console.error(errorMessage);
+
+            editor.notificationManager.open({
+                text: errorMessage,
+                type: "error"
+            });
+
+            if (modal ?? null)
+            {
+                modal.close();
+            }
+        }
     }
 
     /**
@@ -336,28 +375,23 @@ export const AITinyPlugin = (editor) =>
 
             addPresetAction(items, actionKey);
         })
-
-        // TODO Image generation
         if (options.image.show)
         {
             items.push({type: "separator"});
 
-            ((presetAction) => {
-                items.push({
-                    type:     "menuitem",
-                    icon:     options.image.icon,
-                    text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
-                    onAction: () => presetAction
-                });
+            items.push({
+                type:     "menuitem",
+                icon:     options.image.icon,
+                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
+                onAction: () => generateAndInsertImage(getSelection())
+            });
 
-                let shortcut = (options.image.shortcut ?? "").trim();
+            let shortcut = (options.image.shortcut ?? "").trim();
 
-                if (shortcut)
-                {
-                    editor.addShortcut(shortcut, Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"), presetAction);
-                }
-
-            })(async (_) => generateAndInsertImage(getSelection()));
+            if (shortcut)
+            {
+                editor.addShortcut(shortcut, Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"), () => generateAndInsertImage(getSelection()));
+            }
         }
 
         if (items.length === 0)
@@ -393,3 +427,4 @@ export const AITinyPlugin = (editor) =>
     registerImageAltContextMenu(editor);
     addAIRewriteButton();
 }
+export default AITinyPlugin

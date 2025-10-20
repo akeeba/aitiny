@@ -49,7 +49,7 @@ export class AITinyImageAPI
         }
 
         // Set the callbacks
-        this.#responseCallback = callbacks?.responseCallback() ?? null;
+        this.#responseCallback = callbacks?.responseCallback ?? null;
 
         // Normalize the callbacks
         this.#responseCallback =

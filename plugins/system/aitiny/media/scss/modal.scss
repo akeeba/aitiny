@@ -241,12 +241,12 @@
       justify-content: start;
       align-items: start;
       gap: .5em;
-    }
 
-    @media only screen and (max-width: 800px) {
-      flex-direction: column;
-      gap: 2em;
-      align-items: stretch;
+      @media only screen and (max-width: 800px) {
+        flex-direction: column;
+        gap: 2em;
+        align-items: stretch;
+      }
     }
 
     #plg_system_aitiny_imagemodal_prompt_container
@@ -263,6 +263,17 @@
     .plg_system_aitiny_imagemodal_wait
     {
       text-align: center;
+    }
+
+    #plg_system_aitiny_altmodal_opentab:before {
+      content: '' !important;
+      display: none !important;
+    }
+
+    #plg_system_aitiny_imagemodal_image {
+      width: 100%;
+      max-width: min(75vw, 960px);
+      max-height: min(70vh, 512px);
     }
   }
 }

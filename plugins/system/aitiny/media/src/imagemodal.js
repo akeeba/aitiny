@@ -127,6 +127,7 @@ export class AITinyImageModal
         // -- Header
         const btnClose           = document.getElementById("plg_system_aitiny_imagemodal_close");
         // -- Prompt area
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_imagemodal_prompt");
         // -- Prompt area buttons
         const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
@@ -151,6 +152,7 @@ export class AITinyImageModal
 
         // region Modal configuration
         // -- Prompt area
+        elPromptContainer.style.flexGrow = 1;
         elPrompt.value                   = this.#prompt;
         elPrompt.disabled                = false;
         btnSend.style.display            = this.hasSend() ? "block" : "none";
@@ -172,6 +174,11 @@ export class AITinyImageModal
         this.#setupEscClose();
 
         // region Focus elements
+        if (typeof this.#prompt === "string" && this.#prompt !== "")
+        {
+            elPrompt.value = this.#prompt;
+        }
+
         elPrompt.focus();
         // endregion
     }
@@ -266,6 +273,7 @@ export class AITinyImageModal
      */
     showResponse()
     {
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
         const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
         const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
@@ -275,15 +283,16 @@ export class AITinyImageModal
         const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
         const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
 
+        elPromptContainer.style.flexGrow = 0;
         elPrompt.disabled                = true;
         elLoadingContainer.style.display = "none";
         elImageContainer.style.display   = "block";
         elImage.src                      = this.#imageUrl;
         elImageLink.href                 = this.#imageUrl;
-        btnSend.display                  = "none";
+        btnSend.style.display            = "none";
         btnSend.disabled                 = false;
-        btnRetry.display                 = "";
-        btnAccept.display                = "";
+        btnRetry.style.display           = "";
+        btnAccept.style.display          = "";
     }
 
     /**
@@ -350,6 +359,7 @@ export class AITinyImageModal
             this.#stopCallback();
         }
 
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
         const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
         const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
@@ -357,13 +367,14 @@ export class AITinyImageModal
         const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
         const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
 
+        elPromptContainer.style.flexGrow = 1;
         elPrompt.disabled                = false;
         elLoadingContainer.style.display = "none";
         elImageContainer.style.display   = "none";
-        btnSend.display                  = "";
+        btnSend.style.display            = "";
         btnSend.disabled                 = false;
-        btnRetry.display                 = "none";
-        btnAccept.display                = "none";
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
     }
 
     /**
@@ -378,6 +389,7 @@ export class AITinyImageModal
             return;
         }
 
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
         const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
         const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
@@ -387,12 +399,13 @@ export class AITinyImageModal
         const prompt             = document.getElementById("plg_system_aitiny_imagemodal_prompt").value;
 
         // Reconfigure the interface
+        elPromptContainer.style.flexGrow = 0;
         elPrompt.disabled                = true;
         elLoadingContainer.style.display = "block";
         elImageContainer.style.display   = "none";
         btnSend.disabled                 = true;
-        btnRetry.display                 = "none";
-        btnAccept.display                = "none";
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
 
         // Send the prompt and history
         this.#sendCallback(prompt);
@@ -400,16 +413,20 @@ export class AITinyImageModal
 
     onRetry()
     {
-        const elPrompt  = document.getElementById("plg_system_aitiny_prompt");
-        const btnSend   = document.getElementById("plg_system_aitiny_imagemodal_send");
-        const btnRetry  = document.getElementById("plg_system_aitiny_imagemodal_retry");
-        const btnAccept = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        const elPrompt          = document.getElementById("plg_system_aitiny_prompt");
+        const btnSend           = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry          = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept         = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        const elImageContainer  = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const elPromptContainer = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
 
-        elPrompt.disabled = false;
-        btnSend.display   = "";
-        btnSend.disabled  = false;
-        btnRetry.display  = "none";
-        btnAccept.display = "";
+        elImageContainer.style.display   = "none";
+        elPromptContainer.style.flexGrow = 1;
+        elPrompt.disabled                = false;
+        btnSend.style.display            = "";
+        btnSend.disabled                 = false;
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
     }
 
     /**
