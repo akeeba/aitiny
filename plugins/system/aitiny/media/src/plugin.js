@@ -139,6 +139,13 @@ const AITinyPlugin = (editor) =>
         }
     }
 
+    /**
+     * Generates an image based on the provided prompt and inserts it into the editor.
+     *
+     * @async
+     * @param  {string}  prompt - The textual description or input used to generate the image.
+     * @since  2.0.0
+     */
     const generateAndInsertImage = async (prompt) =>
     {
         const options = Joomla.getOptions("plg_system_aitiny");
@@ -375,9 +382,14 @@ const AITinyPlugin = (editor) =>
 
             addPresetAction(items, actionKey);
         })
+
+        // Generate image
         if (options.image.show)
         {
-            items.push({type: "separator"});
+            if (items.length !== 0)
+            {
+                items.push({type: "separator"});
+            }
 
             items.push({
                 type:     "menuitem",
@@ -394,15 +406,14 @@ const AITinyPlugin = (editor) =>
             }
         }
 
-        if (items.length === 0)
-        {
-            return;
-        }
-
         // Plugin edit button
         if (options.edit_plugin_url ?? null)
         {
-            items.push({type: "separator"});
+            if (items.length !== 0)
+            {
+                items.push({type: "separator"});
+            }
+
             items.push({
                 type:     "menuitem",
                 icon:     "fa-plug",
