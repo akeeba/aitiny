@@ -43,12 +43,12 @@ class AIImageConfig implements AIImageConfigurationInterface
 	private ?string $model;
 
 	/**
-	 * The prompt template. Typically, this will come from a preset style.
+	 * The image style slug.
 	 *
 	 * @var   string
 	 * @since 2.0.0
 	 */
-	private string $promptTemplate = '{PROMPT}';
+	private string $style = '';
 
 	/**
 	 * The aspect ratio for the generated image.
@@ -115,6 +115,7 @@ class AIImageConfig implements AIImageConfigurationInterface
 	 */
 	public static function fromPlugin(?Registry $registry = null): self
 	{
+		/** @var Registry $registry */
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 		$isCustom = strtolower($registry->get('service', '') ?: '') === 'A1111';
 		$endpoint = $isCustom ? $registry->get('image_endpoint', '') : null;
@@ -127,17 +128,84 @@ class AIImageConfig implements AIImageConfigurationInterface
 
 		return new self(
 			[
-				'endpoint'       => $endpoint,
-				'apiKey'         => $registry->get('image_apikey', ''),
-				'model'          => $registry->get('image_model', ''),
-				'promptTemplate' => $registry->get('image_prompt_template', ''),
-				'aspectRatio'    => $registry->get('image_aspect', ''),
-				'size'           => $registry->get('image_size', null),
-				'sampler'        => $registry->get('image_sampler', null),
-				'steps'          => $registry->get('image_steps', null),
-				'cfg_scale'      => $registry->get('image_cfg_scale', null),
+				'endpoint'    => $endpoint,
+				'apiKey'      => $registry->get('image_apikey', ''),
+				'model'       => $registry->get('image_model', ''),
+				'style'       => $registry->get('style', ''),
+				'aspectRatio' => $registry->get('image_aspect', ''),
+				'size'        => $registry->get('image_size', null),
+				'sampler'     => $registry->get('image_sampler', null),
+				'steps'       => $registry->get('image_steps', null),
+				'cfg_scale'   => $registry->get('image_cfg_scale', null),
 			]
 		);
+	}
+
+	/**
+	 * Return a clone of the object with a different `style` applied.
+	 *
+	 * @param   string|null  $style  The new style.
+	 *
+	 * @return  self
+	 * @since   2.0.0
+	 */
+	public function withStyle(?string $style): self
+	{
+		if ($style === null || $style === $this->style)
+		{
+			return $this;
+		}
+
+		$tempOptions          = $this->toArray();
+		$tempOptions['style'] = $style ?: '';
+
+		return new AIImageConfig($tempOptions);
+	}
+
+	/**
+	 * Return a clone of the object with a different `aspectRatio` applied.
+	 *
+	 * @param   string|AspectRatioEnum|null  $aspectRatio  The new aspect ratio.
+	 *
+	 * @return  self
+	 * @since   2.0.0
+	 */
+	public function withAspectRatio(string|AspectRatioEnum|null $aspectRatio): self
+	{
+		$newRatio = is_string($aspectRatio) ? AspectRatioEnum::tryFrom($aspectRatio) : $aspectRatio;
+
+		if ($newRatio === null || $newRatio === $this->aspectRatio)
+		{
+			return $this;
+		}
+
+		$tempOptions          = $this->toArray();
+		$tempOptions['aspectRatio'] = $newRatio->value;
+
+		return new AIImageConfig($tempOptions);
+	}
+
+	/**
+	 * Return a clone of the object with a different `size` applied.
+	 *
+	 * @param   string|ImageSizeEnum|null  $size  The new image size preference.
+	 *
+	 * @return  self
+	 * @since   2.0.0
+	 */
+	public function withSize(string|ImageSizeEnum|null $size): self
+	{
+		$newSize = is_string($size) ? AspectRatioEnum::tryFrom($size) : $size;
+
+		if ($newSize === null || $newSize === $this->size)
+		{
+			return $this;
+		}
+
+		$tempOptions          = $this->toArray();
+		$tempOptions['size'] = $newSize->value;
+
+		return new AIImageConfig($tempOptions);
 	}
 
 	protected function setEndpoint(?string $value): void
@@ -155,14 +223,9 @@ class AIImageConfig implements AIImageConfigurationInterface
 		$this->model = trim($model ?? '') ?: null;
 	}
 
-	protected function setPromptTemplate(?string $promptTemplate): void
+	protected function setStyle(?string $style): void
 	{
-		$this->promptTemplate = trim($promptTemplate ?? '') ?: '{PROMPT}';
-
-		if (!str_contains($promptTemplate, '{PROMPT}'))
-		{
-			$this->promptTemplate = '{PROMPT} ' . $promptTemplate;
-		}
+		$this->style = trim($style ?? '') ?: '';
 	}
 
 	protected function setAspectRatio(string|AspectRatioEnum|null $aspectRatio): void
@@ -183,7 +246,9 @@ class AIImageConfig implements AIImageConfigurationInterface
 
 		if ($imageSize instanceof ImageSizeEnum)
 		{
-			$this->imageSize = $imageSize;
+			$this->size = $imageSize;
+
+			return;
 		}
 
 		$normalised = trim($imageSize ?? '') ?: 'small';
@@ -211,7 +276,7 @@ class AIImageConfig implements AIImageConfigurationInterface
 
 	protected function setSteps(int $steps): void
 	{
-		$this->steps = max(1, min((int)$steps, 150));
+		$this->steps = max(1, min((int) $steps, 150));
 	}
 
 	protected function setCfgScale(float $cfgScale): void

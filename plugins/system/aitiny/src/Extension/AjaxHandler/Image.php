@@ -10,12 +10,8 @@ namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
-use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
-use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
-use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
@@ -52,18 +48,22 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input   = $this->getApplication()->input->post;
-		$prompt  = $input->getRaw('prompt', '');
-		$style   = $input->getCmd('style', '');
+		$input       = $this->getApplication()->input->post;
+		$prompt      = $input->getRaw('prompt', '');
+		$style       = $input->getCmd('style', null);
+		$size        = $input->getCmd('size', null);
+		$aspectRatio = $input->getCmd('aspect_ratio', null);
 
 		// Get plugin parameters
 		$pluginParams  = $this->getPluginParams();
 		$serviceName   = $pluginParams->get('image_service', 'Imagen');
 		$factory       = new ImageServiceFactory();
-		$serviceConfig = AIImageConfig::fromPlugin($pluginParams);
-		$service       = $factory->get($serviceName, $serviceConfig);
-
-		// TODO Apply style to the prompt.
+		$serviceConfig = AIImageConfig::fromPlugin($pluginParams)
+			->withStyle($style)
+			->withSize($size)
+			->withAspectRatio($aspectRatio);
+		// Get the service object
+		$service = $factory->get($serviceName, $serviceConfig);
 
 		Logger::info('Sending image generation request to the AI service and returning the final results');
 

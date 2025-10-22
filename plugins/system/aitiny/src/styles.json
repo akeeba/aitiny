@@ -1,0 +1,187 @@
+[
+	{
+		"slug": "hiphop",
+		"title": "Hip-hop Graffiti",
+		"prompt": "Render this as an authentic wild-style graffiti: interlocking bubble letters with exaggerated proportions, vibrant contrasting colors (electric blues, hot pinks, acid greens), spray paint texture with drips and overspray, weathered concrete wall background with cracks and urban wear, decorative elements like arrows/stars/crowns integrated into letters, raw hand-drawn aesthetic with deliberate imperfections, asymmetrical composition reflecting true hip-hop street art culture."
+	},
+	{
+		"slug": "usbtoy",
+		"title": "Toy w/ USB Port",
+		"prompt": "Render this as a close-up photo of a toy, with a USB port embedded in its stomach, and a hand holding a USB cable about to plug it in. The background is neutral and softly lit.\n"
+	},
+	{
+		"slug": "minecraft",
+		"title": "Minecraft",
+		"prompt": "Render this in the Minecraft 3D blocky style. The subject is standing on the grass in the Minecraft game. The entire image is in focus. Isometric."
+	},
+	{
+		"slug": "liquidglass",
+		"title": "iOS Liquid Glass",
+		"prompt": "Render this as an icon following the Liquid Glass style introduced by Apple in iOS 26."
+	},
+	{
+		"slug": "3disometric",
+		"title": "3D Isometric",
+		"prompt": "Render this as a 3D isometric icon."
+	},
+	{
+		"slug": "watercolour",
+		"title": "Watercolour",
+		"prompt": "Paint it as a watercolor painting made with soft strokes on textured canvas."
+	},
+	{
+		"slug": "foamtoy",
+		"title": "Foam Toy",
+		"prompt": "Render this as a photo of a soft vinyl figure with a smooth, glossy surface. The material should look slightly rubbery and tactile, with minimalistic curves and a matte-gloss hybrid finish. Use pastel or soft solid colors. The surface is seamless, with no visible textures or roughness."
+	},
+	{
+		"slug": "lowpoly",
+		"title": "Low-poly",
+		"prompt": "Present this as a minimalist 3D model, floating in space, low-poly design with pastel colors."
+	},
+	{
+		"slug": "badselfie",
+		"title": "Bad Selfie",
+		"prompt": "Render this as an extremely ordinary, featureless smartphone selfie, with no clear subject and no sense of composition - like a casual snapshot. The picture should have a slight motion blur, with uneven lighting caused by sunlight or indoor lighting, resulting in slight overexposure. The angle is awkward, the composition is messy, and the overall aesthetic is deliberately plain - as if it was accidentally taken when the phone was pulled out of the pocket."
+	},
+	{
+		"slug": "vinylsticker",
+		"title": "Vinyl Sticker",
+		"prompt": "Render this as a kiss-cut vinyl sticker over a white background. The sticker has a narrow border. We can just about see the perimeter of the sticker."
+	},
+	{
+		"slug": "woodentoy",
+		"title": "Wooden Toy",
+		"prompt": "Render this as a hand-crafted wooden figure—just like a classic vintage toy—with:\n\n- Cylindrical head and body, with joints at the shoulders and elbows.\n- Flat or slightly worn paint.\n- Simple, geometric details."
+	},
+	{
+		"slug": "vectoricon",
+		"title": "App Icon, Vector Style",
+		"prompt": "Render this as a playful and modern app icon design, minimal flat vector style, glossy highlights, soft shadows, centered composition, high contrast, vibrant colors, rounded corners, on a transparent background, icon-friendly, no text, no details outside the frame."
+	},
+	{
+		"slug": "kidspicturebook",
+		"title": "Kids' Picture Book",
+		"prompt": "Render this as an illustration made with colored pencils on textured paper, soft edges and warm palette, storybook style"
+	},
+	{
+		"slug": "crochetposter",
+		"title": "Crochet Poster",
+		"prompt": "Render this as a photo of a crochet knit poster. Highly detailed yarn texture."
+	},
+	{
+		"slug": "vintageanimeposter",
+		"title": "Vintage Anime Poster",
+		"prompt": "Render this as an anime movie poster. The style of this anime poster is based on \"High School DXD\". The folding marks can be clearly seen on the poster. Because it has been folded repeatedly for a long time, physical damage and scratches have appeared on the folds, and the color has faded in some areas. Due to the back and forth movement, the surface of the poster is scattered with irregular folds, folding marks and fine scratches. These tiny but constantly accumulated losses gradually expand, just like the inevitable entropy increase process. However, the beautiful memories left in our hearts are always intact. When you gaze at this nostalgic poster, what you can feel is the emotional essence of those little collections that have become extremely precious as time accumulates."
+	},
+	{
+		"slug": "pixar",
+		"title": "Pixar",
+		"prompt": "Render this in Pixar 3D style."
+	},
+	{
+		"slug": "actionfigurestarterpack",
+		"title": "Action Figure Starter Pack",
+		"prompt": "Render this as an action figure-style starter pack image featuring the subject. The starter pack consists of a box inside of which there is a product blister pack. Inside the blister pack, on the left hand side, is the main subject. On the right side there are two accessories befitting the main subject."
+	},
+	{
+		"slug": "inkpainting",
+		"title": "Chinese Ink Painting",
+		"prompt": "Paint this as a traditional Chinese ink painting on rice paper. Black and white. Do not include any text, writing, watermark, signature, or logo."
+	},
+	{
+		"slug": "pixelart",
+		"title": "Pixel Art",
+		"prompt": "Render this in Pixel Art Style with blocky pixels, 8-bit color, flat shadows, low resolution, like a 1980s video game."
+	},
+	{
+		"slug": "spongebob",
+		"title": "SpongeBob",
+		"prompt": "Render this in SpongeBob style."
+	},
+	{
+		"slug": "hyperrealistic",
+		"title": "Hyperrealistic",
+		"prompt": "Render this in photorealistic style, with dramatic lighting, and overemphasised details."
+	},
+	{
+		"slug": "ghibli",
+		"title": "Studio Ghibli",
+		"prompt": "Render this in Studio Ghibli style."
+	},
+	{
+		"slug": "3dmodel",
+		"title": "3D Model",
+		"prompt": "Render this as a professional 3D model. Octane render, highly detailed, volumetric, dramatic lighting."
+	},
+	{
+		"slug": "analoguefilm",
+		"title": "Analogue film",
+		"prompt": "Render this as an analog film photo. Faded film, desaturated, 35mm photo, grainy, vignette, vintage, Kodachrome, Lomography, stained, highly detailed, found footage."
+	},
+	{
+		"slug": "anime",
+		"title": "Anime",
+		"prompt": "Render this in Anime artwork style. Anime style, key visual, vibrant, studio anime, highly detailed."
+	},
+	{
+		"slug": "cinematic",
+		"title": "Cinematic",
+		"prompt": "Render this as a cinematic still. Shallow depth of field, vignette, highly detailed, high budget, bokeh, cinemascope, moody, epic, gorgeous, film grain, grainy."
+	},
+	{
+		"slug": "comicbook",
+		"title": "Comic Book",
+		"prompt": "Render this as a comic. Graphic illustration, comic art, graphic novel art, vibrant, highly detailed."
+	},
+	{
+		"slug": "claymation",
+		"title": "Claymation",
+		"prompt": "Render this in claymation style. Sculpture, clay art, centered composition, Claymation. The claymation figures are slightly imperfect and have small indentations of fingerprints."
+	},
+	{
+		"slug": "vectorart",
+		"title": "Vector Art",
+		"prompt": "Draw this as an illustration in vector art style. Detailed, hard edges, hard shadows, gradient fills."
+	},
+	{
+		"slug": "digitalart",
+		"title": "Digital Art",
+		"prompt": "Render this as a concept art illustration. Digital artwork, illustrative, painterly, matte painting, highly detailed."
+	},
+	{
+		"slug": "fantasyart",
+		"title": "Fantasy Art",
+		"prompt": "Render this in an ethereal fantasy concept art style. Magnificent, celestial, ethereal, painterly, epic, majestic, magical, fantasy art, cover art, dreamy."
+	},
+	{
+		"slug": "isometric",
+		"title": "Isometric",
+		"prompt": "Render this in isometric style. Vibrant, beautiful, crisp, detailed, ultra detailed, intricate."
+	},
+	{
+		"slug": "lineart",
+		"title": "Line Art",
+		"prompt": "Render this in line art style. Professional, sleek, modern, minimalist, graphic, line art, vector graphics."
+	},
+	{
+		"slug": "neonpunk",
+		"title": "Neonpunk",
+		"prompt": "Render this in neonpunk style. Cyberpunk, vaporwave, neon, vibes, vibrant, stunningly beautiful, crisp, detailed, sleek, ultramodern, magenta highlights, dark purple shadows, high contrast, cinematic, ultra detailed, intricate, professional."
+	},
+	{
+		"slug": "origami",
+		"title": "Origami",
+		"prompt": "Render this in Origami style. Paper art, pleated paper, folded, origami art, pleats, cut and fold, centered composition."
+	},
+	{
+		"slug": "photographic",
+		"title": "Photographic",
+		"prompt": "Render this in cinematic photo style. 35mm photograph, film, bokeh, professional, 4k, highly detailed."
+	},
+	{
+		"slug": "photoportrait",
+		"title": "Photo Portrait",
+		"prompt": "Render this as a portrait-style photograph. 50mm photograph, film, bokeh, professional, 4k, highly detailed."
+	}
+]

@@ -89,6 +89,7 @@ class Service extends AbstractService
 		};
 
 		Logger::info('Preparing to generate image with Google Gemini (Nano Banana)');
+		Logger::warning('Gemini ignores the aspect ratio and size preferences for image generation, producing 1024x1024 pixel images.');
 		Logger::debug(sprintf('Model  : %s', $model));
 		Logger::debug(sprintf('Prompt : %s', $prompt));
 		Logger::debug(sprintf('Images : %d', count($referenceImages)));

@@ -42,6 +42,15 @@ class ImageEdit extends AbstractCommand
 		$this->addOption(
 			'output', 'o', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
 		);
+		$this->addOption(
+			'style', 's', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_STYLE'), null
+		);
+		$this->addOption(
+			'size', 'z', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_SIZE'), null
+		);
+		$this->addOption(
+			'aspect', 'a', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_ASPECT'), null
+		);
 		$this->addArgument(
 			'inputFile', InputOption::VALUE_REQUIRED, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_EDIT_ARG_INPUTFILE')
 		);
@@ -68,6 +77,9 @@ class ImageEdit extends AbstractCommand
 		}
 
 		// Read command-line options and arguments.
+		$style      = $input->getOption('style') ?: null;
+		$size       = $input->getOption('size') ?: null;
+		$aspect     = $input->getOption('aspect') ?: null;
 		$outputType = $input->getOption('output') ?: 'none';
 		$inPlace    = $input->getOption('in-place') ?? false;
 		$inputFile  = $input->getArgument('inputFile');
@@ -133,7 +145,10 @@ class ImageEdit extends AbstractCommand
 		$filename      = hash('sha256', $prompt) . '.png';
 		$params        = Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 		$factory       = new ImageServiceFactory();
-		$serviceConfig = AIImageConfig::fromPlugin($params);
+		$serviceConfig = AIImageConfig::fromPlugin($params)
+			->withStyle($style)
+			->withSize($size)
+			->withAspectRatio($aspect);
 		$aiService     = $factory->get($params->set('image_service', 'Imagen'), $serviceConfig);
 		$imageData     = $aiService->imageToImage($prompt, [$imageData]);
 

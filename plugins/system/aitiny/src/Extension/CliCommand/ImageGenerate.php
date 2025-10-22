@@ -35,11 +35,25 @@ class ImageGenerate extends AbstractCommand
 	 */
 	protected function configure(): void
 	{
-		$this->addOption('filename', 'f', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FILENAME'), null);
+		$this->addOption(
+			'filename', 'f', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FILENAME'),
+			null
+		);
 		$this->addOption(
 			'output', 'o', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
 		);
-		$this->addArgument('prompt', InputOption::VALUE_REQUIRED, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_ARG_PROMPT'));
+		$this->addOption(
+			'style', 's', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_STYLE'), null
+		);
+		$this->addOption(
+			'size', 'z', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_SIZE'), null
+		);
+		$this->addOption(
+			'aspect', 'a', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_ASPECT'), null
+		);
+		$this->addArgument(
+			'prompt', InputOption::VALUE_REQUIRED, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_ARG_PROMPT')
+		);
 
 		$this->setDescription(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_DESC'));
 		$this->setHelp(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_HELP'));
@@ -58,11 +72,17 @@ class ImageGenerate extends AbstractCommand
 		}
 
 		$outputType      = $input->getOption('output') ?: 'mediauri';
+		$style           = $input->getOption('style') ?: null;
+		$size            = $input->getOption('size') ?: null;
+		$aspect          = $input->getOption('aspect') ?: null;
 		$prompt          = $input->getArgument('prompt');
 		$filename        = $input->getOption('filename') ?: (hash('sha256', $prompt) . '.png');
 		$params          = Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 		$factory         = new ImageServiceFactory();
-		$serviceConfig   = AIImageConfig::fromPlugin($params);
+		$serviceConfig   = AIImageConfig::fromPlugin($params)
+			->withStyle($style)
+			->withSize($size)
+			->withAspectRatio($aspect);
 		$aiService       = $factory->get($params->set('image_service', 'Imagen'), $serviceConfig);
 		$imageData       = $aiService->textToImage($prompt);
 		$mediaUri        = ImageOperations::makeMediaURI($filename);

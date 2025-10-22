@@ -18,7 +18,7 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
  * @property-read  string|null     $endpoint        Custom endpoint URL.
  * @property-read  string|null     $apiKey          The API key to use.
  * @property-read  string          $model           The model to use.
- * @property-read  string          $promptTemplate  The prompt template to use.
+ * @property-read  string          $style           The image style to use.
  * @property-read  AspectRatioEnum $aspectRatio     The aspect ratio of the image.
  * @property-read  ImageSizeEnum   $size            The image size.
  * @property-read  string          $sampler         A1111 sampling method.

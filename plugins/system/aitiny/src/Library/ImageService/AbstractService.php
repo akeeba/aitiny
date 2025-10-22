@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\ImageService;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageConversion;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
 use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
@@ -58,15 +59,17 @@ abstract class AbstractService implements ImageServiceInterface
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION'));
 		}
 
-		$referenceImage   = $needsImageProcessing
+		$referenceImage = $needsImageProcessing
 			? ImageConversion::convertToPng($referenceImage)
 			: null;
 
+		// Apply the image style.
+		$style       = $this->config->style ?: '';
+		$stylePrompt = ($style ? ImageStyle::getPrompt($style) : null) ?? '';
+		$prompt      = $stylePrompt ? sprintf("%s\n\n%s", trim($prompt), $stylePrompt) : $prompt;
+
 		// Process the prompt and return the image
-		return $this->imageGeneration(
-			str_replace('{PROMPT}', $prompt, $this->config->promptTemplate ?: '{PROMPT}'),
-			$referenceImage
-		);
+		return $this->imageGeneration($prompt, $referenceImage);
 	}
 
 	/**
@@ -104,7 +107,11 @@ abstract class AbstractService implements ImageServiceInterface
 			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_USABLE_IMAGES'));
 		}
 
-		// IMPORTANT! We do NOT apply the style (promptTemplate) when editing images!
+		// Apply the image style. This allows image-to-image style transformations with an empty prompt.
+		$style       = $this->config->style ?: '';
+		$stylePrompt = ($style ? ImageStyle::getPrompt($style) : null) ?? '';
+		$prompt      = $stylePrompt ? sprintf("%s\n\n%s", trim($prompt), $stylePrompt) : $prompt;
+
 		return $this->imageEditing($prompt, $referenceImages);
 	}
 
