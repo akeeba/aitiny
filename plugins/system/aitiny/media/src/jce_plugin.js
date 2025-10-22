@@ -5,7 +5,9 @@
  */
 
 import {AITinyModal} from "./modal";
+import {AITinyImageModal} from "./imagemodal";
 import {AITinyAPI} from "./api";
+import {AITinyImageAPI} from "./imageapi";
 import {AITinySessionStorage} from "./session_storage";
 import {registerFontAwesome} from "./icons.js";
 import {registerImageAltContextMenu} from "./alt.js";
@@ -143,23 +145,45 @@ export class AITinyJCEPlugin
             this.#addPresetAction(this.#items, actionKey);
         })
 
-        if (this.#items.length === 0)
+        // Generate image
+        if (options.image.show)
         {
-            return;
+            if (this.#items.length !== 0)
+            {
+                this.#items.push({type: "menuitem", separator: "after"});
+            }
+
+            this.#items.push({
+                title:   Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
+                icon:    options.image.icon,
+                onclick: () => this.#generateAndInsertImage(this.#getSelection())
+            });
+
+            let shortcut = (options.image.shortcut ?? "").trim();
+
+            this.#addShortcutKey(
+                shortcut,
+                Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
+                () => generateAndInsertImage(this.#getSelection())
+            )
         }
 
         // Plugin edit button
         if (options.edit_plugin_url ?? null)
         {
-            this.#items.push({type: "menuitem", separator: "after"});
+            if (this.#items.length !== 0)
+            {
+                this.#items.push({type: "menuitem", separator: "after"});
+            }
+
             this.#items.push({
-                type:    "menuitem",
+                title:   Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
                 icon:    "fa-plug",
-                text:    Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
                 onclick: () =>
                          {
                              window.open(options.edit_plugin_url, "_blank");
                          }
+
             });
         }
     }
@@ -202,57 +226,74 @@ export class AITinyJCEPlugin
 
         let shortcut = (caseOptions.shortcut ?? "").trim();
 
-        if (shortcut)
-        {
-            // Convert two-digit keycodes to key names since TinyMCE 3 works like that.
-            if (shortcut.match(/\+\d{2,3}$/))
-            {
-                const matches = shortcut.match(/\+(\d{2,3})$/);
-                const keyCode = parseInt(matches[1]);
-                const keyMap  = {
-                    13:  "ENTER",
-                    27:  "ESCAPE",
-                    32:  "SPACE",
-                    37:  "LEFT",
-                    38:  "UP",
-                    39:  "RIGHT",
-                    40:  "DOWN",
-                    46:  "DELETE",
-                    19:  "PAUSE",
-                    20:  "CAPSLOCK",
-                    33:  "PAGEUP",
-                    34:  "PAGEDOWN",
-                    35:  "END",
-                    36:  "HOME",
-                    45:  "INSERT",
-                    96:  "NUM0",
-                    97:  "NUM1",
-                    98:  "NUM2",
-                    99:  "NUM3",
-                    100: "NUM4",
-                    101: "NUM5",
-                    102: "NUM6",
-                    103: "NUM7",
-                    104: "NUM8",
-                    105: "NUM9"
-                };
-
-                if (keyMap[keyCode])
-                {
-                    shortcut = shortcut.slice(0, -matches[1].length) + keyMap[keyCode];
-                }
-            }
-
-            console.log(shortcut.toLowerCase());
-
-            this.#editor.addShortcut(shortcut.toLowerCase(), Joomla.Text._(langKey), function ()
-            {
-                console.log("Custom control shortcut triggered: " + shortcut.toLowerCase());
-                presetAction();
-            });
-        }
+        this.#addShortcutKey(shortcut, textLabel, presetAction);
 
         return true;
+    }
+
+    /**
+     * Adds a shortcut key to the JDE editor with a given description and callback function.
+     *
+     * Converts certain key codes to their corresponding key names to ensure compatibility.
+     *
+     * @param {string} shortcut - The keyboard shortcut to bind, e.g., "Ctrl+S" or "Alt+13".
+     * @param {string} description - A short description or label for the shortcut's functionality.
+     * @param {Function} callback - The function to execute when the shortcut key is triggered.
+     * @return {void} - Does not return a value.
+     *
+     * @since  2.0.0
+     */
+    #addShortcutKey(shortcut, description, callback)
+    {
+        if (!shortcut)
+        {
+            return;
+        }
+
+        // Convert two-digit keycodes to key names since TinyMCE 3 works like that.
+        if (shortcut.match(/\+\d{2,3}$/))
+        {
+            const matches = shortcut.match(/\+(\d{2,3})$/);
+            const keyCode = parseInt(matches[1]);
+            const keyMap  = {
+                13:  "ENTER",
+                27:  "ESCAPE",
+                32:  "SPACE",
+                37:  "LEFT",
+                38:  "UP",
+                39:  "RIGHT",
+                40:  "DOWN",
+                46:  "DELETE",
+                19:  "PAUSE",
+                20:  "CAPSLOCK",
+                33:  "PAGEUP",
+                34:  "PAGEDOWN",
+                35:  "END",
+                36:  "HOME",
+                45:  "INSERT",
+                96:  "NUM0",
+                97:  "NUM1",
+                98:  "NUM2",
+                99:  "NUM3",
+                100: "NUM4",
+                101: "NUM5",
+                102: "NUM6",
+                103: "NUM7",
+                104: "NUM8",
+                105: "NUM9"
+            };
+
+            if (keyMap[keyCode])
+            {
+                shortcut = shortcut.slice(0, -matches[1].length) + keyMap[keyCode];
+            }
+        }
+
+        this.#editor.addShortcut(shortcut.toLowerCase(), description, function ()
+        {
+            console.log("AITiny custom shortcut triggered: " + shortcut.toLowerCase());
+            callback();
+        });
     }
 
     /**
@@ -399,6 +440,56 @@ export class AITinyJCEPlugin
                 stopCallback:     () => api.abort(),
                 sendCallback:     sendCallback,
                 responseCallback: insertText => this.#replaceSelectionInEditorWith(insertText)
+            })
+        }
+        catch (error)
+        {
+            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
+
+            console.error(errorMessage);
+
+            Joomla.renderMessages({
+                error: [errorMessage]
+            });
+
+            if (modal ?? null)
+            {
+                modal.close();
+            }
+        }
+    }
+
+    /**
+     * Generates an image based on the provided prompt and inserts it into the editor.
+     *
+     * @async
+     * @param  {string}  prompt - The textual description or input used to generate the image.
+     * @since  2.0.0
+     */
+    #generateAndInsertImage(prompt)
+    {
+        const options = Joomla.getOptions("plg_system_aitiny");
+        let modal;
+
+        try
+        {
+            modal = new AITinyImageModal({
+                autoOpen:         true,
+                prompt:           prompt,
+                stopCallback:     () => api.abort(),
+                responseCallback: (imageUrl, imageMediaUri) => this.#replaceSelectionInEditorWith(
+                    `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
+                ),
+                sendCallback: prompt => api.generateImage(prompt),
+            });
+
+            const api = new AITinyImageAPI(options, {
+                responseCallback: (data) =>
+                                  {
+                                      modal.open()
+                                      modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '')
+                                      modal.showResponse()
+                                  },
             })
         }
         catch (error)

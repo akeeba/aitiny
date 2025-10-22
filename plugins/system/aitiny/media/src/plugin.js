@@ -5,12 +5,14 @@
  */
 
 import {AITinyModal} from "./modal";
+import {AITinyImageModal} from "./imagemodal";
 import {AITinySessionStorage} from "./session_storage.js";
 import {registerFontAwesome, registerIcons} from "./icons.js";
 import {AITinyAPI} from "./api.js";
 import {registerImageAltContextMenu} from "./alt.js";
+import {AITinyImageAPI} from "./imageapi";
 
-export const AITinyPlugin = (editor) =>
+const AITinyPlugin = (editor) =>
 {
     /**
      * Retrieves the current selection content from the editor.
@@ -55,7 +57,7 @@ export const AITinyPlugin = (editor) =>
      * Asynchronously processes and retrieves an AI-generated response based on the given use case and prompt.
      *
      * ARCHITECTURE REMINDER:
-     * - Presents: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
+     * - Presets: generateAndInsert --> fetchFromBackend --> process[Non]StreamingResponse
      * - Custom Prompt: showCustomAIDialog --> sendCallback --> fetchFromBackend --> process[Non]StreamingResponse
      *
      * The function supports both streaming and non-streaming responses, depending on the configuration provided
@@ -134,6 +136,57 @@ export const AITinyPlugin = (editor) =>
         finally
         {
             editor.setProgressState(false);
+        }
+    }
+
+    /**
+     * Generates an image based on the provided prompt and inserts it into the editor.
+     *
+     * @async
+     * @param  {string}  prompt - The textual description or input used to generate the image.
+     * @since  2.0.0
+     */
+    const generateAndInsertImage = async (prompt) =>
+    {
+        const options = Joomla.getOptions("plg_system_aitiny");
+        let modal;
+
+        try
+        {
+            modal = new AITinyImageModal({
+                autoOpen:         true,
+                prompt:           prompt,
+                stopCallback:     () => api.abort(),
+                responseCallback: (imageUrl, imageMediaUri) => replaceSelectionInEditorWith(
+                    `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
+                ),
+                sendCallback: prompt => api.generateImage(prompt),
+            });
+
+            const api = new AITinyImageAPI(options, {
+                responseCallback: (data) =>
+                                      {
+                                          modal.open()
+                                          modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '')
+                                          modal.showResponse()
+                                      },
+            })
+        }
+        catch (error)
+        {
+            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
+
+            console.error(errorMessage);
+
+            editor.notificationManager.open({
+                text: errorMessage,
+                type: "error"
+            });
+
+            if (modal ?? null)
+            {
+                modal.close();
+            }
         }
     }
 
@@ -330,22 +383,45 @@ export const AITinyPlugin = (editor) =>
             addPresetAction(items, actionKey);
         })
 
-        if (items.length === 0)
+        // Generate image
+        if (options.image.show)
         {
-            return;
+            if (items.length !== 0)
+            {
+                items.push({type: "separator"});
+            }
+
+            items.push({
+                type:     "menuitem",
+                icon:     options.image.icon,
+                text:     Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
+                onAction: () => generateAndInsertImage(getSelection())
+            });
+
+            let shortcut = (options.image.shortcut ?? "").trim();
+
+            if (shortcut)
+            {
+                editor.addShortcut(shortcut, Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"), () => generateAndInsertImage(getSelection()));
+            }
         }
 
         // Plugin edit button
         if (options.edit_plugin_url ?? null)
         {
-            items.push({type: "separator"});
+            if (items.length !== 0)
+            {
+                items.push({type: "separator"});
+            }
+
             items.push({
                 type:     "menuitem",
                 icon:     "fa-plug",
                 text:     Joomla.Text._("PLG_SYSTEM_AITINY_CONFIG_EDIT_PLUGIN"),
-                onAction: () => {
-                    window.open(options.edit_plugin_url, "_blank");
-                }
+                onAction: () =>
+                          {
+                              window.open(options.edit_plugin_url, "_blank");
+                          }
             });
         }
 
@@ -362,3 +438,4 @@ export const AITinyPlugin = (editor) =>
     registerImageAltContextMenu(editor);
     addAIRewriteButton();
 }
+export default AITinyPlugin

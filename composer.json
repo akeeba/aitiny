@@ -17,6 +17,10 @@
 		"ext-curl": "*",
 		"ext-simplexml": "*"
 	},
+	"suggest": {
+		"ext-imagick": "*",
+		"ext-gd": "*"
+	},
 	"config": {
 		"platform": {
 			"php": "8.1.999"

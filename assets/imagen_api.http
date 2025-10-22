@@ -1,0 +1,43 @@
+### Imagen
+### --> .predictions.[0].bytesBase64Encoded
+POST https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict
+x-goog-api-key: {{apiKey}}
+Content-Type: application/json
+
+{
+	"instances": [
+		{
+			"prompt": "Generate an image of an ancient Greek peasant wearing a historical tunic made from linen and wool. She has braided hair, symmetrical details. She strikes a romantic pose, has a dreamy look. There's a blurry vibrant ancient Greek village background, with morning rays."
+		}
+	],
+	"parameters": {
+		"sampleCount": 1,
+        "sampleImageSize": "2K",
+        "aspectRatio": "4:3"
+	}
+}
+
+### Gemini 2.5 Flash Image (Nano Banana)
+### See: https://zenn.dev/saan/articles/0034159803b3aa
+### --> .candidates.[0].content.parts.[0].inlineData.data
+POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent
+x-goog-api-key: {{apiKey}}
+Content-Type: application/json
+
+{
+	"contents": [{
+		"parts": [
+			{"text": "Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme"}
+		]
+	}],
+    "generationConfig": {
+        "responseModalities": ["IMAGE"],
+        "candidateCount": 1
+    },
+	"safetySettings": [
+		{"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+		{"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+		{"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+		{"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"}
+	]
+}

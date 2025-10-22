@@ -15,17 +15,19 @@ use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\RegisterCLICommandTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\TinyMCETrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\WAMDependenciesTrait;
+use Akeeba\Plugin\System\AITiny\Library\CommandFactory\CommandFactoryInterface;
 use BadMethodCallException;
 use Exception;
+use Joomla\Application\ApplicationEvents;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Event\Application\BeforeRenderEvent;
 use Joomla\CMS\Event\Model\FormEvent;
 use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Form\Form;
-use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
@@ -43,18 +45,32 @@ use Throwable;
  */
 class AITiny extends CMSPlugin implements SubscriberInterface
 {
-	use ModalsTrait;
-	use ScriptOptionsTrait;
-	use MediaVersionTrait;
-	use LanguageTrait;
-	use WAMDependenciesTrait;
-	use TinyMCETrait;
-	use JceTrait;
 	use AccessLevelTrait;
+	use JceTrait;
+	use LanguageTrait;
+	use MediaVersionTrait;
+	use ModalsTrait;
+	use RegisterCLICommandTrait;
+	use ScriptOptionsTrait;
+	use TinyMCETrait;
+	use WAMDependenciesTrait;
 
 	private const AITINY_BUTTONS = 'aitiny';
 
 	private const USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise', 'custom'];
+
+	/**
+	 * Constructor.
+	 *
+	 * @param   array                    $config             Plugin configuration
+	 * @param   CommandFactoryInterface  $cliCommandFactory  CLI command object factory
+	 *
+	 * @since   2.0.0
+	 */
+	public function __construct(array $config, protected CommandFactoryInterface $cliCommandFactory)
+	{
+		parent::__construct($config);
+	}
 
 	/**
 	 * Returns an array of events this plugin will listen to.
@@ -65,11 +81,12 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	public static function getSubscribedEvents(): array
 	{
 		return [
-			'onBeforeRender'         => 'onBeforeRender',
-			'onBeforeWfEditorRender' => 'onBeforeWfEditorRender',
-			'onAjaxAitiny'           => 'onAjaxAitiny',
-			'onLoadAitinyModal'      => 'onLoadAitinyModal',
-			'onContentPrepareForm'   => 'onPreprocessForm',
+			'onBeforeRender'                  => 'onBeforeRender',
+			'onBeforeWfEditorRender'          => 'onBeforeWfEditorRender',
+			'onAjaxAitiny'                    => 'onAjaxAitiny',
+			'onLoadAitinyModal'               => 'onLoadAitinyModal',
+			'onContentPrepareForm'            => 'onPreprocessForm',
+			ApplicationEvents::BEFORE_EXECUTE => 'registerCLICommands',
 		];
 	}
 
@@ -261,6 +278,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$this->loadLanguage();
 		$this->loadDependencies();
 		$this->loadAltGeneratorModal();
+		$this->loadImageGeneratorModal();
 		$this->pushScriptOptions();
 
 		// Load the JavaScript
@@ -357,6 +375,10 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 			case 'alt':
 				$this->loadAltGeneratorModal();
+				break;
+
+			case 'image':
+				$this->loadImageGeneratorModal();
 				break;
 		}
 	}
@@ -491,7 +513,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	private function loadAllRequirements(): void
 	{
-// Add the plugin options, translations, and the JS/CSS dependencies to the page.
+		// Add the plugin options, translations, and the JS/CSS dependencies to the page.
 		$this->loadLanguage();
 		$this->pushScriptOptions();
 		$this->pushTranslations();
@@ -500,5 +522,6 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Load the modals
 		$this->loadResponseModal();
 		$this->loadAltGeneratorModal();
+		$this->loadImageGeneratorModal();
 	}
 }

@@ -2,7 +2,7 @@
 /**
 ${PARAM_DOC}
 ${THROWS_DOC}
-* @since   1.0.0
+* @since   2.0.0
 */
 #end
 public function __construct(${PARAM_LIST}) {${BODY}}

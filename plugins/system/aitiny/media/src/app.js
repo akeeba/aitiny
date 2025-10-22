@@ -4,7 +4,7 @@
  * @license   GNU General Public License version 3, or later
  */
 
-import {AITinyPlugin} from "./plugin.js";
+import AITinyPlugin from "./plugin.js";
 
 (function(window, tinymce) {
     'use strict';

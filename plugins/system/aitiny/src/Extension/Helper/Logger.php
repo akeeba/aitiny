@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\Helper;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Registry\Registry;
+use Symfony\Component\Console\Output\OutputInterface;
 
 defined('_JEXEC') || die;
 
@@ -31,6 +32,10 @@ final class Logger
 	 */
 	private static string $apiKey = '';
 
+	private static ?OutputInterface $cliOutput = null;
+
+	private static int $cliEchoLevel = 0;
+
 	private function __construct() {}
 
 	public static function log(string $message, int $priority = Log::DEBUG, ?array $context = null): void
@@ -40,6 +45,11 @@ final class Logger
 		$message = self::redactAPIKey($message);
 
 		Log::add($message, $priority, 'aitiny');
+
+		if (self::$cliEchoLevel > 0 && self::$cliEchoLevel <= $priority && self::$cliOutput instanceof OutputInterface)
+		{
+			self::$cliOutput->writeln($message);
+		}
 
 		// Joomla's formatted text logger does not output the context. So, we have to get creative!
 		if (!is_array($context) || empty($context))
@@ -92,6 +102,46 @@ final class Logger
 	public static function emergency(string $message, ?array $context = null): void
 	{
 		self::log($message, Log::EMERGENCY, $context);
+	}
+
+	/**
+	 * Set the CLI output object for echoing back debug messages.
+	 *
+	 * @param   OutputInterface|null  $cliOutput
+	 *
+	 * @since   2.0.0
+	 */
+	public static function setCliOutput(?OutputInterface $cliOutput): void
+	{
+		self::$cliOutput = $cliOutput;
+	}
+
+	/**
+	 * Set the CLI log echo level.
+	 *
+	 * @param   int  $cliEchoLevel
+	 *
+	 * @since   2.0.0
+	 */
+	public static function setCliEchoLevel(int $cliEchoLevel): void
+	{
+		self::$cliEchoLevel = $cliEchoLevel;
+	}
+
+	/**
+	 * Set the CLI log echo level based on the application's verbosity.
+	 *
+	 * @param   int  $cliEchoLevel
+	 *
+	 * @since   2.0.0
+	 */
+	public static function setCliEchoLevelFromVerbosity(int $verbosity): void
+	{
+		self::$cliEchoLevel = match ($verbosity) {
+			OutputInterface::VERBOSITY_QUIET, OutputInterface::VERBOSITY_NORMAL => 0,
+			OutputInterface::VERBOSITY_VERBOSE => Log::INFO,
+			OutputInterface::VERBOSITY_VERY_VERBOSE, OutputInterface::VERBOSITY_DEBUG => Log::DEBUG,
+		};
 	}
 
 	private static function redactAPIKey(?string $message): string

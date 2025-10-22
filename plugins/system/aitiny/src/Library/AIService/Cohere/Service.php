@@ -88,7 +88,7 @@ class Service extends AbstractOpenAICompatService
 	{
 		try
 		{
-			$data = $this->request('https://api.cohere.ai/v1/models?page_size=1000', 'GET', timeout: 5);
+			$data = $this->requestProcessor->request('https://api.cohere.ai/v1/models?page_size=1000', 'GET', 5, 600);
 			$data = ['data' => $data['models']];
 		}
 		catch (Throwable $e)

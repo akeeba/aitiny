@@ -1,0 +1,96 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Extension\CliCommand;
+
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
+use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
+use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Text;
+use Joomla\Console\Command\AbstractCommand;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
+use Symfony\Component\Console\Output\OutputInterface;
+
+defined('_JEXEC') || die;
+
+/**
+ * CLI command to generate an image using AI
+ *
+ * @since  2.0.0
+ */
+class ImageGenerate extends AbstractCommand
+{
+	protected static $defaultName = 'aitiny:image:generate';
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function configure(): void
+	{
+		$this->addOption('filename', 'f', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FILENAME'), null);
+		$this->addOption(
+			'output', 'o', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
+		);
+		$this->addArgument('prompt', InputOption::VALUE_REQUIRED, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_ARG_PROMPT'));
+
+		$this->setDescription(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_DESC'));
+		$this->setHelp(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_HELP'));
+	}
+
+	/**
+	 * @inheritDoc
+	 */
+	protected function doExecute(InputInterface $input, OutputInterface $output): int
+	{
+		Logger::setCliOutput($output);
+
+		if (JDEBUG)
+		{
+			Logger::setCliEchoLevelFromVerbosity($output->getVerbosity());
+		}
+
+		$outputType      = $input->getOption('output') ?: 'mediauri';
+		$prompt          = $input->getArgument('prompt');
+		$filename        = $input->getOption('filename') ?: (hash('sha256', $prompt) . '.png');
+		$params          = Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
+		$factory         = new ImageServiceFactory();
+		$serviceConfig   = AIImageConfig::fromPlugin($params);
+		$aiService       = $factory->get($params->set('image_service', 'Imagen'), $serviceConfig);
+		$imageData       = $aiService->textToImage($prompt);
+		$mediaUri        = ImageOperations::makeMediaURI($filename);
+		$actualMediaPath = ImageOperations::saveImage($imageData, $mediaUri);
+
+		switch ($outputType)
+		{
+			case 'mediauri':
+			default:
+				$output->writeln($actualMediaPath);
+				break;
+
+			case 'url':
+				$mph      = new MediaProviderHelper(Factory::getApplication());
+				$pathInfo = $mph->splitMediaPath($actualMediaPath);
+				$adapter  = $mph->getAdapter($pathInfo['adapter']);
+				$output->writeln($adapter->getUrl($pathInfo['path']));
+				break;
+
+			case 'imagebase64':
+				$output->write(base64_encode($imageData));
+				break;
+
+			case 'image':
+				$output->write($imageData);
+				break;
+		}
+
+		return 0;
+	}
+}

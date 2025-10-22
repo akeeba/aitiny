@@ -10,7 +10,6 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
-use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Exception;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
@@ -78,6 +77,17 @@ trait ScriptOptionsTrait
 			'stream'          => $stream,
 			'service'         => $serviceName,
 			'useCase'         => [],
+			'image'           => [
+				'endpoint' => sprintf(
+					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=image',
+					Uri::base()
+				),
+				'service'  => $this->params->get('image_service', 'Imagen'),
+				'show'     => $this->params->get('image_show', 1)
+				              && $this->isAllowedAccessLevel($this->getParams()->get('image_accesslevel', '6')),
+				'shortcut' => $this->getParams()->get('image_shortcut', ''),
+				'icon'     => $this->getParams()->get('image_icon', 'fa-paintbrush'),
+			],
 		];
 
 		// The edit_plugin_url can only be populated if the user is allowed to edit this plugin, and it's the backend
@@ -92,7 +102,7 @@ trait ScriptOptionsTrait
 
 		if (
 			!$this->getApplication()->isClient('administrator')
-		    || !($user?->authorise('core.edit', 'com_plugins') ?? false)
+			|| !($user?->authorise('core.edit', 'com_plugins') ?? false)
 		)
 		{
 			unset($config['edit_plugin_url']);

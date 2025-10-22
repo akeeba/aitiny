@@ -136,12 +136,12 @@
         font-weight: normal;
         cursor: pointer;
 
-        &#plg_system_aitiny_stop, &#plg_system_aitiny_alt_stop {
+        &#plg_system_aitiny_stop, &#plg_system_aitiny_alt_stop, &#plg_system_aitiny_imagemodal_stop {
           border-color: var(--aitiny-modal-btn-stop-bg);
           background-color: var(--aitiny-modal-btn-stop-bg);
         }
 
-        &#plg_system_aitiny_accept, &#plg_system_aitiny_alt_accept {
+        &#plg_system_aitiny_accept, &#plg_system_aitiny_alt_accept, &#plg_system_aitiny_imagemodal_accept {
           border-color: var(--aitiny-modal-btn-accept-bg);
           background-color: var(--aitiny-modal-btn-accept-bg);
         }
@@ -228,6 +228,52 @@
         align-items: center;
         gap: .5em;
       }
+    }
+  }
+
+  &+#plg_system_aitiny_imagemodal
+  {
+    width: 100%;
+
+    .plg_system_aitiny_imagemodal_ui_container {
+      display: flex;
+      flex-direction: row;
+      justify-content: start;
+      align-items: start;
+      gap: .5em;
+
+      @media only screen and (max-width: 800px) {
+        flex-direction: column;
+        gap: 2em;
+        align-items: stretch;
+      }
+    }
+
+    #plg_system_aitiny_imagemodal_prompt_container
+    {
+      .plg_system_aitiny_imagemodal_buttons {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: .5em;
+      }
+    }
+
+    .plg_system_aitiny_imagemodal_wait
+    {
+      text-align: center;
+    }
+
+    #plg_system_aitiny_altmodal_opentab:before {
+      content: '' !important;
+      display: none !important;
+    }
+
+    #plg_system_aitiny_imagemodal_image {
+      width: 100%;
+      max-width: min(75vw, 960px);
+      max-height: min(70vh, 512px);
     }
   }
 }

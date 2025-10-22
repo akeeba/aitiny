@@ -1,0 +1,453 @@
+/*
+ * @package   AITiny
+ * @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+/**
+ * A class representing a modal dialog for interacting with an AI image generation service.
+ *
+ * @since 2.0.0
+ */
+export class AITinyImageModal
+{
+    /**
+     * Indicates whether the modal is currently open or active.
+     *
+     * @type {boolean}
+     */
+    #isOpen = false;
+
+    /**
+     * Indicates whether to open the modal immediately upon object instantiation.
+     *
+     * @type {boolean}
+     */
+    #autoOpen = true;
+
+    /**
+     * A string variable that holds the current AI image generation prompt.
+     *
+     * @type {string}
+     */
+    #prompt = "";
+
+    /**
+     * Represents the URL of the generated image which has been saved through Joomla.
+     *
+     * @type {string}
+     */
+    #imageUrl = "";
+
+    /**
+     * Represents the Joomla Media Manager URI of the generated image which has been saved through Joomla.
+     *
+     * @type {string}
+     */
+    #imageMediaUri = "";
+
+    /**
+     * A callback function to handle the generated image response.
+     *
+     * @type {Function|null}
+     */
+    #responseCallback = null;
+
+    /**
+     * A callback function to run when the "Stop" button is pressed.
+     *
+     * @type {Function|null}
+     */
+    #stopCallback = null;
+
+    /**
+     * A callback function to run when the "Send" button is pressed.
+     *
+     * @type {Function|null}
+     */
+    #sendCallback = null;
+
+    /**
+     * A reference to the key-down event handler used to close the modal with ESC.
+     *
+     * @type {Function|null}
+     */
+    #onKeyDownHandler = null;
+
+    /**
+     * Constructor.
+     *
+     * Note: This is a separate method solely for my sanity.
+     *
+     * @param {Object} config
+     * @since    2.0.0
+     */
+    constructor(config)
+    {
+        // Set the modal configuration.
+        if (typeof config === "object")
+        {
+            this.#autoOpen         = config.autoOpen ?? true;
+            this.#prompt           = config.prompt ?? "";
+            this.#responseCallback = config.responseCallback ?? null;
+            this.#stopCallback     = config.stopCallback ?? null;
+            this.#sendCallback     = config.sendCallback ?? null;
+        }
+
+        // Make sure the callbacks are functions.
+        this.#responseCallback = typeof this.#responseCallback === "function" ? this.#responseCallback : null;
+        this.#stopCallback     = typeof this.#stopCallback === "function" ? this.#stopCallback : null;
+        this.#sendCallback     = typeof this.#sendCallback === "function" ? this.#sendCallback : null;
+
+        // Open the modal if autoOpen is true.
+        if (this.#autoOpen)
+        {
+            this.open();
+        }
+    }
+
+    /**
+     * Displays the modal dialog.
+     *
+     * @since  2.0.0
+     */
+    open()
+    {
+        // Only try to open if the modal isn't already open.
+        if (this.#isOpen)
+        {
+            return;
+        }
+
+        this.#isOpen = true;
+
+        // region Element references
+        // -- Modal container
+        const elModalContainer   = document.getElementById("plg_system_aitiny_imagemodal");
+        // -- Header
+        const btnClose           = document.getElementById("plg_system_aitiny_imagemodal_close");
+        // -- Prompt area
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
+        const elPrompt           = document.getElementById("plg_system_aitiny_imagemodal_prompt");
+        // -- Prompt area buttons
+        const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        // -- Image container
+        const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const elImage            = document.getElementById("plg_system_aitiny_imagemodal_image");
+        const elImageLink        = document.getElementById("plg_system_aitiny_altmodal_opentab");
+        // -- Loading container
+        const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
+        const btnStop            = document.getElementById("plg_system_aitiny_imagemodal_stop");
+        // endregion
+
+        // region Wire events
+        btnClose.addEventListener("click", this.close.bind(this));
+        btnSend.addEventListener("click", this.onSend.bind(this));
+        btnRetry.addEventListener("click", this.onRetry.bind(this));
+        btnAccept.addEventListener("click", this.onUseResponse.bind(this));
+        btnStop.addEventListener("click", this.onStop.bind(this));
+        // endregion
+
+        // region Modal configuration
+        // -- Prompt area
+        elPromptContainer.style.flexGrow = 1;
+        elPrompt.value                   = this.#prompt;
+        elPrompt.disabled                = false;
+        btnSend.style.display            = this.hasSend() ? "block" : "none";
+        btnSend.disabled                 = false;
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
+        // -- Loading container
+        elLoadingContainer.style.display = "none";
+        // -- Image container
+        elImageContainer.style.display   = "none";
+        elImage.src                      = "";
+        elImageLink.href                 = "#";
+        // endregion
+
+        // Show the modal
+        elModalContainer.style.display = "flex";
+
+        // Register the ESC key handler
+        this.#setupEscClose();
+
+        // region Focus elements
+        if (typeof this.#prompt === "string" && this.#prompt !== "")
+        {
+            elPrompt.value = this.#prompt;
+        }
+
+        elPrompt.focus();
+        // endregion
+    }
+
+    /**
+     * Hides the modal dialog.
+     *
+     * @since   2.0.0
+     */
+    close()
+    {
+        if (!this.#isOpen)
+        {
+            return;
+        }
+
+        // region Element references
+        // -- Modal container
+        const elModalContainer   = document.getElementById("plg_system_aitiny_imagemodal");
+        // -- Header
+        const btnClose           = document.getElementById("plg_system_aitiny_imagemodal_close");
+        // -- Prompt area
+        const elPrompt           = document.getElementById("plg_system_aitiny_imagemodal_prompt");
+        // -- Prompt area buttons
+        const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        // -- Image container
+        const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const elImage            = document.getElementById("plg_system_aitiny_imagemodal_image");
+        const elImageLink        = document.getElementById("plg_system_aitiny_altmodal_opentab");
+        // -- Loading container
+        const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
+        const btnStop            = document.getElementById("plg_system_aitiny_imagemodal_stop");
+        // endregion
+
+        // Hide the modal
+        elModalContainer.style.display = "none";
+
+        // This weird trick reconstructs the element in the DOM, removing all of its event handlers.
+        btnClose.outerHTML  = btnClose.outerHTML;
+        btnSend.outerHTML   = btnSend.outerHTML;
+        btnRetry.outerHTML  = btnRetry.outerHTML;
+        btnAccept.outerHTML = btnAccept.outerHTML;
+        btnStop.outerHTML   = btnStop.outerHTML;
+
+        // Remove the ESC key handler
+        if (this.#onKeyDownHandler)
+        {
+            document.removeEventListener("keydown", this.#onKeyDownHandler);
+
+            this.#onKeyDownHandler = null;
+        }
+
+        // Mark the modal closed.
+        this.#isOpen = false;
+    }
+
+    /**
+     * Registers a one-off key-down listener that closes the modal when the user presses the ESC key.
+     *
+     * The listener is removed automatically in close() and re-added every time open() is called.
+     *
+     * @since 2.0.0
+     * @private
+     */
+    #setupEscClose()
+    {
+        // Make sure we are not double-binding.
+        if (this.#onKeyDownHandler)
+        {
+            document.removeEventListener("keydown", this.#onKeyDownHandler);
+        }
+
+        this.#onKeyDownHandler = (evt) =>
+        {
+            // Modern browsers use 'Escape', some older ones still send 'Esc'.
+            if (evt.key === "Escape" || evt.key === "Esc")
+            {
+                evt.preventDefault();
+                this.close();
+            }
+        };
+
+        document.addEventListener("keydown", this.#onKeyDownHandler);
+    }
+
+    /**
+     * Shows the response area.
+     *
+     * @since  2.0.0
+     */
+    showResponse()
+    {
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
+        const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
+        const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
+        const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const elImage            = document.getElementById("plg_system_aitiny_imagemodal_image");
+        const elImageLink        = document.getElementById("plg_system_aitiny_altmodal_opentab");
+        const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
+
+        elPromptContainer.style.flexGrow = 0;
+        elPrompt.disabled                = true;
+        elLoadingContainer.style.display = "none";
+        elImageContainer.style.display   = "block";
+        elImage.src                      = this.#imageUrl;
+        elImageLink.href                 = this.#imageUrl;
+        btnSend.style.display            = "none";
+        btnSend.disabled                 = false;
+        btnRetry.style.display           = "";
+        btnAccept.style.display          = "";
+    }
+
+    /**
+     * Sets the generated image to be displayed in the modal.
+     *
+     * @param {String} url - The image URL to be displayed.
+     * @param {String} mediaUri - The media URI of the image to be displayed.
+     *
+     * @returns {void}
+     * @since   2.0.0
+     */
+    setResponse(url, mediaUri)
+    {
+        this.#imageUrl      = url;
+        this.#imageMediaUri = mediaUri;
+    }
+
+    /**
+     * Returns the current generated image URL.
+     *
+     * @returns {string}
+     * @since    2.0.0
+     */
+    getImageUrl()
+    {
+        return this.#imageUrl;
+    }
+
+    /**
+     * Returns the current generated image media URI.
+     *
+     * @returns {string}
+     * @since    2.0.0
+     */
+    getImageMediaUri()
+    {
+        return this.#imageMediaUri;
+    }
+
+    /**
+     * Event handler for the "Accept" button.
+     *
+     * @since  2.0.0
+     */
+    onUseResponse()
+    {
+        if (this.#responseCallback)
+        {
+            this.#responseCallback(this.#imageUrl, this.#imageMediaUri);
+        }
+
+        this.close();
+    }
+
+    /**
+     * Event handler for the "Stop" button.
+     *
+     * @since  2.0.0
+     */
+    onStop()
+    {
+        if (this.#stopCallback)
+        {
+            this.#stopCallback();
+        }
+
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
+        const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
+        const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
+        const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
+
+        elPromptContainer.style.flexGrow = 1;
+        elPrompt.disabled                = false;
+        elLoadingContainer.style.display = "none";
+        elImageContainer.style.display   = "none";
+        btnSend.style.display            = "";
+        btnSend.disabled                 = false;
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
+    }
+
+    /**
+     * Event handler for the "Send" button.
+     *
+     * @since   2.0.0
+     */
+    onSend()
+    {
+        if (!this.#sendCallback)
+        {
+            return;
+        }
+
+        const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
+        const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
+        const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
+        const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        const prompt             = document.getElementById("plg_system_aitiny_imagemodal_prompt").value;
+
+        // Reconfigure the interface
+        elPromptContainer.style.flexGrow = 0;
+        elPrompt.disabled                = true;
+        elLoadingContainer.style.display = "block";
+        elImageContainer.style.display   = "none";
+        btnSend.disabled                 = true;
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
+
+        // Send the prompt and history
+        this.#sendCallback(prompt);
+    }
+
+    onRetry()
+    {
+        const elPrompt          = document.getElementById("plg_system_aitiny_prompt");
+        const btnSend           = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry          = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept         = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        const elImageContainer  = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const elPromptContainer = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
+
+        elImageContainer.style.display   = "none";
+        elPromptContainer.style.flexGrow = 1;
+        elPrompt.disabled                = false;
+        btnSend.style.display            = "";
+        btnSend.disabled                 = false;
+        btnRetry.style.display           = "none";
+        btnAccept.style.display          = "none";
+    }
+
+    /**
+     * Reports if we have a valid callback for the "Stop" button.
+     *
+     * @returns {boolean}
+     * @since    2.0.0
+     */
+    hasStop()
+    {
+        return this.#stopCallback !== null;
+    }
+
+    /**
+     * Reports if we have a valid callback for the "Send" button.
+     *
+     * @returns {boolean}
+     * @since    2.0.0
+     */
+    hasSend()
+    {
+        return this.#sendCallback !== null;
+    }
+}
