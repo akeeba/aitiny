@@ -36,7 +36,7 @@
     </languages>
 
     <updateservers>
-        <server type="extension" priority="1" name="CAPTCHA - ALTCHA Updates">
+        <server type="extension" priority="1" name="AITiny Updates">
             <![CDATA[https://cdn.akeeba.com/updates/plgaitiny.xml]]>
         </server>
     </updateservers>
