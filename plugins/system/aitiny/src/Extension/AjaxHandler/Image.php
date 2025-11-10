@@ -71,7 +71,9 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		try
 		{
 			$imageData       = $service->textToImage($prompt);
-			$filename        = hash('sha256', $prompt) . '.png';
+			$format          = strtolower($pluginParams->get('image_format') ?: 'png');
+			$format          = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
+			$filename        = hash('sha256', $prompt) . '.' . $format;
 			$mediaUri        = ImageOperations::makeMediaURI($filename);
 			$actualMediaPath = ImageOperations::saveImage($imageData, $mediaUri);
 			$mph             = new MediaProviderHelper(Factory::getApplication());

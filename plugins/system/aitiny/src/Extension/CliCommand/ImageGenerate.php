@@ -40,6 +40,10 @@ class ImageGenerate extends AbstractCommand
 			null
 		);
 		$this->addOption(
+			'format', 'm', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FORMAT'),
+			null
+		);
+		$this->addOption(
 			'output', 'o', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
 		);
 		$this->addOption(
@@ -71,12 +75,14 @@ class ImageGenerate extends AbstractCommand
 			Logger::setCliEchoLevelFromVerbosity($output->getVerbosity());
 		}
 
+		$format          = strtolower($input->getOption('format') ?: 'png');
+		$format          = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
 		$outputType      = $input->getOption('output') ?: 'mediauri';
 		$style           = $input->getOption('style') ?: null;
 		$size            = $input->getOption('size') ?: null;
 		$aspect          = $input->getOption('aspect') ?: null;
 		$prompt          = $input->getArgument('prompt');
-		$filename        = $input->getOption('filename') ?: (hash('sha256', $prompt) . '.png');
+		$filename        = $input->getOption('filename') ?: (hash('sha256', $prompt) . '.' . $format);
 		$params          = Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 		$factory         = new ImageServiceFactory();
 		$serviceConfig   = AIImageConfig::fromPlugin($params)

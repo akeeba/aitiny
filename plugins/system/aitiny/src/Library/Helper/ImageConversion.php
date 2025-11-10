@@ -28,7 +28,8 @@ abstract class ImageConversion
 	 * @throws  \RuntimeException  If the image is invalid, conversion fails, or no converter is available.
 	 * @since   2.0.0
 	 */
-	public static function convertToPng(string $imageData, bool $throw = true): ?string
+	public static function convertToImageFormat(string $imageData, string $imageFormat = 'png', bool $throw = true
+	): ?string
 	{
 		// Check if we have any supported image libraries
 		$hasGd      = self::hasPhpGd();
@@ -44,6 +45,9 @@ abstract class ImageConversion
 			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
 		}
 
+		$imageFormat = strtolower($imageFormat);
+		$imageFormat = in_array($imageFormat, ['png', 'jpg', 'webp']) ? $imageFormat : 'png';
+
 		// Try Imagick first
 		if ($hasImagick)
 		{
@@ -57,12 +61,29 @@ abstract class ImageConversion
 					throw new \RuntimeException('Invalid image format');
 				}
 
-				$imagick->setImageFormat('PNG');
-				$pngData = $imagick->getImageBlob();
+				$imagick->setImageFormat($imageFormat);
+
+				switch ($imageFormat)
+				{
+					case 'webp':
+						$imagick->setOption('webp:lossless', 'true');
+						break;
+
+					case 'png':
+						$imagick->setCompressionQuality(100);
+						$imagick->setOption('png:compression-level', 9);
+						break;
+
+					case 'jpg':
+						$imagick->setImageCompressionQuality(80);
+						break;
+				}
+
+				$outputImageData = $imagick->getImageBlob();
 				$imagick->clear();
 				$imagick->destroy();
 
-				return $pngData;
+				return $outputImageData;
 			}
 			catch (\Throwable)
 			{
@@ -80,12 +101,37 @@ abstract class ImageConversion
 				throw new \RuntimeException('Invalid image data');
 			}
 
+			imagepalettetotruecolor($image);
+
 			ob_start();
-			imagepng($image);
-			$pngData = ob_get_clean();
+
+			switch ($imageFormat)
+			{
+				case 'png':
+				default:
+					imagealphablending($image, true);
+					imagesavealpha($image, true);
+					imagepng($image, null, 9);
+					break;
+
+				case 'jpg':
+					imagejpeg($image, null, 80);
+					break;
+
+				case 'webp':
+					$quality = defined('IMG_WEBP_LOSSLESS') ? IMG_WEBP_LOSSLESS : 100;
+
+					imagealphablending($image, true);
+					imagesavealpha($image, true);
+					imagewebp($image, null, $quality);
+					break;
+			}
+
+			$outputImageData = ob_get_clean();
+
 			imagedestroy($image);
 
-			return $pngData;
+			return $outputImageData;
 		}
 
 		if (!$throw)

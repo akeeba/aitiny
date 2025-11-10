@@ -60,7 +60,7 @@ abstract class AbstractService implements ImageServiceInterface
 		}
 
 		$referenceImage = $needsImageProcessing
-			? ImageConversion::convertToPng($referenceImage)
+			? ImageConversion::convertToImageFormat($referenceImage, 'png')
 			: null;
 
 		// Apply the image style.
@@ -100,7 +100,7 @@ abstract class AbstractService implements ImageServiceInterface
 			$referenceImages = [$referenceImages[0]];
 		}
 
-		$referenceImages = array_map(fn($img) => ImageConversion::convertToPng($img, false), $referenceImages);
+		$referenceImages = array_map(fn($img) => ImageConversion::convertToImageFormat($img, 'png', false), $referenceImages);
 
 		if (empty($referenceImages))
 		{

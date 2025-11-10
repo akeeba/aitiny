@@ -1190,6 +1190,18 @@
                        showon="image_show:1"
                 />
 
+                <field name="image_format"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_DESC"
+                       default="png"
+                       showon="image_show:1"
+                >
+                    <option value="png">PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_OPT_PNG</option>
+                    <option value="jpg">PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_OPT_JPG</option>
+                    <option value="webp">PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_OPT_WEBP</option>
+                </field>
+
                 <field name="image_shortcut"
                        type="text"
                        default=""

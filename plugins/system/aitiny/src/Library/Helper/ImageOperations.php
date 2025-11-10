@@ -89,8 +89,17 @@ abstract class ImageOperations
 	{
 		if (empty($mediaURI))
 		{
-			$mediaURI = self::makeMediaURI(md5(random_bytes(32)) . '.png');
+			$pParams  = new Registry(PluginHelper::getPlugin('system', 'aitiny')?->params ?? '{}');
+			$format   = $pParams->get('image_format', 'png') ?: 'png';
+			$format   = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
+			$mediaURI = self::makeMediaURI(md5(random_bytes(32)) . '.' . $format);
 		}
+
+		[$importantPart,] = explode('?', $mediaURI);
+		[$importantPart,] = explode('#', $importantPart);
+		$parts  = explode('.', $importantPart);
+		$format = array_pop($parts);
+		$format = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
 
 		self::ensureDirectory(dirname($mediaURI));
 
@@ -101,7 +110,8 @@ abstract class ImageOperations
 		$fullPath  = $uriInfo['path'];
 		$directory = dirname($fullPath);
 		$fileName  = basename($fullPath);
-		$imageBlob = ImageConversion::convertToPng($imageBlob);
+
+		$imageBlob = ImageConversion::convertToImageFormat($imageBlob, $format);
 
 		$exists = true;
 
