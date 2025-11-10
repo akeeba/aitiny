@@ -56,7 +56,7 @@ abstract class AbstractService implements ImageServiceInterface
 
 		if ($needsImageProcessing && !ImageConversion::hasPhpGd() && !ImageConversion::hasPhpImagick())
 		{
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION'));
+			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
 		}
 
 		$referenceImage = $needsImageProcessing
@@ -85,7 +85,7 @@ abstract class AbstractService implements ImageServiceInterface
 
 		if (!ImageConversion::hasPhpGd() && !ImageConversion::hasPhpImagick())
 		{
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION'));
+			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
 		}
 
 		$referenceImages = array_values(array_filter($referenceImages));
