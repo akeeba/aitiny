@@ -7,6 +7,8 @@
 
 defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
+use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Registry\Registry;
@@ -94,6 +96,29 @@ $showSize        = !in_array(
 					</select>
 				</div>
 				<?php endif; ?>
+
+				<div class="plg_system_aitiny_form_row">
+					<label for="plg_system_aitiny_imagemodal_style" class="plg_system_aitiny_form_label">
+						<?= Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_STYLE') ?>
+					</label>
+					<?= HTMLHelper::_(
+							'select.genericlist',
+							array_merge(
+									['' => Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_STYLE_OPT_INHERIT')],
+									ImageStyle::getStyleLabels()
+							),
+							'plg_system_aitiny_imagemodal_style',
+							[
+									'class' => 'plg_system_aitiny_form_input',
+							],
+							'value',
+							'text',
+							'',
+							'plg_system_aitiny_imagemodal_style',
+							false
+
+					) ?>
+				</div>
 
 				<div class="plg_system_aitiny_imagemodal_buttons mt-2">
 					<div>
