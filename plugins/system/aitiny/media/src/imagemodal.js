@@ -61,11 +61,18 @@ export class AITinyImageModal
     #stopCallback = null;
 
     /**
-     * A callback function to run when the "Send" button is pressed.
+     * An async callback function to run when the "Send" button is pressed.
      *
      * @type {Function|null}
      */
     #sendCallback = null;
+
+    /**
+     * A callback function to run when an error is raised by sendCallback.
+     *
+     * @type {Function|null}
+     */
+    #errorHandler = null;
 
     /**
      * A reference to the key-down event handler used to close the modal with ESC.
@@ -92,6 +99,7 @@ export class AITinyImageModal
             this.#responseCallback = config.responseCallback ?? null;
             this.#stopCallback     = config.stopCallback ?? null;
             this.#sendCallback     = config.sendCallback ?? null;
+            this.#errorHandler     = config.errorHandler ?? null;
         }
 
         // Make sure the callbacks are functions.
@@ -408,7 +416,14 @@ export class AITinyImageModal
         btnAccept.style.display          = "none";
 
         // Send the prompt and history
-        this.#sendCallback(prompt);
+        this.#sendCallback(prompt).catch(error => {
+            if (!this.#errorHandler)
+            {
+                return;
+            }
+
+            this.#errorHandler(error)
+        });
     }
 
     onRetry()

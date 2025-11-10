@@ -73,6 +73,23 @@ export class AITinyJCEPlugin
     }
 
     /**
+     * Displays an editor error notification and logs the error to the browser's console.
+     *
+     * @param {string}  reportedError  The error to report
+     * @since 2.0.0
+     */
+    #reportError(reportedError)
+    {
+        const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + reportedError;
+
+        console.error(errorMessage);
+
+        Joomla.renderMessages({
+            error: [errorMessage]
+        });
+    }
+
+    /**
      * Adds a custom menu button to the JCE editor for AI-based actions.
      *
      * @since  1.0.0
@@ -363,13 +380,7 @@ export class AITinyJCEPlugin
         }
         catch (error)
         {
-            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
-
-            console.error(errorMessage);
-
-            Joomla.renderMessages({
-                error: [errorMessage]
-            });
+            this.#reportError(error.message)
 
             if (modal ?? null)
             {
@@ -419,12 +430,24 @@ export class AITinyJCEPlugin
                 modal.open()
                 modal.showResponse()
 
-                await api.generate(
-                    "custom",
-                    selectedContent ? [prompt, selectedContent] : prompt,
-                    context,
-                    tone ?? "",
-                );
+                try
+                {
+                    await api.generate(
+                        "custom",
+                        selectedContent ? [prompt, selectedContent] : prompt,
+                        context,
+                        tone ?? "",
+                    );
+                }
+                catch (error)
+                {
+                    this.#reportError(error.message)
+
+                    if (modal ?? null)
+                    {
+                        modal.close();
+                    }
+                }
             };
             const api           = new AITinyAPI(options, {
                 nonStreamingResponse: text => modal.setResponse(text, true, false),
@@ -444,13 +467,7 @@ export class AITinyJCEPlugin
         }
         catch (error)
         {
-            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
-
-            console.error(errorMessage);
-
-            Joomla.renderMessages({
-                error: [errorMessage]
-            });
+            this.#reportError(error.message)
 
             if (modal ?? null)
             {
@@ -480,7 +497,30 @@ export class AITinyJCEPlugin
                 responseCallback: (imageUrl, imageMediaUri) => this.#replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
                 ),
-                sendCallback: prompt => api.generateImage(prompt),
+                sendCallback: prompt =>
+                              {
+                                  try
+                                  {
+                                      api.generateImage(prompt)
+                                  }
+                                  catch (error)
+                                  {
+                                      this.#reportError(error.message)
+
+                                      if (modal ?? null)
+                                      {
+                                          modal.close();
+                                      }
+                                  }
+                              },
+                errorHandler: error => {
+                    this.#reportError(error.message)
+
+                    if (modal ?? null)
+                    {
+                        modal.close();
+                    }
+                }
             });
 
             const api = new AITinyImageAPI(options, {
@@ -494,13 +534,7 @@ export class AITinyJCEPlugin
         }
         catch (error)
         {
-            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
-
-            console.error(errorMessage);
-
-            Joomla.renderMessages({
-                error: [errorMessage]
-            });
+            this.#reportError(error.message)
 
             if (modal ?? null)
             {

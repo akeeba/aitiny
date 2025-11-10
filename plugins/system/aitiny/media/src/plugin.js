@@ -15,6 +15,24 @@ import {AITinyImageAPI} from "./imageapi";
 const AITinyPlugin = (editor) =>
 {
     /**
+     * Displays an editor error notification and logs the error to the browser's console.
+     *
+     * @param {string}  reportedError  The error to report
+     * @since 2.0.0
+     */
+    const reportError = reportedError =>
+    {
+        const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + reportedError;
+
+        console.error(errorMessage);
+
+        editor.notificationManager.open({
+            text: errorMessage,
+            type: "error"
+        });
+    }
+
+    /**
      * Retrieves the current selection content from the editor.
      *
      * This function returns the content currently selected by the user in the editor.
@@ -119,14 +137,7 @@ const AITinyPlugin = (editor) =>
         }
         catch (error)
         {
-            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
-
-            console.error(errorMessage);
-
-            editor.notificationManager.open({
-                text: errorMessage,
-                type: "error"
-            });
+            reportError(error.message)
 
             if (modal ?? null)
             {
@@ -160,28 +171,45 @@ const AITinyPlugin = (editor) =>
                 responseCallback: (imageUrl, imageMediaUri) => replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
                 ),
-                sendCallback: prompt => api.generateImage(prompt),
+                sendCallback:     async (prompt) =>
+                                  {
+                                      try
+                                      {
+                                          await api.generateImage(prompt)
+                                      }
+                                      catch (error)
+                                      {
+                                          reportError(error.message)
+
+                                          if (modal ?? null)
+                                          {
+                                              modal.close();
+                                          }
+                                      }
+                                  },
+                errorHandler:     error =>
+                                  {
+                                      reportError(error.message)
+
+                                      if (modal ?? null)
+                                      {
+                                          modal.close();
+                                      }
+                                  }
             });
 
             const api = new AITinyImageAPI(options, {
                 responseCallback: (data) =>
-                                      {
-                                          modal.open()
-                                          modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '')
-                                          modal.showResponse()
-                                      },
+                                  {
+                                      modal.open()
+                                      modal.setResponse(data[0]?.url ?? "", data[0]?.media ?? "")
+                                      modal.showResponse()
+                                  },
             })
         }
         catch (error)
         {
-            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
-
-            console.error(errorMessage);
-
-            editor.notificationManager.open({
-                text: errorMessage,
-                type: "error"
-            });
+            reportError(error.message)
 
             if (modal ?? null)
             {
@@ -227,12 +255,24 @@ const AITinyPlugin = (editor) =>
                 modal.open()
                 modal.showResponse()
 
-                await api.generate(
-                    "custom",
-                    selectedContent ? [prompt, selectedContent] : prompt,
-                    context,
-                    tone ?? "",
-                );
+                try
+                {
+                    await api.generate(
+                        "custom",
+                        selectedContent ? [prompt, selectedContent] : prompt,
+                        context,
+                        tone ?? "",
+                    );
+                }
+                catch (error)
+                {
+                    reportError(error.message)
+
+                    if (modal ?? null)
+                    {
+                        modal.close();
+                    }
+                }
             };
             const api           = new AITinyAPI(options, {
                 nonStreamingResponse: text => modal.setResponse(text, true, false),
@@ -252,14 +292,7 @@ const AITinyPlugin = (editor) =>
         }
         catch (error)
         {
-            const errorMessage = Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_ERROR_HEADER") + "\n" + error.message;
-
-            console.error(errorMessage);
-
-            editor.notificationManager.open({
-                text: errorMessage,
-                type: "error"
-            });
+            reportError(error.message)
 
             if (modal ?? null)
             {
@@ -402,7 +435,10 @@ const AITinyPlugin = (editor) =>
 
             if (shortcut)
             {
-                editor.addShortcut(shortcut, Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"), () => generateAndInsertImage(getSelection()));
+                editor.addShortcut(
+                    shortcut, Joomla.Text._("PLG_SYSTEM_AITINY_FE_BTN_AI_IMAGE"),
+                    () => generateAndInsertImage(getSelection())
+                );
             }
         }
 
