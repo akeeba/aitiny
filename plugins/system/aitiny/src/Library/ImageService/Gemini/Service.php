@@ -18,6 +18,7 @@ defined('_JEXEC') || die;
 /**
  * AI Image service integration with Google Gemini (Nano Banana).
  *
+ * @link   https://ai.google.dev/gemini-api/docs/image-generation
  * @since  2.0.0
  */
 class Service extends AbstractService
@@ -75,19 +76,6 @@ class Service extends AbstractService
 
 		$request = new OpenAIRequest($endpoint, $headers);
 
-		$aspectRatio = match ($this->config->aspectRatio)
-		{
-			AspectRatioEnum::SQUARE => 'Square image.',
-			AspectRatioEnum::SCREEN_LANDSCAPE => 'Landscape image, 4:3 aspect ratio.',
-			AspectRatioEnum::SCREEN_PORTRAIT => 'Portrait image, 3:4 aspect ratio.',
-			AspectRatioEnum::WIDESCREEN_LANDSCAPE => 'Landscape image, 16:9 aspect ratio.',
-			AspectRatioEnum::WIDESCREEN_PORTRAIT => 'Portrait image, 9:16 aspect ratio.',
-			AspectRatioEnum::PHOTO_LANDSCAPE => 'Landscape image, 3:2 aspect ratio.',
-			AspectRatioEnum::PHOTO_PORTRAIT => 'Portrait image, 2:3 aspect ratio.',
-			AspectRatioEnum::CINEMASCOPE => 'Landscape image, 21:9 aspect ratio.',
-			default => 'Square image.',
-		};
-
 		Logger::info('Preparing to generate image with Google Gemini (Nano Banana)');
 		Logger::warning('Gemini ignores the aspect ratio and size preferences for image generation, producing 1024x1024 pixel images.');
 		Logger::debug(sprintf('Model  : %s', $model));
@@ -98,10 +86,18 @@ class Service extends AbstractService
 			'contents' => [
 				[
 					'parts' => [
-						'text' => rtrim($prompt, '.') . '. ' . $aspectRatio,
+						'text' => $prompt,
 					],
 				],
 			],
+			"generationConfig" => [
+				"responseModalities" => [
+					"Image"
+				],
+				"imageConfig" => [
+					"aspectRatio" => $this->config->aspectRatio->value
+				]
+			]
 		];
 
 		foreach ($referenceImages as $referenceImage)
@@ -113,7 +109,7 @@ class Service extends AbstractService
 
 			$payload['contents'][0]['parts'][] = [
 				'inline_data' => [
-					'mime_type' => 'asdfasdfasdfasfasdf',
+					'mime_type' => 'image/png',
 					'data'      => @$encoder($referenceImage),
 				],
 			];

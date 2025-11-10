@@ -52,16 +52,17 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		$prompt      = $input->getRaw('prompt', '');
 		$style       = $input->getCmd('style', null);
 		$size        = $input->getCmd('size', null);
-		$aspectRatio = $input->getCmd('aspect_ratio', null);
+		$aspectRatio = $input->getString('aspect_ratio', null);
 
 		// Get plugin parameters
 		$pluginParams  = $this->getPluginParams();
 		$serviceName   = $pluginParams->get('image_service', 'Imagen');
 		$factory       = new ImageServiceFactory();
 		$serviceConfig = AIImageConfig::fromPlugin($pluginParams)
-			->withStyle($style)
-			->withSize($size)
-			->withAspectRatio($aspectRatio);
+			->withStyle($style ?: null)
+			->withSize($size ?: null)
+			->withAspectRatio($aspectRatio ?: null);
+
 		// Get the service object
 		$service = $factory->get($serviceName, $serviceConfig);
 

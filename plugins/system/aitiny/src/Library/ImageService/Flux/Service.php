@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\ImageService\Flux;
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
@@ -77,15 +78,69 @@ class Service extends AbstractService
 
 		$payload = [
 			'prompt'            => $prompt,
-			'aspect_ratio'      => $this->config->aspectRatio->value,
 			'prompt_upsampling' => true,
 			'safety_tolerance'  => 6,
 			'output_format'     => 'png',
 		];
 
+		switch ($model)
+		{
+			/**
+			 * These models have a fixed maximum frame size. They take an aspect ratio to modify the image dimensions.
+			 *
+			 * @link https://docs.bfl.ml/api-reference/tasks/edit-or-create-an-image-with-flux-kontext-pro
+			 * @link https://docs.bfl.ml/api-reference/tasks/edit-or-create-an-image-with-flux-kontext-max
+			 * @link https://docs.bfl.ml/api-reference/tasks/generate-an-image-with-flux-11-[pro]-with-ultra-mode-and-optional-raw-mode
+			 */
+			case "flux-kontext-pro":
+			case "flux-kontext-max":
+			case "flux-pro-1.1-ultra":
+				// The aspect ratio must be between 21:9 and 9:21 which is always true in AspectRatioEnum.
+				$payload['aspect_ratio'] = $this->config->aspectRatio->value;
+				break;
+
+			/**
+			 * These models require the use of image dimensions between 256 and 1440, as a multiple of 32.
+			 *
+			 * @link https://docs.bfl.ml/api-reference/tasks/generate-an-image-with-flux1-[dev]
+			 * @link https://docs.bfl.ml/api-reference/tasks/generate-an-image-with-flux-11-[pro]
+			 */
+			case "flux-pro-1.1":
+			case "flux-pro":
+			case "flux-dev":
+				/**
+				 * The longest side size is selected so that even 21:9 fits into the 256 <= side <= 1440 size limit
+				 * imposed by the Flux API.
+				 *
+				 * @llink https://docs.bfl.ml/api-reference/tasks/generate-an-image-with-flux-11-[pro]
+				 */
+				$longestSide = match ($this->config->size)
+				{
+					ImageSizeEnum::SMALL => 608,
+					ImageSizeEnum::MEDIUM => 1024,
+					ImageSizeEnum::LARGE => 1440,
+				};
+
+				// We have to quantise the dimensions to a multiple of 32 as per the API docs.
+				[$width, $height] = $this->config->aspectRatio->toPixels($longestSide);
+				$payload['width']  = $this->quantizeTo32($width);
+				$payload['height'] = $this->quantizeTo32($height);
+				break;
+		}
+
+		// When we have a source image we do not send a size / aspect ratio; Flux will use the source image's.
 		if ($referenceImage)
 		{
-			unset($payload['aspect_ratio']);
+			if (isset($payload['aspect_ratio']))
+			{
+				unset($payload['aspect_ratio']);
+			}
+			else
+			{
+				unset($payload['width']);
+				unset($payload['height']);
+			}
+
 			$payload['input_image'] = base64_encode($referenceImage);
 		}
 
@@ -167,5 +222,23 @@ class Service extends AbstractService
 	protected function imageEditing(string $prompt, array $referenceImages): string
 	{
 		return $this->imageGeneration($prompt, $referenceImages[0]);
+	}
+
+	/**
+	 * Quantise an integer, scaling it up if necessary.
+	 *
+	 * @param   int  $value
+	 *
+	 * @return  int
+	 * @since   2.0.0
+	 */
+	private function quantizeTo32(int $value, int $quantum = 32): int
+	{
+		if ($value % $quantum === 0)
+		{
+			return $value;
+		}
+
+		return $quantum * ((int) ceil($value / $quantum));
 	}
 }

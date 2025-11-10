@@ -33,6 +33,27 @@ export class AITinyImageModal
     #prompt = "";
 
     /**
+     * A string variable that holds the current AI image style.
+     *
+     * @type {string}
+     */
+    #style;
+
+    /**
+     * A string variable that holds the current AI image size (small, medium, large).
+     *
+     * @type {string}
+     */
+    #size;
+
+    /**
+     * A string variable that holds the current AI image aspect ratio.
+     *
+     * @type {string}
+     */
+    #aspectratio;
+
+    /**
      * Represents the URL of the generated image which has been saved through Joomla.
      *
      * @type {string}
@@ -96,6 +117,9 @@ export class AITinyImageModal
         {
             this.#autoOpen         = config.autoOpen ?? true;
             this.#prompt           = config.prompt ?? "";
+            this.#style            = config.style ?? "";
+            this.#size             = config.size ?? "";
+            this.#aspectratio      = config.aspectRatio ?? "";
             this.#responseCallback = config.responseCallback ?? null;
             this.#stopCallback     = config.stopCallback ?? null;
             this.#sendCallback     = config.sendCallback ?? null;
@@ -137,6 +161,9 @@ export class AITinyImageModal
         // -- Prompt area
         const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_imagemodal_prompt");
+        const elStyle            = document.getElementById("plg_system_aitiny_imagemodal_style");
+        const elSize             = document.getElementById("plg_system_aitiny_imagemodal_size");
+        const elAspectRatio      = document.getElementById("plg_system_aitiny_imagemodal_aspectratio");
         // -- Prompt area buttons
         const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
         const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
@@ -163,6 +190,21 @@ export class AITinyImageModal
         elPromptContainer.style.flexGrow = 1;
         elPrompt.value                   = this.#prompt;
         elPrompt.disabled                = false;
+        if (elStyle)
+        {
+            elStyle.disabled = false;
+            elStyle.value    = this.#style ?? "";
+        }
+        if (elSize)
+        {
+            elSize.disabled = false;
+            elSize.value    = this.#size ?? "";
+        }
+        if (elAspectRatio)
+        {
+            elAspectRatio.disabled = false;
+            elAspectRatio.value    = this.#aspectratio ?? "";
+        }
         btnSend.style.display            = this.hasSend() ? "block" : "none";
         btnSend.disabled                 = false;
         btnRetry.style.display           = "none";
@@ -205,22 +247,15 @@ export class AITinyImageModal
 
         // region Element references
         // -- Modal container
-        const elModalContainer   = document.getElementById("plg_system_aitiny_imagemodal");
+        const elModalContainer = document.getElementById("plg_system_aitiny_imagemodal");
         // -- Header
-        const btnClose           = document.getElementById("plg_system_aitiny_imagemodal_close");
-        // -- Prompt area
-        const elPrompt           = document.getElementById("plg_system_aitiny_imagemodal_prompt");
+        const btnClose         = document.getElementById("plg_system_aitiny_imagemodal_close");
         // -- Prompt area buttons
-        const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
-        const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
-        const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
-        // -- Image container
-        const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
-        const elImage            = document.getElementById("plg_system_aitiny_imagemodal_image");
-        const elImageLink        = document.getElementById("plg_system_aitiny_altmodal_opentab");
+        const btnSend          = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry         = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept        = document.getElementById("plg_system_aitiny_imagemodal_accept");
         // -- Loading container
-        const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
-        const btnStop            = document.getElementById("plg_system_aitiny_imagemodal_stop");
+        const btnStop          = document.getElementById("plg_system_aitiny_imagemodal_stop");
         // endregion
 
         // Hide the modal
@@ -283,6 +318,9 @@ export class AITinyImageModal
     {
         const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
+        const elStyle            = document.getElementById("plg_system_aitiny_imagemodal_style");
+        const elSize             = document.getElementById("plg_system_aitiny_imagemodal_size");
+        const elAspectRatio      = document.getElementById("plg_system_aitiny_imagemodal_aspectratio");
         const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
         const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
         const elImage            = document.getElementById("plg_system_aitiny_imagemodal_image");
@@ -293,6 +331,18 @@ export class AITinyImageModal
 
         elPromptContainer.style.flexGrow = 0;
         elPrompt.disabled                = true;
+        if (elStyle)
+        {
+            elStyle.disabled = true;
+        }
+        if (elSize)
+        {
+            elSize.disabled = true;
+        }
+        if (elAspectRatio)
+        {
+            elAspectRatio.disabled = true;
+        }
         elLoadingContainer.style.display = "none";
         elImageContainer.style.display   = "block";
         elImage.src                      = this.#imageUrl;
@@ -369,6 +419,9 @@ export class AITinyImageModal
 
         const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
         const elPrompt           = document.getElementById("plg_system_aitiny_prompt");
+        const elStyle            = document.getElementById("plg_system_aitiny_imagemodal_style");
+        const elSize             = document.getElementById("plg_system_aitiny_imagemodal_size");
+        const elAspectRatio      = document.getElementById("plg_system_aitiny_imagemodal_aspectratio");
         const elLoadingContainer = document.getElementById("plg_system_aitiny_imagemodal_wait");
         const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
         const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
@@ -377,6 +430,18 @@ export class AITinyImageModal
 
         elPromptContainer.style.flexGrow = 1;
         elPrompt.disabled                = false;
+        if (elSize)
+        {
+            elSize.disabled = false;
+        }
+        if (elStyle)
+        {
+            elStyle.disabled = false;
+        }
+        if (elAspectRatio)
+        {
+            elAspectRatio.disabled = false;
+        }
         elLoadingContainer.style.display = "none";
         elImageContainer.style.display   = "none";
         btnSend.style.display            = "";
@@ -405,6 +470,9 @@ export class AITinyImageModal
         const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
         const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
         const prompt             = document.getElementById("plg_system_aitiny_imagemodal_prompt").value;
+        const style              = document.getElementById("plg_system_aitiny_imagemodal_style")?.value ?? "";
+        const size               = document.getElementById("plg_system_aitiny_imagemodal_size")?.value ?? "";
+        const aspectRatio        = document.getElementById("plg_system_aitiny_imagemodal_aspectratio")?.value ?? "";
 
         // Reconfigure the interface
         elPromptContainer.style.flexGrow = 0;
@@ -416,14 +484,16 @@ export class AITinyImageModal
         btnAccept.style.display          = "none";
 
         // Send the prompt and history
-        this.#sendCallback(prompt).catch(error => {
-            if (!this.#errorHandler)
+        this.#sendCallback(prompt, style, size, aspectRatio)
+            .catch(error =>
             {
-                return;
-            }
+                if (!this.#errorHandler)
+                {
+                    return;
+                }
 
-            this.#errorHandler(error)
-        });
+                this.#errorHandler(error)
+            });
     }
 
     onRetry()

@@ -160,22 +160,35 @@ const AITinyPlugin = (editor) =>
     const generateAndInsertImage = async (prompt) =>
     {
         const options = Joomla.getOptions("plg_system_aitiny");
+        const storage = new AITinySessionStorage();
+
         let modal;
 
         try
         {
+            const style       = storage.get("plg_system_aitiny.image_style", options?.image?.style);
+            const size        = storage.get("plg_system_aitiny.image_size", options?.image?.size);
+            const aspectRatio = storage.get("plg_system_aitiny.aspectRatio", options?.image?.aspectratio);
+
             modal = new AITinyImageModal({
                 autoOpen:         true,
                 prompt:           prompt,
+                style:            style,
+                size:             size,
+                aspectRatio:      aspectRatio,
                 stopCallback:     () => api.abort(),
                 responseCallback: (imageUrl, imageMediaUri) => replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
                 ),
-                sendCallback:     async (prompt) =>
+                sendCallback:     async (prompt, style, size, aspectRatio) =>
                                   {
+                                      storage.set("plg_system_aitiny.image_style", style)
+                                      storage.set("plg_system_aitiny.image_size", size)
+                                      storage.set("plg_system_aitiny.aspectRatio", aspectRatio)
+
                                       try
                                       {
-                                          await api.generateImage(prompt)
+                                          await api.generateImage(prompt, style, size, aspectRatio)
                                       }
                                       catch (error)
                                       {

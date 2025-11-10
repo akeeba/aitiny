@@ -78,15 +78,18 @@ trait ScriptOptionsTrait
 			'service'         => $serviceName,
 			'useCase'         => [],
 			'image'           => [
-				'endpoint' => sprintf(
+				'endpoint'    => sprintf(
 					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=image',
 					Uri::base()
 				),
-				'service'  => $this->params->get('image_service', 'Imagen'),
-				'show'     => $this->params->get('image_show', 1)
-				              && $this->isAllowedAccessLevel($this->getParams()->get('image_accesslevel', '6')),
-				'shortcut' => $this->getParams()->get('image_shortcut', ''),
-				'icon'     => $this->getParams()->get('image_icon', 'fa-paintbrush'),
+				'service'     => $this->params->get('image_service', 'Imagen'),
+				'show'        => $this->params->get('image_show', 1)
+				                 && $this->isAllowedAccessLevel($this->params->get('image_accesslevel', '6')),
+				'shortcut'    => $this->params->get('image_shortcut', ''),
+				'icon'        => $this->params->get('image_icon', 'fa-paintbrush'),
+				'style'       => $this->params->get('image_style', ''),
+				'aspectratio' => $this->params->get('image_aspect', ''),
+				'size'        => $this->params->get('image_size', ''),
 			],
 		];
 

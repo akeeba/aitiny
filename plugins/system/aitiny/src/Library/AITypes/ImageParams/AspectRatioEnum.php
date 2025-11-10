@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams;
 
+use Joomla\CMS\Language\Text;
+
 defined('_JEXEC') || die;
 
 enum AspectRatioEnum: string
@@ -93,5 +95,16 @@ enum AspectRatioEnum: string
 		[$factorX, $factorY] = explode(':', $this->value);
 
 		return $factorX / $factorY;
+	}
+
+	/**
+	 * Retrieves the Joomla!-translated text for the specified image aspect ratio configuration.
+	 *
+	 * @return  string  The translated text corresponding to the configured aspect ratio.
+	 * @since   2.0.0
+	 */
+	public function translatedText(): string
+	{
+		return Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_' . str_replace(':', '_', $this->value));
 	}
 }

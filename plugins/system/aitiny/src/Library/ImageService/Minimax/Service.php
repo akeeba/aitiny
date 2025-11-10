@@ -19,6 +19,7 @@ use Joomla\CMS\Language\Text;
  * AI Image service integration with Minimax.
  *
  * @link   https://www.minimaxi.com/news/image-01
+ * @link   https://platform.minimax.io/docs/api-reference/image-generation-t2i
  * @link   https://www.minimax.io/platform/document/image_to_image
  *
  * @since  2.0.0

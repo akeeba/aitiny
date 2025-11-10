@@ -71,12 +71,16 @@ export class AITinyImageAPI
     /**
      * Generates an ALT attribute for an image.
      *
-     * @param   prompt
+     * @param  {string}  prompt  The image generation prompt
+     * @param  {string}  style  The built-in style
+     * @param  {string}  size  The image size (small, medium, large)
+     * @param  {string}  aspectRatio  The image aspect ration
+     *
      * @returns {Promise<void>}
      */
-    async generateImage(prompt)
+    async generateImage(prompt, style, size, aspectRatio)
     {
-        const response = await this.#fetchGenImageFromBackend(prompt);
+        const response = await this.#fetchGenImageFromBackend(prompt, style, size, aspectRatio);
 
         await this.#checkIfResponseIsOkay(response);
         await this.#processResponse(response);
@@ -130,10 +134,13 @@ export class AITinyImageAPI
         );
     }
 
-    async #fetchGenImageFromBackend(prompt)
+    async #fetchGenImageFromBackend(prompt, style, size, aspectRatio)
     {
         const formData = new FormData();
         formData.append("prompt", prompt);
+        formData.append("style", style ?? "");
+        formData.append("size", size ?? "");
+        formData.append("aspect_ratio", aspectRatio ?? "");
         formData.append(Joomla.getOptions("csrf.token"), 1);
 
         return await fetch(

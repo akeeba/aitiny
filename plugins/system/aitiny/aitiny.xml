@@ -1099,16 +1099,25 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_DESC"
                        default="1:1"
                        validate="options"
-                       showon="image_show:1"
+                       showon="image_show:1[AND]image_model!:dall-e-2"
                 >
                     <option value="1:1" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_1_1</option>
                     <option value="3:4" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_4</option>
                     <option value="4:3" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_4_3</option>
-                    <option value="2:3" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_2_3</option>
-                    <option value="3:2" >PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_2</option>
+                    <option value="2:3"
+                            showon="image_model!:imagen-4.0-generate-001[AND]image_model!:imagen-4.0-ultra-generate-001[AND]image_model!:imagen-4.0-fast-generate-001[AND]image_model!:imagen-3.0-generate-002" >
+                        PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_2_3
+                    </option>
+                    <option value="3:2"
+                            showon="image_model!:imagen-4.0-generate-001[AND]image_model!:imagen-4.0-ultra-generate-001[AND]image_model!:imagen-4.0-fast-generate-001[AND]image_model!:imagen-3.0-generate-002" >
+                        PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_2
+                    </option>
                     <option value="9:16">PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_9_16</option>
                     <option value="16:9">PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_16_9</option>
-                    <option value="21:9">PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_21_9</option>
+                    <option value="21:9"
+                            showon="image_model!:imagen-4.0-generate-001[AND]image_model!:imagen-4.0-ultra-generate-001[AND]image_model!:imagen-4.0-fast-generate-001[AND]image_model!:imagen-3.0-generate-002" >
+                        PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_21_9
+                    </option>
                 </field>
 
                 <field name="image_size"
@@ -1117,9 +1126,12 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_DESC"
                        default="medium"
                        validate="options"
-                       showon="image_show:1"
+                       showon="image_show:1[AND]image_model!:gemini-2.5-flash-image-preview[AND]image_model!:image-01[AND]image_model!:flux-kontext-pro[AND]image_model!:flux-kontext-max[AND]image_model!:flux-pro-1.1-ultra[AND]image_model!:gpt-image-1[AND]image_model!:dall-e-3"
                 >
-                    <option value="small">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL</option>
+                    <option value="small"
+                            showon="image_model!:imagen-4.0-generate-001[AND]image_model!:imagen-4.0-ultra-generate-001[AND]image_model!:imagen-4.0-fast-generate-001[AND]image_model!:imagen-3.0-generate-002" >
+                        PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL
+                    </option>
                     <option value="medium">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_MEDIUM</option>
                     <option value="large">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_LARGE</option>
                 </field>

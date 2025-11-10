@@ -19,6 +19,13 @@ use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
 
+/**
+ * AI Image service integration with OpenAI.
+ *
+ * @link   https://www.minimaxi.com/news/image-01
+ *
+ * @since  2.0.0
+ */
 class Service extends AbstractService
 {
 

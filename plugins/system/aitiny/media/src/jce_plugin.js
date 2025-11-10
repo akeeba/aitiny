@@ -497,11 +497,11 @@ export class AITinyJCEPlugin
                 responseCallback: (imageUrl, imageMediaUri) => this.#replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
                 ),
-                sendCallback: prompt =>
+                sendCallback: (prompt, style, size, aspectRatio) =>
                               {
                                   try
                                   {
-                                      api.generateImage(prompt)
+                                      api.generateImage(prompt, style, size, aspectRatio)
                                   }
                                   catch (error)
                                   {

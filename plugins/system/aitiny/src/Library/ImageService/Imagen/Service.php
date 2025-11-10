@@ -15,10 +15,12 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
+use function PHPUnit\Framework\matches;
 
 /**
  * AI Image service integration with Google's Imagen.
  *
+ * @link   https://ai.google.dev/gemini-api/docs/imagen
  * @since  2.0.0
  */
 class Service extends AbstractService
@@ -62,6 +64,7 @@ class Service extends AbstractService
 
 		$request = new OpenAIRequest($endpoint, $headers);
 
+		// Only aspect ratios "1:1", "3:4", "4:3", "9:16", and "16:9" are supported.
 		$aspectRatio = match ($this->config->aspectRatio)
 		{
 			AspectRatioEnum::SQUARE,
@@ -71,10 +74,7 @@ class Service extends AbstractService
 			AspectRatioEnum::WIDESCREEN_PORTRAIT,
 			=> $this->config->aspectRatio,
 
-			AspectRatioEnum::PHOTO_LANDSCAPE => AspectRatioEnum::SCREEN_LANDSCAPE,
-			AspectRatioEnum::PHOTO_PORTRAIT => AspectRatioEnum::SCREEN_PORTRAIT,
-			AspectRatioEnum::CINEMASCOPE => AspectRatioEnum::WIDESCREEN_LANDSCAPE,
-
+			// Other aspect ratios are mapped to the default "1:1"
 			default => AspectRatioEnum::SQUARE,
 		};
 
@@ -82,15 +82,27 @@ class Service extends AbstractService
 		Logger::debug(sprintf('Model  : %s', $model));
 		Logger::debug(sprintf('Prompt : %s', $prompt));
 
+		$parameters     = [
+			'sampleCount'     => 1,
+			'sampleImageSize' => $this->config->size === ImageSizeEnum::LARGE ? '2K' : '1K',
+			'aspectRatio'     => $aspectRatio->value,
+		];
+
+		// imageSize is supported only for Standard and Ultra models (not the "fast" one).
+		if ($model !== 'imagen-4.0-fast-generate-001')
+		{
+			$parameters['imageSize'] = match($this->config->size)
+			{
+				ImageSizeEnum::LARGE => '2K',
+				default => '1K'
+			};
+		}
+
 		$payload = [
 			'instances'  => [
 				'prompt' => $prompt,
 			],
-			'parameters' => [
-				'sampleCount'     => 1,
-				'sampleImageSize' => $this->config->size === ImageSizeEnum::LARGE ? '2K' : '1K',
-				'aspectRatio'     => $aspectRatio->value,
-			],
+			'parameters' => $parameters,
 		];
 
 		try

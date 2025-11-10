@@ -52,6 +52,39 @@
     font-weight: 550;
   }
 
+  .plg_system_aitiny_form_row {
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+    margin-bottom: 1em;
+
+    &:last-child {
+      margin-bottom: 0.5em;
+    }
+
+    .plg_system_aitiny_form_label {
+      flex: 0 0 33%;
+    }
+
+    .plg_system_aitiny_form_input {
+      flex: 1;
+    }
+
+    @media screen and (max-width: 640px) {
+      flex-direction: column;
+      gap: 0.5em;
+
+      .plg_system_aitiny_form_label {
+        flex: none;
+      }
+
+      .plg_system_aitiny_form_input {
+        flex: none;
+      }
+    }
+  }
+
+
   & > div {
     //min-width: min(90vw, 600px);
     width: min(90vw, 900px);
