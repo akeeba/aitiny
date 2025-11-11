@@ -14,8 +14,11 @@
   --aitiny-modal-btn-stop-bg: #e2363c;
   --aitiny-modal-btn-accept-bg: #79a638;
   --aitiny-modal-btn-fg: #fcfcfc;
+  --aitiny-input-bg-color: #fcfcfc;
 
   --aitiny-modal-border-radius: .25em;
+  --aitiny-input-border-radius: .25em;
+  --aitiny-input-padding: .25em;
 }
 
 @media (screen and prefers-color-scheme: dark) {
@@ -55,6 +58,7 @@
   .plg_system_aitiny_form_row {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     gap: 1em;
     margin-bottom: 1em;
 
@@ -133,6 +137,26 @@
       textarea {
         width: 100%;
         height: 10em;
+        border-radius: var(--aitiny-input-border-radius, .25em);
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+
+      select, input
+      {
+        border-radius: var(--aitiny-input-border-radius, .25em);
+        padding: var(--aitiny-input-padding, .25em);
+        background-color: var(--aitiny-modal-bg-color);
+        color: var(--aitiny-modal-fg-color);
+        border-color: var(--aitiny-modal-border-color);
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
       }
 
       small {
@@ -182,6 +206,11 @@
         &:hover, &:focus {
           background-color: var(--aitiny-modal-bg-color) !important;
           color: var(--aitiny-modal-fg-color) !important;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
         }
 
         span {

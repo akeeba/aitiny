@@ -8,6 +8,8 @@
 namespace Akeeba\Plugin\System\AITiny\Library\Helper;
 
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
+use Imagick;
+use ImagickException;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Component\Media\Administrator\Exception\FileNotFoundException;
 use Joomla\Registry\Registry;
@@ -42,6 +44,18 @@ abstract class ImageOperations
 		return $adapter . ':' . $basePath . $fileName;
 	}
 
+	/**
+	 * Ensures that the directory structure for a given media URI exists.
+	 *
+	 * This method creates all necessary directories in the specified media URI path
+	 * if they do not already exist.
+	 *
+	 * @param   string  $mediaUri  The Joomla media URI for which the directory structure should be ensured.
+	 *
+	 * @return  void
+	 * @throws  \Exception  If there is an error creating a directory.
+	 * @since   1.0.0
+	 */
 	public static function ensureDirectory(string $mediaUri): void
 	{
 		$mpHelper  = self::getMediaProviderHelper();
@@ -57,8 +71,9 @@ abstract class ImageOperations
 		$pathParts = explode('/', $uriInfo['path']);
 		$curDir    = '';
 
-		while (!empty($pathParts)) {
-			$name   = array_shift($pathParts);
+		while (!empty($pathParts))
+		{
+			$name = array_shift($pathParts);
 
 			try
 			{
@@ -183,5 +198,112 @@ abstract class ImageOperations
 	public static function getMediaProviderHelper(): MediaProviderHelper
 	{
 		return self::$mediaProviderHelper ??= new MediaProviderHelper();
+	}
+
+	/**
+	 * Resizes an image to a maximum width while maintaining the aspect ratio.
+	 *
+	 * @param   string  $imageBlob  The binary content of the image file
+	 * @param   int     $maxWidth   The maximum width in pixels
+	 *
+	 * @return  string|null  The binary content of the resized PNG image, null if image is smaller.
+	 * @since   2.0.0
+	 */
+	public static function resizeImage(string $imageBlob, int $maxWidth): ?string
+	{
+		if (class_exists('Imagick'))
+		{
+			return self::resizeWithImagick($imageBlob, $maxWidth);
+		}
+
+		if (function_exists('imagecreatefromstring'))
+		{
+			return self::resizeWithGD($imageBlob, $maxWidth);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Resizes an image to a maximum width while maintaining the aspect ratio using the GD library.
+	 *
+	 * @param   string  $imageBlob  The binary content of the image file
+	 * @param   int     $maxWidth   The maximum width in pixels
+	 *
+	 * @return  string|null  The binary content of the resized PNG image, null if image is smaller.
+	 * @since   2.0.0
+	 */
+	private static function resizeWithGD(string $imageBlob, int $maxWidth): ?string
+	{
+		$source = imagecreatefromstring($imageBlob);
+		$width  = (int) imagesx($source);
+		$height = (int) imagesy($source);
+
+		if ($width <= $maxWidth)
+		{
+			return null;
+		}
+
+		$newHeight = intval($height * ($maxWidth / $width));
+		$target    = imagecreatetruecolor($maxWidth, $newHeight);
+
+		imagealphablending($target, false);
+		imagesavealpha($target, true);
+		imagecopyresampled($target, $source, 0, 0, 0, 0, $maxWidth, $newHeight, $width, $height);
+		imagedestroy($source);
+
+		$source = $target;
+
+		ob_start();
+		imagepng($source);
+		$result = ob_get_clean();
+		imagedestroy($source);
+
+		return $result;
+	}
+
+	/**
+	 * Resizes an image to a maximum width while maintaining the aspect ratio using the Imagick library.
+	 *
+	 * @param   string  $imageBlob  The binary content of the image file
+	 * @param   int     $maxWidth   The maximum width in pixels
+	 *
+	 * @return  string|null  The binary content of the resized PNG image, null if image is smaller.
+	 * @since   2.0.0
+	 */
+	private static function resizeWithImagick(string $imageBlob, int $maxWidth): ?string
+	{
+		try
+		{
+			$image = new Imagick();
+
+			$image->readImageBlob($imageBlob);
+
+			$width = $image->getImageWidth();
+		}
+		catch (ImagickException)
+		{
+			return null;
+		}
+
+		if ($width <= $maxWidth)
+		{
+			return null;
+		}
+
+		try
+		{
+			$image->resizeImage($maxWidth, 0, Imagick::FILTER_LANCZOS, 1);
+			$image->setImageFormat('png');
+			$result = $image->getImageBlob();
+		}
+		catch (ImagickException)
+		{
+			return null;
+		}
+
+		$image->clear();
+
+		return $result;
 	}
 }

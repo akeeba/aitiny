@@ -494,14 +494,18 @@ export class AITinyJCEPlugin
                 autoOpen:         true,
                 prompt:           prompt,
                 stopCallback:     () => api.abort(),
-                responseCallback: (imageUrl, imageMediaUri) => this.#replaceSelectionInEditorWith(
-                    `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}">`,
+                responseCallback: (imageUrl, imageMediaUri, imageAttribs) => this.#replaceSelectionInEditorWith(
+                    `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
+                        Object.entries(imageAttribs ?? {})
+                              .map(([key, value]) => ` ${key}="${value}"`)
+                              .join("")
+                    }>`,
                 ),
-                sendCallback: (prompt, style, size, aspectRatio) =>
+                sendCallback: async (prompt, style, size, aspectRatio) =>
                               {
                                   try
                                   {
-                                      api.generateImage(prompt, style, size, aspectRatio)
+                                      await api.generateImage(prompt, style, size, aspectRatio)
                                   }
                                   catch (error)
                                   {
@@ -527,7 +531,7 @@ export class AITinyJCEPlugin
                 responseCallback: (data) =>
                                   {
                                       modal.open()
-                                      modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '')
+                                      modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '', data[0]?.attribs ?? {})
                                       modal.showResponse()
                                   },
             })

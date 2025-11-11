@@ -1202,6 +1202,18 @@
                     <option value="webp">PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_OPT_WEBP</option>
                 </field>
 
+                <field name="image_responsive"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_RESPONSIVE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_RESPONSIVE_DESC"
+                       showon="image_show:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
                 <field name="image_shortcut"
                        type="text"
                        default=""
