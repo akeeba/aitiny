@@ -58,29 +58,6 @@ trait JceTrait
 		}
 
 		return $profile;
-		// TODO
-
-		$showAlt = $this->params->get('alt_show', 1) == 1;
-
-		if ($showAlt)
-		{
-			/**
-			 * Joomla sets `contextmenu` to `null`, i.e. "use default configuration". We need to expand this to a string
-			 * before we add our own toolbar items.
-			 */
-			$profile['contextmenu'] ??= 'link linkchecker image editimage permanentpen table tinymcespellchecker';
-
-			/**
-			 * If, however, it was set to false, or an empty string, the context menu was disabled. In this case, we will
-			 * set the context menu to just our own plugin, so let's start with an empty string.
-			 */
-			$profile['contextmenu'] = $profile['contextmenu'] ?: '';
-
-			// And add our plugin
-			$profile['contextmenu'] = ltrim($profile['contextmenu'] . ' aiimagealt');
-		}
-
-		return $profile;
 	}
 
 }
