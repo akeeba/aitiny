@@ -160,8 +160,6 @@ class ImageEdit extends AbstractCommand
 
 		if ($inPlace)
 		{
-			// TODO We should convert to the same image format as the original image...
-
 			if ($isFile)
 			{
 				file_put_contents($inputFile, $imageData);
