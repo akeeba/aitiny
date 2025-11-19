@@ -1011,6 +1011,13 @@
                     <option value="1">JYes</option>
                 </field>
 
+                <field name="image_sep_01"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_HEAD_SERVICE"
+                       showon="image_show:1"
+                />
+
                 <field name="image_service"
                        type="list"
                        label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SERVICE"
@@ -1082,6 +1089,13 @@
                     <option value="dall-e-2" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_DALL_E_2</option>
                     <option value="dall-e-3" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_DALL_E_3</option>
                 </field>
+
+                <field name="image_sep_02"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_HEAD_IMAGEOPTS"
+                       showon="image_show:1"
+                />
 
                 <field name="image_style"
                        type="AIImageStyle"
@@ -1201,6 +1215,13 @@
                     <option value="jpg">PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_OPT_JPG</option>
                     <option value="webp">PLG_SYSTEM_AITINY_CONFIG_IMAGE_FORMAT_OPT_WEBP</option>
                 </field>
+
+                <field name="image_sep_04"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_HEAD_INTEGRATION"
+                       showon="image_show:1"
+                />
 
                 <field name="image_responsive"
                        type="radio"

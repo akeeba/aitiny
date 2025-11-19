@@ -98,7 +98,7 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		{
 			$tempConfigSource               = $useCaseConfig->toArray();
 			$tempConfigSource['tonePrompt'] = $tonePrompt;
-			$useCaseConfig                  = new UseCaseConfiguration($tempConfigSource);;
+			$useCaseConfig                  = new UseCaseConfiguration($tempConfigSource);
 		}
 
 		Logger::info('Sending chat completion request to the AI service and returning the final results');
