@@ -177,7 +177,7 @@ const AITinyPlugin = (editor) =>
                 size:             size,
                 aspectRatio:      aspectRatio,
                 stopCallback:     () => api.abort(),
-                responseCallback: (imageUrl, imageMediaUri, imageAttribs) => replaceSelectionInEditorWith(
+                responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
                         Object.entries(imageAttribs ?? {})
                               .map(([key, value]) => ` ${key}="${value}"`)
@@ -219,7 +219,7 @@ const AITinyPlugin = (editor) =>
                 responseCallback: (data) =>
                                   {
                                       modal.open()
-                                      modal.setResponse(data[0]?.url ?? "", data[0]?.media ?? "", data[0]?.attribs ?? {})
+                                      modal.setResponse(data[0]?.url ?? "", data[0]?.media ?? "", data[0]?.attribs ?? {}, data[0]?.mediaFieldUri ?? null)
                                       modal.showResponse()
                                   },
             })

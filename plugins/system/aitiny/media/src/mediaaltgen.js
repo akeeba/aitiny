@@ -10,11 +10,9 @@ try {
     const mod = await import("editor-api");
     JoomlaEditor = mod.JoomlaEditor;
 } catch (err) {
-    //console.warn("editor-api not available:", err);
     JoomlaEditor = null; // or fallback implementation
 }
 
-//import {JoomlaEditor} from "editor-api";
 import {imgToBase64} from "./img2base64";
 import {AITinyModalAlt} from "./altmodal";
 import {AITinyAPI} from "./api";

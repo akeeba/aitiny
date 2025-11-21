@@ -75,6 +75,15 @@ export class AITinyImageModal
     #imageAttribs = null;
 
     /**
+     * The special image URL to put into Joomla's Media fields.
+     *
+     * These special image URLs include a specially formatted media URI as the URL fragment.
+     *
+     * @type {string|null}
+     */
+    #imageMediaFieldUri = null;
+
+    /**
      * A callback function to handle the generated image response.
      *
      * @type {Function|null}
@@ -366,15 +375,17 @@ export class AITinyImageModal
      * @param {String} url - The image URL to be displayed.
      * @param {String} mediaUri - The media URI of the image to be displayed.
      * @param {object} attribs - Additional attributes for responsive images.
+     * @param {string} mediaFieldUri - The special URI used in Joomla's Media fields.
      *
      * @returns {void}
      * @since   2.0.0
      */
-    setResponse(url, mediaUri, attribs)
+    setResponse(url, mediaUri, attribs, mediaFieldUri)
     {
-        this.#imageUrl      = url;
-        this.#imageMediaUri = mediaUri;
-        this.#imageAttribs  = attribs;
+        this.#imageUrl           = url;
+        this.#imageMediaUri      = mediaUri;
+        this.#imageAttribs       = attribs;
+        this.#imageMediaFieldUri = mediaFieldUri;
     }
 
     /**
@@ -408,7 +419,7 @@ export class AITinyImageModal
     {
         if (this.#responseCallback)
         {
-            this.#responseCallback(this.#imageUrl, this.#imageMediaUri, this.#imageAttribs);
+            this.#responseCallback(this.#imageUrl, this.#imageMediaUri, this.#imageAttribs, this.#imageMediaFieldUri);
         }
 
         this.close();
@@ -523,9 +534,9 @@ export class AITinyImageModal
     onRetry()
     {
         const elPrompt          = document.getElementById("plg_system_aitiny_imagemodal_prompt");
-        const elStyle            = document.getElementById("plg_system_aitiny_imagemodal_style");
-        const elSize             = document.getElementById("plg_system_aitiny_imagemodal_size");
-        const elAspectRatio      = document.getElementById("plg_system_aitiny_imagemodal_aspectratio");
+        const elStyle           = document.getElementById("plg_system_aitiny_imagemodal_style");
+        const elSize            = document.getElementById("plg_system_aitiny_imagemodal_size");
+        const elAspectRatio     = document.getElementById("plg_system_aitiny_imagemodal_aspectratio");
         const btnSend           = document.getElementById("plg_system_aitiny_imagemodal_send");
         const btnRetry          = document.getElementById("plg_system_aitiny_imagemodal_retry");
         const btnAccept         = document.getElementById("plg_system_aitiny_imagemodal_accept");
@@ -547,10 +558,10 @@ export class AITinyImageModal
         {
             elAspectRatio.disabled = false;
         }
-        btnSend.style.display            = "";
-        btnSend.disabled                 = false;
-        btnRetry.style.display           = "none";
-        btnAccept.style.display          = "none";
+        btnSend.style.display   = "";
+        btnSend.disabled        = false;
+        btnRetry.style.display  = "none";
+        btnAccept.style.display = "none";
     }
 
     /**

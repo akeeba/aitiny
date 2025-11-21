@@ -11,8 +11,10 @@ use Joomla\Application\ApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\CMS\Uri\Uri;
 use Joomla\Component\Media\Administrator\Adapter\AdapterInterface;
 use Joomla\Component\Media\Administrator\Event\MediaProviderEvent;
+use Joomla\Component\Media\Administrator\Exception\FileNotFoundException;
 use Joomla\Component\Media\Administrator\Exception\ProviderAccountNotFoundException;
 use Joomla\Component\Media\Administrator\Provider\ProviderInterface;
 use Joomla\Component\Media\Administrator\Provider\ProviderManager;
@@ -185,6 +187,97 @@ final class MediaProviderHelper
 			'path'    => implode('/', $parts),
 		];
 	}
+
+	/**
+	 * Converts a Joomla! Media Manager image URI to something we can insert into a media field.
+	 *
+	 * Basically, it takes this:
+	 * local-images:/some/thing/or/another.jpg
+	 * and converts it to this:
+	 * images/some/thing/or/another.jpg#joomlaImage://local-images/some/thing/or/another.jpg
+	 *
+	 * It's an image URL relative to the site's root with a fragment which has YET ANOTHER Media Manager image URI
+	 * format. Joomla. Consistency. Pick one. We have three (four with the nominal absolute URL) different ways to
+	 * express and image, and we have to use the CORRECT one for each use case. Because screw the 3PDs trying to make
+	 * their extensions work with this mess, that's why.
+	 *
+	 * @param   string  $mediaUri
+	 *
+	 * @return  string
+	 * @throws  FileNotFoundException
+	 * @since   3.0.0
+	 */
+	public function mediaUriToMediaFieldURI(string $mediaUri): string
+	{
+		// I have local-images:/some/thing/or/another.jpg
+		// I want images/some/thing/or/another.jpg#joomlaImage://local-images/some/thing/or/another.jpg?width=1234&height=567
+
+		$mediaInfo   = $this->splitMediaPath($mediaUri);
+		$adapter     = $this->getAdapter($mediaInfo['adapter']);
+		$path        = $mediaInfo['path'];
+		$absoluteUrl = $adapter->getUrl($path);
+		$rootUrl     = Uri::root(false);
+
+		$provider = null;
+
+		foreach ($this->getProviderManager()->getProviders() as $p)
+		{
+			$possibleAdapters = array_map(fn(AdapterInterface $a) => $a->getAdapterName(), $p->getAdapters());
+
+			if (in_array($adapter->getAdapterName(), $possibleAdapters))
+			{
+				$provider = $p;
+				break;
+			}
+		}
+
+		$adapterPrefix = $provider === null ? '' : ($provider->getID() . '-');
+		$url           = str_starts_with($absoluteUrl, $rootUrl) ? substr($absoluteUrl, strlen($rootUrl))
+			: $absoluteUrl;
+		$suffix        = '#joomlaImage://' . $adapterPrefix . $adapter->getAdapterName() . '/' . ltrim($path, '/');
+
+		if (!str_contains($url, '#'))
+		{
+			$url .= $suffix;
+		}
+
+		$queryParams = [];
+
+		try
+		{
+			$fileInfo = $adapter->getFile($path);
+
+			if (is_numeric($fileInfo->width) && $fileInfo->width > 0)
+			{
+				$queryParams['width'] = (int) $fileInfo->width;
+			}
+
+			if (is_numeric($fileInfo->height) && $fileInfo->height > 0)
+			{
+				$queryParams['height'] = (int) $fileInfo->height;
+			}
+
+			$query = '';
+
+			if (!empty($queryParams))
+			{
+				$query = http_build_query($queryParams);
+			}
+
+			if (!empty($query))
+			{
+				$glue = str_contains($url, '?') ? '&' : '?';
+				$url  .= $glue . $query;
+			}
+		}
+		catch (\Exception $e)
+		{
+			// Nothing
+		}
+
+		return $url;
+	}
+
 
 	/**
 	 * Return a provider manager.

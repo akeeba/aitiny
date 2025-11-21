@@ -83,11 +83,13 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 			$pathInfo        = $mph->splitMediaPath($actualMediaPath);
 			$adapter         = $mph->getAdapter($pathInfo['adapter']);
 			$url             = $adapter->getUrl($pathInfo['path']);
+			$mediaFieldUri   = $mph->mediaUriToMediaFieldURI($actualMediaPath);
 
 			return [
-				'media'   => $actualMediaPath,
-				'url'     => $url,
-				'attribs' => $attribs,
+				'media'         => $actualMediaPath,
+				'url'           => $url,
+				'attribs'       => $attribs,
+				'mediaFieldUri' => $mediaFieldUri,
 			];
 		}
 		catch (\Throwable $e)

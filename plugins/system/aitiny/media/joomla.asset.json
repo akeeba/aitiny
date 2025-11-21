@@ -27,6 +27,19 @@
 		},
 
 		{
+			"name": "plg_system_aitiny.imagegen",
+			"type": "script",
+			"uri": "plg_system_aitiny/imagegen.bundle.js",
+			"dependencies": [
+				"core"
+			],
+			"attributes": {
+				"type": "module",
+				"defer": true
+			}
+		},
+
+		{
 			"name": "plg_system_aitiny.model_field",
 			"type": "script",
 			"uri": "plg_system_aitiny/model_field.bundle.js",

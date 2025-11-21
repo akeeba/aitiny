@@ -494,7 +494,7 @@ export class AITinyJCEPlugin
                 autoOpen:         true,
                 prompt:           prompt,
                 stopCallback:     () => api.abort(),
-                responseCallback: (imageUrl, imageMediaUri, imageAttribs) => this.#replaceSelectionInEditorWith(
+                responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => this.#replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
                         Object.entries(imageAttribs ?? {})
                               .map(([key, value]) => ` ${key}="${value}"`)
@@ -531,7 +531,7 @@ export class AITinyJCEPlugin
                 responseCallback: (data) =>
                                   {
                                       modal.open()
-                                      modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '', data[0]?.attribs ?? {})
+                                      modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '', data[0]?.attribs ?? {}, data[0]?.mediaFieldUri ?? null)
                                       modal.showResponse()
                                   },
             })

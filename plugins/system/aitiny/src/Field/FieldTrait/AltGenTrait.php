@@ -7,14 +7,27 @@
 
 namespace Akeeba\Plugin\System\AITiny\Field\FieldTrait;
 
+defined('_JEXEC') || die;
+
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Exception;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\Registry\Registry;
 
-defined('_JEXEC') || die;
-
+/**
+ * Alt text generator trait for media input.s
+ *
+ * Provides functionality to augment the media field's HTML with an AI-generated alt attribute button.
+ *
+ * @since 1.0.0
+ */
 trait AltGenTrait
 {
+	use AccessLevelTrait;
+
+	private static ?Registry $pParams = null;
+
 	/**
 	 * Overridden method to augment the media field's HTML with our AI alt attribute generator button.
 	 *
@@ -26,31 +39,94 @@ trait AltGenTrait
 		// Get the regular HTML of the media field
 		$coreInputHTML = parent::getInput();
 
+		// Create the alt-text generator button
+		$btnAltGen   = $this->getAltGenButton();
+		$btnImageGen = $this->getImageGenButton();
+
+		// If neither $btnAltGetn nor $btnImageGen have a button, use the original field's output.
+		if (empty($btnAltGetn) && empty($btnImageGen))
+		{
+			return $coreInputHTML;
+		}
+
+		// Wrap the regular HTML of the media field in a DIV and add our special button underneath.
+		return <<< HTML
+<div class="plg_system_aitiny_mediafield_altgen">
+$coreInputHTML$btnAltGen$btnImageGen
+</div>
+HTML;
+	}
+
+	/**
+	 * Generate the HTML for the AI alt attribute generator button.
+	 *
+	 * @return  string  The rendered HTML string for the AI alt attribute generator button.
+	 * @throws  Exception
+	 * @since   2.0.0
+	 */
+	protected function getAltGenButton()
+	{
+		// If this feature is not allowed for the current user, don't show the button.
+		if (!$this->isAllowedFeature('alt'))
+		{
+			return '';
+		}
+
 		// Construct the alt attribute field name from the attribute (set by the plugin) and the field name.
 		$altFieldName = $this->element['altfieldname'] && (string) $this->element['altfieldname']
 			? (string) $this->element['altfieldname']
 			: '';
-
 		// The name of the field holding the image path
 		$imageFieldName = $this->id;
+		$editorFields   = (string) $this->element['editorFields'];
 
-		$editorFields = (string) $this->element['editorFields'];
-
-		// Wrap the regular HTML of the media field in a DIV and add our special button underneath.
 		$btnClass = $this->getButtonClass();
 		$label    = Text::_('PLG_SYSTEM_AITINY_CONFIG_ALTGEN');
 
 		return <<< HTML
-<div class="plg_system_aitiny_mediafield_altgen">
-$coreInputHTML
+
 <button type="button" class="aitinybtn-altgen $btnClass"
 		data-imagefield="$imageFieldName" 
 		data-editorfields="$editorFields"
 		data-altfield="$altFieldName">
-	<span class="fas fa-fw fa-eye me-2" aria-hidden="true"></span>
+	<span class="fas fa-fw fa-closed-captioning me-2" aria-hidden="true"></span>
 	$label
 </button>
-</div>
+
+HTML;
+	}
+
+	/**
+	 * Generate the HTML for the AI image generator button.
+	 *
+	 * @return  string  The rendered HTML string for the AI image generator button.
+	 * @throws  Exception
+	 * @since   2.0.0
+	 */
+	protected function getImageGenButton()
+	{
+		// If this feature is not allowed for the current user, don't show the button.
+		if (!$this->isAllowedFeature('image'))
+		{
+			return '';
+		}
+
+		// The name of the field holding the image path
+		$imageFieldName = $this->id;
+		$editorFields   = (string) $this->element['editorFields'];
+
+		$btnClass = $this->getButtonClass();
+		$label    = Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGEGEN');
+
+		return <<< HTML
+
+<button type="button" class="aitinybtn-imagegen $btnClass"
+		data-imagefield="$imageFieldName" 
+		data-editorfields="$editorFields">
+	<span class="fas fa-fw fa-paintbrush me-2" aria-hidden="true"></span>
+	$label
+</button>
+
 HTML;
 	}
 
@@ -75,4 +151,38 @@ HTML;
 
 		return 'aitinybtn';
 	}
+
+	/**
+	 * Determines if the given feature is allowed based on plugin parameters and access level.
+	 *
+	 * @param   string  $feature  The feature to check for allowance.
+	 *
+	 * @return  bool True if the feature is allowed, otherwise false.
+	 * @since   2.0.0
+	 */
+	private function isAllowedFeature(string $feature): bool
+	{
+		$pParams     = $this->getPluginParams();
+		$doShow      = $pParams->get($feature . '_show', 1);
+		$accessLevel = $pParams->get($feature . '_accesslevel', 6) ?: 6;
+
+		if (!$doShow)
+		{
+			return false;
+		}
+
+		return $this->isAllowedAccessLevel($accessLevel);
+	}
+
+	/**
+	 * Get the plugin parameters
+	 *
+	 * @return  Registry|null The plugin parameters
+	 * @since   2.0.0
+	 */
+	private function getPluginParams(): ?Registry
+	{
+		return self::$pParams ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->getParams();
+	}
+
 }
