@@ -20,7 +20,7 @@ Content-Type: application/json
 ### Gemini 2.5 Flash Image (Nano Banana)
 ### See: https://zenn.dev/saan/articles/0034159803b3aa
 ### --> .candidates.[0].content.parts.[0].inlineData.data
-POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent
+POST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent
 x-goog-api-key: {{apiKey}}
 Content-Type: application/json
 
