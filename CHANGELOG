@@ -1,6 +1,7 @@
 <?php die(); ?>
-AITiny 1.0.2
+AITiny 2.0.0
 --------------------------------------------------------------------------------
++ Image generation (inline article images, and media fields)
 + Support for Perplexity
 
 AITiny 1.0.1

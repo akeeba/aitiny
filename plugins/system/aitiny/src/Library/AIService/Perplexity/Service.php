@@ -15,13 +15,13 @@ use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 /**
  * AI service implementation for Perplexity.
  *
- * @since  1.0.2
+ * @since  2.0.0
  */
 class Service extends AbstractOpenAICompatService
 {
 	/**
 	 * @inheritDoc
-	 * @since 1.0.2
+	 * @since 2.0.0
 	 */
 	public function __construct(AIServiceConfigurationInterface $config)
 	{
@@ -32,7 +32,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 1.0.2
+	 * @since 2.0.0
 	 * @link  https://docs.perplexity.ai/guides/chat-completions-guide#api-compatibility
 	 */
 	public function supportsParameter(string $parameterName): bool
@@ -60,7 +60,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 1.0.2
+	 * @since 2.0.0
 	 * @link  https://docs.perplexity.ai/getting-started/models
 	 */
 	public function getModels(bool $forceReload = false, bool $withMeta = false): array
