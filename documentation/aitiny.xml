@@ -4,13 +4,7 @@
   ~ @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
   ~ @license   GNU General Public License version 3, or later
   -->
-<book version="5.0" xmlns="http://docbook.org/ns/docbook"
-      xmlns:xlink="http://www.w3.org/1999/xlink"
-      xmlns:xi="http://www.w3.org/2001/XInclude"
-      xmlns:svg="http://www.w3.org/2000/svg"
-      xmlns:m="http://www.w3.org/1998/Math/MathML"
-      xmlns:html="http://www.w3.org/1999/xhtml"
-      xmlns:db="http://docbook.org/ns/docbook">
+<book version="5.0" xmlns="http://docbook.org/ns/docbook">
   <info>
     <title>AITiny</title>
 
@@ -499,13 +493,14 @@
 
       <para>AITiny is only available to paying subscribers. If you haven't
       already subscribed to AITiny, please <link
-      xlink:href="https://www.akeeba.com/susbcribe.html">do so on our
+      xlink:href="https://www.akeeba.com/susbcribe.html"
+      xmlns:xlink="http://www.w3.org/1999/xlink">do so on our
       site</link>.</para>
 
       <para>To download the plugin, first log into our site, then go to the
-      <link xlink:href="https://www.akeeba.com/download.html">Download
-      page</link>. Find the AITiny item and click on its red download
-      button.</para>
+      <link xlink:href="https://www.akeeba.com/download.html"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Download page</link>. Find
+      the AITiny item and click on its red download button.</para>
 
       <important>
         <para>This should download a file named something like
@@ -561,9 +556,9 @@
       <option>AITiny Package Updates</option> item and click on it. There's an
       area to enter a Download Key. This is where you will enter your Download
       ID. You can find your Download ID in our site's <link
-      xlink:href="https://www.akeeba.com/download/official/add-on-dlid.html">Add-on
-      Download IDs</link> area; this page is only accessible if you are logged
-      in.</para>
+      xlink:href="https://www.akeeba.com/download/official/add-on-dlid.html"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Add-on Download IDs</link>
+      area; this page is only accessible if you are logged in.</para>
 
       <para>If an update had already been found by Joomla please go to your
       site's administrator back-end and click on <guilabel>System</guilabel>,
@@ -1029,7 +1024,8 @@
           <listitem>
             <para>The icon class used for this feature in the TinyMCE
             interface. This accepts any <link
-            xlink:href="http://fontawesome.com/v6/icons/">FontAwesome 6
+            xlink:href="http://fontawesome.com/v6/icons/"
+            xmlns:xlink="http://www.w3.org/1999/xlink">FontAwesome 6
             icon</link> in the Free collection of the Solid and Brand icons.
             These icons are shipped with Joomla itself. Leave empty to not use
             an icon.</para>
@@ -1422,8 +1418,8 @@
       <title>Generating alt attributes for images</title>
 
       <para>Before generating an alt attribute for an image, you need to read
-      the entire <link
-      xlink:href="https://www.w3.org/WAI/tutorials/images/">W3C WAI section on
+      the entire <link xlink:href="https://www.w3.org/WAI/tutorials/images/"
+      xmlns:xlink="http://www.w3.org/1999/xlink">W3C WAI section on
       Images</link>. It contains fundamental information you need to
       understand before deciding if, when, and how to compose an alt attribute
       for an image.</para>
@@ -1680,7 +1676,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://cohere.com">Cohere</link></para>
+          xlink:href="https://cohere.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Cohere</link></para>
         </listitem>
 
         <listitem>
@@ -1706,14 +1703,15 @@
 
       <orderedlist>
         <listitem>
-          <para><link
-          xlink:href="https://dashboard.cohere.com/welcome/login">Log
-          into</link> your Cohere account.</para>
+          <para><link xlink:href="https://dashboard.cohere.com/welcome/login"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          Cohere account.</para>
         </listitem>
 
         <listitem>
           <para>Go to the <link
-          xlink:href="https://dashboard.cohere.com/api-keys">API keys</link>
+          xlink:href="https://dashboard.cohere.com/api-keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link>
           page.</para>
         </listitem>
 
@@ -1745,8 +1743,9 @@
           <para>When the page reloads, select your <guilabel>Model</guilabel>.
           We recommend Command A for general use in English, or Aya Expanse
           for content in one of <link
-          xlink:href="https://docs.cohere.com/v2/docs/aya-expanse">the 23
-          languages supported by this model</link>. If you are going to do AI
+          xlink:href="https://docs.cohere.com/v2/docs/aya-expanse"
+          xmlns:xlink="http://www.w3.org/1999/xlink">the 23 languages
+          supported by this model</link>. If you are going to do AI
           translations we recommend Aya Expanse; it produced some of the best
           results we have seen across all models we have tried.</para>
         </listitem>
@@ -1780,7 +1779,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://deepseek.com/en">DeepSeek</link></para>
+          xlink:href="https://deepseek.com/en"
+          xmlns:xlink="http://www.w3.org/1999/xlink">DeepSeek</link></para>
         </listitem>
 
         <listitem>
@@ -1797,13 +1797,15 @@
 
       <orderedlist>
         <listitem>
-          <para><link xlink:href="https://platform.deepseek.com/">Log
-          into</link> your DeepSeek account.</para>
+          <para><link xlink:href="https://platform.deepseek.com/"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          DeepSeek account.</para>
         </listitem>
 
         <listitem>
           <para>Go to the <link
-          xlink:href="https://platform.deepseek.com/api_keys">API keys</link>
+          xlink:href="https://platform.deepseek.com/api_keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link>
           page.</para>
         </listitem>
 
@@ -1856,7 +1858,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://github.com/features/models">GitHub</link></para>
+          xlink:href="https://github.com/features/models"
+          xmlns:xlink="http://www.w3.org/1999/xlink">GitHub</link></para>
         </listitem>
 
         <listitem>
@@ -1875,14 +1878,16 @@
 
       <orderedlist>
         <listitem>
-          <para><link xlink:href="https://github.com/login">Log into</link>
-          your GitHub account.</para>
+          <para><link xlink:href="https://github.com/login"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          GitHub account.</para>
         </listitem>
 
         <listitem>
           <para>Go to GitHub's <link
-          xlink:href="https://github.com/settings/personal-access-tokens">Personal
-          Access Tokens</link> page.</para>
+          xlink:href="https://github.com/settings/personal-access-tokens"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Personal Access
+          Tokens</link> page.</para>
         </listitem>
 
         <listitem>
@@ -1920,8 +1925,9 @@
             <para>If you do not have billing information in your account you
             will only be able to use the models with a free tier. You can
             check the available models and their free tiers, if any, on <link
-            xlink:href="https://github.com/marketplace?type=models">GitHub's
-            Models catalog page</link>.</para>
+            xlink:href="https://github.com/marketplace?type=models"
+            xmlns:xlink="http://www.w3.org/1999/xlink">GitHub's Models catalog
+            page</link>.</para>
           </note>
         </listitem>
 
@@ -1949,7 +1955,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://ai.google">Google</link></para>
+          xlink:href="https://ai.google"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Google</link></para>
         </listitem>
 
         <listitem>
@@ -1966,9 +1973,10 @@
       <orderedlist>
         <listitem>
           <para><link
-          xlink:href="https://aistudio.google.com/app/prompts/new_chat">Log
-          into</link> your Google Cloud Services account through Google's AI
-          Studio portal.</para>
+          xlink:href="https://aistudio.google.com/app/prompts/new_chat"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          Google Cloud Services account through Google's AI Studio
+          portal.</para>
         </listitem>
 
         <listitem>
@@ -2089,7 +2097,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://groq.com">Groq, Inc</link></para>
+          xlink:href="https://groq.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Groq, Inc</link></para>
         </listitem>
 
         <listitem>
@@ -2107,13 +2116,15 @@
 
       <orderedlist>
         <listitem>
-          <para><link xlink:href="https://console.groq.com">Log into</link>
-          your Groq Cloud dashboard.</para>
+          <para><link xlink:href="https://console.groq.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your Groq
+          Cloud dashboard.</para>
         </listitem>
 
         <listitem>
-          <para>Go to the <link xlink:href="https://console.groq.com/keys">API
-          Keys</link> page.</para>
+          <para>Go to the <link xlink:href="https://console.groq.com/keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API Keys</link>
+          page.</para>
         </listitem>
 
         <listitem>
@@ -2172,7 +2183,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://mistral.ai">Mistral</link></para>
+          xlink:href="https://mistral.ai"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Mistral</link></para>
         </listitem>
 
         <listitem>
@@ -2198,14 +2210,16 @@
 
       <orderedlist>
         <listitem>
-          <para><link xlink:href="https://admin.mistral.ai">Log into</link>
-          your Mistral account.</para>
+          <para><link xlink:href="https://admin.mistral.ai"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          Mistral account.</para>
         </listitem>
 
         <listitem>
           <para>Go to the <link
-          xlink:href="https://admin.mistral.ai/organization/api-keys">API
-          keys</link> page under Le Plateforme.</para>
+          xlink:href="https://admin.mistral.ai/organization/api-keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link> page
+          under Le Plateforme.</para>
         </listitem>
 
         <listitem>
@@ -2286,7 +2300,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://openai.com">OpenAI</link></para>
+          xlink:href="https://openai.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">OpenAI</link></para>
         </listitem>
 
         <listitem>
@@ -2303,13 +2318,15 @@
 
       <orderedlist>
         <listitem>
-          <para><link xlink:href="https://platform.openai.com/login">Log
-          into</link> your Mistral account.</para>
+          <para><link xlink:href="https://platform.openai.com/login"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          Mistral account.</para>
         </listitem>
 
         <listitem>
           <para>Go to the <link
-          xlink:href="https://platform.openai.com/api-keys">API keys</link>
+          xlink:href="https://platform.openai.com/api-keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link>
           page.</para>
         </listitem>
 
@@ -2358,9 +2375,10 @@
 
       <para>You will need to use a model with Image listed under Input in its
       model card for the alt text generation feature. Please refer to <link
-      xlink:href="https://platform.openai.com/docs/models">OpenAI's Models
-      page</link> and click through each model to find out if it supports
-      image input, and how much it costs.</para>
+      xlink:href="https://platform.openai.com/docs/models"
+      xmlns:xlink="http://www.w3.org/1999/xlink">OpenAI's Models page</link>
+      and click through each model to find out if it supports image input, and
+      how much it costs.</para>
     </sect1>
 
     <sect1 xml:id="service-openrouter">
@@ -2383,7 +2401,8 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://openai.com">OpenRouter</link></para>
+          xlink:href="https://openrouter.ai/"
+          xmlns:xlink="http://www.w3.org/1999/xlink">OpenRouter</link></para>
         </listitem>
 
         <listitem>
@@ -2406,7 +2425,8 @@
       <orderedlist>
         <listitem>
           <para>Log into your OpenRouter account and go to the <link
-          xlink:href="https://openrouter.ai/settings/keys">API keys</link>
+          xlink:href="https://openrouter.ai/settings/keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link>
           page.</para>
         </listitem>
 
@@ -2447,6 +2467,100 @@
       nothing happens when you use AITiny try using a different model.</para>
     </sect1>
 
+    <sect1 xml:id="service-perplexity">
+      <title>Perplexity</title>
+
+      <para>This allows you to use TinyAI with the API of Perplexity, an
+      American AI company.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://www.perplexity.ai/"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Perplexity</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Sonar, Sonar
+          Pro, Sonar Reasoning, Sonar Reasoning Pro, Sonar Deep
+          Research.</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No. API usage
+          requires you buying API credits.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>To use TinyAI with OpenRouter follow these steps:</para>
+
+      <orderedlist>
+        <listitem>
+          <para>Log into your Perplexity account and go to the <link
+          xlink:href="https://www.perplexity.ai/account/api/keys"
+          xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link>
+          page.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Generate API Key</guibutton> to create a
+          new API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on the Copy icon under Actions to copy it.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>AI Service</guilabel> select
+          <option>Perplexity</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key in the <guilabel>API Key / Token</guilabel>
+          area.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save</guibutton>.</para>
+        </listitem>
+
+        <listitem>
+          <para>When the page reloads, select your
+          <guilabel>Model</guilabel>.</para>
+        </listitem>
+      </orderedlist>
+
+      <bridgehead>Notes and Caveats</bridgehead>
+
+      <para>The list of available Perplexity models is hard-coded into the
+      plugin's code. Perplexity does not provide an API method to list the
+      available models.</para>
+
+      <para>Perplexity is geared towards research. This makes it a good
+      candidate for generating new content, albeit it will be a fairly more
+      expensive method for reworking existing text. Since it grounds its
+      replies on search results, it makes an excellent choice for the
+      "Custom..." tool which lets you have a short conversation with the AI
+      assistant.</para>
+
+      <para>Perplexity responses include references to the search results it
+      used to generate the response. They look like this: <code>[1]</code>.
+      The actual search results and information about them is not included in
+      the text itself; it is provided as metadata. AITiny does NOT make use or
+      display this metadata. As a result, you may want to add an instruction
+      similar to "Do not include references to the search results you used to
+      respond." in the System Prompt of the AITiny plugin if you are using
+      Perplexity. Otherwise you will have to go through the text very
+      carefully, removing these references.</para>
+    </sect1>
+
     <sect1 xml:id="service-scaleway">
       <title>Scaleway</title>
 
@@ -2466,15 +2580,17 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://openai.com">Scaleway</link></para>
+          xlink:href="https://openai.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Scaleway</link></para>
         </listitem>
 
         <listitem>
           <para><emphasis role="bold">Model Families</emphasis>: GPT OSS,
           Qwen, Gemma, Mistral, Llama, DeepSeek, etc. For the full list,
           please consult the <link
-          xlink:href="https://console.scaleway.com/generative-api/models">Generative
-          AI console page</link>.</para>
+          xlink:href="https://console.scaleway.com/generative-api/models"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Generative AI console
+          page</link>.</para>
         </listitem>
 
         <listitem>
@@ -2486,14 +2602,16 @@
 
       <orderedlist>
         <listitem>
-          <para><link xlink:href="https://account.scaleway.com/">Log
-          into</link> your ScaleWay account</para>
+          <para><link xlink:href="https://account.scaleway.com/"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
+          ScaleWay account</para>
         </listitem>
 
         <listitem>
           <para>Follow <link
-          xlink:href="https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/">Scaleway's
-          instructions to create an API key</link>.</para>
+          xlink:href="https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Scaleway's instructions
+          to create an API key</link>.</para>
 
           <warning>
             <para>You generate a key pair consisting of an Access Key ID and a
@@ -2619,10 +2737,11 @@
       Reporting to None, and Debug Site to No in your Global Configuration;
       this is the recommended configuraiton for production sites anyway.
       Moreover, we have seen <link
-      xlink:href="https://www.dionysopoulos.me/common-mistakes-writing-joomla-plugins.html">badly
-      written plugins which violate Joomla best practices</link>, breaking
-      non-HTML output. The only solution to those problems is reporting the
-      issue to their developer, and hope they fix it.</para>
+      xlink:href="https://www.dionysopoulos.me/common-mistakes-writing-joomla-plugins.html"
+      xmlns:xlink="http://www.w3.org/1999/xlink">badly written plugins which
+      violate Joomla best practices</link>, breaking non-HTML output. The only
+      solution to those problems is reporting the issue to their developer,
+      and hope they fix it.</para>
 
       <para>Some requests MAY fail due to security restrictions on your site.
       These may come from things under your control (.htaccess file, security
@@ -2804,7 +2923,8 @@
           <warning>
             <para>This code WILL NOT work inside a .htaccess site. As per
             <link
-            xlink:href="https://httpd.apache.org/docs/2.4/mod/core.html#location">Apache's
+            xlink:href="https://httpd.apache.org/docs/2.4/mod/core.html#location"
+            xmlns:xlink="http://www.w3.org/1999/xlink">Apache's
             documentation</link> it only works in the server and virtual host
             configuration files.</para>
           </warning>
@@ -2908,9 +3028,9 @@ RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
       <para>The good news is that AITiny, unlike many other solutions for
       Joomla, does not mandate the use of a specific AI service. It can work
       with anything that has an OpenAI-compatible API such as Ollama (see
-      their <link
-      xlink:href="https://ollama.com/blog/openai-compatibility">blog
-      post</link>), LM Studio, Jan, etc.</para>
+      their <link xlink:href="https://ollama.com/blog/openai-compatibility"
+      xmlns:xlink="http://www.w3.org/1999/xlink">blog post</link>), LM Studio,
+      Jan, etc.</para>
 
       <section xml:id="local-ai-reload-models">
         <title>Reloading the list of models</title>
@@ -3046,9 +3166,9 @@ RequestHeader set Authorization "Bearer sk-YourOpenAIKeyHere"</programlisting>
         Expose to proxy your connection to an Internet-accessible domain name,
         which has a valid TLS (HTTPS) certificate. If you are an advanced user
         you can even <link
-        xlink:href="https://www.dionysopoulos.me/expose-your-local-web-server-to-the-internet.html">self-host
-        Expose</link> on a cloud VM, e.g. one hosted on Akamai (formerly
-        Linode).</para>
+        xlink:href="https://www.dionysopoulos.me/expose-your-local-web-server-to-the-internet.html"
+        xmlns:xlink="http://www.w3.org/1999/xlink">self-host Expose</link> on
+        a cloud VM, e.g. one hosted on Akamai (formerly Linode).</para>
 
         <para>You will have to tell whichever service you are using to proxy
         the locally hosted AI service's API endpoint. For example, if you are
@@ -3207,7 +3327,8 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
 
       <para>Special keys are referred to by their keycode. You can find the
       keycodes of special keys at various online resources, such as <link
-      xlink:href="https://www.toptal.com/developers/keycode/table">Toptal</link>.</para>
+      xlink:href="https://www.toptal.com/developers/keycode/table"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Toptal</link>.</para>
 
       <caution>
         <para>You cannot use keycodes below 10, as they are understood to be
@@ -3222,8 +3343,9 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
       <bridgehead>General advice and warnings</bridgehead>
 
       <para>Your shortcuts will override any shortcut <link
-      xlink:href="https://www.tiny.cloud/docs/tinymce/latest/keyboard-shortcuts/">already
-      defined by TinyMCE</link>.</para>
+      xlink:href="https://www.tiny.cloud/docs/tinymce/latest/keyboard-shortcuts/"
+      xmlns:xlink="http://www.w3.org/1999/xlink">already defined by
+      TinyMCE</link>.</para>
 
       <para>Support for keyboard shortcuts and key codes varies widely across
       Operating Systems, browsers, and their different versions. For example,
@@ -3609,7 +3731,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         old Internet-connected devices which no longer receive updates
         eventually stop being able to connect to the Internet. Of course, you
         can download an up-to-date copy of this file from <link
-        xlink:href="https://curl.se/docs/caextract.html">cURL's development
+        xlink:href="https://curl.se/docs/caextract.html"
+        xmlns:xlink="http://www.w3.org/1999/xlink">cURL's development
         site</link> and place it under the
         <filename>libraries/vendor/composer/ca-bundle/res</filename> folder of
         your site, overwriting the existing file. This will restore
@@ -3723,11 +3846,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       preferred by most other garden plants. Gardeners may need to amend their
       soil with substances such as sulphur or peat moss to achieve optimal
       conditions. Accurate measurement of soil pH, using a reliable <link
-      xlink:href="https://en.wikipedia.org/wiki/Soil_test">soil test
-      kit</link>, is a crucial first step. In addition to acidity,
-      well-drained soil is paramount, as blueberries are susceptible to root
-      rot in overly wet conditions. Raised beds or containers can offer
-      greater control over these variables.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Soil_test"
+      xmlns:xlink="http://www.w3.org/1999/xlink">soil test kit</link>, is a
+      crucial first step. In addition to acidity, well-drained soil is
+      paramount, as blueberries are susceptible to root rot in overly wet
+      conditions. Raised beds or containers can offer greater control over
+      these variables.</para>
 
       <para>Sunlight is another key factor; blueberry bushes require full sun
       for the majority of the day to ensure abundant flowering and fruit set.
@@ -3741,10 +3865,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       three years to yield a substantial harvest, but the result is a
       sustainable source of fresh fruit. For a comprehensive guide on growing
       blueberries, including cultivar selection and advanced care, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> provides in-depth resources. By meeting
-      their specific needs, gardeners can enjoy the beauty and bounty of
-      blueberries for many seasons.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> provides in-depth resources. By meeting their specific
+      needs, gardeners can enjoy the beauty and bounty of blueberries for many
+      seasons.</para>
     </section>
 
     <section xml:id="approachable-educator">
@@ -3765,7 +3890,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       to your daily routine. But before you start dreaming of blueberry
       muffins and jam, it’s important to know a few essentials. Blueberries
       thrive in acidic soil, with a <link
-      xlink:href="https://en.wikipedia.org/wiki/PH">pH</link> between 4.5 and
+      xlink:href="https://en.wikipedia.org/wiki/PH"
+      xmlns:xlink="http://www.w3.org/1999/xlink">pH</link> between 4.5 and
       5.5. This may sound technical, but don’t worry—you can easily test your
       soil with a kit from your local garden centre, and adjust it using
       products like sulphur if needed.</para>
@@ -3781,8 +3907,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       in spring. In return, they’ll reward you year after year with sweet,
       juicy fruit and fiery autumn foliage. For more detailed tips on planting
       and caring for blueberries, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers an excellent guide.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers an excellent guide.</para>
 
       <para>So, why not bring a little berry bliss to your back yard and
       become the hero of your own garden story?</para>
@@ -3808,8 +3935,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       most at home. You might find yourself testing the earth, coaxing it
       gently with peat moss or pine needles, learning to read its silent
       language. For more on soil chemistry, the <link
-      xlink:href="https://www.rhs.org.uk/advice/profile?PID=300">Royal
-      Horticultural Society</link> offers an enchanting guide.</para>
+      xlink:href="https://www.rhs.org.uk/advice/profile?PID=300"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers an enchanting guide.</para>
 
       <para>With each season, your bushes will grow bolder, casting shadows
       that flicker and shift, inviting bees to waltz among the blossoms. When
@@ -3820,7 +3948,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       transformation, of roots and renewal. To grow them is to cultivate a
       patch of wonder, one that bursts into song with every handful you taste.
       For those captivated by the science and lore, <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia’s page on
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia’s page on
       blueberries</link> is a gateway to further discovery.</para>
     </section>
 
@@ -3844,9 +3973,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       forested landscapes. Attending to these details encourages a sense of
       presence, as you observe the subtle shifts in your garden and respond
       with care. For those new to the practice, this <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">guide
-      from the Royal Horticultural Society</link> offers gentle
-      instruction.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">guide from the Royal
+      Horticultural Society</link> offers gentle instruction.</para>
 
       <para>As the seasons turn, blueberry bushes reward your patience with
       delicate white blossoms in spring, which quietly give way to clusters of
@@ -3861,8 +3990,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       bushes, you are invited to embrace a slower rhythm, to find nourishment
       not only in the fruit but in the act of mindful tending itself. If you
       wish to learn more about the science and history of this remarkable
-      plant, <link xlink:href="https://en.wikipedia.org/wiki/Blueberry">this
-      article on blueberries</link> offers further insight.</para>
+      plant, <link xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">this article on
+      blueberries</link> offers further insight.</para>
     </section>
 
     <section xml:id="tovs-concise">
@@ -3892,12 +4022,14 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>To learn more about soil acidity and blueberry care, consult
       resources such as the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> or the <link
-      xlink:href="https://extension.umaine.edu/blueberries/factsheets/">University
-      of Maine Extension</link>. For detailed information on blueberries,
-      refer to the <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> or the <link
+      xlink:href="https://extension.umaine.edu/blueberries/factsheets/"
+      xmlns:xlink="http://www.w3.org/1999/xlink">University of Maine
+      Extension</link>. For detailed information on blueberries, refer to the
+      <link xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia
       entry</link>.</para>
     </section>
 
@@ -3909,7 +4041,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       <para>Establishing a thriving blueberry patch in your own back yard is a
       rewarding pursuit, both for the palate and the soul. Blueberries,
       renowned for their <link
-      xlink:href="https://en.wikipedia.org/wiki/Antioxidant">antioxidant-rich</link>
+      xlink:href="https://en.wikipedia.org/wiki/Antioxidant"
+      xmlns:xlink="http://www.w3.org/1999/xlink">antioxidant-rich</link>
       berries, are not only a superfood but also an attractive addition to any
       garden. Their glossy leaves and delicate spring blossoms elevate the
       aesthetic of your landscape while promising a plentiful summer
@@ -3931,8 +4064,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       appropriate varieties for your climate—whether highbush, lowbush, or
       rabbiteye—will further guarantee your success. For in-depth guidance on
       choosing cultivars, <link
-      xlink:href="https://www.rhs.org.uk/plants/blueberries/grow-your-own">the
-      Royal Horticultural Society offers an excellent resource</link>.</para>
+      xlink:href="https://www.rhs.org.uk/plants/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">the Royal Horticultural
+      Society offers an excellent resource</link>.</para>
 
       <para>Regular, consistent watering, particularly during fruit set and
       ripening, is essential. Mulching with organic matter like pine needles
@@ -3941,8 +4075,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       with abundant, flavourful harvests for years to come, transforming your
       back yard into a beacon of vitality and abundance. For further reading,
       the <link
-      xlink:href="https://www.bbc.co.uk/gardening/advice/techniques/growfruit/blueberries1.shtml">BBC’s
-      guide to growing blueberries</link> is highly recommended.</para>
+      xlink:href="https://www.bbc.co.uk/gardening/advice/techniques/growfruit/blueberries1.shtml"
+      xmlns:xlink="http://www.w3.org/1999/xlink">BBC’s guide to growing
+      blueberries</link> is highly recommended.</para>
     </section>
 
     <section xml:id="tovs-dark-poetic">
@@ -3976,11 +4111,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       hands, the sweetness on your tongue, the sense that you have, for a
       fleeting moment, touched something eternal. For those who wish to delve
       deeper into the cultivation of these enigmatic shrubs, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers wisdom distilled from centuries of
-      tending the land. In the end, growing blueberries is not only about the
-      fruit, but about the poetry that grows alongside it—a song of patience,
-      longing, and reward.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers wisdom distilled from centuries of tending the
+      land. In the end, growing blueberries is not only about the fruit, but
+      about the poetry that grows alongside it—a song of patience, longing,
+      and reward.</para>
     </section>
 
     <section xml:id="tovs-earthy-rustic">
@@ -4009,12 +4145,14 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       round. They are a testament to the interconnectedness of things—how
       tending the land, even in a small way, can ripple outwards. For a deeper
       dive into the history and cultivation of blueberries, the <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia page on
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia page on
       blueberries</link> offers a wealth of information. And for those new to
       gardening, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society’s guide</link> is a sturdy companion, rooted in
-      tradition and practical wisdom.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural Society’s
+      guide</link> is a sturdy companion, rooted in tradition and practical
+      wisdom.</para>
     </section>
 
     <section xml:id="tovs-edgy-provocative">
@@ -4038,11 +4176,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         rebels. Dump them in any old soil, and you’ll get nothing but scraggly
         twigs. Blueberries demand acidic soil—think pH 4.5 to 5.5. Don’t know
         what that means? That’s your first homework assignment. For the
-        uninitiated, <link
-        xlink:href="https://en.wikipedia.org/wiki/Soil_pH">soil pH</link>
-        isn’t just a number; it’s the difference between abundance and
-        embarrassment. Test your soil, or risk the shame of shrivelled
-        berries.</para>
+        uninitiated, <link xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+        xmlns:xlink="http://www.w3.org/1999/xlink">soil pH</link> isn’t just a
+        number; it’s the difference between abundance and embarrassment. Test
+        your soil, or risk the shame of shrivelled berries.</para>
 
         <para>And don’t even get me started on sunlight. Blueberries crave it,
         soaking up as much as they can get. Give them a dark corner, and
@@ -4055,9 +4192,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         ordinary. Ready to rebel against the bland? Your back yard is waiting.
         For those who want to dig deeper into the science and art, check out
         <link
-        xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-        Horticultural Society’s guide</link> to get started. The revolution is
-        blue, and it starts at home.</para>
+        xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+        Society’s guide</link> to get started. The revolution is blue, and it
+        starts at home.</para>
       </section>
     </section>
 
@@ -4078,10 +4216,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       acidic soil, ideally with a pH between 4.5 and 5.5. If you’re unsure
       about your soil’s acidity, it’s easy to obtain a soil testing kit from
       your local garden centre, or you can read more about soil pH and testing
-      on <link
-      xlink:href="https://en.wikipedia.org/wiki/Soil_pH">Wikipedia</link>.
-      Amending your soil with peat moss or pine needles can help create the
-      perfect environment.</para>
+      on <link xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia</link>. Amending
+      your soil with peat moss or pine needles can help create the perfect
+      environment.</para>
 
       <para>These bushes also appreciate a sunny spot with good drainage, so
       choosing the right location is vital. While they are relatively low
@@ -4096,10 +4234,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>If you’d like to dive deeper into the specifics of caring for
       blueberry bushes, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers detailed guidance and tips.
-      Remember, gardening is a journey, and we’re here to support you every
-      step of the way.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers detailed guidance and tips. Remember, gardening is
+      a journey, and we’re here to support you every step of the way.</para>
     </section>
 
     <section xml:id="tovs-fairytale-friendliness">
@@ -4110,9 +4248,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       in nurturing these delightful shrubs—watching tiny, pale blossoms
       transform into plump, dusky jewels ready to burst with sweetness. And
       the best part? Blueberries aren’t just delicious; they’re brimming with
-      <link xlink:href="https://en.wikipedia.org/wiki/Blueberry">healthful
-      goodness</link> and invite a symphony of birds and bees into your garden
-      kingdom.</para>
+      <link xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">healthful goodness</link> and
+      invite a symphony of birds and bees into your garden kingdom.</para>
 
       <para>I always feel a flutter of excitement when choosing the perfect
       spot for my blueberry bushes. These whimsical plants adore sunlight, so
@@ -4120,9 +4258,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       particular about their soil, preferring it to be acidic and
       well-drained—a little like the woodland edges where they grow wild. If
       your earth is stubbornly neutral, a sprinkle of <link
-      xlink:href="https://en.wikipedia.org/wiki/Compost">ericaceous
-      compost</link> can work wonders, creating a fairy-friendly bed for their
-      roots.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Compost"
+      xmlns:xlink="http://www.w3.org/1999/xlink">ericaceous compost</link> can
+      work wonders, creating a fairy-friendly bed for their roots.</para>
 
       <para>Watering is a gentle art with blueberries. They love to sip slowly
       and regularly, especially when the weather turns warm and dry. Mulching
@@ -4135,9 +4273,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       into your mouth or gathering them for homemade treats. If you’re curious
       to learn more about the alchemy of blueberry care, flutter over to the
       <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society’s guide</link> for extra wisdom. Happy gardening,
-      and may your blueberry patch be ever bountiful and bright!</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural Society’s
+      guide</link> for extra wisdom. Happy gardening, and may your blueberry
+      patch be ever bountiful and bright!</para>
     </section>
 
     <section xml:id="tovs-friendly-inclusive">
@@ -4171,11 +4310,13 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>For those of us looking to dive deeper into the world of
       blueberries, there are many resources available, such as the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society’s guide to blueberries</link> and the <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia article
-      on blueberries</link>. By growing blueberry bushes together, we nurture
-      not only the plants but also our connection to nature—and to each
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural Society’s
+      guide to blueberries</link> and the <link
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia article on
+      blueberries</link>. By growing blueberry bushes together, we nurture not
+      only the plants but also our connection to nature—and to each
       other.</para>
     </section>
 
@@ -4195,9 +4336,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       spaces.</para>
 
       <para>Blueberries are more than just a sweet treat. Celebrated as a
-      <link
-      xlink:href="https://en.wikipedia.org/wiki/Superfood">superfood</link>,
-      they deliver a powerhouse of vitamins, fibre, and disease-fighting
+      <link xlink:href="https://en.wikipedia.org/wiki/Superfood"
+      xmlns:xlink="http://www.w3.org/1999/xlink">superfood</link>, they
+      deliver a powerhouse of vitamins, fibre, and disease-fighting
       antioxidants. By integrating these remarkable bushes into your back
       yard, you’re investing in both your health and the biodiversity of your
       local environment. Modern varieties are engineered to thrive in a wider
@@ -4216,10 +4357,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       fruit—you’re actively reshaping the narrative of food production,
       self-sufficiency, and well-being. For those eager to dive deeper into
       the science and art of blueberry cultivation, resources like the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offer invaluable guidance. The future of
-      home gardening is ripe with possibility—will you be part of the next
-      wave?</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offer invaluable guidance. The future of home gardening
+      is ripe with possibility—will you be part of the next wave?</para>
     </section>
 
     <section xml:id="tovs-graceful-understated">
@@ -4232,9 +4373,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       in spring and plump, dusky fruit in summer, offer both beauty and
       bounty. Blueberries are not only prized for their sweet-tart flavour but
       are also renowned for their rich <link
-      xlink:href="https://en.wikipedia.org/wiki/Antioxidant">antioxidant</link>
-      content, making them a delightful and healthful addition to any
-      garden.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Antioxidant"
+      xmlns:xlink="http://www.w3.org/1999/xlink">antioxidant</link> content,
+      making them a delightful and healthful addition to any garden.</para>
 
       <para>Establishing a blueberry bush requires a thoughtful approach, as
       these plants flourish in acidic soil with a pH between 4.5 and 5.5. This
@@ -4244,7 +4385,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       hours of sunlight each day, which encourages abundant fruiting and
       robust growth. While blueberries are self-fertile, planting more than
       one variety can subtly enhance both yield and flavour, thanks to <link
-      xlink:href="https://en.wikipedia.org/wiki/Cross-pollination">cross-pollination</link>.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Cross-pollination"
+      xmlns:xlink="http://www.w3.org/1999/xlink">cross-pollination</link>.</para>
 
       <para>Patience is a virtue in the art of blueberry cultivation. Young
       bushes may take a few years to produce a substantial crop, but the
@@ -4254,12 +4396,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       especially during spells of summer heat.</para>
 
       <para>For those seeking further guidance, the <link
-      xlink:href="https://www.rhs.org.uk/plants/types/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> provides a wealth of information on the
-      nuances of blueberry care. With attentive nurturing, blueberry bushes
-      can transform an ordinary garden into a place of quiet abundance,
-      yielding fruit that is as pleasing to the eye as it is to the
-      palate.</para>
+      xlink:href="https://www.rhs.org.uk/plants/types/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> provides a wealth of information on the nuances of
+      blueberry care. With attentive nurturing, blueberry bushes can transform
+      an ordinary garden into a place of quiet abundance, yielding fruit that
+      is as pleasing to the eye as it is to the palate.</para>
     </section>
 
     <section xml:id="tovs-high-energy-vibrant">
@@ -4290,8 +4432,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         Blueberries are more than just delicious; they’re packed with
         antioxidants and nutrients, making every handful a health-boosting
         treat. Want to dive deeper into the science of blueberries? Check out
-        the <link
-        xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia page on
+        the <link xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia page on
         blueberries</link> for a crash course in their botanical
         brilliance.</para>
 
@@ -4319,8 +4461,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       quite right, don’t stress. Just grab a bag of ericaceous compost and
       you’re good to go. If you want to get a bit more technical about soil
       acidity, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">RHS</link>
-      has some handy tips.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">RHS</link> has some handy
+      tips.</para>
 
       <para>Planting’s best done in late autumn or early spring, and while
       blueberries are self-fertile, having two or three different varieties
@@ -4333,9 +4476,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       a year or two, and you’ll be rewarded with sweet, juicy berries, perfect
       for tossing into pancakes or just munching by the handful. Want to geek
       out on the science of blueberries or check out more growing advice? Have
-      a peek at <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia’s
-      page</link> for all the nitty-gritty details.</para>
+      a peek at <link xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia’s page</link> for
+      all the nitty-gritty details.</para>
 
       <para>Honestly, growing blueberries is one of those easy wins in the
       garden. Give it a go—you might just end up with more berries than you
@@ -4364,7 +4507,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       experiment with mulches like pine needles to keep your plants happy. For
       a deeper dive into the science behind these beautiful berries, you might
       enjoy exploring the <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia page on
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia page on
       blueberries</link>.</para>
 
       <para>Patience is key, as blueberry bushes often take a few seasons to
@@ -4411,12 +4555,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>If you’d like to dig deeper into the world of blueberries, the
       <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers a treasure trove of information,
-      from choosing varieties to pruning tips. With a little preparation and
-      care, your garden could soon be bursting with berries—ready for
-      breakfast bowls, baking adventures, or simply a sweet handful on a
-      summer’s day.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers a treasure trove of information, from choosing
+      varieties to pruning tips. With a little preparation and care, your
+      garden could soon be bursting with berries—ready for breakfast bowls,
+      baking adventures, or simply a sweet handful on a summer’s day.</para>
     </section>
 
     <section xml:id="tovs-luxurious-indulgent">
@@ -4448,9 +4592,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       meditative ritual—a pause in the day to savour the fruits of your own
       sanctuary. For those eager to delve deeper into the nuances of blueberry
       cultivation, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers a wealth of guidance, ensuring your
-      garden flourishes in resplendent harmony.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers a wealth of guidance, ensuring your garden
+      flourishes in resplendent harmony.</para>
     </section>
 
     <section xml:id="tovs-minimalist-crisp">
@@ -4467,8 +4612,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       testing your soil’s pH is a crucial first step. If adjustment is
       necessary, incorporating materials like sulphur can help achieve the
       right balance. For more detailed guidance on soil preparation, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers comprehensive advice.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers comprehensive advice.</para>
 
       <para>These bushes prefer a sunny spot with good drainage. Blueberries
       have shallow roots, so consistent moisture is vital, especially in dry
@@ -4487,9 +4633,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       approaches. With the right preparation and care, blueberry bushes can
       produce for decades, making them a long-term investment in your garden
       and well-being. For further reading, consult the <link
-      xlink:href="https://www.gardenersworld.com/how-to/grow-plants/how-to-grow-blueberries/">BBC
-      Gardeners’ World guide</link> for tips on growing and caring for
-      blueberries.</para>
+      xlink:href="https://www.gardenersworld.com/how-to/grow-plants/how-to-grow-blueberries/"
+      xmlns:xlink="http://www.w3.org/1999/xlink">BBC Gardeners’ World
+      guide</link> for tips on growing and caring for blueberries.</para>
     </section>
 
     <section xml:id="tovs-motivational-persuasive">
@@ -4507,18 +4653,20 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         family’s nutrition, and the vibrant life of your outdoor space.</para>
 
         <para>Blueberries are celebrated as a <link
-        xlink:href="https://en.wikipedia.org/wiki/Superfood">superfood</link>,
-        bursting with antioxidants, vitamins, and minerals. By nurturing these
-        bushes, you’re not only enhancing your garden’s beauty with their
-        delicate blossoms and vivid autumn foliage, but you’re also fortifying
-        your diet with natural, home-grown goodness. Do not let the myth that
+        xlink:href="https://en.wikipedia.org/wiki/Superfood"
+        xmlns:xlink="http://www.w3.org/1999/xlink">superfood</link>, bursting
+        with antioxidants, vitamins, and minerals. By nurturing these bushes,
+        you’re not only enhancing your garden’s beauty with their delicate
+        blossoms and vivid autumn foliage, but you’re also fortifying your
+        diet with natural, home-grown goodness. Do not let the myth that
         blueberries are difficult to grow deter you. With the right
         soil—acidic, well-drained, and rich in organic matter—and a sunny spot
         in your garden, you can set the stage for years of abundant harvests.
         The <link
-        xlink:href="https://www.rhs.org.uk/plants/blueberry/grow-your-own">Royal
-        Horticultural Society</link> provides guidance to help you get
-        started, ensuring your bushes thrive.</para>
+        xlink:href="https://www.rhs.org.uk/plants/blueberry/grow-your-own"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+        Society</link> provides guidance to help you get started, ensuring
+        your bushes thrive.</para>
 
         <para>Each season brings its own rewards, from the promise of spring’s
         blossoms to the satisfaction of harvesting juicy berries in summer.
@@ -4552,10 +4700,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       only when the pH is just right—between 4.5 and 5.5. Those who dare to
       ignore this silent requirement may find their bushes stunted, their
       fruit sparse. Adding <link
-      xlink:href="https://en.wikipedia.org/wiki/Sphagnum">sphagnum peat
-      moss</link> or elemental sulphur can transform even the most reluctant
-      patch of ground into a haven for blueberries, but it’s a delicate dance.
-      One misstep, and the secret slips away.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Sphagnum"
+      xmlns:xlink="http://www.w3.org/1999/xlink">sphagnum peat moss</link> or
+      elemental sulphur can transform even the most reluctant patch of ground
+      into a haven for blueberries, but it’s a delicate dance. One misstep,
+      and the secret slips away.</para>
 
       <para>The story does not end with soil. Blueberries demand sunlight, at
       least six hours each day, yet they recoil from harsh winds. Place your
@@ -4571,10 +4720,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       for.</para>
 
       <para>For those who wish to delve deeper, the <link
-      xlink:href="https://www.rhs.org.uk/plants/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers further wisdom, but beware—the more
-      you learn, the more you’ll realise how much is left hidden beneath the
-      surface.</para>
+      xlink:href="https://www.rhs.org.uk/plants/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers further wisdom, but beware—the more you learn, the
+      more you’ll realise how much is left hidden beneath the surface.</para>
     </section>
 
     <section xml:id="tovs-nurturing-gentle">
@@ -4610,10 +4759,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>If you’d like to explore the world of blueberry growing in more
       detail, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers a comforting wealth of guidance. Let
-      your own garden become a haven, where blueberries grow and gentle
-      moments of peace can be found among the leaves.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers a comforting wealth of guidance. Let your own
+      garden become a haven, where blueberries grow and gentle moments of
+      peace can be found among the leaves.</para>
     </section>
 
     <section xml:id="tovs-passionate-fiery">
@@ -4652,7 +4802,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
         <para>Are you ready to unleash the full potential of your back yard?
         Dig deeper into the <link
-        xlink:href="https://en.wikipedia.org/wiki/Blueberry">cultivation of
+        xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+        xmlns:xlink="http://www.w3.org/1999/xlink">cultivation of
         blueberries</link> and let your garden erupt with flavour and
         vitality. There’s no better time to plant, to nurture, and to savour
         the fruits of your passion.</para>
@@ -4680,8 +4831,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         they crave: acidic soil (they’re a bit like rockstars and demand a
         special stage). Test your soil pH and aim for a range between 4.5 and
         5.5. Not sure how to check? <link
-        xlink:href="https://en.wikipedia.org/wiki/Soil_pH">Here’s a primer on
-        soil acidity</link> that will help you out.</para>
+        xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Here’s a primer on soil
+        acidity</link> that will help you out.</para>
 
         <para>Find a sunny patch—blueberries love to bask like sunbathers on a
         Mediterranean cruise. Keep them hydrated, but not soggy, and mulch
@@ -4693,7 +4845,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         <para>As you nurture your bushes, you’ll also notice a delightful side
         effect: your garden will hum with visiting bees, butterflies, and the
         occasional nosy bird. For a deep dive into the world of <link
-        xlink:href="https://en.wikipedia.org/wiki/Vaccinium_corymbosum">Vaccinium
+        xlink:href="https://en.wikipedia.org/wiki/Vaccinium_corymbosum"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Vaccinium
         corymbosum</link>, the scientific name for your new blue buddies,
         Wikipedia has you covered.</para>
 
@@ -4712,12 +4865,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
         <para>Imagine this: you stroll into your garden on a dewy morning,
         still in your pyjamas, and pluck a handful of juicy, sapphire-blue
-        <link
-        xlink:href="https://en.wikipedia.org/wiki/Blueberry">blueberries</link>
-        straight from your very own bushes. No, you haven’t wandered into a
-        whimsical children’s book—this could be your life, with just a bit of
-        dirt, determination, and perhaps a sunhat that’s slightly too large
-        for your head.</para>
+        <link xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+        xmlns:xlink="http://www.w3.org/1999/xlink">blueberries</link> straight
+        from your very own bushes. No, you haven’t wandered into a whimsical
+        children’s book—this could be your life, with just a bit of dirt,
+        determination, and perhaps a sunhat that’s slightly too large for your
+        head.</para>
 
         <para>Blueberry bushes, contrary to what you might suspect, are not
         the divas of the garden. They’re more like the cool, laid-back friends
@@ -4725,10 +4878,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         All they ask for is a spot in your yard with plenty of sunlight and
         some acidic soil—think of it as their personal spa retreat. If you’re
         unsure about your soil’s acidity, a simple <link
-        xlink:href="https://www.rhs.org.uk/soil-composts-mulches/soil-testing">soil
-        test kit</link> from your local garden centre will do the trick. If
-        your soil is more “plain porridge” than “tart yoghurt,” a dash of peat
-        moss or pine needles can help set the scene for berry bliss.</para>
+        xlink:href="https://www.rhs.org.uk/soil-composts-mulches/soil-testing"
+        xmlns:xlink="http://www.w3.org/1999/xlink">soil test kit</link> from
+        your local garden centre will do the trick. If your soil is more
+        “plain porridge” than “tart yoghurt,” a dash of peat moss or pine
+        needles can help set the scene for berry bliss.</para>
 
         <para>Patience is a virtue, especially in the world of backyard
         berries. Blueberry bushes usually take a couple of years to strut
@@ -4741,10 +4895,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         of care and a dollop of whimsy, growing blueberry bushes is a
         delicious adventure waiting to happen. For those hungry for more
         details, the <link
-        xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-        Horticultural Society</link> offers a treasure trove of
-        blueberry-growing wisdom. Happy planting—and even happier
-        snacking!</para>
+        xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+        Society</link> offers a treasure trove of blueberry-growing wisdom.
+        Happy planting—and even happier snacking!</para>
       </section>
     </section>
 
@@ -4779,9 +4933,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       worthy of a pie—or, let’s be honest, a gleeful, sun-drenched snacking
       session. For those who want to dig deeper into the nitty-gritty of
       blueberry cultivation, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> has plenty of tips. Now, go unleash a
-      little chaos in your garden—blueberry style.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> has plenty of tips. Now, go unleash a little chaos in
+      your garden—blueberry style.</para>
     </section>
 
     <section xml:id="tovs-quirky-offbeat">
@@ -4804,7 +4959,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       fret not—container gardening or raised beds filled with ericaceous
       compost can save the day, turning your backyard into a bespoke berry
       theatre. For the curious, the <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia page on
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia page on
       blueberries</link> offers a deep dive into the botanical eccentricities
       of these beloved shrubs.</para>
 
@@ -4818,10 +4974,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       <para>And when the berries ripen, oh, the joy! Not just a snack, but a
       celebration—each one a sun-dappled memory, a blue-tinted badge of
       gardening bravery. For more tips on cultivation and care, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers a treasure trove of guidance. So don
-      your imaginary explorer’s hat and let your backyard become a blueberry
-      Eden, one delicious bush at a time.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers a treasure trove of guidance. So don your
+      imaginary explorer’s hat and let your backyard become a blueberry Eden,
+      one delicious bush at a time.</para>
     </section>
 
     <section xml:id="tovs-reflective-philosophical">
@@ -4841,9 +4998,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       relationship with the land. Their preference for acidic soil, dappled
       sunlight, and regular watering nudges us to become attentive stewards.
       The rituals of preparing soil, selecting suitable <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">varieties</link>,
-      and sheltering young plants from hungry birds all speak to a deeper
-      truth: fruitful outcomes rarely arise without gentle persistence.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">varieties</link>, and
+      sheltering young plants from hungry birds all speak to a deeper truth:
+      fruitful outcomes rarely arise without gentle persistence.</para>
 
       <para>Yet, even as we follow best practices—testing soil pH, spacing
       bushes for optimal air flow, and mulching to conserve moisture—we are
@@ -4862,9 +5020,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>For those seeking more detailed guidance on cultivating
       blueberries, resources such as the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offer in-depth advice to support your
-      contemplative gardening journey.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offer in-depth advice to support your contemplative
+      gardening journey.</para>
     </section>
 
     <section xml:id="tovs-retro-nostalgic">
@@ -4900,10 +5059,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>For those eager to delve deeper into the cultivation of these
       charming shrubs, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers a trove of advice. In nurturing
-      blueberries, one cultivates not just fruit, but memories, weaving a
-      little bit of yesterday’s enchantment into the present day.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers a trove of advice. In nurturing blueberries, one
+      cultivates not just fruit, but memories, weaving a little bit of
+      yesterday’s enchantment into the present day.</para>
     </section>
 
     <section xml:id="tovs-sentimental-heartwarming">
@@ -4920,7 +5080,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>Blueberries are more than just delicious; they are little bursts
       of joy, packed with <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">antioxidants and
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">antioxidants and
       vitamins</link> that nourish both body and soul. The process of planting
       and tending to these bushes is a lesson in patience and hope. It begins
       with choosing the right spot—blueberries thrive in acidic soil and love
@@ -4937,9 +5098,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
       <para>If you’re curious to learn more about cultivating your own
       blueberry haven, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers wonderful advice for beginners and
-      seasoned gardeners alike. May your garden flourish, and may your days be
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers wonderful advice for beginners and seasoned
+      gardeners alike. May your garden flourish, and may your days be
       sweetened by the simple joys of growing and sharing blueberries with
       those you love.</para>
     </section>
@@ -4977,11 +5139,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       bowl of berries with friends or family, knowing exactly where they came
       from. If you’re curious about the specifics of blueberry cultivation,
       the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers wonderfully practical advice.
-      Ultimately, growing blueberries isn’t just about the fruit—it’s about
-      nurturing something and letting yourself be surprised by what takes
-      root.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers wonderfully practical advice. Ultimately, growing
+      blueberries isn’t just about the fruit—it’s about nurturing something
+      and letting yourself be surprised by what takes root.</para>
     </section>
 
     <section xml:id="tovs-sophisticated-refined">
@@ -5002,7 +5164,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       <para>Blueberries thrive best in acidic soils, with an optimal pH
       ranging between 4.5 and 5.5. For those unfamiliar with soil pH and its
       significance, a brief consultation of <link
-      xlink:href="https://en.wikipedia.org/wiki/Soil_pH">soil pH</link> can be
+      xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+      xmlns:xlink="http://www.w3.org/1999/xlink">soil pH</link> can be
       illuminating. It may be necessary to amend the soil, incorporating
       organic matter such as peat moss to achieve the desired acidity. The
       site chosen for planting should receive full sun for the majority of the
@@ -5015,8 +5178,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       during the dormant season, is essential for maintaining the vigour and
       productivity of the bushes. For those seeking more in-depth guidance on
       pruning techniques, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> offers authoritative advice.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> offers authoritative advice.</para>
 
       <para>In summary, growing blueberries at home is a gratifying pursuit
       that combines the joys of horticulture with the pleasure of harvesting
@@ -5038,7 +5202,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       and 5.5. Adding peat moss or sulphur can help achieve the correct
       acidity. If you are unsure how to test your soil, information is
       available through <link
-      xlink:href="https://en.wikipedia.org/wiki/Soil_test">gardening extension
+      xlink:href="https://en.wikipedia.org/wiki/Soil_test"
+      xmlns:xlink="http://www.w3.org/1999/xlink">gardening extension
       services</link>.</para>
 
       <para>Blueberry plants prefer a location with full sun and good air
@@ -5058,9 +5223,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       beautiful spring flowers and vibrant autumn colours to your garden. For
       more detailed guidance on varieties and care, consult resources from the
       <link
-      xlink:href="https://www.rhs.org.uk/advice/grow-your-own/fruit/blueberries">Royal
-      Horticultural Society</link>. With the right preparation and attention,
-      growing blueberry bushes can be a straightforward and fruitful gardening
+      xlink:href="https://www.rhs.org.uk/advice/grow-your-own/fruit/blueberries"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link>. With the right preparation and attention, growing
+      blueberry bushes can be a straightforward and fruitful gardening
       project.</para>
     </section>
 
@@ -5072,9 +5238,10 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       <para>Cultivating blueberry bushes in your own back yard offers not only
       a supply of nutrient-rich fruit but also adds aesthetic value to your
       landscape. Blueberries, belonging to the genus <link
-      xlink:href="https://en.wikipedia.org/wiki/Vaccinium">Vaccinium</link>,
-      are well-regarded for their high antioxidant content and their
-      adaptability to home gardens when given the proper conditions.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Vaccinium"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Vaccinium</link>, are
+      well-regarded for their high antioxidant content and their adaptability
+      to home gardens when given the proper conditions.</para>
 
       <para>The foundation for healthy blueberry plants lies in soil
       preparation. Blueberries require acidic soil with a pH between 4.5 and
@@ -5088,10 +5255,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       several types of blueberries, including highbush, lowbush, and
       rabbiteye, each suited to different climates. For most temperate
       regions, <link
-      xlink:href="https://en.wikipedia.org/wiki/Highbush_blueberry">highbush
-      blueberries</link> are a popular choice due to their larger fruit and
-      greater cold hardiness. Planting more than one variety can improve
-      pollination and increase yields.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Highbush_blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">highbush blueberries</link>
+      are a popular choice due to their larger fruit and greater cold
+      hardiness. Planting more than one variety can improve pollination and
+      increase yields.</para>
 
       <para>Blueberries need consistent moisture, particularly when fruit is
       developing. Mulching around the base helps retain soil moisture and
@@ -5104,9 +5272,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       proper care, a mature bush can yield several kilograms of fruit
       annually, rewarding patience and attention with abundant, flavourful
       berries. For more detailed guidance, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society’s guide to blueberries</link> provides in-depth
-      information.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural Society’s
+      guide to blueberries</link> provides in-depth information.</para>
     </section>
 
     <section xml:id="tovs-thoughtful-advisor">
@@ -5142,9 +5310,11 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       productivity, but the rewards are well worth the wait.</para>
 
       <para>For those interested in learning more, resources such as the <link
-      xlink:href="https://www.rhs.org.uk/advice/grow-your-own/fruit/blueberries">Royal
-      Horticultural Society</link> and <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">Wikipedia’s page on
+      xlink:href="https://www.rhs.org.uk/advice/grow-your-own/fruit/blueberries"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> and <link
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia’s page on
       blueberries</link> provide detailed information on varieties, care, and
       common challenges. With proper preparation and care, blueberry bushes
       can flourish for decades, offering both beauty and bounty to your
@@ -5167,11 +5337,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       think, but they’re not exactly chill, either. They need acidic
       soil—think pH 4.5 to 5.5. If you’re not sure what that means, grab a
       cheap soil test kit or get nerdy with some <link
-      xlink:href="https://en.wikipedia.org/wiki/Soil_pH">Wikipedia
-      science</link>. Most city soil doesn’t cut it, so you’ll want to mix in
-      peat moss or snag a bag of soil made for azaleas or rhododendrons.
-      Blueberries also love sunlight, so pick a spot that gets at least six
-      hours of direct rays. They’re not about that shady life.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Wikipedia science</link>.
+      Most city soil doesn’t cut it, so you’ll want to mix in peat moss or
+      snag a bag of soil made for azaleas or rhododendrons. Blueberries also
+      love sunlight, so pick a spot that gets at least six hours of direct
+      rays. They’re not about that shady life.</para>
 
       <para>Water is key, but don’t drown them. Blueberries want their roots
       moist, not swimming. A thick layer of mulch keeps things cool and locks
@@ -5180,11 +5351,12 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       berries for you and your brunch game.</para>
 
       <para>Ready to flex your green thumb? Check out the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society’s blueberry guide</link> for the nitty-gritty on
-      varieties and care. Before you know it, you’ll be that person dropping
-      “these are from my garden” at every summer BBQ. Welcome to the backyard
-      berry revolution.</para>
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural Society’s
+      blueberry guide</link> for the nitty-gritty on varieties and care.
+      Before you know it, you’ll be that person dropping “these are from my
+      garden” at every summer BBQ. Welcome to the backyard berry
+      revolution.</para>
     </section>
 
     <section xml:id="tovs-visual-narrator">
@@ -5205,7 +5377,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       stage a promise of the feast to come. The act of growing blueberry
       bushes is an exercise in patience and care, a gentle rhythm of watering,
       mulching, and ensuring their <link
-      xlink:href="https://en.wikipedia.org/wiki/Soil_pH">acidic soil</link>
+      xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+      xmlns:xlink="http://www.w3.org/1999/xlink">acidic soil</link>
       requirements are met. These plants, native to North America, thrive in
       sunlit patches with well-drained, humus-rich soil, rewarding attentive
       gardeners with harvests that can last for weeks.</para>
@@ -5219,8 +5392,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       the presence of blueberry bushes transforms the backyard into a place of
       subtle wonder and quiet abundance. For those curious to delve deeper
       into cultivation techniques and varieties, the <link
-      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own">Royal
-      Horticultural Society</link> provides a wealth of practical advice and
+      xlink:href="https://www.rhs.org.uk/fruit/blueberries/grow-your-own"
+      xmlns:xlink="http://www.w3.org/1999/xlink">Royal Horticultural
+      Society</link> provides a wealth of practical advice and
       inspiration.</para>
     </section>
 
@@ -5250,9 +5424,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       transform into plump, sweet berries. This transformation is a beautiful
       reminder of how much can grow from a little care and attention. If you’d
       like to learn more about <link
-      xlink:href="https://en.wikipedia.org/wiki/Blueberry">blueberry
-      cultivation</link>, there are many resources available that offer
-      in-depth advice.</para>
+      xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+      xmlns:xlink="http://www.w3.org/1999/xlink">blueberry cultivation</link>,
+      there are many resources available that offer in-depth advice.</para>
 
       <para>Whether you’re growing blueberries for their health benefits,
       their beauty, or simply for the joy of gardening, know that you’re
@@ -5283,9 +5457,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         soil—think pH 4.5 to 5.5, because apparently they’re too good for
         regular dirt. If you don’t know your soil pH, get a test kit. Or just
         guess and watch the drama unfold. (Spoiler: They’ll sulk and refuse to
-        fruit.) <link
-        xlink:href="https://en.wikipedia.org/wiki/Soil_pH">Here’s how to test
-        soil pH</link> if you’re feeling scientific.</para>
+        fruit.) <link xlink:href="https://en.wikipedia.org/wiki/Soil_pH"
+        xmlns:xlink="http://www.w3.org/1999/xlink">Here’s how to test soil
+        pH</link> if you’re feeling scientific.</para>
 
         <para>Location matters. Blueberries want full sun, because how else
         will they photosynthesise their way to stardom? And water—oh, do they
@@ -5301,8 +5475,9 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
         <para>So, embrace your inner horticultural rebel. Grow your own
         blueberries and never look at the supermarket’s sad, plastic-wrapped
         offerings the same way again. For the curious, <link
-        xlink:href="https://en.wikipedia.org/wiki/Blueberry">here’s a bit more
-        on blueberry cultivation</link>. Happy growing—may your soil be acidic
+        xlink:href="https://en.wikipedia.org/wiki/Blueberry"
+        xmlns:xlink="http://www.w3.org/1999/xlink">here’s a bit more on
+        blueberry cultivation</link>. Happy growing—may your soil be acidic
         and your berries ever bountiful.</para>
       </section>
     </section>
@@ -5314,7 +5489,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
     <para>Version 3, 29 June 2007</para>
 
     <para>Copyright © 2007 Free Software Foundation, Inc. <link
-    xlink:href="http://fsf.org/">http://fsf.org/</link></para>
+    xlink:href="http://fsf.org/"
+    xmlns:xlink="http://www.w3.org/1999/xlink">http://fsf.org/</link></para>
 
     <para>Everyone is permitted to copy and distribute verbatim copies of this
     license document, but changing it is not allowed.</para>
@@ -6017,7 +6193,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
 
             You should have received a copy of the <acronym>GNU</acronym> General Public License
             along with this program.  If not, see <link
-        xlink:href="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/</link>.
+        xlink:href="http://www.gnu.org/licenses/"
+        xmlns:xlink="http://www.w3.org/1999/xlink">http://www.gnu.org/licenses/</link>.
         </screen>
 
     <para>Also add information on how to contact you by electronic and paper
@@ -6042,7 +6219,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
     school, if any, to sign a “copyright disclaimer” for the program, if
     necessary. For more information on this, and how to apply and follow the
     <acronym>GNU</acronym> <acronym>GPL</acronym>, see <link
-    xlink:href="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/</link>.</para>
+    xlink:href="http://www.gnu.org/licenses/"
+    xmlns:xlink="http://www.w3.org/1999/xlink">http://www.gnu.org/licenses/</link>.</para>
 
     <para>The <acronym>GNU</acronym> General Public License does not permit
     incorporating your program into proprietary programs. If your program is a
@@ -6050,7 +6228,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
     proprietary applications with the library. If this is what you want to do,
     use the <acronym>GNU</acronym> Lesser General Public License instead of
     this License. But first, please read <link
-    xlink:href="http://www.gnu.org/philosophy/why-not-lgpl.html">http://www.gnu.org/philosophy/why-not-lgpl.html</link>.</para>
+    xlink:href="http://www.gnu.org/philosophy/why-not-lgpl.html"
+    xmlns:xlink="http://www.w3.org/1999/xlink">http://www.gnu.org/philosophy/why-not-lgpl.html</link>.</para>
   </appendix>
 
   <appendix xml:id="fdl">
@@ -6059,7 +6238,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
     <simpara>Version 1.3, 3 November 2008</simpara>
 
     <simpara>Copyright © 2000, 2001, 2002, 2007, 2008 <link
-    xlink:href="http://www.fsf.org/">Free Software Foundation,
+    xlink:href="http://www.fsf.org/"
+    xmlns:xlink="http://www.w3.org/1999/xlink">Free Software Foundation,
     Inc.</link></simpara>
 
     <simpara>Everyone is permitted to copy and distribute verbatim copies of
@@ -6479,7 +6659,8 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
     the GNU Free Documentation License from time to time. Such new versions
     will be similar in spirit to the present version, but may differ in detail
     to address new problems or concerns. See <link
-    xlink:href="http://www.gnu.org/copyleft/">Copyleft</link>.</simpara>
+    xlink:href="http://www.gnu.org/copyleft/"
+    xmlns:xlink="http://www.w3.org/1999/xlink">Copyleft</link>.</simpara>
 
     <simpara>Each version of the License is given a distinguishing version
     number. If the Document specifies that a particular numbered version of

@@ -64,6 +64,7 @@
                     <option value="Mistral">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MISTRAL</option>
                     <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENAI</option>
                     <option value="OpenRouter">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENROUTER</option>
+                    <option value="Perplexity">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_PERPLEXITY</option>
                     <option value="Scaleway">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_SCALEWAY</option>
                 </field>
 

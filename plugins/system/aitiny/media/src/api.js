@@ -457,6 +457,7 @@ export class AITinyAPI
             case "mistral":
             case "openai":
             case "openrouter":
+            case "perplexity":
             case "scaleway":
                 while (true)
                 {
