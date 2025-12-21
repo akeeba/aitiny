@@ -16,20 +16,21 @@ use Joomla\Registry\Registry;
 $l       = $this->getApplication()->getLanguage();
 $pParams = new Registry(PluginHelper::getPlugin('system', 'aitiny')?->params ?: '{}');
 
-$imageModel      = $pParams->get('image_model') ?: match($pParams->get('image_service', 'Imagen')) {
+$imageModel      = $pParams->get('image_model') ?: match ($pParams->get('image_service', 'Imagen'))
+{
 	default => 'default',
 	'Gemini' => 'gemini-2.5-flash-image',
 	'Imagen' => 'imagen-4.0-generate-001',
 	'Flux' => 'flux-kontext-pro',
 	'Minimax' => 'image-01',
-	'OpenAI' => 'gpt-image-1',
+	'OpenAI' => 'gpt-image-1-5',
 };
 $showAspectRatio = !in_array($imageModel, ['dall-e-2']);
 $showSize        = !in_array(
 		$imageModel,
 		[
 				'gemini-2.5-flash-image', 'image-01', 'flux-kontext-pro', 'flux-kontext-max',
-				'flux-pro-1.1-ultra', 'gpt-image-1', 'dall-e-3'
+				'flux-pro-1.1-ultra', 'gpt-image-1', 'gpt-image-1-5', 'dall-e-3'
 		]
 );
 

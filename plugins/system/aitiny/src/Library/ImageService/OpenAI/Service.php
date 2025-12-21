@@ -49,9 +49,10 @@ class Service extends AbstractService
 	public function getModels(): array
 	{
 		return [
-			'gpt-image-1' => 'GPT Image 1',
-			'dall-e-2'    => 'Dall-E 2',
-			'dall-e-3'    => 'Dall-E 3 (no image editing)',
+			'gpt-image-1'   => 'GPT Image 1',
+			'gpt-image-1-5' => 'GPT Image 1.5',
+			'dall-e-2'      => 'Dall-E 2',
+			'dall-e-3'      => 'Dall-E 3 (no image editing)',
 		];
 	}
 
@@ -85,7 +86,7 @@ class Service extends AbstractService
 			'size'            => $size,
 		];
 
-		if ($model === 'gpt-image-1')
+		if ($model === 'gpt-image-1' || $model === 'gpt-image-1.5')
 		{
 			unset($payload['response_format']);
 
@@ -175,7 +176,7 @@ class Service extends AbstractService
 			$payload['image[' . $index . ']'] = new CURLFile($referenceImage, 'image/png', basename($referenceImage));
 		}
 
-		if ($model === 'gpt-image-1')
+		if ($model === 'gpt-image-1' || $model === 'gpt-image-1.5')
 		{
 			unset($payload['response_format']);
 
@@ -267,7 +268,7 @@ class Service extends AbstractService
 
 	private function translateAspectRatio(string $model, AspectRatioEnum $aspectRatio, ImageSizeEnum $size): string
 	{
-		if ($model === 'gpt-image-1')
+		if ($model === 'gpt-image-1' || $model === 'gpt-image-1.5')
 		{
 			return match ($aspectRatio)
 			{
