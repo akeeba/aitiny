@@ -271,7 +271,10 @@ class OpenAIRequest extends AbstractRequest
 		$error = curl_error($ch);
 
 		// Close cURL
-		curl_close($ch);
+		if (version_compare(PHP_VERSION, '8.5.0', 'lt'))
+		{
+			curl_close($ch);
+		}
 
 		if ($errno > 0)
 		{

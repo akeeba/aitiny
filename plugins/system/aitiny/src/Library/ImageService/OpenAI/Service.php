@@ -206,14 +206,21 @@ class Service extends AbstractService
 			if (curl_errno($curl))
 			{
 				$error = curl_error($curl);
-				curl_close($curl);
+
+				if (version_compare(PHP_VERSION, '8.5.0', 'lt'))
+				{
+					curl_close($curl);
+				}
 
 				throw new \RuntimeException("cURL Error: $error");
 			}
 
 			$httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
-			curl_close($curl);
+			if (version_compare(PHP_VERSION, '8.5.0', 'lt'))
+			{
+				curl_close($curl);
+			}
 
 			if ($httpCode !== 200)
 			{
