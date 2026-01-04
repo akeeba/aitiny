@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   ~ @package   AITiny
-  ~ @copyright Copyright (c)2025 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
   ~ @license   GNU General Public License version 3, or later
   -->
 <book version="5.0" xmlns="http://docbook.org/ns/docbook">
@@ -17,7 +17,7 @@
     </author>
 
     <copyright>
-      <year>2025</year>
+      <year>2025–2026</year>
 
       <holder>Akeeba Ltd</holder>
     </copyright>
