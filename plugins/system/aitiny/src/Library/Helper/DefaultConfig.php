@@ -27,6 +27,26 @@ abstract class DefaultConfig
 	private static ?array $defaults = null;
 
 	/**
+	 * Returns the default prompt which is used to generate image prompts.
+	 *
+	 * @return  string|null  The user prompt. NULL if it's not found.
+	 * @since   1.0.0
+	 */
+	public static function imagePrompt(): ?string
+	{
+		self:: loadDefaults();
+
+		$system = self::$defaults['system'] ?? [];
+
+		if (!is_array($system))
+		{
+			return null;
+		}
+
+		return $system['imagePrompt'] ?? null;
+	}
+
+	/**
 	 * Returns a predefined system prompt.
 	 *
 	 * @param   string|null  $useCase  The use case. Leave NULL for the main system prompt.

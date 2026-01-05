@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
 
@@ -23,32 +24,6 @@ use RuntimeException;
  */
 class ImagePrompt extends AbstractHandler implements AjaxHandlerInterface
 {
-	private const PROMPT = <<< MARKDOWN
-You are a creative copy‑writer tasked with turning an article into a single, compelling image prompt for an AI art generator.  
-
-Given the *article title* and the *full article text*, produce a concise yet vivid prompt that can be fed straight to an AI image‑generation model (e.g., Midjourney, Stable Diffusion, DALL‑E).
-
-The prompt should:
-
-1. **Capture the core theme** – Identify the main idea or emotion of the article and translate it into a visual concept.
-2. **Be descriptive yet brief** – Aim for 1–5 sentences (≈20–30 words each) that include key nouns, verbs, colors, and styles but avoid unnecessary detail.
-3. **Suggest style & mood** – Mention an artistic style or mood (e.g., “cinematic”, “minimalist”, “vibrant illustration”) if it fits the article’s tone.
-4. **Include composition hints** – Suggest focal points, perspective, or layout that would make the image eye‑catching in a news feed.
-5. **Avoid brand or copyright specifics** – Do not reference any trademarks unless explicitly stated in the full article text.
-
-Return ONLY THE PROMPT. The prompt must be the only output; it must be presented bare, without any text or punctuation before or after it.
-
-# Article Title
-
-{{ title }}
-
-# Full Article Text
-
-{{ text }}
-
-MARKDOWN;
-
-
 	/**
 	 * @inheritDoc
 	 */
@@ -114,7 +89,14 @@ MARKDOWN;
 
 		Logger::info('Sending chat completion request to the AI service and returning the final results');
 
-		$prompt = [
+		$promptGeneratingPrompt = DefaultConfig::imagePrompt();
+
+		if (empty(trim($promptGeneratingPrompt ?? '')))
+		{
+			return 'The file plugins/system/aitiny/src/defaults.json is corrupt. I cannot help you.';
+		}
+
+		$prompt      = [
 			str_replace(
 				[
 					'{{ title }}',
@@ -124,7 +106,7 @@ MARKDOWN;
 					$title,
 					$articleText,
 				],
-				self::PROMPT
+				$promptGeneratingPrompt
 			),
 		];
 
