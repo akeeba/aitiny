@@ -107,13 +107,57 @@ const AITinyPlugin = (editor) =>
                 // noinspection ExceptionCaughtLocallyJS
                 throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
             }
+
+            const storage       = new AITinySessionStorage();
+
+            const sendCallback  = async (additionalPrompt, context, tone) =>
+            {
+                // Save the prompt to browser storage
+                storage.set("plg_system_aitiny.prompt", additionalPrompt);
+
+                // Filter the context
+                context = Array.isArray(context) ? context : [];
+                context = context.filter(item =>
+                    typeof item === "object"
+                    && item !== null
+                    && ["user", "assistant"].includes(item.role)
+                    && typeof item.message === "string"
+                    && item.message.length > 0
+                );
+
+                modal.open()
+                modal.showResponse()
+
+                try
+                {
+                    await api.generate(
+                        useCase,
+                        selectedContent ? [additionalPrompt, selectedContent] : additionalPrompt,
+                        context,
+                        tone ?? "",
+                    );
+                }
+                catch (error)
+                {
+                    reportError(error.message)
+
+                    if (modal ?? null)
+                    {
+                        modal.close();
+                    }
+                }
+            };
+
             modal = new AITinyModal({
                 autoOpen:         false,
                 showPrompt:       false,
                 showContent:      true,
                 showResponse:     true,
+                showRetry:        true,
+                showConverse:     true,
                 content:          selectedContent,
                 stopCallback:     () => api.abort(),
+                sendCallback:     sendCallback,
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText),
             });
 

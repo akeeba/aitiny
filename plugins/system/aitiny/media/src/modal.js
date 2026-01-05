@@ -38,6 +38,33 @@ export class AITinyModal
     #showPrompt = true;
 
     /**
+     * Indicates whether to display the Tone Of Voice dropdown.
+     *
+     * Default: same as #showPrompt.
+     *
+     * @type {boolean|null}
+     */
+    #showToneOfVoice = null;
+
+    /**
+     * Indicates whether to display the Retry button after generating a response.
+     *
+     * Default: same as #showPrompt.
+     *
+     * @type {boolean|null}
+     */
+    #showRetry = null;
+
+    /**
+     * Indicates whether to display the Continue Conversation button after generating a response.
+     *
+     * Default: same as #showPrompt.
+     *
+     * @type {boolean|null}
+     */
+    #showConverse = null;
+
+    /**
      * A string variable that holds the current gen AI prompt.
      *
      * @type {string}
@@ -122,10 +149,13 @@ export class AITinyModal
         {
             this.#autoOpen           = config.autoOpen ?? true;
             this.#showPrompt         = config.showPrompt ?? true;
+            this.#showToneOfVoice    = config.showToneOfVoice ?? this.#showPrompt;
+            this.#showRetry          = config.showRetry ?? this.#showPrompt;
+            this.#showConverse       = config.showConverse ?? this.#showPrompt;
             this.#prompt             = config.prompt ?? "";
             this.#showContent        = config.showContent ?? false;
             this.#content            = config.content ?? "";
-            this.#shouldShowResponse = config.howResponse ?? false;
+            this.#shouldShowResponse = config.showResponse ?? false;
             this.#responseCallback   = config.responseCallback ?? null;
             this.#stopCallback       = config.stopCallback ?? null;
             this.#sendCallback       = config.sendCallback ?? null;
@@ -209,7 +239,7 @@ export class AITinyModal
         elPrompt.disabled                = false;
         btnSend.style.display            = this.hasSend() ? "block" : "none";
         // -- Tone of Voice area
-        elToneOfVoiceCard.style.display  = this.#showPrompt ? "block" : "none";
+        elToneOfVoiceCard.style.display  = this.#showToneOfVoice ? "block" : "none";
         elToneOfVoice.disabled            = false;
         // -- Content area
         elContentCard.style.display      = this.#showContent ? "block" : "none";
@@ -401,9 +431,9 @@ export class AITinyModal
         // Show / hide buttons depending on whether the content is streaming or not.
         document.getElementById("plg_system_aitiny_stop").style.display     = streaming && this.hasStop() ? "" : "none";
         document.getElementById("plg_system_aitiny_retry").style.display    =
-            !streaming && this.#showPrompt ? "" : "none";
+            !streaming && this.#showRetry ? "" : "none";
         document.getElementById("plg_system_aitiny_converse").style.display =
-            !streaming && this.#showPrompt ? "" : "none";
+            !streaming && this.#showConverse ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display   = streaming ? "none" : "";
         document.getElementById("plg_system_aitiny_copy").style.display     =
             streaming ? "none" : (this.#canUseClipboard() ? "" : "none");
@@ -522,8 +552,8 @@ export class AITinyModal
         }
 
         document.getElementById("plg_system_aitiny_stop").style.display     = "none";
-        document.getElementById("plg_system_aitiny_retry").style.display    = this.#showPrompt ? "" : "none";
-        document.getElementById("plg_system_aitiny_converse").style.display = this.#showPrompt ? "" : "none";
+        document.getElementById("plg_system_aitiny_retry").style.display    = this.#showRetry ? "" : "none";
+        document.getElementById("plg_system_aitiny_converse").style.display = this.#showConverse ? "" : "none";
         document.getElementById("plg_system_aitiny_accept").style.display   = "";
         document.getElementById("plg_system_aitiny_copy").style.display     = this.#canUseClipboard() ? "" : "none";
 
@@ -581,6 +611,8 @@ export class AITinyModal
         this.#history = [];
         this.#renderHistory();
 
+        document.getElementById("plg_system_aitiny_card_prompt").style.display = this.#showPrompt ? "block" : "none";
+
         document.getElementById("plg_system_aitiny_stop").style.display     = "none";
         document.getElementById("plg_system_aitiny_send").style.display     = "";
         document.getElementById("plg_system_aitiny_retry").style.display    = "none";
@@ -597,10 +629,11 @@ export class AITinyModal
     {
         this.#renderHistory();
 
-        document.getElementById("plg_system_aitiny_stop").style.display     = "none";
-        document.getElementById("plg_system_aitiny_send").style.display     = "";
-        document.getElementById("plg_system_aitiny_retry").style.display    = "none";
-        document.getElementById("plg_system_aitiny_converse").style.display = "none";
+        document.getElementById("plg_system_aitiny_stop").style.display        = "none";
+        document.getElementById("plg_system_aitiny_send").style.display        = "";
+        document.getElementById("plg_system_aitiny_retry").style.display       = "none";
+        document.getElementById("plg_system_aitiny_converse").style.display    = "none";
+        document.getElementById("plg_system_aitiny_card_prompt").style.display = "block";
 
         const elPrompt    = document.getElementById("plg_system_aitiny_prompt");
         elPrompt.disabled = false;

@@ -3,6 +3,7 @@ AITiny 2.0.0
 --------------------------------------------------------------------------------
 + Image generation (inline article images, and media fields)
 + Support for Perplexity
++ Continue your conversation with the LLM, even when using a preset action
 ~ curl_close is deprecated in PHP 8.5.0
 
 AITiny 1.0.1
