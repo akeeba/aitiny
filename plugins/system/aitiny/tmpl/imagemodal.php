@@ -122,24 +122,22 @@ $showSize        = !in_array(
 				</div>
 
 				<div class="plg_system_aitiny_imagemodal_buttons mt-2">
-					<div>
-						<button type="button" id="plg_system_aitiny_imagemodal_send">
-							<span class="fa fa-fw fa-paper-plane" aria-hidden="true"></span>
-							<?= $l->_('PLG_SYSTEM_AITINY_MODAL_SEND') ?>
-						</button>
-					</div>
-					<div>
-						<button type="button" id="plg_system_aitiny_imagemodal_retry">
-							<span class="fa fa-fw fa-rotate" aria-hidden="true"></span>
-							<?= $l->_('PLG_SYSTEM_AITINY_MODAL_RETRY') ?>
-						</button>
-					</div>
-					<div>
-						<button type="button" id="plg_system_aitiny_imagemodal_accept">
-							<span class="fa fa-fw fa-check" aria-hidden="true"></span>
-							<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ACCEPT') ?>
-						</button>
-					</div>
+					<button type="button" id="plg_system_aitiny_imagemodal_makeprompt">
+						<span class="fa fa-fw fa-feather" aria-hidden="true"></span>
+						<?= $l->_('PLG_SYSTEM_AITINY_MODAL_MAKEPROMPT') ?>
+					</button>
+					<button type="button" id="plg_system_aitiny_imagemodal_send">
+						<span class="fa fa-fw fa-paper-plane" aria-hidden="true"></span>
+						<?= $l->_('PLG_SYSTEM_AITINY_MODAL_SEND') ?>
+					</button>
+					<button type="button" id="plg_system_aitiny_imagemodal_retry">
+						<span class="fa fa-fw fa-rotate" aria-hidden="true"></span>
+						<?= $l->_('PLG_SYSTEM_AITINY_MODAL_RETRY') ?>
+					</button>
+					<button type="button" id="plg_system_aitiny_imagemodal_accept">
+						<span class="fa fa-fw fa-check" aria-hidden="true"></span>
+						<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ACCEPT') ?>
+					</button>
 				</div>
 			</div>
 

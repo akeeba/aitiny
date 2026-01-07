@@ -71,6 +71,10 @@ trait ScriptOptionsTrait
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=altgen',
 				Uri::base()
 			),
+			'imagepromptendpoint'  => sprintf(
+				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=imagePrompt',
+				Uri::base()
+			),
 			'edit_plugin_url' => 'index.php?option=com_plugins&task=plugin.edit&extension_id=' .
 			                     PluginHelper::getPlugin($this->_type, $this->_name)->id,
 			'alt_maxsize'     => $this->params->get('alt_maxsize', 768),

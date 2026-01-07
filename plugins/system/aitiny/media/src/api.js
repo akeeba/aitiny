@@ -113,6 +113,22 @@ export class AITinyAPI
     }
 
     /**
+     * Creates an image generation prompt based on an article's (or article excerpt's) content.
+     *
+     * @param {String} article - The content of the article to use
+     *
+     * @returns {Promise<void>}
+     */
+    async generateImagePrompt( article, title)
+    {
+        title = typeof title === "undefined" ? "" : title
+        const response = await this.#fetchImagePromptGenFromBackend(article, title);
+
+        await this.#checkIfResponseIsOkay(response);
+        await this.#processNonStreamingResponse(response);
+    }
+
+    /**
      * Generates a response based on the provided use case and prompt.
      *
      * @param {string} useCase - The specific use case for which to generate the response.
@@ -266,6 +282,25 @@ export class AITinyAPI
 
         return await fetch(
             this.#options.altgenendpoint,
+            {
+                method: "POST",
+                cache:  "no-store",
+                body:   formData,
+                signal: this.#controller.signal,
+            }
+        )
+    }
+
+    async #fetchImagePromptGenFromBackend(article, title)
+    {
+        const formData = new FormData();
+
+        formData.append('article', article);
+        formData.append('title', typeof title === "undefined" ? "" : title);
+        formData.append(Joomla.getOptions("csrf.token"), 1);
+
+        return await fetch(
+            this.#options.imagepromptendpoint,
             {
                 method: "POST",
                 cache:  "no-store",

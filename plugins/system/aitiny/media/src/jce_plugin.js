@@ -350,9 +350,9 @@ export class AITinyJCEPlugin
                 throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_NO_CONTENT"));
             }
 
-            const storage       = new AITinySessionStorage();
+            const storage = new AITinySessionStorage();
 
-            const sendCallback  = async (additionalPrompt, context, tone) =>
+            const sendCallback = async (additionalPrompt, context, tone) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", additionalPrompt);
@@ -534,47 +534,75 @@ export class AITinyJCEPlugin
         try
         {
             modal = new AITinyImageModal({
-                autoOpen:         true,
-                prompt:           prompt,
-                stopCallback:     () => api.abort(),
-                responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => this.#replaceSelectionInEditorWith(
+                autoOpen:              true,
+                prompt:                prompt,
+                stopCallback:          () => imageAPI.abort(),
+                responseCallback:      (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => this.#replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
                         Object.entries(imageAttribs ?? {})
                               .map(([key, value]) => ` ${key}="${value}"`)
                               .join("")
                     }>`,
                 ),
-                sendCallback: async (prompt, style, size, aspectRatio) =>
-                              {
-                                  try
-                                  {
-                                      await api.generateImage(prompt, style, size, aspectRatio)
-                                  }
-                                  catch (error)
-                                  {
-                                      this.#reportError(error.message)
+                sendCallback:          async (prompt, style, size, aspectRatio) =>
+                                       {
+                                           try
+                                           {
+                                               await imageAPI.generateImage(prompt, style, size, aspectRatio)
+                                           }
+                                           catch (error)
+                                           {
+                                               this.#reportError(error.message)
 
-                                      if (modal ?? null)
-                                      {
-                                          modal.close();
-                                      }
-                                  }
-                              },
-                errorHandler: error => {
-                    this.#reportError(error.message)
+                                               if (modal ?? null)
+                                               {
+                                                   modal.close();
+                                               }
+                                           }
+                                       },
+                promptGenSendCallback: async (article) =>
+                                       {
+                                           try
+                                           {
+                                               await textAPI.generateImagePrompt(article)
+                                           }
+                                           catch (error)
+                                           {
+                                               this.#reportError(error.message)
 
-                    if (modal ?? null)
-                    {
-                        modal.close();
-                    }
-                }
+                                               if (modal ?? null)
+                                               {
+                                                   modal.close();
+                                               }
+                                           }
+                                       },
+                errorHandler:          error =>
+                                       {
+                                           this.#reportError(error.message)
+
+                                           if (modal ?? null)
+                                           {
+                                               modal.close();
+                                           }
+                                       }
             });
 
-            const api = new AITinyImageAPI(options, {
+            const textAPI = new AITinyAPI(options, {
+                nonStreamingResponse: suggestedPrompt =>
+                                      {
+                                          modal.open()
+                                          modal.setAndShowPrompt(suggestedPrompt)
+                                      },
+            })
+
+            const imageAPI = new AITinyImageAPI(options, {
                 responseCallback: (data) =>
                                   {
                                       modal.open()
-                                      modal.setResponse(data[0]?.url ?? '', data[0]?.media ?? '', data[0]?.attribs ?? {}, data[0]?.mediaFieldUri ?? null)
+                                      modal.setResponse(
+                                          data[0]?.url ?? "", data[0]?.media ?? "", data[0]?.attribs ?? {},
+                                          data[0]?.mediaFieldUri ?? null
+                                      )
                                       modal.showResponse()
                                   },
             })

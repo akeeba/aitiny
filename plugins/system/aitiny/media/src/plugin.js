@@ -220,7 +220,7 @@ const AITinyPlugin = (editor) =>
                 style:            style,
                 size:             size,
                 aspectRatio:      aspectRatio,
-                stopCallback:     () => api.abort(),
+                stopCallback:     () => imageAPI.abort(),
                 responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
                         Object.entries(imageAttribs ?? {})
@@ -236,7 +236,7 @@ const AITinyPlugin = (editor) =>
 
                                       try
                                       {
-                                          await api.generateImage(prompt, style, size, aspectRatio)
+                                          await imageAPI.generateImage(prompt, style, size, aspectRatio)
                                       }
                                       catch (error)
                                       {
@@ -248,6 +248,22 @@ const AITinyPlugin = (editor) =>
                                           }
                                       }
                                   },
+                promptGenSendCallback: async (article) =>
+                                       {
+                                           try
+                                           {
+                                               await textAPI.generateImagePrompt(article)
+                                           }
+                                           catch (error)
+                                           {
+                                               reportError(error.message)
+
+                                               if (modal ?? null)
+                                               {
+                                                   modal.close();
+                                               }
+                                           }
+                                       },
                 errorHandler:     error =>
                                   {
                                       reportError(error.message)
@@ -259,7 +275,15 @@ const AITinyPlugin = (editor) =>
                                   }
             });
 
-            const api = new AITinyImageAPI(options, {
+            const textAPI = new AITinyAPI(options, {
+                nonStreamingResponse: suggestedPrompt =>
+                                      {
+                                          modal.open()
+                                          modal.setAndShowPrompt(suggestedPrompt)
+                                      },
+            })
+
+            const imageAPI = new AITinyImageAPI(options, {
                 responseCallback: (data) =>
                                   {
                                       modal.open()
