@@ -1,0 +1,13 @@
+# Static assets and HTTP tests
+assets/
+
+# Build parameters
+build/templates
+build/build.properties
+
+# Build artifacts
+release/
+
+# Customer-facing marketing text
+JED.md
+RELEASENOTES
