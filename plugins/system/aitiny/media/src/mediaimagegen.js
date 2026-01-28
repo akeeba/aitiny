@@ -7,6 +7,7 @@
 import {AITinyImageAPI} from "./imageapi";
 import {AITinyImageModal} from "./imagemodal";
 import {AITinySessionStorage} from "./session_storage";
+import {AITinyAPI} from "./api";
 
 var JoomlaEditor = null;
 
@@ -90,7 +91,6 @@ const onImageGenButtonClick = async (event) =>
         return;
     }
 
-    // TODO This will be used for automatic prompt generation.
     var editorTexts = [];
 
     if (JoomlaEditor)
@@ -103,7 +103,7 @@ const onImageGenButtonClick = async (event) =>
 
     const options = Joomla.getOptions("plg_system_aitiny");
     const storage = new AITinySessionStorage();
-    const api     = new AITinyImageAPI(options, {
+    const imageApi     = new AITinyImageAPI(options, {
         responseCallback: (data) =>
                           {
                               modal.open()
@@ -114,6 +114,13 @@ const onImageGenButtonClick = async (event) =>
                               modal.showResponse()
                           },
     })
+    const textAPI = new AITinyAPI(options, {
+        nonStreamingResponse: suggestedPrompt =>
+                              {
+                                  modal.open()
+                                  modal.setAndShowPrompt(suggestedPrompt)
+                              },
+    })
 
     const style       = storage.get("plg_system_aitiny.image_style", options?.image?.style);
     const size        = storage.get("plg_system_aitiny.image_size", options?.image?.size);
@@ -121,11 +128,11 @@ const onImageGenButtonClick = async (event) =>
 
     const modal = new AITinyImageModal({
         autoOpen:         true,
-        prompt:           storage.get("plg_system_aitiny.image_prompt", ""),
+        prompt:           storage.get("plg_system_aitiny.image_prompt", editorTexts?.join(" ") ?? ''),
         style:            style,
         size:             size,
         aspectRatio:      aspectRatio,
-        stopCallback:     () => api.abort(),
+        stopCallback:     () => imageApi.abort(),
         responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) =>
                           {
                               elImage.value = imageMediaFieldUri;
@@ -159,7 +166,7 @@ const onImageGenButtonClick = async (event) =>
 
                               try
                               {
-                                  await api.generateImage(prompt, style, size, aspectRatio)
+                                  await imageApi.generateImage(prompt, style, size, aspectRatio)
                               }
                               catch (error)
                               {
@@ -171,6 +178,22 @@ const onImageGenButtonClick = async (event) =>
                                   }
                               }
                           },
+        promptGenSendCallback: async (article) =>
+                           {
+                               try
+                               {
+                                   await textAPI.generateImagePrompt(article)
+                               }
+                               catch (error)
+                               {
+                                   reportError(error.message)
+
+                                   if (modal ?? null)
+                                   {
+                                       modal.close();
+                                   }
+                               }
+                           },
         errorHandler:     error =>
                           {
                               reportError(error.message)
