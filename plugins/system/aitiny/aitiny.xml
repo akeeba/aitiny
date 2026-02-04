@@ -1080,12 +1080,18 @@
                     <option value="imagen-3.0-generate-002" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3</option>
                     <option value="gemini-2.5-flash-image" showon="image_service:Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_GEMINI_NANO_BANANA</option>
                     <option value="image-01" showon="image_service:Minimax">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_MINIMAX_IMAGE01</option>
+                    <option value="flux-2-max" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_2_MAX</option>
+                    <option value="flux-2-pro" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_2_PRO</option>
+                    <option value="flux-2-flex" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_2_FLEX</option>
+                    <option value="flux-2-klein-4b" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_2_KLEIN_4B</option>
+                    <option value="flux-2-klein-9b" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_2_KLEIN_9B</option>
                     <option value="flux-kontext-pro" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_KONTEXT_PRO</option>
                     <option value="flux-kontext-max" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_KONTEXT_MAX</option>
                     <option value="flux-pro-1.1-ultra" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_PRO_1_1_ULTRA</option>
                     <option value="flux-pro-1.1" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_PRO_1_1</option>
                     <option value="flux-pro" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_PRO</option>
                     <option value="flux-dev" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_DEV</option>
+                    <option value="gpt-image-1-mini" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_1_MINI</option>
                     <option value="gpt-image-1" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_1</option>
                     <option value="gpt-image-1-5" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_1_5</option>
                     <option value="dall-e-2" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_DALL_E_2</option>

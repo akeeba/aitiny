@@ -45,12 +45,17 @@ class Service extends AbstractService
 	public function getModels(): array
 	{
 		return [
-			'flux-kontext-pro'   => 'Flux Kontext [Pro]',
-			'flux-kontext-max'   => 'Flux Kontext [Max]',
-			'flux-pro-1.1-ultra' => 'Flux 1.1 [Ultra]',
-			'flux-pro-1.1'       => 'Flux 1.1 [Pro]',
-			'flux-pro'           => 'Flux [Pro]',
-			'flux-dev'           => 'Flux [Dev]',
+			'flux-2-max'         => 'FLUX.2 [max]',
+			'flux-2-pro'         => 'FLUX.2 [pro]',
+			'flux-2-flex'        => 'FLUX.2 [flex]',
+			'flux-2-klein-4b'    => 'FLUX.2 [klein] (4b)',
+			'flux-2-klein-9b'    => 'FLUX.2 [klein] (9b)',
+			'flux-kontext-max'   => 'FLUX.1 Kontext [max]',
+			'flux-kontext-pro'   => 'FLUX.1 Kontext [pro]',
+			'flux-pro-1.1-ultra' => 'FLUX1.1 [pro] Ultra',
+			'flux-pro-1.1'       => 'FLUX1.1 [Pro]',
+			'flux-pro'           => 'FLUX.1 [Pro]',
+			'flux-dev'           => 'FLUX.1 [Dev]',
 		];
 	}
 
@@ -123,8 +128,35 @@ class Service extends AbstractService
 
 				// We have to quantise the dimensions to a multiple of 32 as per the API docs.
 				[$width, $height] = $this->config->aspectRatio->toPixels($longestSide);
-				$payload['width']  = $this->quantizeTo32($width);
-				$payload['height'] = $this->quantizeTo32($height);
+				$payload['width']  = $this->quantize($width);
+				$payload['height'] = $this->quantize($height);
+				break;
+
+			/**
+			 * These models require the use of image dimensions between 64 and 2048, as a multiple of 16.
+			 *
+			 * @link https://docs.bfl.ai/flux_2/flux2_text_to_image#configuration
+			 */
+			case "flux-2-max":
+			case "flux-2-pro":
+			case "flux-2-flex":
+			case "flux-2-klein-4b":
+			case "flux-2-klein-9b":
+				/**
+				 * The longest side size is selected so that even 21:9 fits into the 64 <= side <= 2048 size limit
+				 * imposed by the Flux API.
+				 */
+				$longestSide = match ($this->config->size)
+				{
+					ImageSizeEnum::SMALL => 512,
+					ImageSizeEnum::MEDIUM => 1024,
+					ImageSizeEnum::LARGE => 2048,
+				};
+
+				// We have to quantise the dimensions to a multiple of 32 as per the API docs.
+				[$width, $height] = $this->config->aspectRatio->toPixels($longestSide);
+				$payload['width']  = $this->quantize($width, 16);
+				$payload['height'] = $this->quantize($height, 16);
 				break;
 		}
 
@@ -232,7 +264,7 @@ class Service extends AbstractService
 	 * @return  int
 	 * @since   2.0.0
 	 */
-	private function quantizeTo32(int $value, int $quantum = 32): int
+	private function quantize(int $value, int $quantum = 32): int
 	{
 		if ($value % $quantum === 0)
 		{
