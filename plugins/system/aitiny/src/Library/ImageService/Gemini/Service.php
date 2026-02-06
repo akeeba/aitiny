@@ -45,6 +45,7 @@ class Service extends AbstractService
 	public function getModels(): array
 	{
 		return [
+			'gemini-3-pro-image-preview' => 'Gemini 3 Pro Image (Nano Banana) [PREVIEW]',
 			'gemini-2.5-flash-image' => 'Gemini 2.5 Flash Image (Nano Banana)',
 		];
 	}

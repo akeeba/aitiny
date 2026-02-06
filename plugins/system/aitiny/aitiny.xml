@@ -1078,6 +1078,7 @@
                     <option value="imagen-4.0-ultra-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4ULTRA</option>
                     <option value="imagen-4.0-fast-generate-001" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST</option>
                     <option value="imagen-3.0-generate-002" showon="image_service:Imagen">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3</option>
+                    <option value="gemini-3-pro-image-preview" showon="image_service:Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_GEMINI_3</option>
                     <option value="gemini-2.5-flash-image" showon="image_service:Gemini">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_GEMINI_NANO_BANANA</option>
                     <option value="image-01" showon="image_service:Minimax">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_MINIMAX_IMAGE01</option>
                     <option value="flux-2-max" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_2_MAX</option>
@@ -1148,7 +1149,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_DESC"
                        default="medium"
                        validate="options"
-                       showon="image_show:1[AND]image_model!:gemini-2.5-flash-image[AND]image_model!:image-01[AND]image_model!:flux-kontext-pro[AND]image_model!:flux-kontext-max[AND]image_model!:flux-pro-1.1-ultra[AND]image_model!:gpt-image-1[AND]image_model!:gpt-image-1-5[AND]image_model!:dall-e-3"
+                       showon="image_show:1[AND]image_model!:gemini-2.5-flash-image[AND]image_model!:gemini-3-pro-image-preview[AND]image_model!:image-01[AND]image_model!:flux-kontext-pro[AND]image_model!:flux-kontext-max[AND]image_model!:flux-pro-1.1-ultra[AND]image_model!:gpt-image-1[AND]image_model!:gpt-image-1-5[AND]image_model!:dall-e-3"
                 >
                     <option value="small"
                             showon="image_model!:imagen-4.0-generate-001[AND]image_model!:imagen-4.0-ultra-generate-001[AND]image_model!:imagen-4.0-fast-generate-001[AND]image_model!:imagen-3.0-generate-002" >

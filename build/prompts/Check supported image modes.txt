@@ -1,0 +1,3 @@
+We implement integration with AI image generation service providers under the `Akeeba\Plugin\System\AITiny\Library\ImageService` namespace. Go
+  through these providers and check if we are already supporting all of their latest image generation models. If we do not, prepare a short report
+  for me telling me which image gneration models we have failed to add support for yet.
