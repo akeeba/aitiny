@@ -1,0 +1,19 @@
+### Generate text
+POST {{endpoint}}/v1/aitiny/generate
+Authorization: Bearer {{api_token}}
+X-Joomla-Token: {{api_token}}
+Accept: application/vnd.api+json
+User-Agent: panopticon/1.0
+Content-Type: application/x-www-form-urlencoded
+
+useCase=gen&prompt=write+two+paragraphs+introducing+the+world+to+joomla
+
+### Generate image
+POST {{endpoint}}/v1/aitiny/image
+Authorization: Bearer {{api_token}}
+X-Joomla-Token: {{api_token}}
+Accept: application/vnd.api+json
+User-Agent: panopticon/1.0
+Content-Type: application/x-www-form-urlencoded
+
+prompt=a+holographic+joomla+logo+over+the+planet+earth

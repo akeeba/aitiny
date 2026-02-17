@@ -11,6 +11,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\APIRouteTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
@@ -55,6 +56,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	use ScriptOptionsTrait;
 	use TinyMCETrait;
 	use WAMDependenciesTrait;
+	use APIRouteTrait;
 
 	private const AITINY_BUTTONS = 'aitiny';
 
@@ -88,6 +90,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onLoadAitinyModal'               => 'onLoadAitinyModal',
 			'onContentPrepareForm'            => 'onPreprocessForm',
 			ApplicationEvents::BEFORE_EXECUTE => 'registerCLICommands',
+			'onBeforeApiRoute'                => 'onBeforeApiRoute',
+			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument'
 		];
 	}
 

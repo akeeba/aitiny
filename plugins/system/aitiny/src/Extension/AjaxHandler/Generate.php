@@ -24,12 +24,16 @@ use RuntimeException;
  */
 class Generate extends AbstractHandler implements AjaxHandlerInterface
 {
+	private bool $checkToken = true;
+
+	private string $requestSource = 'post';
+
 	public function handle(): mixed
 	{
 		Logger::info('Handling AJAX method: generate');
 
 		// CSRF token check
-		if (!$this->getApplication()->checkToken('post'))
+		if ($this->checkToken && !$this->getApplication()->checkToken('post'))
 		{
 			Logger::critical('Anti-CSRF token was not present in POST data');
 
@@ -47,7 +51,7 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input   = $this->getApplication()->input->post;
+		$input   = $this->getApplication()->input->{$this->requestSource};
 		$useCase = $input->getString('useCase');
 		$context = $input->getString('context');
 		$prompt  = $input->getRaw('prompt', '');
@@ -59,15 +63,17 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 
 			Logger::alert(sprintf("Invalid use case specified: %s", $effectiveUseCase));
 
-			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_USECASE', $effectiveUseCase), 403);
+			throw new RuntimeException(
+				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_USECASE', $effectiveUseCase), 403
+			);
 		}
 
 		// Get plugin parameters
 		$pluginParams = $this->getPluginParams();
-		$serviceName = $pluginParams->get('service', 'openai');
+		$serviceName  = $pluginParams->get('service', 'openai');
 
 		$serviceConfig = AIServiceConfiguration::fromPlugin($pluginParams);
-		$service = (new AIServiceFactory())->get($serviceName, $serviceConfig);
+		$service       = (new AIServiceFactory())->get($serviceName, $serviceConfig);
 
 		$useCaseConfig = UseCaseConfiguration::fromPlugin($useCase, $pluginParams);
 
@@ -129,5 +135,35 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 
 			throw $e;
 		}
+	}
+
+	/**
+	 * Set the value of CheckToken.
+	 *
+	 * @param   bool  $checkToken
+	 *
+	 * @return  self
+	 * @since   2.0.0
+	 */
+	public function setCheckToken(bool $checkToken): self
+	{
+		$this->checkToken = $checkToken;
+
+		return $this;
+	}
+
+	/**
+	 * Set the value of RequestSource.
+	 *
+	 * @param   string  $requestSource
+	 *
+	 * @return  self
+	 * @since   2.0.0
+	 */
+	public function setRequestSource(string $requestSource): self
+	{
+		$this->requestSource = $requestSource;
+
+		return $this;
 	}
 }

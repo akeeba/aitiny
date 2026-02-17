@@ -27,12 +27,16 @@ use RuntimeException;
  */
 class Image extends AbstractHandler implements AjaxHandlerInterface
 {
+	private bool $checkToken = true;
+
+	private string $requestSource = 'post';
+
 	public function handle(): mixed
 	{
 		Logger::info('Handling AJAX method: image');
 
 		// CSRF token check
-		if (!$this->getApplication()->checkToken('post'))
+		if ($this->checkToken && !$this->getApplication()->checkToken('post'))
 		{
 			Logger::critical('Anti-CSRF token was not present in POST data');
 
@@ -50,7 +54,7 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input       = $this->getApplication()->input->post;
+		$input       = $this->getApplication()->input->{$this->requestSource};
 		$prompt      = $input->getRaw('prompt', '');
 		$style       = $input->getCmd('style', null);
 		$size        = $input->getCmd('size', null);
@@ -100,6 +104,36 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 			throw $e;
 		}
 	}
+
+	/**
+	 * Set the value of CheckToken and returns the Image instance for chaining.
+	 *
+	 * @param   bool  $checkToken
+	 *
+	 * @return  Image
+	 * @since   2.0.0
+	 */
+	public function setCheckToken(bool $checkToken): Image
+	{
+		$this->checkToken = $checkToken;
+
+		return $this;
+}
+
+	/**
+	 * Set the value of RequestSource and returns the Image instance for chaining.
+	 *
+	 * @param   string  $requestSource
+	 *
+	 * @return  Image
+	 * @since   2.0.0
+	 */
+	public function setRequestSource(string $requestSource): Image
+	{
+		$this->requestSource = $requestSource;
+
+		return $this;
+}
 
 	/**
 	 * Returns the attributes for a responsive `img` tag.

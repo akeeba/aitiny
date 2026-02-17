@@ -1,0 +1,162 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
+
+defined('_JEXEC') || die;
+
+use Akeeba\Plugin\System\AITiny\Extension\API\APIHandlerInterface;
+use Joomla\CMS\Application\ApiApplication;
+use Joomla\CMS\Document\Document;
+use Joomla\CMS\Event\Application\AfterCompressEvent;
+use Joomla\CMS\Event\Application\AfterInitialiseDocumentEvent;
+use Joomla\CMS\Event\Application\AfterRespondEvent;
+use Joomla\CMS\Event\Application\BeforeApiRouteEvent;
+use Joomla\CMS\Event\Application\BeforeRespondEvent;
+use Joomla\CMS\Router\Exception\RouteNotFoundException;
+use Joomla\Router\Route;
+
+trait APIRouteTrait
+{
+	/**
+	 * Register custom API routes for the AITiny plugin.
+	 *
+	 * @param   BeforeApiRouteEvent  $event  The event object containing the application and router.
+	 *
+	 * @return  void
+	 * @since   2.0.0
+	 */
+	public function onBeforeApiRoute(BeforeApiRouteEvent $event): void
+	{
+		$app = $event->getApplication();
+
+		if (!$app instanceof ApiApplication)
+		{
+			return;
+		}
+
+		$router = $event->getRouter();
+
+		$defaults = [
+			'component' => 'com_aitiny',
+			'public'    => false,
+			'format'    => [
+				'application/vnd.api+json',
+			],
+		];
+
+		$routes = [
+			new Route(
+				['POST'],
+				'v1/aitiny/generate',
+				'api.generate',
+				[],
+				$defaults
+			),
+			new Route(
+				['POST'],
+				'v1/aitiny/image',
+				'api.image',
+				[],
+				$defaults
+			),
+		];
+
+		$router->addRoutes($routes);
+	}
+
+	/**
+	 * Handles the AITiny plugin's API routes.
+	 *
+	 * This performs some fine trickery. It handles the onAfterInitialiseDocument event. This is the last event called
+	 * by Joomla right before it calls ComponentHelper to render the component. However, we are using a component which
+	 * does not really exist :p So, when we handle an event, we implement the rest of Joomla's core code (render the
+	 * document, perform optional output GZip, respond) in our own code, then halt the PHP execution. For all intents
+	 * and purposes, we are rendering the fake "API component" ourselves.
+	 *
+	 * @param   AfterInitialiseDocumentEvent  $event
+	 *
+	 * @return  void
+	 * @throws \ReflectionException
+	 * @since   2.0.0
+	 */
+	public function onAfterInitialiseDocument(AfterInitialiseDocumentEvent $event): void
+	{
+		// Ensure it's the API application
+		$app = $event->getApplication();
+
+		if (!$app instanceof ApiApplication)
+		{
+			return;
+		}
+
+		// Ensure it's a request we're meant to handle
+		$input     = $app->getInput();
+		$document  = $app->getDocument();
+		$component = $input->get('option', 'com_invalid');
+		$task      = $input->get('task', 'default');
+
+		if ($component !== 'com_aitiny')
+		{
+			return;
+		}
+
+		// Find a handler
+		$className = substr(APIHandlerInterface::class, 0, -19) . ucfirst($task);
+
+		if (!class_exists($className) || in_array($task, ['APIHandlerInterface', 'AbstractHandler']))
+		{
+			throw new RouteNotFoundException;
+		}
+
+		// Ask the handler to handle the request
+		$handler = new $className();
+		$handler->handle($input, $document);
+
+		// We will now implement the application response since we don't want Joomla to go through its normal routing.
+		$refObj = new \ReflectionObject($app);
+
+		// Render the application output.
+		if ($document instanceof Document)
+		{
+			$refObj->getMethod('render')->invoke($app);
+		}
+
+		// If gzip compression is enabled in configuration and the server is compliant, compress the output.
+		if ($app->get('gzip') && !\ini_get('zlib.output_compression') && \ini_get('output_handler') !== 'ob_gzhandler')
+		{
+			$refObj->getMethod('compress')->invoke($app);
+
+			// Trigger the onAfterCompress event.
+			$refObj->getMethod('dispatchEvent')->invoke(
+				$app,
+				'onAfterCompress',
+				new AfterCompressEvent('onAfterCompress', ['subject' => $app])
+			);
+		}
+
+		// Trigger the onBeforeRespond event.
+		$refObj->getMethod('dispatchEvent')->invoke(
+			$app,
+			'onBeforeRespond',
+			new BeforeRespondEvent('onBeforeRespond', ['subject' => $app])
+		);
+
+		// Send the application response.
+		$refObj->getMethod('respond')->invoke($app);
+
+		// Trigger the onAfterRespond event.
+		$refObj->getMethod('dispatchEvent')->invoke(
+			$app,
+			'onAfterRespond',
+			new AfterRespondEvent('onAfterRespond', ['subject' => $app])
+		);
+
+		// Close the app.
+		$app->close();
+	}
+}
