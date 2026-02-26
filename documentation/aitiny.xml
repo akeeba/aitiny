@@ -4690,18 +4690,78 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       to run experiments for this kind of content transformation.</para>
     </section>
 
-    <section xml:id="cli-image-commands">
-      <title>CLI commands for image generation</title>
+    <section xml:id="cli-integration">
+      <title>Joomla! CLI application integration</title>
 
-      <para>AITiny provides three CLI (command line interface) commands for
-      generating and editing images without using the Joomla administrator
-      interface. These commands are useful for batch processing, automation,
-      or integration with other tools and scripts.</para>
+      <para>AITiny integrates with Joomla's Console (CLI) application,
+      providing command line tools for AI image generation and editing.
+      These commands let you use AITiny's image generation capabilities
+      without the Joomla administrator interface, making them ideal for
+      batch processing, automation, scheduled tasks (cron jobs), and
+      integration with shell scripts or external tools.</para>
 
-      <para>To run these commands, use Joomla's CLI runner from the root of
-      your Joomla installation:</para>
+      <section xml:id="cli-prerequisites">
+        <title>Prerequisites</title>
 
-      <programlisting>php cli/joomla.php &lt;command&gt; [arguments] [options]</programlisting>
+        <para>Before using the CLI commands, ensure the following:</para>
+
+        <orderedlist>
+          <listitem>
+            <para>The <guilabel>System - AITiny</guilabel> plugin must be
+            <emphasis role="bold">enabled</emphasis> in Joomla's plugin
+            manager.</para>
+          </listitem>
+
+          <listitem>
+            <para>An <emphasis role="bold">image generation service</emphasis>
+            must be configured in the plugin parameters (under the Image
+            Generation tab). The CLI commands use the same image service
+            configuration as the web interface.</para>
+          </listitem>
+
+          <listitem>
+            <para>You must run the commands from the <emphasis role="bold">root
+            directory</emphasis> of your Joomla installation, using Joomla's
+            CLI runner:</para>
+
+            <programlisting>php cli/joomla.php &lt;command&gt; [arguments] [options]</programlisting>
+          </listitem>
+        </orderedlist>
+
+        <tip>
+          <para>Generated images are saved to the same media adapter and
+          subdirectory configured in the plugin parameters, just as they
+          would be when generating images through the web interface.</para>
+        </tip>
+      </section>
+
+      <section xml:id="cli-image-commands">
+        <title>Available commands</title>
+
+        <para>AITiny provides three CLI commands:</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><command>aitiny:image:generate</command> — Generate a new
+            image from a text prompt.</para>
+          </listitem>
+
+          <listitem>
+            <para><command>aitiny:image:edit</command> — Edit an existing
+            image using AI.</para>
+          </listitem>
+
+          <listitem>
+            <para><command>aitiny:image:styles</command> — List available
+            image generation style presets.</para>
+          </listitem>
+        </itemizedlist>
+
+        <para>You can also use Joomla's built-in <option>--help</option>
+        option with any command to view its usage information:</para>
+
+        <programlisting>php cli/joomla.php aitiny:image:generate --help</programlisting>
+      </section>
 
       <section xml:id="cli-image-generate">
         <title>aitiny:image:generate</title>
@@ -4938,6 +4998,102 @@ php cli/joomla.php aitiny:image:edit /path/to/image.jpg "Add a sunset sky" -o me
 
         <para>This command takes no arguments or options. It outputs a table
         with two columns: the style ID (slug) and the style name.</para>
+      </section>
+      </section>
+
+      <section xml:id="cli-exit-codes">
+        <title>Exit codes</title>
+
+        <para>The CLI commands use standard exit codes to indicate success or
+        failure, which is useful when using them in scripts or automation
+        pipelines.</para>
+
+        <variablelist>
+          <varlistentry>
+            <term>0</term>
+
+            <listitem>
+              <para>Success. The command completed without errors.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>1</term>
+
+            <listitem>
+              <para>General error. For example, the input image could not be
+              read in the <command>aitiny:image:edit</command> command.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>127</term>
+
+            <listitem>
+              <para>Invalid option combination. The
+              <command>aitiny:image:edit</command> command was given an image
+              URL with the <option>--in-place</option> option; URL images
+              cannot be edited in-place.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>128</term>
+
+            <listitem>
+              <para>Conflicting options. The
+              <command>aitiny:image:edit</command> command was given both
+              <option>--in-place</option> and <option>--output</option>,
+              which are mutually exclusive.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+      </section>
+
+      <section xml:id="cli-scripting">
+        <title>Scripting and automation</title>
+
+        <para>The CLI commands are designed to work well in shell scripts and
+        automation workflows. The output types of the
+        <command>aitiny:image:generate</command> and
+        <command>aitiny:image:edit</command> commands produce
+        machine-readable output (no decorative formatting), making them easy
+        to capture in variables or pipe to other commands.</para>
+
+        <bridgehead>Examples</bridgehead>
+
+        <programlisting>
+# Capture the media URI of a generated image in a shell variable
+MEDIA_URI=$(php cli/joomla.php aitiny:image:generate "A sunrise over mountains" -o mediauri)
+
+# Generate an image and get its public URL
+IMAGE_URL=$(php cli/joomla.php aitiny:image:generate "Company banner" -o url -a 16:9)
+
+# Batch-generate images from a file of prompts
+while IFS= read -r prompt; do
+  php cli/joomla.php aitiny:image:generate "$prompt" -s cinematic -m webp
+done &lt; prompts.txt
+
+# Edit all PNG images in a directory
+for img in /path/to/images/*.png; do
+  php cli/joomla.php aitiny:image:edit "$img" "Enhance colours and contrast" -i
+done
+
+# Generate and pipe raw image data to another tool
+php cli/joomla.php aitiny:image:generate "Abstract pattern" -o image | convert - output.pdf</programlisting>
+
+        <tip>
+          <para>When using the <option>-o image</option> output type, the raw
+          binary image data is written to standard output. Make sure to redirect
+          or pipe it, as displaying binary data directly in a terminal will
+          produce garbled output.</para>
+        </tip>
+
+        <tip>
+          <para>You can use the <option>-o imagebase64</option> output type
+          when you need to embed the image in JSON payloads, data URIs, or
+          other contexts where binary data cannot be used directly.</para>
+        </tip>
       </section>
     </section>
 
