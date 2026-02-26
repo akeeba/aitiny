@@ -47,7 +47,8 @@
       <para>AITiny integrates generative AI into Joomla's TinyMCE editor, the
       JCE editor, and media fields to generate new content, rewrite or refine
       existing content, generate <emphasis>context-aware</emphasis> image alt
-      attributes, and generate images from text prompts.</para>
+      attributes, generate images from text prompts, and automatically fill in
+      meta descriptions and meta keywords for your articles.</para>
 
       <bridgehead>Why would you need it?</bridgehead>
 
@@ -87,8 +88,9 @@
         </listitem>
 
         <listitem>
-          <para>Proposing meta descriptions, lists of keywords, and tags for
-          your articles.</para>
+          <para>Automatically generating meta descriptions and meta keywords
+          for your articles based on their title, body content, and custom
+          fields.</para>
         </listitem>
 
         <listitem>
@@ -1422,6 +1424,100 @@
           </listitem>
         </varlistentry>
       </variablelist>
+
+      <bridgehead xml:id="params-metagen">Auto-fill Meta</bridgehead>
+
+      <para>This tab configures the automatic meta description and meta
+      keywords generation feature. When enabled, an <guibutton>Auto-fill
+      Meta</guibutton> button appears in the Metadata section of the Joomla
+      article editor. Clicking it sends the article's title, body content,
+      and any custom fields to the AI, which returns a meta description and
+      meta keywords that are automatically filled into the corresponding
+      fields.</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Show</term>
+
+          <listitem>
+            <para>Enable or disable the Auto-fill Meta button on article edit
+            forms. When disabled, the button will not appear.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Model</term>
+
+          <listitem>
+            <para>Choose the AI model to use for meta generation. Leave blank
+            to use the default model configured in the Plugin tab.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Extra System Prompt</term>
+
+          <listitem>
+            <para>An additional system prompt appended to the built-in one.
+            You can use this to provide extra instructions, such as asking the
+            AI to focus on specific aspects of your content, or to always
+            include certain keywords.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Maximum Completion Tokens</term>
+
+          <listitem>
+            <para>The maximum number of tokens to generate. Set to 0 for no
+            limit. Since meta descriptions and keywords are short, the default
+            of 0 is usually fine.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Temperature</term>
+
+          <listitem>
+            <para>Controls the randomness of the AI's output. Lower values
+            produce more deterministic results. The default of 0.3 is
+            conservative, producing consistent and predictable meta text.
+            Increase it if you want more creative meta descriptions.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Top P</term>
+
+          <listitem>
+            <para>Nucleus sampling parameter. The default of 0.95 works well
+            for most use cases.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Access</term>
+
+          <listitem>
+            <para>The Joomla viewing access level required to use the
+            Auto-fill Meta feature. Defaults to <option>Special</option>.
+            This is in addition to the User Groups restriction in the Plugin
+            tab.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Truncate article text</term>
+
+          <listitem>
+            <para>The maximum number of characters from the article content to
+            send to the AI. The default of 10,000 characters is sufficient for
+            most articles. If you have very long articles, you can increase
+            this value, but keep in mind that longer text consumes more tokens
+            and costs more. The text is truncated at a word boundary.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
     </section>
 
     <section xml:id="using-in-tinymce">
@@ -1849,6 +1945,112 @@
       alt text (do NOT use!) would be "Portrait photo of a middle-aged man",
       or "Portrait photo of John Smith", or even worse "Photo of John
       Smith".</para>
+    </section>
+
+    <section xml:id="metagen">
+      <title>Auto-filling meta descriptions and keywords</title>
+
+      <para>AITiny can automatically generate a meta description and meta
+      keywords for your Joomla articles. The <guibutton>Auto-fill
+      Meta</guibutton> button appears in the Metadata tab of the article
+      editor when the feature is enabled.</para>
+
+      <bridgehead>How it works</bridgehead>
+
+      <para>When you click the <guibutton>Auto-fill Meta</guibutton> button,
+      AITiny collects the following information from the article you are
+      editing:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>The article title.</para>
+        </listitem>
+
+        <listitem>
+          <para>The body content of all editor fields, with all HTML tags
+          stripped.</para>
+        </listitem>
+
+        <listitem>
+          <para>Any Joomla custom fields associated with the article, as
+          additional context.</para>
+        </listitem>
+      </itemizedlist>
+
+      <para>This information is sent to the AI, which returns a JSON response
+      containing a meta description (70–155 characters, a humanly readable
+      sentence) and up to 10 comma-separated meta keywords. The response is
+      automatically filled into the <guilabel>Meta Description</guilabel> and
+      <guilabel>Meta Keywords</guilabel> fields.</para>
+
+      <para>If either field already contains a value, you will be asked to
+      confirm before overwriting.</para>
+
+      <bridgehead>When to use it</bridgehead>
+
+      <para>Use this feature <emphasis>after</emphasis> you have finished
+      writing your article content. The AI needs the full content to produce
+      meaningful and accurate meta descriptions and keywords. Running it on a
+      half-written article will produce less relevant results.</para>
+
+      <bridgehead>Tips for best results</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>The generated meta description and keywords will be in the
+          same language as your article content. If you write your article in
+          French, the meta text will be in French.</para>
+        </listitem>
+
+        <listitem>
+          <para>If you have Joomla custom fields on your articles, these are
+          included as additional context, which can improve the relevance of
+          the generated meta text.</para>
+        </listitem>
+
+        <listitem>
+          <para>The default temperature of 0.3 produces consistent results.
+          Running the same article through the feature multiple times will
+          typically yield similar (but not identical) results due to the
+          non-deterministic nature of generative AI.</para>
+        </listitem>
+
+        <listitem>
+          <para>Always review the generated meta description and keywords.
+          While the AI does a good job in most cases, it may occasionally miss
+          the primary focus of your article or include less relevant
+          keywords.</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Limitations</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>This feature is only available on the
+          <code>com_content</code> article edit form. It does not appear on
+          other component forms, categories, or menu items.</para>
+        </listitem>
+
+        <listitem>
+          <para>Article content is truncated to the configured character limit
+          (default: 10,000 characters) before being sent to the AI. For very
+          long articles, the AI may miss information that appears after the
+          truncation point.</para>
+        </listitem>
+
+        <listitem>
+          <para>The quality of the meta text depends on the AI model you are
+          using. More capable models generally produce better results.</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Configuration</bridgehead>
+
+      <para>The feature is configured under the <guilabel>Auto-fill
+      Meta</guilabel> tab in the plugin parameters. See the <link
+      linkend="params-metagen">Auto-fill Meta parameters</link> section for
+      details on all available options.</para>
     </section>
 
     <section xml:id="image-generation">
