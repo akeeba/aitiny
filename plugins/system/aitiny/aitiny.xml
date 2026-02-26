@@ -876,6 +876,94 @@
                 />
 
             </fieldset>
+            <fieldset name="metagen"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_METAGEN"
+                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_METAGEN_DESC">
+                <field name="metagen_show"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_METAGEN_SHOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_METAGEN_SHOW_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="metagen_model"
+                       type="AIModel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                       showon="metagen_show:1"
+                />
+
+                <field name="metagen_system_prompt"
+                       type="AIPrompt"
+                       label="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_EXTRA_SYSTEM_PROMPT_DESC"
+                       default=""
+                       usecase="metagen"
+                       rows="4"
+                       showon="metagen_show:1"
+                />
+
+                <field name="metagen_completion_tokens"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
+                       min="0"
+                       max="50000"
+                       step="1"
+                       default="0"
+                       showon="metagen_show:1"
+                />
+
+                <field name="metagen_temperature"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TEMPERATURE_DESC"
+                       min="0.05"
+                       max="2.00"
+                       step="0.05"
+                       default="0.3"
+                       showon="metagen_show:1"
+                />
+
+                <field name="metagen_top_p"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_TOP_P"
+                       description="PLG_SYSTEM_AITINY_CONFIG_TOP_P_DESC"
+                       min="0.05"
+                       max="1.00"
+                       step="0.05"
+                       default="0.95"
+                       showon="metagen_show:1"
+                />
+
+                <field name="metagen_accesslevel"
+                       type="accesslevel"
+                       label="JFIELD_ACCESS_LABEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ACCESS_DESC"
+                       default="6"
+                       showon="metagen_show:1"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_ACCESS_DEFAULT</option>
+                </field>
+
+                <field name="metagen_truncate_text"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ALT_TRUNCATE_TEXT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ALT_TRUNCATE_TEXT_DESC"
+                       min="0"
+                       max="100000"
+                       step="1"
+                       default="10000"
+                       showon="metagen_show:1"
+                />
+
+            </fieldset>
             <fieldset name="customactions"
                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CUSTOMACTIONS"
                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_CUSTOMACTIONS_DESC"

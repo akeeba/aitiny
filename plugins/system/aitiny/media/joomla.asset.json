@@ -27,6 +27,19 @@
 		},
 
 		{
+			"name": "plg_system_aitiny.metagen",
+			"type": "script",
+			"uri": "plg_system_aitiny/metagen.bundle.js",
+			"dependencies": [
+				"core"
+			],
+			"attributes": {
+				"type": "module",
+				"defer": true
+			}
+		},
+
+		{
 			"name": "plg_system_aitiny.imagegen",
 			"type": "script",
 			"uri": "plg_system_aitiny/imagegen.bundle.js",

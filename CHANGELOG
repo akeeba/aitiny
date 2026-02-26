@@ -6,6 +6,7 @@ AITiny 2.0.0
 + Continue your conversation with the LLM, even when using a preset action
 + Joomla! API application integration
 + Joomla! CLI application integration
++ Meta description and meta keywords generation
 ~ curl_close is deprecated in PHP 8.5.0
 
 AITiny 1.0.1

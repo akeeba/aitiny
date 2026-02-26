@@ -129,6 +129,20 @@ export class AITinyAPI
     }
 
     /**
+     * Generates meta description and keywords for an article.
+     *
+     * @param   prompt
+     * @returns {Promise<void>}
+     */
+    async generateMeta(prompt)
+    {
+        const response = await this.#fetchMetagenFromBackend(prompt);
+
+        await this.#checkIfResponseIsOkay(response);
+        await this.#processNonStreamingResponse(response);
+    }
+
+    /**
      * Generates a response based on the provided use case and prompt.
      *
      * @param {string} useCase - The specific use case for which to generate the response.
@@ -282,6 +296,27 @@ export class AITinyAPI
 
         return await fetch(
             this.#options.altgenendpoint,
+            {
+                method: "POST",
+                cache:  "no-store",
+                body:   formData,
+                signal: this.#controller.signal,
+            }
+        )
+    }
+
+    async #fetchMetagenFromBackend(prompt)
+    {
+        prompt = Array.isArray(prompt) ? prompt : [prompt];
+
+        const formData = new FormData();
+
+        prompt.forEach(p => formData.append("prompt[]", p));
+
+        formData.append(Joomla.getOptions("csrf.token"), 1);
+
+        return await fetch(
+            this.#options.metagenendpoint,
             {
                 method: "POST",
                 cache:  "no-store",

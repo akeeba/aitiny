@@ -138,7 +138,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
 		if (
-			$useCase !== 'custom' && $useCase !== 'alt'
+			$useCase !== 'custom' && $useCase !== 'alt' && $useCase !== 'metagen'
 			&& !$registry->exists($useCase . '_system_prompt')
 			&& !$registry->exists('customactions.' . $useCase . '.system_prompt')
 		)

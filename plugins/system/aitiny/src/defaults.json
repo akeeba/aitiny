@@ -49,6 +49,26 @@
 				"additionalProperties": false,
 				"required": ["reason", "alt"]
 			}
+		},
+		"metagen": {
+			"prompt": "Create a meta description and meta keywords for the following article. If custom fields are provided, use them as additional context.\n\nRules for the meta description:\n- It MUST be between 70 and 155 characters long.\n- It MUST be a humanly readable sentence summarising what the article is about.\n- Do NOT use a list of keywords as the meta description.\n\nRules for the meta keywords:\n- Provide up to 10 relevant meta keywords, comma-separated.\n- Each keyword should be a single word or a short phrase (2-3 words maximum).\n\nThe meta description and meta keywords MUST be in the same language as the provided article.",
+			"tone": "none",
+			"json_schema_english_text": "Output in JSON format with keys: \"metaDescription\" (a string containing the meta description, which is a short human-readable sentence between 70 and 155 characters summarising the article) and \"metaKeywords\" (a string containing up to 10 comma-separated meta keywords relevant to the article).",
+			"json_schema": {
+				"type": "object",
+				"properties": {
+					"metaDescription": {
+						"type": "string",
+						"description": "The meta description for the article. This should be a short, human-readable sentence between 70 and 155 characters that summarises what the article is about. Do NOT use a list of keywords. This text MUST be in the same language as the provided article."
+					},
+					"metaKeywords": {
+						"type": "string",
+						"description": "Up to 10 comma-separated meta keywords relevant to the article. Each keyword should be a single word or short phrase. This text MUST be in the same language as the provided article."
+					}
+				},
+				"additionalProperties": false,
+				"required": ["metaDescription", "metaKeywords"]
+			}
 		}
 	}
 }

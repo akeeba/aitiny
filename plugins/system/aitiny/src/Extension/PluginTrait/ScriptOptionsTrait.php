@@ -71,6 +71,10 @@ trait ScriptOptionsTrait
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=altgen',
 				Uri::base()
 			),
+			'metagenendpoint' => sprintf(
+				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=metagen',
+				Uri::base()
+			),
 			'imagepromptendpoint'  => sprintf(
 				'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=imagePrompt',
 				Uri::base()
@@ -169,6 +173,9 @@ trait ScriptOptionsTrait
 				'icon'     => $ucConf->icon ?? 'fa-code',
 			];
 		}
+
+		// Meta generator active flag (set by onPreprocessForm when on an article edit page)
+		$config['metagen'] = false;
 
 		return $config;
 	}

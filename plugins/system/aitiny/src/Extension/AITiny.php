@@ -271,8 +271,26 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			$numChanged++;
 		}
 
+		// Inject the meta generator field for article edit forms
+		$metagenInjected = false;
+		$formName        = $form->getName();
+
+		if ($formName === 'com_content.article' && $this->params->get('metagen_show', 1))
+		{
+			$metadescFieldId = $this->getFieldId($form, 'metadesc');
+			$metakeyFieldId  = $this->getFieldId($form, 'metakey');
+			$titleFieldId    = $this->getFieldId($form, 'title');
+
+			if ($metadescFieldId && $metakeyFieldId)
+			{
+				$metagenInjected = $this->injectMetagenField(
+					$form, $editorFields, $metadescFieldId, $metakeyFieldId, $titleFieldId
+				);
+			}
+		}
+
 		// If no fields were changed, I have nothing to do here.
-		if (!$numChanged)
+		if (!$numChanged && !$metagenInjected)
 		{
 			return;
 		}
@@ -282,18 +300,29 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		// Load prerequisites
 		$this->loadLanguage();
 		$this->loadDependencies();
-		$this->loadAltGeneratorModal();
-		$this->loadImageGeneratorModal();
 		$this->pushScriptOptions();
 
-		// Load the JavaScript
 		/** @var HtmlDocument $document */
 		$document = $this->getApplication()->getDocument();
 		$wam      = $document->getWebAssetManager();
 
 		$wam->getRegistry()->addExtensionRegistryFile('plg_system_aitiny');
-		$wam->useScript('plg_system_aitiny.altgen');
-		$wam->useScript('plg_system_aitiny.imagegen');
+
+		if ($numChanged)
+		{
+			$this->loadAltGeneratorModal();
+			$this->loadImageGeneratorModal();
+			$wam->useScript('plg_system_aitiny.altgen');
+			$wam->useScript('plg_system_aitiny.imagegen');
+		}
+
+		if ($metagenInjected)
+		{
+			// At this point the script options for AITiny are already set, therefore we need to update them.
+			$document->addScriptOptions('plg_system_aitiny', ['metagen' => true], true);
+
+			$wam->useScript('plg_system_aitiny.metagen');
+		}
 	}
 
 	/**
@@ -392,6 +421,54 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	public function getParams(): ?Registry
 	{
 		return $this->params;
+	}
+
+	/**
+	 * Injects the AITinyMetagen custom field at the start of the jmetadata fieldset.
+	 *
+	 * The metadesc field is rendered "magically" by Joomla's layout code before any controls in the jmetadata group,
+	 * so it does not appear as a regular field in the form XML. Our button must be injected at the start of the
+	 * jmetadata fieldset so it appears right after the metadesc/metakey fields rendered by the layout.
+	 *
+	 * @param   Form    $form             The Joomla form object.
+	 * @param   array   $editorFields     The editor field IDs.
+	 * @param   string  $metadescFieldId  The HTML ID of the meta description field.
+	 * @param   string  $metakeyFieldId   The HTML ID of the meta keywords field.
+	 * @param   string  $titleFieldId     The HTML ID of the title field.
+	 *
+	 * @return  bool  True if the field was injected successfully.
+	 * @since   2.1.0
+	 */
+	private function injectMetagenField(
+		Form $form, array $editorFields, string $metadescFieldId, string $metakeyFieldId, ?string $titleFieldId
+	): bool
+	{
+		// Verify the jmetadata fieldset exists
+		$fieldsets = $form->getFieldsets();
+
+		if (!isset($fieldsets['jmetadata']))
+		{
+			return false;
+		}
+
+		$editorFieldsStr = implode(',', $editorFields);
+		$titleFieldId    = $titleFieldId ?? '';
+
+		// Create the field element using SimpleXMLElement API
+		$fieldElement = new \SimpleXMLElement('<field />');
+		$fieldElement->addAttribute('name', 'aitiny_metagen_button');
+		$fieldElement->addAttribute('type', 'AITinyMetagen');
+		$fieldElement->addAttribute('addfieldprefix', 'Akeeba\\Plugin\\System\\AITiny\\Field');
+		$fieldElement->addAttribute('label', '');
+		$fieldElement->addAttribute('editorFields', $editorFieldsStr);
+		$fieldElement->addAttribute('metadescField', $metadescFieldId);
+		$fieldElement->addAttribute('metakeyField', $metakeyFieldId);
+		$fieldElement->addAttribute('titleField', $titleFieldId);
+
+		// Use Joomla's Form API to add the field to the jmetadata fieldset
+		$form->setField($fieldElement, null, true, 'jmetadata');
+
+		return true;
 	}
 
 	/**
