@@ -5201,7 +5201,6 @@ php cli/joomla.php aitiny:image:edit /path/to/image.jpg "Add a sunset sky" -o me
         <para>This command takes no arguments or options. It outputs a table
         with two columns: the style ID (slug) and the style name.</para>
       </section>
-      </section>
 
       <section xml:id="cli-exit-codes">
         <title>Exit codes</title>
