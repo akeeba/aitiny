@@ -1496,9 +1496,15 @@
 
       <para>The default settings for these tools work fairly well in a variety
       of source material. If the results are not very satisfactory for your
-      use case, try changing the system prompt, giving the generative AI more
-      context to work with. This is imperative if you are writing content for
-      a business niche which uses its own vernacular.</para>
+      use case, you can click <guibutton>Continue Conversation</guibutton> to
+      refine the output by giving the AI further instructions — just like you
+      would in any AI chat. For example, you could ask it to “keep the
+      introduction shorter” or “use a more casual tone in the second
+      paragraph”. If you find that results are consistently unsatisfactory,
+      try changing the system prompt in the plugin's options, giving the
+      generative AI more context to work with. This is imperative if you are
+      writing content for a business niche which uses its own
+      vernacular.</para>
 
       <bridgehead>The “<guilabel>Custom…</guilabel>” feature</bridgehead>
 
@@ -1523,8 +1529,9 @@
       selection, use the Apply button. Otherwise, just click the dialog by
       clicking the circled X mark found at its top right corner.</para>
 
-      <para>When the AI comes back with a result you can do one of several
-      actions:</para>
+      <para>When the AI comes back with a result — whether you used the
+      Custom tool or any of the preset writing tools (Proofread, Friendly,
+      Professional, Concise) — you can do one of several actions:</para>
 
       <itemizedlist>
         <listitem>
