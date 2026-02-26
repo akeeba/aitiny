@@ -4941,6 +4941,300 @@ php cli/joomla.php aitiny:image:edit /path/to/image.jpg "Add a sunset sky" -o me
       </section>
     </section>
 
+    <section xml:id="joomla-api">
+      <title>Joomla! API application integration</title>
+
+      <para>AITiny integrates with Joomla's API application, allowing external
+      applications and services to use AITiny's generative AI capabilities
+      through Joomla's RESTful API. This enables use cases such as remote
+      content generation from site management tools like Panopticon, custom
+      integrations, and automation workflows.</para>
+
+      <section xml:id="joomla-api-authentication">
+        <title>Authentication</title>
+
+        <para>The API endpoints require authentication using a Joomla API
+        token. You can create an API token from the
+        <guimenu>Users</guimenu> &gt; <guisubmenu>Manage</guisubmenu> page
+        in the Joomla administrator. Edit a user, go to the
+        <guilabel>Joomla API Token</guilabel> tab, and enable the token.
+        Copy the generated token value.</para>
+
+        <para>Include the token in your requests using <emphasis>both</emphasis>
+        of the following HTTP headers:</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><code>Authorization: Bearer YOUR_TOKEN</code></para>
+          </listitem>
+
+          <listitem>
+            <para><code>X-Joomla-Token: YOUR_TOKEN</code></para>
+          </listitem>
+        </itemizedlist>
+
+        <para>You must also include the following headers:</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><code>Accept: application/vnd.api+json</code></para>
+          </listitem>
+
+          <listitem>
+            <para><code>Content-Type: application/x-www-form-urlencoded</code></para>
+          </listitem>
+        </itemizedlist>
+      </section>
+
+      <section xml:id="joomla-api-generate">
+        <title>Text generation endpoint</title>
+
+        <bridgehead>URL</bridgehead>
+
+        <programlisting>POST /api/v1/aitiny/generate</programlisting>
+
+        <bridgehead>Parameters</bridgehead>
+
+        <para>All parameters are sent as form-encoded POST body
+        fields:</para>
+
+        <variablelist>
+          <varlistentry>
+            <term>useCase</term>
+
+            <listitem>
+              <para><emphasis role="bold">Required.</emphasis> The use case
+              identifier. Available values: <code>gen</code> (general content
+              generation), <code>proofread</code> (proofreading),
+              <code>friendly</code> (friendly rewrite),
+              <code>professional</code> (professional rewrite),
+              <code>concise</code> (concise rewrite), <code>alt</code> (alt
+              text generation), <code>metadesc</code> (meta description
+              generation), <code>metakey</code> (meta keywords generation),
+              as well as any custom preset actions you have defined.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>prompt</term>
+
+            <listitem>
+              <para><emphasis role="bold">Required.</emphasis> The text prompt
+              or content to process. For content generation this is your
+              instruction to the AI. For proofreading and rewriting, this is
+              the text to be processed.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>tone</term>
+
+            <listitem>
+              <para>Optional. A tone of voice identifier (e.g.
+              <code>friendly_inclusive</code>,
+              <code>straightforward_pragmatic</code>,
+              <code>academic_scholarly</code>, etc.). See the Tones of Voice
+              section for all available identifiers.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>context</term>
+
+            <listitem>
+              <para>Optional. An array of previous messages for
+              conversational context (continue conversation feature).</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+
+        <bridgehead>Example request</bridgehead>
+
+        <programlisting>POST /api/v1/aitiny/generate HTTP/1.1
+Host: www.example.com
+Authorization: Bearer your_api_token_here
+X-Joomla-Token: your_api_token_here
+Accept: application/vnd.api+json
+Content-Type: application/x-www-form-urlencoded
+
+useCase=gen&amp;prompt=write+two+paragraphs+introducing+the+world+to+joomla</programlisting>
+
+        <bridgehead>Response</bridgehead>
+
+        <para>The response follows the JSON API specification. The generated
+        text is returned in the <code>message</code> attribute:</para>
+
+        <programlisting>{
+  "links": {
+    "self": "https://www.example.com/api/v1/aitiny/generate"
+  },
+  "data": {
+    "type": "plg_system_aitiny.default",
+    "id": "",
+    "attributes": {
+      "message": "The generated text content goes here..."
+    }
+  }
+}</programlisting>
+      </section>
+
+      <section xml:id="joomla-api-image">
+        <title>Image generation endpoint</title>
+
+        <bridgehead>URL</bridgehead>
+
+        <programlisting>POST /api/v1/aitiny/image</programlisting>
+
+        <bridgehead>Parameters</bridgehead>
+
+        <para>All parameters are sent as form-encoded POST body
+        fields:</para>
+
+        <variablelist>
+          <varlistentry>
+            <term>prompt</term>
+
+            <listitem>
+              <para><emphasis role="bold">Required.</emphasis> A text
+              description of the image to generate.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>style</term>
+
+            <listitem>
+              <para>Optional. An image generation style preset identifier.
+              Use the <command>aitiny:image:styles</command> CLI command to
+              list available style identifiers.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>size</term>
+
+            <listitem>
+              <para>Optional. The image size (e.g. <code>1024x1024</code>).
+              Available sizes depend on the image generation service
+              configured in the plugin.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>aspect_ratio</term>
+
+            <listitem>
+              <para>Optional. The aspect ratio for the generated image (e.g.
+              <code>16:9</code>, <code>1:1</code>). Availability depends on
+              the image generation service.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+
+        <bridgehead>Example request</bridgehead>
+
+        <programlisting>POST /api/v1/aitiny/image HTTP/1.1
+Host: www.example.com
+Authorization: Bearer your_api_token_here
+X-Joomla-Token: your_api_token_here
+Accept: application/vnd.api+json
+Content-Type: application/x-www-form-urlencoded
+
+prompt=a+holographic+joomla+logo+over+the+planet+earth</programlisting>
+
+        <bridgehead>Response</bridgehead>
+
+        <para>The response follows the JSON API specification. The generated
+        image information is returned in the attributes:</para>
+
+        <programlisting>{
+  "links": {
+    "self": "https://www.example.com/api/v1/aitiny/image"
+  },
+  "data": {
+    "type": "plg_system_aitiny.default",
+    "id": "",
+    "attributes": {
+      "media": "local-images:/aitiny/abc123def456.png",
+      "url": "https://www.example.com/images/aitiny/abc123def456.png",
+      "attribs": {
+        "srcset": "https://...512px.png 512w, https://...256px.png 256w, https://...128px.png 128w"
+      },
+      "mediaFieldUri": "images/aitiny/abc123def456.png"
+    }
+  }
+}</programlisting>
+
+        <para>The response includes:</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><code>media</code> — The Joomla media manager URI of the
+            saved image.</para>
+          </listitem>
+
+          <listitem>
+            <para><code>url</code> — The public URL of the generated
+            image.</para>
+          </listitem>
+
+          <listitem>
+            <para><code>attribs</code> — Responsive image attributes,
+            including a <code>srcset</code> with multiple resolutions (if
+            responsive images are enabled in the plugin configuration).</para>
+          </listitem>
+
+          <listitem>
+            <para><code>mediaFieldUri</code> — The URI suitable for use in
+            Joomla media form fields.</para>
+          </listitem>
+        </itemizedlist>
+      </section>
+
+      <section xml:id="joomla-api-access-control">
+        <title>Access control</title>
+
+        <para>The API endpoints respect AITiny's access level settings. The
+        authenticated user must belong to a Joomla user group that has
+        access to the requested feature. For example, if the
+        <guilabel>gen</guilabel> (content generation) use case is restricted
+        to a specific access level, the API user must have that access level
+        to use the <code>/v1/aitiny/generate</code> endpoint with
+        <code>useCase=gen</code>.</para>
+      </section>
+
+      <section xml:id="joomla-api-errors">
+        <title>Error handling</title>
+
+        <para>Errors are returned as JSON API error responses with
+        appropriate HTTP status codes:</para>
+
+        <itemizedlist>
+          <listitem>
+            <para><emphasis role="bold">401 Unauthorized</emphasis> — The
+            API token is missing or invalid.</para>
+          </listitem>
+
+          <listitem>
+            <para><emphasis role="bold">403 Forbidden</emphasis> — The
+            authenticated user does not have access to the requested
+            feature.</para>
+          </listitem>
+
+          <listitem>
+            <para><emphasis role="bold">404 Not Found</emphasis> — The
+            requested endpoint does not exist.</para>
+          </listitem>
+
+          <listitem>
+            <para><emphasis role="bold">500 Internal Server Error</emphasis>
+            — An error occurred while communicating with the AI service
+            (e.g. invalid API key, service unavailable, etc.).</para>
+          </listitem>
+        </itemizedlist>
+      </section>
+    </section>
+
     <section xml:id="troubleshooting">
       <title>Troubleshooting</title>
 
