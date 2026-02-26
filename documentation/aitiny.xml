@@ -46,8 +46,8 @@
 
       <para>AITiny integrates generative AI into Joomla's TinyMCE editor, the
       JCE editor, and media fields to generate new content, rewrite or refine
-      existing content, and generate <emphasis>context-aware</emphasis> image
-      alt attributes.</para>
+      existing content, generate <emphasis>context-aware</emphasis> image alt
+      attributes, and generate images from text prompts.</para>
 
       <bridgehead>Why would you need it?</bridgehead>
 
@@ -68,6 +68,13 @@
           <para>Generating context-aware image alt attributes to correctly
           describe visual elements of your site to visitors with
           disabilities.</para>
+        </listitem>
+
+        <listitem>
+          <para>Generating images from text prompts using AI image generation
+          services such as OpenAI's DALL-E / GPT Image, Google's Gemini and
+          Imagen, Black Forest Labs' Flux, Minimax, or a self-hosted Stable
+          Diffusion instance.</para>
         </listitem>
 
         <listitem>
@@ -1215,6 +1222,206 @@
           </listitem>
         </varlistentry>
       </variablelist>
+
+      <bridgehead xml:id="params-imagegen">Image generation</bridgehead>
+
+      <para>This tab configures the AI image generation feature. Image
+      generation uses a separate AI service from the text generation features,
+      as image generation requires specialised models.</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Show</term>
+
+          <listitem>
+            <para>Enable or disable the image generation feature. When
+            disabled, the image generation button will not appear in the media
+            manager.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Image Service</term>
+
+          <listitem>
+            <para>Select the AI image generation service to use. Available
+            options are: Automatic1111 (self-hosted Stable Diffusion), Google
+            Gemini, Google Imagen, Black Forest Labs Flux, Minimax, and
+            OpenAI.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Endpoint</term>
+
+          <listitem>
+            <para>Only shown for the Automatic1111 service. Enter the URL of
+            your Automatic1111 / Stable Diffusion Web UI API endpoint.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Flux Endpoint</term>
+
+          <listitem>
+            <para>Only shown for the Flux service. Select the regional API
+            endpoint to use: Global, EU, EU1, US, or US1.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>API Key / Token</term>
+
+          <listitem>
+            <para>The API key or token for your selected image generation
+            service. Not required for Automatic1111 (self-hosted).</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Model</term>
+
+          <listitem>
+            <para>Select the image generation model. The available models
+            depend on the service you have selected. Refer to the <link
+            linkend="image-service-reference">Image service reference</link>
+            chapter for details on each service's models.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Style</term>
+
+          <listitem>
+            <para>The default image style preset. When a style is selected,
+            its prompt is appended to your image generation prompt to guide
+            the visual style of the generated image. There are over 30 style
+            presets available, ranging from photographic and cinematic to
+            pixel art, anime, and claymation. The user can override this in
+            the image generation modal.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Aspect Ratio</term>
+
+          <listitem>
+            <para>The default aspect ratio for generated images. Available
+            options include 1:1, 3:4, 4:3, 2:3, 3:2, 9:16, 16:9, and 21:9.
+            Not all aspect ratios are available for all models. The user can
+            override this in the image generation modal.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Size</term>
+
+          <listitem>
+            <para>The default image size: small, medium, or large. Not all
+            sizes are available for all models; some models only support a
+            fixed output size. The user can override this in the image
+            generation modal.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Sampler</term>
+
+          <listitem>
+            <para>Only shown for the Automatic1111 service. The sampler
+            algorithm to use for image generation. Options include DPM2, DPM++
+            2M, DPM++ SDE, DPM++ 2M SDE, DPM++ 3M SDE, and Euler
+            (default).</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Steps</term>
+
+          <listitem>
+            <para>Only shown for the Automatic1111 service. The number of
+            diffusion steps (1–150, default 20). More steps generally produce
+            higher quality images but take longer.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>CFG Scale</term>
+
+          <listitem>
+            <para>Only shown for the Automatic1111 service. The Classifier
+            Free Guidance scale (0–30, default 7). Higher values make the
+            image follow the prompt more closely, while lower values give the
+            model more creative freedom.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Media Adapter</term>
+
+          <listitem>
+            <para>The Joomla Media Manager adapter to save generated images
+            to. Defaults to <option>local-images</option>.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Subdirectory</term>
+
+          <listitem>
+            <para>The subdirectory within the media adapter where generated
+            images are saved. Defaults to <filename>aitiny</filename>.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Format</term>
+
+          <listitem>
+            <para>The output image format: PNG, JPG, or WebP. Defaults to
+            PNG.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Responsive Images</term>
+
+          <listitem>
+            <para>When enabled, AITiny automatically generates smaller
+            variants of the image (at 512px, 256px, and 128px widths) and
+            sets the appropriate <code>srcset</code> attribute on the image
+            element. This improves page load times on smaller screens.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Shortcut</term>
+
+          <listitem>
+            <para>An optional keyboard shortcut for the image generation
+            button in the media manager.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Icon</term>
+
+          <listitem>
+            <para>The Font Awesome icon class used for the image generation
+            button. Defaults to <code>fa-laptop-code</code>.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Access</term>
+
+          <listitem>
+            <para>The Joomla viewing access level required to use the image
+            generation feature. This is in addition to the User Groups
+            restriction in the Plugin tab.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
     </section>
 
     <section xml:id="using-in-tinymce">
@@ -1635,6 +1842,172 @@
       alt text (do NOT use!) would be "Portrait photo of a middle-aged man",
       or "Portrait photo of John Smith", or even worse "Photo of John
       Smith".</para>
+    </section>
+
+    <section xml:id="image-generation">
+      <title>Generating images</title>
+
+      <para>AITiny can generate images from text prompts using AI image
+      generation services. Generated images are saved to your Joomla Media
+      Manager and can be used as article images, intro images, or anywhere
+      else you use images on your site.</para>
+
+      <important>
+        <para>Image generation uses a <emphasis>separate</emphasis> AI service
+        from the text generation features. You configure the image generation
+        service in the <link linkend="params-imagegen">Image generation</link>
+        tab of the plugin parameters. You need an API key for your chosen
+        image generation service, which may be different from the API key used
+        for text generation.</para>
+      </important>
+
+      <bridgehead>Where does the image generation button appear?</bridgehead>
+
+      <para>The image generation button appears next to Media fields in
+      Joomla's article editor. This includes the intro image and full text
+      image fields. The button uses the icon configured in the plugin
+      parameters (by default, a laptop-code icon).</para>
+
+      <para>When you click the button, a modal dialog opens where you can
+      enter your prompt and configure the generation options.</para>
+
+      <bridgehead>Using the image generation modal</bridgehead>
+
+      <para>The image generation modal provides the following controls:</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Prompt</term>
+
+          <listitem>
+            <para>A text area where you describe the image you want to
+            generate. Be as specific as possible about the subject, style,
+            composition, and mood you want.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Generate Prompt</term>
+
+          <listitem>
+            <para>A button which uses the text AI service to automatically
+            generate an image prompt based on the content of the article you
+            are editing. This is useful when you want a contextually relevant
+            image but are unsure what to ask for.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Style</term>
+
+          <listitem>
+            <para>Select an image style preset. There are over 30 presets
+            available, such as Photographic, Cinematic, Anime, Pixel Art,
+            Watercolour, Studio Ghibli, and many more. The style prompt is
+            appended to your prompt to guide the visual style of the
+            result.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Size</term>
+
+          <listitem>
+            <para>Select the output size: small, medium, or large. The exact
+            pixel dimensions depend on the image generation service and model.
+            Not all models support all sizes.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Aspect Ratio</term>
+
+          <listitem>
+            <para>Select the aspect ratio for the generated image: 1:1
+            (square), 3:4, 4:3, 9:16, 16:9, and others. Not all aspect
+            ratios are available for all models.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <para>Once you have entered your prompt and selected your options, click
+      <guibutton>Send</guibutton> to start generating the image. The
+      generation may take several seconds depending on the service and model.
+      You can click <guibutton>Stop</guibutton> to cancel a generation in
+      progress.</para>
+
+      <para>When the image is ready, it will be displayed in the modal. You
+      can then:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>Click <guibutton>Accept</guibutton> to use the generated
+          image. It will be saved to the configured media adapter and
+          subdirectory, and the media field will be updated with the new
+          image.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click <guibutton>Retry</guibutton> to generate a new image
+          with the same prompt and settings.</para>
+        </listitem>
+
+        <listitem>
+          <para>Modify your prompt or settings and click
+          <guibutton>Send</guibutton> again.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click <guibutton>Close</guibutton> (or press
+          <keycap>Escape</keycap>) to dismiss the modal without using the
+          image.</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Responsive images</bridgehead>
+
+      <para>When the Responsive Images option is enabled in the plugin
+      parameters, AITiny automatically generates smaller variants of the
+      accepted image at 512px, 256px, and 128px widths. These are saved
+      alongside the original image and the appropriate <code>srcset</code>
+      attribute is set on the image element. This ensures that visitors on
+      smaller screens download a smaller, appropriately sized version of the
+      image, improving page load times.</para>
+
+      <bridgehead>Tips for better results</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Be specific in your prompts. Instead of "a cat", try "a
+          tabby cat sitting on a windowsill, looking outside at a rainy day,
+          soft natural light".</para>
+        </listitem>
+
+        <listitem>
+          <para>Use the style presets to quickly achieve a specific visual
+          look without having to describe it in your prompt.</para>
+        </listitem>
+
+        <listitem>
+          <para>Use the <guibutton>Generate Prompt</guibutton> button as a
+          starting point, then refine the generated prompt before
+          sending.</para>
+        </listitem>
+
+        <listitem>
+          <para>If the result isn't what you wanted, click
+          <guibutton>Retry</guibutton>. Image generation is
+          non-deterministic; the same prompt can produce quite different
+          results on successive runs.</para>
+        </listitem>
+
+        <listitem>
+          <para>Different services excel at different types of images. For
+          photorealistic images, OpenAI's GPT Image models and Google's
+          Imagen tend to produce the best results. For artistic styles, Flux
+          and Gemini can be excellent choices.</para>
+        </listitem>
+      </itemizedlist>
     </section>
   </chapter>
 
@@ -2646,6 +3019,703 @@
     </sect1>
   </chapter>
 
+  <chapter xml:id="image-service-reference">
+    <title>Image service reference</title>
+
+    <section xml:id="imgservice-openai">
+      <title>OpenAI</title>
+
+      <para>OpenAI offers image generation through the DALL-E and GPT Image
+      model families.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://openai.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">OpenAI</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: GPT Image,
+          DALL-E</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Available models</bridgehead>
+
+      <variablelist>
+        <varlistentry>
+          <term>GPT Image 1 Mini</term>
+
+          <listitem>
+            <para>A smaller, more cost-effective image generation model.
+            Supports text-to-image, image-to-image editing, and multi-image
+            input.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>GPT Image 1</term>
+
+          <listitem>
+            <para>OpenAI's standard image generation model. Supports
+            text-to-image, image-to-image editing, and multi-image
+            input.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>GPT Image 1.5</term>
+
+          <listitem>
+            <para>The latest GPT Image model. Supports text-to-image,
+            image-to-image editing, and multi-image input.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>DALL-E 2</term>
+
+          <listitem>
+            <para>OpenAI's older image generation model. Only supports
+            text-to-image generation. Does not support aspect ratio
+            selection.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>DALL-E 3</term>
+
+          <listitem>
+            <para>An improved version of DALL-E. Only supports text-to-image
+            generation (no image editing). Does not support size
+            selection.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <bridgehead>Capabilities</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Text to Image: Yes (all models)</para>
+        </listitem>
+
+        <listitem>
+          <para>Image to Image (editing): Yes (GPT Image models only)</para>
+        </listitem>
+
+        <listitem>
+          <para>Multi-Image input: Yes (GPT Image models only)</para>
+        </listitem>
+
+        <listitem>
+          <para>Reference Image: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Setup</bridgehead>
+
+      <orderedlist>
+        <listitem>
+          <para>Log into your <link
+          xlink:href="https://platform.openai.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">OpenAI
+          account</link>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the API Keys page and create a new API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <guilabel>Image generation</guilabel> tab.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>Image Service</guilabel> select
+          <option>OpenAI</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Select your preferred <guilabel>Model</guilabel>. We
+          recommend GPT Image 1 Mini for cost-effectiveness, or GPT Image 1.5
+          for highest quality.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
+    </section>
+
+    <section xml:id="imgservice-gemini">
+      <title>Google Gemini</title>
+
+      <para>Google's Gemini models include image generation capabilities as
+      part of their multimodal architecture. This means the same model can
+      understand and generate both text and images.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://ai.google.dev"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Google</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: Gemini</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Yes (with
+          limits)</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Available models</bridgehead>
+
+      <variablelist>
+        <varlistentry>
+          <term>Gemini 3 Pro Image (Preview)</term>
+
+          <listitem>
+            <para>The latest Gemini model with image generation capabilities.
+            This is a preview model and may change.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Gemini 2.5 Flash Image</term>
+
+          <listitem>
+            <para>A faster, more cost-effective Gemini model with image
+            generation. Does not support size selection.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <bridgehead>Capabilities</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Text to Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Reference Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Image to Image (editing): Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Multi-Image input: Yes</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Setup</bridgehead>
+
+      <orderedlist>
+        <listitem>
+          <para>Go to <link xlink:href="https://aistudio.google.com"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Google AI
+          Studio</link> and create an API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <guilabel>Image generation</guilabel> tab.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>Image Service</guilabel> select
+          <option>Gemini</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Select your preferred <guilabel>Model</guilabel>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
+
+      <note>
+        <para>You can use the same Google API key for both the text AI
+        service (Google) and the Gemini image generation service.</para>
+      </note>
+    </section>
+
+    <section xml:id="imgservice-imagen">
+      <title>Google Imagen</title>
+
+      <para>Google Imagen is a dedicated image generation model family,
+      separate from Gemini. Imagen models are specialised for high-quality
+      text-to-image generation.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://ai.google.dev"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Google</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>:
+          Imagen</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: Yes (with
+          limits)</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Available models</bridgehead>
+
+      <variablelist>
+        <varlistentry>
+          <term>Imagen 4</term>
+
+          <listitem>
+            <para>The latest Imagen model with the best overall image
+            quality.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Imagen 4 Ultra</term>
+
+          <listitem>
+            <para>A higher quality variant of Imagen 4, producing more
+            detailed images at a higher cost.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Imagen 4 Fast</term>
+
+          <listitem>
+            <para>A faster, more cost-effective variant of Imagen 4.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Imagen 3</term>
+
+          <listitem>
+            <para>The previous generation Imagen model.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <bridgehead>Capabilities</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Text to Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Reference Image: No</para>
+        </listitem>
+
+        <listitem>
+          <para>Image to Image (editing): No</para>
+        </listitem>
+
+        <listitem>
+          <para>Multi-Image input: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Setup</bridgehead>
+
+      <para>The setup is identical to <link
+      linkend="imgservice-gemini">Google Gemini</link>, except you select
+      <option>Imagen</option> as the Image Service. You can use the same
+      Google API key.</para>
+
+      <note>
+        <para>Imagen models do not support the 2:3, 3:2, and 21:9 aspect
+        ratios. They also do not support the "small" size option.</para>
+      </note>
+    </section>
+
+    <section xml:id="imgservice-flux">
+      <title>Black Forest Labs Flux</title>
+
+      <para>Flux is a family of image generation models by Black Forest Labs,
+      known for producing high quality images with excellent prompt
+      adherence.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://blackforestlabs.ai"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Black Forest
+          Labs</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>: FLUX.2,
+          FLUX.1, FLUX Kontext</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Available models</bridgehead>
+
+      <variablelist>
+        <varlistentry>
+          <term>FLUX.2 [max]</term>
+
+          <listitem>
+            <para>The highest quality FLUX.2 model.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>FLUX.2 [pro]</term>
+
+          <listitem>
+            <para>The standard FLUX.2 model, balancing quality and
+            cost.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>FLUX.2 [flex]</term>
+
+          <listitem>
+            <para>A flexible FLUX.2 model with a good balance of speed and
+            quality.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>FLUX.2 [klein] (4b / 9b)</term>
+
+          <listitem>
+            <para>Smaller, more cost-effective FLUX.2 models available in 4
+            billion and 9 billion parameter variants.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>FLUX Kontext [pro] / [max]</term>
+
+          <listitem>
+            <para>Models specialised for context-aware image editing and
+            generation. Do not support size selection.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>FLUX1.1 [pro] Ultra / FLUX1.1 [Pro]</term>
+
+          <listitem>
+            <para>Previous generation models. The Ultra variant does not
+            support size selection.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>FLUX.1 [Pro] / FLUX.1 [Dev]</term>
+
+          <listitem>
+            <para>First generation Flux models.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <bridgehead>Capabilities</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Text to Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Reference Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Image to Image (editing): Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Multi-Image input: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Setup</bridgehead>
+
+      <orderedlist>
+        <listitem>
+          <para>Create an account at <link
+          xlink:href="https://blackforestlabs.ai"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Black Forest
+          Labs</link> and obtain an API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <guilabel>Image generation</guilabel> tab.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>Image Service</guilabel> select
+          <option>Flux</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Select the <guilabel>Flux Endpoint</guilabel> closest to your
+          server's location (Global, EU, EU1, US, or US1).</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Select your preferred <guilabel>Model</guilabel>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
+    </section>
+
+    <section xml:id="imgservice-minimax">
+      <title>Minimax</title>
+
+      <para>Minimax offers an image generation API with reference image
+      support.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Company</emphasis>: <link
+          xlink:href="https://www.minimax.io"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Minimax</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Model Families</emphasis>:
+          Image-01</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Free Tier</emphasis>: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Available models</bridgehead>
+
+      <variablelist>
+        <varlistentry>
+          <term>Image-01</term>
+
+          <listitem>
+            <para>Minimax's image generation model. Does not support size
+            selection.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <bridgehead>Capabilities</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Text to Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Reference Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Image to Image (editing): No</para>
+        </listitem>
+
+        <listitem>
+          <para>Multi-Image input: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Setup</bridgehead>
+
+      <orderedlist>
+        <listitem>
+          <para>Create an account at Minimax and obtain an API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <guilabel>Image generation</guilabel> tab.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>Image Service</guilabel> select
+          <option>Minimax</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter your API key.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
+    </section>
+
+    <section xml:id="imgservice-a1111">
+      <title>Automatic1111 (Stable Diffusion)</title>
+
+      <para>Automatic1111 (A1111) is a popular web UI for running Stable
+      Diffusion locally. This option allows you to use a self-hosted Stable
+      Diffusion instance for image generation, giving you full control over
+      the models and generation process without any per-image costs.</para>
+
+      <para>Good to know:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Software</emphasis>: <link
+          xlink:href="https://github.com/AUTOMATIC1111/stable-diffusion-webui"
+          xmlns:xlink="http://www.w3.org/1999/xlink">Automatic1111 Stable
+          Diffusion Web UI</link></para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Self-Hosted</emphasis>: Yes (runs on
+          your own hardware)</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">Cost</emphasis>: Free (you provide the
+          hardware)</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Capabilities</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Text to Image: Yes</para>
+        </listitem>
+
+        <listitem>
+          <para>Reference Image: No</para>
+        </listitem>
+
+        <listitem>
+          <para>Image to Image (editing): No</para>
+        </listitem>
+
+        <listitem>
+          <para>Multi-Image input: No</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Setup</bridgehead>
+
+      <orderedlist>
+        <listitem>
+          <para>Install and run the Automatic1111 Stable Diffusion Web UI on
+          your machine or server. Make sure its API is enabled (start with
+          the <option>--api</option> flag).</para>
+        </listitem>
+
+        <listitem>
+          <para>Edit the <guilabel>System - AITiny</guilabel> plugin.</para>
+        </listitem>
+
+        <listitem>
+          <para>Go to the <guilabel>Image generation</guilabel> tab.</para>
+        </listitem>
+
+        <listitem>
+          <para>Under <guilabel>Image Service</guilabel> select
+          <option>Automatic1111</option>.</para>
+        </listitem>
+
+        <listitem>
+          <para>Enter the <guilabel>Endpoint</guilabel> URL of your A1111
+          instance (e.g.
+          <uri>http://localhost:7860</uri>).</para>
+        </listitem>
+
+        <listitem>
+          <para>Configure the <guilabel>Sampler</guilabel>,
+          <guilabel>Steps</guilabel>, and <guilabel>CFG Scale</guilabel>
+          options as needed.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click on <guibutton>Save &amp; Close</guibutton>.</para>
+        </listitem>
+      </orderedlist>
+
+      <warning>
+        <para>If your A1111 instance is running on your local machine or
+        internal network, your web server will not be able to connect to it
+        directly. You will need to expose it to the Internet or use a proxy
+        service. Refer to the <link linkend="local-ai">Using a locally
+        hosted AI service</link> section for guidance.</para>
+      </warning>
+
+      <note>
+        <para>Automatic1111 does not require an API key. The model used for
+        generation is whichever model is currently loaded in your A1111
+        instance.</para>
+      </note>
+    </section>
+  </chapter>
+
   <chapter xml:id="deep-dives">
     <title>Deep dives</title>
 
@@ -3611,6 +4681,257 @@ guidelines above, and the tone of voice guidelines provided below.</programlisti
       processing. The model used is an open weight model similar in
       performance to OpenAI's commercial <code>o4</code> model which we'd used
       to run experiments for this kind of content transformation.</para>
+    </section>
+
+    <section xml:id="cli-image-commands">
+      <title>CLI commands for image generation</title>
+
+      <para>AITiny provides three CLI (command line interface) commands for
+      generating and editing images without using the Joomla administrator
+      interface. These commands are useful for batch processing, automation,
+      or integration with other tools and scripts.</para>
+
+      <para>To run these commands, use Joomla's CLI runner from the root of
+      your Joomla installation:</para>
+
+      <programlisting>php cli/joomla.php &lt;command&gt; [arguments] [options]</programlisting>
+
+      <section xml:id="cli-image-generate">
+        <title>aitiny:image:generate</title>
+
+        <para>Generates a new image from a text prompt.</para>
+
+        <bridgehead>Usage</bridgehead>
+
+        <programlisting>php cli/joomla.php aitiny:image:generate &lt;prompt&gt; [options]</programlisting>
+
+        <bridgehead>Arguments</bridgehead>
+
+        <variablelist>
+          <varlistentry>
+            <term>prompt</term>
+
+            <listitem>
+              <para>Required. The text description of the image you want to
+              generate.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+
+        <bridgehead>Options</bridgehead>
+
+        <variablelist>
+          <varlistentry>
+            <term>-f, --filename</term>
+
+            <listitem>
+              <para>The filename to save the image as (without extension). If
+              omitted, a filename is generated from the SHA-256 hash of the
+              prompt.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-m, --format</term>
+
+            <listitem>
+              <para>The output image format: <option>png</option>,
+              <option>jpg</option>, or <option>webp</option>. Defaults to
+              <option>png</option>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-o, --output</term>
+
+            <listitem>
+              <para>The output type. Defaults to
+              <option>mediauri</option>.</para>
+
+              <itemizedlist>
+                <listitem>
+                  <para><option>mediauri</option> – Prints the Joomla Media
+                  Manager URI of the saved image.</para>
+                </listitem>
+
+                <listitem>
+                  <para><option>url</option> – Prints the full URL to the
+                  saved image.</para>
+                </listitem>
+
+                <listitem>
+                  <para><option>imagebase64</option> – Prints the image data
+                  as a Base64-encoded string.</para>
+                </listitem>
+
+                <listitem>
+                  <para><option>image</option> – Outputs the raw image
+                  binary data.</para>
+                </listitem>
+              </itemizedlist>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-s, --style</term>
+
+            <listitem>
+              <para>A style preset to apply to the image. Use the
+              <command>aitiny:image:styles</command> command to list available
+              styles.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-z, --size</term>
+
+            <listitem>
+              <para>The image size: <option>small</option>,
+              <option>medium</option>, or <option>large</option>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-a, --aspect</term>
+
+            <listitem>
+              <para>The aspect ratio (e.g. <option>16:9</option>,
+              <option>1:1</option>, <option>4:3</option>).</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+
+        <bridgehead>Examples</bridgehead>
+
+        <programlisting>
+# Generate an image and get the media URI
+php cli/joomla.php aitiny:image:generate "A tabby cat on a windowsill"
+
+# Generate with a specific style and aspect ratio
+php cli/joomla.php aitiny:image:generate "A mountain landscape" -s cinematic -a 16:9
+
+# Generate as WebP with a custom filename
+php cli/joomla.php aitiny:image:generate "Company logo" -f company-logo -m webp</programlisting>
+      </section>
+
+      <section xml:id="cli-image-edit">
+        <title>aitiny:image:edit</title>
+
+        <para>Edits an existing image using an AI prompt. Requires an image
+        service that supports image-to-image editing (such as OpenAI's GPT
+        Image models, Gemini, or Flux).</para>
+
+        <bridgehead>Usage</bridgehead>
+
+        <programlisting>php cli/joomla.php aitiny:image:edit &lt;inputFile&gt; &lt;prompt&gt; [options]</programlisting>
+
+        <bridgehead>Arguments</bridgehead>
+
+        <variablelist>
+          <varlistentry>
+            <term>inputFile</term>
+
+            <listitem>
+              <para>Required. The input image to edit. This can be a file
+              path, a Joomla Media URI (e.g.
+              <uri>local-images:aitiny/myimage.png</uri>), or a URL.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>prompt</term>
+
+            <listitem>
+              <para>Required. A description of the changes you want to make
+              to the image.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+
+        <bridgehead>Options</bridgehead>
+
+        <variablelist>
+          <varlistentry>
+            <term>-i, --in-place</term>
+
+            <listitem>
+              <para>Edit the image in-place, replacing the original file.
+              Cannot be used together with <option>--output</option>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-m, --format</term>
+
+            <listitem>
+              <para>The output image format: <option>png</option>,
+              <option>jpg</option>, or <option>webp</option>. Defaults to
+              <option>png</option>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-o, --output</term>
+
+            <listitem>
+              <para>The output type: <option>none</option>,
+              <option>mediauri</option>, <option>url</option>,
+              <option>imagebase64</option>, or <option>image</option>.
+              Defaults to <option>none</option>. Cannot be used together
+              with <option>--in-place</option>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-s, --style</term>
+
+            <listitem>
+              <para>A style preset to apply.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-z, --size</term>
+
+            <listitem>
+              <para>The image size: <option>small</option>,
+              <option>medium</option>, or <option>large</option>.</para>
+            </listitem>
+          </varlistentry>
+
+          <varlistentry>
+            <term>-a, --aspect</term>
+
+            <listitem>
+              <para>The aspect ratio.</para>
+            </listitem>
+          </varlistentry>
+        </variablelist>
+
+        <bridgehead>Examples</bridgehead>
+
+        <programlisting>
+# Edit an image in-place
+php cli/joomla.php aitiny:image:edit local-images:aitiny/photo.png "Make it look like a watercolour painting" -i
+
+# Edit and save as a new image, getting the media URI
+php cli/joomla.php aitiny:image:edit /path/to/image.jpg "Add a sunset sky" -o mediauri</programlisting>
+      </section>
+
+      <section xml:id="cli-image-styles">
+        <title>aitiny:image:styles</title>
+
+        <para>Lists all available image generation style presets. Use the
+        style ID from this list as the value for the <option>--style</option>
+        option in the generate and edit commands.</para>
+
+        <bridgehead>Usage</bridgehead>
+
+        <programlisting>php cli/joomla.php aitiny:image:styles</programlisting>
+
+        <para>This command takes no arguments or options. It outputs a table
+        with two columns: the style ID (slug) and the style name.</para>
+      </section>
     </section>
 
     <section xml:id="troubleshooting">
