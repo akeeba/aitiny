@@ -38,7 +38,7 @@ $showSize        = !in_array(
 <div id="plg_system_aitiny_imagemodal" class="plg_system_aitiny_modal" style="display:none">
 	<div id="plg_system_aitiny_imagemodal_dialog">
 		<h4>
-			<span><?= $l->_('PLG_SYSTEM_AITINY_IMAGEMODAL_TITLE') ?></span>
+			<span id="plg_system_aitiny_imagemodal_title"><?= $l->_('PLG_SYSTEM_AITINY_IMAGEMODAL_TITLE') ?></span>
 			<button type="button" id="plg_system_aitiny_imagemodal_close">
 				<span class="fa fa-fw fa-xmark-circle" aria-hidden="true"></span>
 				<span class="visually-hidden"><?= $l->_('JCLOSE') ?></span>

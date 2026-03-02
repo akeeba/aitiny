@@ -111,7 +111,6 @@ const onImageGenButtonClick = async (event) =>
                                   data[0]?.url ?? "", data[0]?.media ?? "", data[0]?.attribs ?? {},
                                   data[0]?.mediaFieldUri ?? null
                               )
-                              modal.showResponse()
                           },
     })
     const textAPI = new AITinyAPI(options, {

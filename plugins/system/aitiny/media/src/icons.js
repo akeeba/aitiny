@@ -54,6 +54,11 @@ export const registerFontAwesome = (editor, method) =>
         fontAwesomeIcons.push(options.image.icon);
     }
 
+    if (fontAwesomeIcons.indexOf(options.image.editIcon) === -1)
+    {
+        fontAwesomeIcons.push(options.image.editIcon);
+    }
+
     if (fontAwesomeIcons.indexOf("fa-code") === -1)
     {
         fontAwesomeIcons.push("fa-code");

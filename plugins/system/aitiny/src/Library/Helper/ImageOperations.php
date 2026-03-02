@@ -7,6 +7,7 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\Helper;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Imagick;
 use ImagickException;
@@ -165,17 +166,34 @@ abstract class ImageOperations
 	 */
 	public static function readImage(?string $mediaUri): string
 	{
+		$mpHelper = self::getMediaProviderHelper();
+		$mediaUri = $mpHelper->mediaFieldUriToMediaUri($mediaUri);
+
+		Logger::info('Attempting to read image from: ' . $mediaUri);
+
 		// Special case: accessing files over HTTP
 		if (str_starts_with($mediaUri, 'http://') || str_starts_with($mediaUri, 'https://'))
 		{
-			return file_get_contents($mediaUri);
+			$content = file_get_contents($mediaUri);
+
+			if ($content === false)
+			{
+				throw new \RuntimeException('Failed to read image from URL: ' . $mediaUri);
+			}
+
+			return $content;
 		}
 
-		$mpHelper = self::getMediaProviderHelper();
 		$uriInfo  = $mpHelper->splitMediaPath($mediaUri);
 		$adapter  = $mpHelper->getAdapter($uriInfo['adapter']);
 
 		$resource = $adapter->getResource($uriInfo['path']);
+
+		if ($resource === false)
+		{
+			throw new \RuntimeException('Failed to read image from media provider: ' . $mediaUri);
+		}
+
 		$content  = stream_get_contents($resource);
 		try
 		{

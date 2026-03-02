@@ -63,6 +63,7 @@ module.exports = {
         main: path.resolve(__dirname, './plugins/system/aitiny/media/src/app.js'),
         altgen: path.resolve(__dirname, './plugins/system/aitiny/media/src/mediaaltgen.js'),
         imagegen: path.resolve(__dirname, './plugins/system/aitiny/media/src/mediaimagegen.js'),
+        imageedit: path.resolve(__dirname, './plugins/system/aitiny/media/src/mediaimageedit.js'),
         model_field: path.resolve(__dirname, './plugins/system/aitiny/media/src/fields/model_field.js'),
         metagen: path.resolve(__dirname, './plugins/system/aitiny/media/src/metagen.js'),
         jce: path.resolve(__dirname, './plugins/system/aitiny/media/src/jce.js'),

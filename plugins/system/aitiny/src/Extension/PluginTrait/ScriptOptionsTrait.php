@@ -9,7 +9,10 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 
 defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
+use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceInterface;
 use Exception;
 use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Language\Text;
@@ -95,11 +98,29 @@ trait ScriptOptionsTrait
 				                 && $this->isAllowedAccessLevel($this->params->get('image_accesslevel', '6')),
 				'shortcut'    => $this->params->get('image_shortcut', ''),
 				'icon'        => $this->params->get('image_icon', 'fa-paintbrush'),
+				'editIcon'    => $this->params->get('image_edit_icon', 'fa-image-portrait'),
 				'style'       => $this->params->get('image_style', ''),
 				'aspectratio' => $this->params->get('image_aspect', ''),
 				'size'        => $this->params->get('image_size', ''),
+				'img2img'     => false,
 			],
 		];
+
+		// Check for Image to Image capability
+		if ($config['image']['show'])
+		{
+			try
+			{
+				$imageServiceFactory        = new ImageServiceFactory();
+				$imageServiceConfig         = AIImageConfig::fromPlugin($this->params);
+				$imageService               = $imageServiceFactory->get($config['image']['service'], $imageServiceConfig);
+				$config['image']['img2img'] = $imageService->hasCapability(ImageServiceInterface::CAP_IMG2IMG);
+			}
+			catch (\Throwable)
+			{
+				// Ignore errors, we just won't show the feature
+			}
+		}
 
 		// The edit_plugin_url can only be populated if the user is allowed to edit this plugin, and it's the backend
 		try

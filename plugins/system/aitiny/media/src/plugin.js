@@ -10,6 +10,7 @@ import {AITinySessionStorage} from "./session_storage.js";
 import {registerFontAwesome, registerIcons} from "./icons.js";
 import {AITinyAPI} from "./api.js";
 import {registerImageAltContextMenu} from "./alt.js";
+import {registerImageEditContextMenu} from "./edit.js";
 import {AITinyImageAPI} from "./imageapi";
 
 const AITinyPlugin = (editor) =>
@@ -288,7 +289,6 @@ const AITinyPlugin = (editor) =>
                                   {
                                       modal.open()
                                       modal.setResponse(data[0]?.url ?? "", data[0]?.media ?? "", data[0]?.attribs ?? {}, data[0]?.mediaFieldUri ?? null)
-                                      modal.showResponse()
                                   },
             })
         }
@@ -557,6 +557,7 @@ const AITinyPlugin = (editor) =>
     registerFontAwesome(editor);
     registerIcons(editor);
     registerImageAltContextMenu(editor);
+    registerImageEditContextMenu(editor);
     addAIRewriteButton();
 }
 export default AITinyPlugin
