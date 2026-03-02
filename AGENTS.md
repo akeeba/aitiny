@@ -1,31 +1,40 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents when working with code in this repository.
 
 ## Project Overview
 
-AITiny is a Joomla 5.1+ system plugin that integrates generative AI capabilities into Joomla's TinyMCE and JCE editors. It supports 14+ AI service providers (OpenAI, Anthropic, Google, Mistral, etc.) and custom OpenAI-compatible endpoints for content generation, proofreading, rewriting, alt text generation, and image generation.
+AITiny is a Joomla 5.1+ system plugin that integrates generative AI capabilities into Joomla's TinyMCE and JCE editors. It supports 14+ AI service providers (OpenAI, Anthropic, Google, Mistral, etc.) and custom OpenAI-compatible endpoints for content generation, proofreading, rewriting, alt text generation, image generation, and image editing.
 
-## Build Commands
+## Build & Configuration Instructions
 
-### Frontend (JavaScript/TinyMCE plugin)
-```bash
-npm install          # Install dependencies
-npm run dev          # Development build (webpack)
-npm run build        # Production build (minified)
-```
-Output goes to `plugins/system/aitiny/media/js/`.
+AITiny consists of a PHP-based Joomla plugin and a set of JavaScript-based TinyMCE and JCE plugins.
 
-### Backend (PHP)
-```bash
-composer install     # Install dependencies
-```
+#### Prerequisites
+- **PHP 8.1+**
+- **Node.js & npm**
+- **Composer**
+- **Phing** (for packaging)
 
-### Packaging
-```bash
-phing git            # Create distribution package
-```
-Requires sibling directory `../buildfiles/` with shared Phing scripts.
+#### Frontend Development (TinyMCE and JCE Plugins)
+The frontend assets are located in `plugins/system/aitiny/media/src`. We use Webpack for bundling.
+
+- **Install dependencies**: `npm install`
+- **Development build**: `npm run dev` (bundles in development mode)
+- **Production build**: `npm run build` (bundles and minifies)
+
+The output is generated into `plugins/system/aitiny/media/js`.
+
+#### PHP Development (Joomla Plugin)
+Dependencies are managed via Composer.
+
+- **Install dependencies**: `composer install`
+- **Autoloading**: The project uses PSR-4 autoloading mapped to `Akeeba\Plugin\System\AITiny\` in `plugins/system/aitiny/src`.
+
+#### Packaging
+The project uses Phing for creating distribution packages.
+- **Build package**: `phing git`
+  Note: This requires a sibling directory `../buildfiles/` containing shared Phing build scripts as defined in `build.xml`.
 
 ## Architecture
 
@@ -71,6 +80,38 @@ No automated tests currently. For manual verification of Library classes, mock J
 if (!defined('_JEXEC')) define('_JEXEC', 1);
 // Mock Text, Factory, etc. as needed
 ```
+
+**Manual Verification Example:**
+You can verify core logic using simple scripts that mock the Joomla environment.
+
+```php
+<?php
+// Example: verify_logic.php
+require_once 'vendor/autoload.php';
+
+// Mock Joomla's defined check
+if (!defined('_JEXEC')) {
+    define('_JEXEC', 1);
+}
+
+// Mock Joomla's Text class if running outside Joomla
+if (!class_exists('Joomla\CMS\Language\Text')) {
+    class Text {
+        public static function _($string) { return $string; }
+    }
+}
+
+use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
+
+$prompt = ToneOfVoice::getPrompt('concise');
+if ($prompt) {
+    echo "Logic verified!\n";
+}
+```
+
+### Guidelines for New Tests
+- **Frontend**: Use a browser-based testing environment or Jest if integrated later.
+- **Backend**: Focus on testing the `Library` classes in `plugins/system/aitiny/src/Library`. Mock Joomla CMS dependencies (like `Text`, `Factory`, etc.) when running unit tests.
 
 ## Configuration Files
 
