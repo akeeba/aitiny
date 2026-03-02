@@ -355,9 +355,9 @@
 
       <para>Choosing the wrong model will lead to low quality or even unusable
       results. You may wrongly perceive this as a failure of the software but
-      is, in fact, a failure of the AI model you're using. TinyAI is merely
+      is, in fact, a failure of the AI model you're using. AITiny is merely
       the "conduit" between your site and the AI model. The actual processing
-      is done by the AI model you choose. TinyAI shows you the results of the
+      is done by the AI model you choose. AITiny shows you the results of the
       AI model's processing; it has minimal say in how that processing is
       done, and all these options <emphasis>are</emphasis> exposed to
       you.</para>
@@ -2250,7 +2250,7 @@
     <sect1 xml:id="service-cohere">
       <title>Cohere</title>
 
-      <para>This allows you to use TinyAI with the API of Cohere, a Canadian
+      <para>This allows you to use AITiny with the API of Cohere, a Canadian
       AI company.</para>
 
       <para>Good to know:</para>
@@ -2281,7 +2281,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with Cohere follow these steps:</para>
+      <para>To use AITiny with Cohere follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2353,7 +2353,7 @@
     <sect1 xml:id="service-deepseek">
       <title>DeepSeek</title>
 
-      <para>This allows you to use TinyAI with the API of DeepSeek, a Chinese
+      <para>This allows you to use AITiny with the API of DeepSeek, a Chinese
       AI company.</para>
 
       <para>Good to know:</para>
@@ -2375,7 +2375,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with DeepSeek follow these steps:</para>
+      <para>To use AITiny with DeepSeek follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2432,7 +2432,7 @@
     <sect1 xml:id="service-github">
       <title>GitHub Models</title>
 
-      <para>This allows you to use TinyAI with the API of GitHub, a subsidiary
+      <para>This allows you to use AITiny with the API of GitHub, a subsidiary
       of Microsoft, a USA-based company.</para>
 
       <para>Good to know:</para>
@@ -2456,7 +2456,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with GitHub follow these steps:</para>
+      <para>To use AITiny with GitHub follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2529,7 +2529,7 @@
     <sect1 xml:id="service-google">
       <title>Google</title>
 
-      <para>This allows you to use TinyAI with the API of Google, a USA-based
+      <para>This allows you to use AITiny with the API of Google, a USA-based
       company.</para>
 
       <para>Good to know:</para>
@@ -2550,7 +2550,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with Google AI follow these steps:</para>
+      <para>To use AITiny with Google AI follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2609,7 +2609,7 @@
 
           <important>
             <para>The Google AI platform offers several different models.
-            However, only the Gemini models can be used with TinyAI. If you
+            However, only the Gemini models can be used with AITiny. If you
             try to use any of the other models you'll get either an error, or
             unexpected results.</para>
           </important>
@@ -2665,7 +2665,7 @@
     <sect1 xml:id="service-groq">
       <title>Groq</title>
 
-      <para>This allows you to use TinyAI with the API of Groq, an American
+      <para>This allows you to use AITiny with the API of Groq, an American
       company providing inference (AI model execution) services.</para>
 
       <note>
@@ -2694,7 +2694,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with Groq follow these steps:</para>
+      <para>To use AITiny with Groq follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2757,7 +2757,7 @@
     <sect1 xml:id="service-mistral">
       <title>Mistral</title>
 
-      <para>This allows you to use TinyAI with the API of Mistral, a French AI
+      <para>This allows you to use AITiny with the API of Mistral, a French AI
       company.</para>
 
       <para>Good to know:</para>
@@ -2788,7 +2788,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with Mistral follow these steps:</para>
+      <para>To use AITiny with Mistral follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2874,7 +2874,7 @@
     <sect1 xml:id="service-openai">
       <title>OpenAI (“ChatGPT”)</title>
 
-      <para>This allows you to use TinyAI with the API of OpenAI, an American
+      <para>This allows you to use AITiny with the API of OpenAI, an American
       AI company.</para>
 
       <para>Good to know:</para>
@@ -2896,7 +2896,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with Mistral follow these steps:</para>
+      <para>To use AITiny with Mistral follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -2966,7 +2966,7 @@
     <sect1 xml:id="service-openrouter">
       <title>OpenRouter</title>
 
-      <para>This allows you to use TinyAI with the API of OpenRouter, an
+      <para>This allows you to use AITiny with the API of OpenRouter, an
       American AI company.</para>
 
       <note>
@@ -3002,7 +3002,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with OpenRouter follow these steps:</para>
+      <para>To use AITiny with OpenRouter follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -3052,7 +3052,7 @@
     <sect1 xml:id="service-perplexity">
       <title>Perplexity</title>
 
-      <para>This allows you to use TinyAI with the API of Perplexity, an
+      <para>This allows you to use AITiny with the API of Perplexity, an
       American AI company.</para>
 
       <para>Good to know:</para>
@@ -3076,7 +3076,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with OpenRouter follow these steps:</para>
+      <para>To use AITiny with OpenRouter follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -3146,7 +3146,7 @@
     <sect1 xml:id="service-scaleway">
       <title>Scaleway</title>
 
-      <para>This allows you to use TinyAI with the API of ScaleWay, a French
+      <para>This allows you to use AITiny with the API of ScaleWay, a French
       Platform as a Service (PaaS) company which also offers a generative AI
       feature.</para>
 
@@ -3180,7 +3180,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use TinyAI with Scaleway follow these steps:</para>
+      <para>To use AITiny with Scaleway follow these steps:</para>
 
       <orderedlist>
         <listitem>

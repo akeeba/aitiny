@@ -51,6 +51,18 @@
 				"defer": true
 			}
 		},
+		{
+			"name": "plg_system_aitiny.imageedit",
+			"type": "script",
+			"uri": "plg_system_aitiny/imageedit.bundle.js",
+			"dependencies": [
+				"core"
+			],
+			"attributes": {
+				"type": "module",
+				"defer": true
+			}
+		},
 
 		{
 			"name": "plg_system_aitiny.model_field",

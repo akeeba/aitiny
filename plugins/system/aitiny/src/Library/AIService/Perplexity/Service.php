@@ -48,7 +48,7 @@ class Service extends AbstractOpenAICompatService
 				'frequency_penalty',
 				'presence_penalty',
 				'stream',
-				// Perplexity-specific parameters (unused in TinyAI)
+				// Perplexity-specific parameters (unused in AITiny)
 				'search_domain_filter',
 				'search_recency_filter',
 				'return_images',

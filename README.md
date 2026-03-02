@@ -20,6 +20,19 @@ LLMs (generative text AI) is a tool. Focused and wise use of it can improve prod
 * Changing the tone of voice.
 * Correcting spelling, grammar, and text quality errors.
 * Machine translation.
+* AI-assisted image editing (image-to-image transformation).
+
+### AI Image Editing
+
+AITiny supports AI-assisted image editing (image-to-image transformation). You can use this feature to modify existing images using a text prompt.
+
+**Common use cases and example prompts:**
+* **Remove background**: "Remove the background and make it transparent" or "Replace the background with a solid white color".
+* **Change style**: "Transform this photo into a comic book style illustration" or "Make this look like a van Gogh painting".
+* **Add elements**: "Add a pair of sunglasses to the person in the image".
+* **Change lighting**: "Change the lighting to a sunset golden hour effect".
+
+Note: This feature requires an AI image service that supports image-to-image editing, such as Google (Gemini/Imagen), OpenAI (DALL-E 2), or a local Automatic1111 instance.
 
 ## Requirements and compatibility
 

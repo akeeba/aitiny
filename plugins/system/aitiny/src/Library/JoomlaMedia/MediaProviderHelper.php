@@ -280,6 +280,66 @@ final class MediaProviderHelper
 
 
 	/**
+	 * Converts a Joomla! Media Manager field URI back to a standard Media URI.
+	 *
+	 * @param   string  $fieldUri
+	 *
+	 * @return  string
+	 * @since   3.0.0
+	 */
+	public function mediaFieldUriToMediaUri(string $fieldUri): string
+	{
+		// Try to find #joomlaImage://
+		$fragment = parse_url($fieldUri, PHP_URL_FRAGMENT);
+
+		if (!empty($fragment) && str_contains($fragment, 'joomlaImage://'))
+		{
+			$mediaUri = substr($fragment, strpos($fragment, 'joomlaImage://') + 14); // Remove joomlaImage://
+
+			// The query string may be at the end of the fragment
+			$mediaUri = explode('?', $mediaUri)[0];
+
+			// It's in the format adapter-name/path/to/file.jpg
+			// We need adapter-name:path/to/file.jpg
+			$parts = explode('/', $mediaUri, 2);
+
+			if (count($parts) === 2)
+			{
+				return $parts[0] . ':' . $parts[1];
+			}
+		}
+
+		// Fallback: if there's no fragment, it might be a relative path.
+		// Remove query string and fragment if present
+		$path = explode('#', $fieldUri)[0];
+
+		if (!str_starts_with($path, 'http://') && !str_starts_with($path, 'https://'))
+		{
+			$path = explode('?', $path)[0];
+		}
+
+		$path = ltrim($path, '/');
+
+		// If it's a relative path, we need to handle the default adapter.
+		// Most common case: images/something.jpg
+		// Default adapter local-images points to the 'images' folder.
+		// So we should strip 'images/' from the beginning.
+		$defaultAdapter = $this->getDefaultAdapterName();
+
+		if ($defaultAdapter && str_contains($defaultAdapter, '-'))
+		{
+			[$provider, $adapterName] = explode('-', $defaultAdapter, 2);
+
+			if ($provider === 'local' && str_starts_with($path, $adapterName . '/'))
+			{
+				$path = substr($path, strlen($adapterName) + 1);
+			}
+		}
+
+		return $path;
+	}
+
+	/**
 	 * Return a provider manager.
 	 *
 	 * @return  ProviderManager

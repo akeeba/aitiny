@@ -19,6 +19,13 @@ export class AITinyImageModal
     #isOpen = false;
 
     /**
+     * Optional reference image for image-to-image editing.
+     *
+     * @type {string|null}
+     */
+    #referenceImage = null;
+
+    /**
      * Indicates whether to open the modal immediately upon object instantiation.
      *
      * @type {boolean}
@@ -139,10 +146,14 @@ export class AITinyImageModal
         if (typeof config === "object")
         {
             this.#autoOpen              = config.autoOpen ?? true;
-            this.#prompt                = config.prompt ?? "";
-            this.#style                 = config.style ?? "";
+            this.#referenceImage        = config.referenceImage ?? null;
+
+            const storagePrefix         = this.#referenceImage ? 'plg_system_aitiny_image_edit_' : 'plg_system_aitiny_image_gen_';
+
+            this.#prompt                = config.prompt ?? localStorage.getItem(storagePrefix + 'prompt') ?? "";
+            this.#style                 = config.style ?? localStorage.getItem(storagePrefix + 'style') ?? "";
             this.#size                  = config.size ?? "";
-            this.#aspectratio           = config.aspectRatio ?? "";
+            this.#aspectratio           = config.aspectRatio ?? localStorage.getItem(storagePrefix + 'aspect') ?? "";
             this.#responseCallback      = config.responseCallback ?? null;
             this.#stopCallback          = config.stopCallback ?? null;
             this.#sendCallback          = config.sendCallback ?? null;
@@ -183,6 +194,7 @@ export class AITinyImageModal
         // -- Modal container
         const elModalContainer   = document.getElementById("plg_system_aitiny_imagemodal");
         // -- Header
+        const elTitle            = document.getElementById("plg_system_aitiny_imagemodal_title");
         const btnClose           = document.getElementById("plg_system_aitiny_imagemodal_close");
         // -- Prompt area
         const elPromptContainer  = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
@@ -214,6 +226,11 @@ export class AITinyImageModal
         // endregion
 
         // region Modal configuration
+        // -- Header
+        if (elTitle)
+        {
+            elTitle.innerText = Joomla.Text._(this.#referenceImage ? "PLG_SYSTEM_AITINY_IMAGEEDITMODAL_TITLE" : "PLG_SYSTEM_AITINY_IMAGEMODAL_TITLE");
+        }
         // -- Prompt area
         elPromptContainer.style.flexGrow = 1;
         elPrompt.value                   = this.#prompt;
@@ -242,9 +259,18 @@ export class AITinyImageModal
         // -- Loading container
         elLoadingContainer.style.display = "none";
         // -- Image container
-        elImageContainer.style.display   = "none";
-        elImage.src                      = "";
-        elImageLink.href                 = "#";
+        if (this.#referenceImage && this.#referenceImage.startsWith("data:"))
+        {
+            elImageContainer.style.display = "block";
+            elImage.src                    = this.#referenceImage;
+            elImageLink.href               = "#";
+        }
+        else
+        {
+            elImageContainer.style.display = "none";
+            elImage.src                    = "";
+            elImageLink.href               = "#";
+        }
         // endregion
 
         // Show the modal
@@ -407,6 +433,8 @@ export class AITinyImageModal
         this.#imageMediaUri      = mediaUri;
         this.#imageAttribs       = attribs;
         this.#imageMediaFieldUri = mediaFieldUri;
+
+        this.showResponse();
     }
 
     /**
@@ -574,6 +602,12 @@ export class AITinyImageModal
         const size               = document.getElementById("plg_system_aitiny_imagemodal_size")?.value ?? "";
         const aspectRatio        = document.getElementById("plg_system_aitiny_imagemodal_aspectratio")?.value ?? "";
 
+        // Save values to localStorage
+        const storagePrefix = this.#referenceImage ? 'plg_system_aitiny_image_edit_' : 'plg_system_aitiny_image_gen_';
+        localStorage.setItem(storagePrefix + 'prompt', prompt);
+        localStorage.setItem(storagePrefix + 'style', style);
+        localStorage.setItem(storagePrefix + 'aspect', aspectRatio);
+
         // Reconfigure the interface
         elPromptContainer.style.flexGrow = 0;
         elPrompt.disabled                = true;
@@ -598,7 +632,7 @@ export class AITinyImageModal
         btnAccept.style.display          = "none";
 
         // Send the prompt and history
-        this.#sendCallback(prompt, style, size, aspectRatio)
+        this.#sendCallback(prompt, style, size, aspectRatio, this.#referenceImage)
             .catch(error =>
             {
                 if (!this.#errorHandler)

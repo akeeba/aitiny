@@ -75,12 +75,13 @@ export class AITinyImageAPI
      * @param  {string}  style  The built-in style
      * @param  {string}  size  The image size (small, medium, large)
      * @param  {string}  aspectRatio  The image aspect ration
+     * @param  {string|null}  referenceImage  Optional reference image (Base64 or Media URI)
      *
      * @returns {Promise<void>}
      */
-    async generateImage(prompt, style, size, aspectRatio)
+    async generateImage(prompt, style, size, aspectRatio, referenceImage = null)
     {
-        const response = await this.#fetchGenImageFromBackend(prompt, style, size, aspectRatio);
+        const response = await this.#fetchGenImageFromBackend(prompt, style, size, aspectRatio, referenceImage);
 
         await this.#checkIfResponseIsOkay(response);
         await this.#processResponse(response);
@@ -134,7 +135,7 @@ export class AITinyImageAPI
         );
     }
 
-    async #fetchGenImageFromBackend(prompt, style, size, aspectRatio)
+    async #fetchGenImageFromBackend(prompt, style, size, aspectRatio, referenceImage = null)
     {
         const formData = new FormData();
         formData.append("prompt", prompt);
@@ -142,6 +143,18 @@ export class AITinyImageAPI
         formData.append("size", size ?? "");
         formData.append("aspect_ratio", aspectRatio ?? "");
         formData.append(Joomla.getOptions("csrf.token"), 1);
+
+        if (referenceImage)
+        {
+            if (referenceImage.startsWith("data:"))
+            {
+                formData.append("reference_image", referenceImage);
+            }
+            else
+            {
+                formData.append("reference_image_path", referenceImage);
+            }
+        }
 
         return await fetch(
             this.#options.image.endpoint,
@@ -185,7 +198,7 @@ export class AITinyImageAPI
 
         if (this.#responseCallback)
         {
-            this.#responseCallback(rawData);
+            this.#responseCallback(Array.isArray(rawData) ? rawData : [rawData]);
         }
     }
 }

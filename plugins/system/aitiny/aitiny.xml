@@ -1342,9 +1342,17 @@
 
                 <field name="image_icon"
                        type="text"
-                       default="fa-laptop-code"
+                       default="fa-paintbrush"
                        label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ICON"
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_ICON_DESC"
+                       showon="image_show:1"
+                />
+
+                <field name="image_edit_icon"
+                       type="text"
+                       default="fa-image-portrait"
+                       label="PLG_SYSTEM_AITINY_CONFIG_IMAGE_EDIT_ICON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_EDIT_ICON_DESC"
                        showon="image_show:1"
                 />
 

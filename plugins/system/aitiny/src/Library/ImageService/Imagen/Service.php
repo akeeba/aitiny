@@ -100,7 +100,9 @@ class Service extends AbstractService
 
 		$payload = [
 			'instances'  => [
-				'prompt' => $prompt,
+				[
+					'prompt' => $prompt,
+				],
 			],
 			'parameters' => $parameters,
 		];

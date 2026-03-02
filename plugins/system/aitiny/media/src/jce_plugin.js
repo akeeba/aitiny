@@ -11,6 +11,7 @@ import {AITinyImageAPI} from "./imageapi";
 import {AITinySessionStorage} from "./session_storage";
 import {registerFontAwesome} from "./icons.js";
 import {registerImageAltContextMenu} from "./alt.js";
+import {registerImageEditContextMenu} from "./edit.js";
 
 /**
  * For documentation:
@@ -36,6 +37,7 @@ export class AITinyJCEPlugin
         registerFontAwesome(this.#editor, "jce");
         this.#addAIRewriteButton();
         registerImageAltContextMenu(editor, "jce");
+        registerImageEditContextMenu(editor, "jce");
     }
 
     createControl(name, controlManager)
@@ -603,7 +605,6 @@ export class AITinyJCEPlugin
                                           data[0]?.url ?? "", data[0]?.media ?? "", data[0]?.attribs ?? {},
                                           data[0]?.mediaFieldUri ?? null
                                       )
-                                      modal.showResponse()
                                   },
             })
         }

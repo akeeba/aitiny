@@ -87,7 +87,9 @@ class Service extends AbstractService
 			'contents' => [
 				[
 					'parts' => [
-						'text' => $prompt,
+						[
+							'text' => $prompt,
+						],
 					],
 				],
 			],
@@ -109,8 +111,8 @@ class Service extends AbstractService
 				);
 
 			$payload['contents'][0]['parts'][] = [
-				'inline_data' => [
-					'mime_type' => 'image/png',
+				'inlineData' => [
+					'mimeType' => 'image/png',
 					'data'      => @$encoder($referenceImage),
 				],
 			];

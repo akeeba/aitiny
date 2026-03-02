@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
+use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceInterface;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -58,7 +59,20 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		$prompt      = $input->getRaw('prompt', '');
 		$style       = $input->getCmd('style', null);
 		$size        = $input->getCmd('size', null);
-		$aspectRatio = $input->getString('aspect_ratio', null);
+		$aspectRatio        = $input->getString('aspect_ratio', null);
+		$referenceImage     = $input->getRaw('reference_image', '');
+		$referenceImagePath = $input->getRaw('reference_image_path', '');
+
+		if (empty($referenceImage) && !empty($referenceImagePath))
+		{
+			$referenceImage = ImageOperations::readImage($referenceImagePath);
+		}
+
+		if (!empty($referenceImage) && str_contains($referenceImage, ';base64,'))
+		{
+			$referenceImageParts = explode(';base64,', $referenceImage);
+			$referenceImage      = base64_decode(array_pop($referenceImageParts));
+		}
 
 		// Get plugin parameters
 		$pluginParams  = $this->getPluginParams();
@@ -76,12 +90,36 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 
 		try
 		{
-			$imageData       = $service->textToImage($prompt);
-			$format          = strtolower($pluginParams->get('image_format') ?: 'png');
-			$format          = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
-			$filename        = hash('sha256', $prompt) . '.' . $format;
-			$mediaUri        = ImageOperations::makeMediaURI($filename);
-			$actualMediaPath = ImageOperations::saveImage($imageData, $mediaUri);
+			$format   = strtolower($pluginParams->get('image_format') ?: 'png');
+			$format   = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
+			$cacheKey = hash('sha256', $prompt . $style . $size . $aspectRatio . $referenceImage);
+			$filename = $cacheKey . '.' . $format;
+			$mediaUri = ImageOperations::makeMediaURI($filename);
+
+			try
+			{
+				$imageData       = ImageOperations::readImage($mediaUri);
+				$actualMediaPath = $mediaUri;
+				Logger::info('Returning cached image');
+			}
+			catch (\Throwable)
+			{
+				if (!empty($referenceImage))
+				{
+					if (!$service->hasCapability(ImageServiceInterface::CAP_IMG2IMG))
+					{
+						throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_FE_ERR_NO_IMG2IMG_CAPABILITY'));
+					}
+
+					$imageData = $service->imageToImage($prompt, [$referenceImage]);
+				}
+				else
+				{
+					$imageData = $service->textToImage($prompt);
+				}
+
+				$actualMediaPath = ImageOperations::saveImage($imageData, $mediaUri);
+			}
 			$attribs         = $this->getResponsiveMediaAttributes($imageData, $actualMediaPath);
 			$mph             = new MediaProviderHelper(Factory::getApplication());
 			$pathInfo        = $mph->splitMediaPath($actualMediaPath);

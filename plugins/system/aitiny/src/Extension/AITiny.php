@@ -314,6 +314,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			$this->loadImageGeneratorModal();
 			$wam->useScript('plg_system_aitiny.altgen');
 			$wam->useScript('plg_system_aitiny.imagegen');
+
+			if ($this->getScriptOptions()['image']['img2img'] ?? false)
+			{
+				$wam->useScript('plg_system_aitiny.imageedit');
+			}
 		}
 
 		if ($metagenInjected)
@@ -567,8 +572,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		}
 
 		$showAlt = $this->params->get('alt_show', 1) == 1;
+		$showEdit = $this->getScriptOptions()['image']['img2img'] ?? false;
 
-		if ($showAlt)
+		if ($showAlt || $showEdit)
 		{
 			/**
 			 * Joomla sets `contextmenu` to `null`, i.e. "use default configuration". We need to expand this to a string
@@ -583,7 +589,15 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			$tinyMceProfileOptions['contextmenu'] = $tinyMceProfileOptions['contextmenu'] ?: '';
 
 			// And add our plugin
-			$tinyMceProfileOptions['contextmenu'] = ltrim($tinyMceProfileOptions['contextmenu'] . ' aiimagealt');
+			if ($showAlt)
+			{
+				$tinyMceProfileOptions['contextmenu'] = ltrim($tinyMceProfileOptions['contextmenu'] . ' aiimagealt');
+			}
+
+			if ($showEdit)
+			{
+				$tinyMceProfileOptions['contextmenu'] = ltrim($tinyMceProfileOptions['contextmenu'] . ' aiimageedit');
+			}
 		}
 
 		return $tinyMceProfileOptions;
