@@ -1410,7 +1410,18 @@
 
           <listitem>
             <para>The Font Awesome icon class used for the image generation
-            button. Defaults to <code>fa-laptop-code</code>.</para>
+            button. Defaults to <code>fa-paintbrush</code>.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>AI Edit Icon</term>
+
+          <listitem>
+            <para>The Font Awesome icon class used for the AI image editing
+            button in Joomla media fields. This button only appears when the
+            configured image service supports image-to-image editing. Defaults
+            to <code>fa-image-portrait</code>.</para>
           </listitem>
         </varlistentry>
 
@@ -1722,6 +1733,27 @@
       statistical model goes, both are the same: more random, less probable.
       It's your job, as a human, to understand the nuance between the
       two.</para>
+
+      <bridgehead>The AI Image feature in the editor</bridgehead>
+
+      <para>The <guilabel>AI Image</guilabel> option appears at the bottom of
+      the AITiny dropdown menu in the editor toolbar, provided that the image
+      generation feature is enabled. You can optionally select some text first
+      to use as a starting prompt. Clicking <guimenuitem>AI
+      Image</guimenuitem> opens the image generation modal, and the generated
+      image is inserted at the cursor position in the editor. For details on
+      the modal controls, see the <link linkend="image-generation">Generating
+      images</link> section.</para>
+
+      <bridgehead>The AI Edit context menu option</bridgehead>
+
+      <para>When you right-click on an image inside the editor, the context
+      menu includes an <guimenuitem>AI Edit</guimenuitem> option — provided the
+      configured image service supports image-to-image editing. Selecting it
+      opens the image editing modal with the right-clicked image loaded as the
+      reference. The edited result replaces the original image in the editor.
+      For full details, see the <link linkend="image-editing">Editing images
+      with AI</link> section.</para>
     </section>
 
     <section xml:id="alt-generation">
@@ -2217,6 +2249,177 @@
           and Gemini can be excellent choices.</para>
         </listitem>
       </itemizedlist>
+    </section>
+
+    <section xml:id="image-editing">
+      <title>Editing images with AI</title>
+
+      <para>AITiny can edit existing images using a text prompt — a technique
+      known as image-to-image (or img2img) editing. You describe the changes
+      you want to make, and the AI produces a new version of the image based
+      on your instructions while preserving the rest.</para>
+
+      <important>
+        <para>Image editing uses the same image service configuration as image
+        generation. Not all image services and models support image editing.
+        When the configured service does not support it, the
+        <guimenuitem>AI Edit</guimenuitem> context menu option and the
+        <guibutton>AI Edit</guibutton> button in media fields will not
+        appear.</para>
+
+        <para>Services that support image editing: OpenAI (GPT Image models),
+        Google Gemini, and Black Forest Labs Flux. Services that do
+        <emphasis>not</emphasis> support image editing: Google Imagen and
+        Automatic1111.</para>
+      </important>
+
+      <bridgehead>Where does the image editing feature appear?</bridgehead>
+
+      <para>The image editing feature is available in two places:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para><emphasis role="bold">Right-click context menu in TinyMCE and
+          JCE</emphasis>: right-click on any image inside the editor. If the
+          configured image service supports image editing, an <guimenuitem>AI
+          Edit</guimenuitem> option will appear in the context menu. Selecting
+          it opens the image editing modal with the clicked image loaded as the
+          reference.</para>
+        </listitem>
+
+        <listitem>
+          <para><emphasis role="bold">AI Edit button in Joomla media
+          fields</emphasis>: when a media field (such as Intro Image or Full
+          Article Image) already has an image selected and the configured image
+          service supports image editing, an <guibutton>AI Edit</guibutton>
+          button appears next to the field. Clicking it opens the image editing
+          modal using that field's image as the reference.</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Using the image editing modal</bridgehead>
+
+      <para>The image editing modal works like the image generation modal, with
+      the current image displayed as a reference. The controls are:</para>
+
+      <variablelist>
+        <varlistentry>
+          <term>Prompt</term>
+
+          <listitem>
+            <para>Describe the changes you want to make to the image. Be
+            specific about what to change and what to keep. For example:
+            "Change the background to a sunset sky, keep the subject unchanged"
+            or "Convert to a watercolour painting style".</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Generate Prompt</term>
+
+          <listitem>
+            <para>Uses the text AI service to suggest an edit prompt based on
+            the article content. Useful when you want a contextually relevant
+            edit but are unsure what to ask for.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Style</term>
+
+          <listitem>
+            <para>An optional image style preset. When selected, the style
+            prompt is combined with your edit prompt. Not all services apply
+            style presets during image-to-image editing operations.</para>
+          </listitem>
+        </varlistentry>
+
+        <varlistentry>
+          <term>Size and Aspect Ratio</term>
+
+          <listitem>
+            <para>These options are not used for image editing. The output
+            dimensions are determined by the source image and the capabilities
+            of the selected image service.</para>
+          </listitem>
+        </varlistentry>
+      </variablelist>
+
+      <para>Click <guibutton>Send</guibutton> to start the editing process.
+      When the edited image is ready, you can:</para>
+
+      <itemizedlist>
+        <listitem>
+          <para>Click <guibutton>Accept</guibutton> to save the edited image.
+          It will be saved to the configured media adapter and subdirectory,
+          and the image in the editor or media field will be updated to show
+          the new version.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click <guibutton>Retry</guibutton> to generate a new variation
+          with the same prompt.</para>
+        </listitem>
+
+        <listitem>
+          <para>Adjust your prompt and click <guibutton>Send</guibutton> again
+          to try a different edit.</para>
+        </listitem>
+
+        <listitem>
+          <para>Click <guibutton>Close</guibutton> (or press
+          <keycap>Escape</keycap>) to cancel without making any
+          changes.</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Tips for better results</bridgehead>
+
+      <itemizedlist>
+        <listitem>
+          <para>Be explicit about what to change <emphasis>and</emphasis> what
+          to keep. Vague prompts like "make it better" rarely produce useful
+          results. Something like "Replace the white background with an outdoor
+          cafe scene, keep the person and pose unchanged" gives the AI clear
+          guidance.</para>
+        </listitem>
+
+        <listitem>
+          <para>Image editing works best with clear, high-resolution source
+          images. Heavily compressed or very small images may produce
+          lower-quality edits.</para>
+        </listitem>
+
+        <listitem>
+          <para>Different services handle image editing differently. OpenAI GPT
+          Image models excel at targeted edits while faithfully preserving the
+          rest of the image. Google Gemini understands context and scene
+          composition well. Flux Kontext models are strong at style transfer
+          and precise localised changes.</para>
+        </listitem>
+
+        <listitem>
+          <para>If the AI changes too much or too little, refine your prompt.
+          Phrases like "subtle adjustment" or "only change the background" can
+          help control the extent of the edit.</para>
+        </listitem>
+
+        <listitem>
+          <para>Like image generation, editing is non-deterministic: the same
+          prompt on the same image can yield different results on successive
+          runs. Use <guibutton>Retry</guibutton> to explore
+          variations.</para>
+        </listitem>
+      </itemizedlist>
+
+      <bridgehead>Configuration</bridgehead>
+
+      <para>Image editing shares the same service configuration as image
+      generation. The only additional parameter specific to image editing is
+      the <guilabel>AI Edit Icon</guilabel>, which controls the icon displayed
+      on the <guibutton>AI Edit</guibutton> button in media fields. See the
+      <link linkend="params-imagegen">Image generation parameters</link>
+      section for the complete list of configuration options.</para>
     </section>
   </chapter>
 
