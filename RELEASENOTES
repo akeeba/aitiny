@@ -1,0 +1,33 @@
+AITiny 2.0.0 is a major feature release adding AI image generation and editing, meta description automation, new AI services, and deeper Joomla integration.
+
+**AI Image Generation**
+
+Generate images directly from within Joomla's article editor or any media field (Intro Image, Full Article Image, etc.) using AI image services. Describe the image you want, pick a style preset and aspect ratio, and AITiny saves the result straight to your Joomla Media Manager. Supports OpenAI (GPT Image / DALL-E), Google Gemini, Google Imagen, Black Forest Labs Flux, Minimax, and self-hosted Automatic1111 / Stable Diffusion instances.
+
+**AI Image Editing (image-to-image)**
+
+Edit existing images with a text prompt — without leaving Joomla. Right-click any image in TinyMCE or JCE, or click the new AI Edit button next to a media field, and describe the change you want: swap the background, shift the colour palette, apply a style, add or remove elements, and more. Supported by OpenAI GPT Image, Google Gemini, and Flux Kontext models.
+
+**Auto-fill Meta Descriptions and Keywords**
+
+A single click on the new Auto-fill Meta button (in the article's Metadata tab) analyses the article title, body, and custom fields and fills in an SEO-ready meta description and a set of relevant meta keywords — in whatever language the article is written in.
+
+**Continue Conversation**
+
+After any writing tool result (Proofread, Friendly, Professional, Concise, or Custom) you can now click Continue Conversation to refine the AI's output interactively, just like a chat. Ask it to shorten the introduction, expand a specific section, adjust the tone, or anything else — without starting over.
+
+**Support for Perplexity**
+
+Perplexity is now a first-class supported text AI service alongside Anthropic, Cohere, DeepSeek, Google, Groq, Mistral, OpenAI, OpenRouter, and Scaleway.
+
+**Joomla! CLI Integration**
+
+Generate and edit images from the command line using Joomla's CLI application. Useful for scripted workflows, batch processing, and CI/CD pipelines.
+
+**Joomla! API Integration**
+
+Generate text and images programmatically via Joomla's REST API. Enables headless or automated content workflows.
+
+**Bug fixes and compatibility improvements**
+
+Resolved a PHP 8.5 compatibility notice (`curl_close` deprecation).
