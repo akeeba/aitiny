@@ -85,7 +85,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	{
 		return [
 			'onBeforeRender'                  => 'onBeforeRender',
-			'onBeforeWfEditorRender'          => 'onBeforeWfEditorRender',
+			'onBeforeWfEditorRender'          => 'onBeforeWfEditorRender', // JCE 2.x
+			'onWfEditorBeforeRender'          => 'onBeforeWfEditorRender', // JCE 3.x
 			'onAjaxAitiny'                    => 'onAjaxAitiny',
 			'onLoadAitinyModal'               => 'onLoadAitinyModal',
 			'onContentPrepareForm'            => 'onPreprocessForm',
