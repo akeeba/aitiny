@@ -184,22 +184,23 @@ class Service extends AbstractOpenAICompatService
 
 		// Construct the payload
 		$payload = [
-			'model'       => $configuration->model ?: $this->config->model,
-			'messages'    => $messages,
-			'stream'      => $streaming,
-			'temperature' => $configuration->temperature ?? $this->config->temperature,
-			'top_p'       => $configuration->top_p ?? $this->config->top_p,
-			'max_tokens'  => $max_completion_tokens,
+			'model'      => $configuration->model ?: $this->config->model,
+			'messages'   => $messages,
+			'stream'     => $streaming,
+			'max_tokens' => $max_completion_tokens,
 		];
 
-		if ($payload['temperature'] < 0)
-		{
-			unset($payload['temperature']);
-		}
+		// Anthropic does not allow both temperature and top_p in the same request; prefer temperature.
+		$temperature = $configuration->temperature ?? $this->config->temperature;
+		$top_p       = $configuration->top_p ?? $this->config->top_p;
 
-		if ($payload['top_p'] < 0)
+		if ($temperature >= 0)
 		{
-			unset($payload['top_p']);
+			$payload['temperature'] = $temperature;
+		}
+		elseif ($top_p >= 0)
+		{
+			$payload['top_p'] = $top_p;
 		}
 
 		return $payload;

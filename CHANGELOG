@@ -1,4 +1,8 @@
 <?php die(); ?>
+AITiny 2.0.2
+--------------------------------------------------------------------------------
+# [HIGH] Anthropic: HTTP 400 error when both temperature and top_p were sent simultaneously
+
 AITiny 2.0.1
 --------------------------------------------------------------------------------
 + Support for JCE 3.0
