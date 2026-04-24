@@ -625,8 +625,7 @@ export class AITinyJCEPlugin
 
         if (!selectedContent)
         {
-            const currentNode = this.#editor.selection.getNode();
-            selectedContent   = currentNode.textContent || currentNode.innerText;
+            selectedContent = this.#editor.getContent();
         }
 
         return selectedContent;
@@ -642,7 +641,8 @@ export class AITinyJCEPlugin
     {
         if (!this.#editor.selection.getContent())
         {
-            this.#editor.selection.select(this.#editor.selection.getNode(), true);
+            this.#editor.setContent(text);
+            return;
         }
 
         this.#editor.selection.setContent(text);

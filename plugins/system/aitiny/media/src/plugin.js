@@ -50,8 +50,7 @@ const AITinyPlugin = (editor) =>
 
         if (!selectedContent)
         {
-            const currentNode = editor.selection.getNode();
-            selectedContent   = currentNode.textContent || currentNode.innerText;
+            selectedContent = editor.getContent();
         }
 
         return selectedContent;
@@ -67,7 +66,8 @@ const AITinyPlugin = (editor) =>
     {
         if (!editor.selection.getContent())
         {
-            editor.selection.select(editor.selection.getNode(), true);
+            editor.setContent(text);
+            return;
         }
 
         editor.selection.setContent(text);
