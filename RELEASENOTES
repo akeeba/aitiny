@@ -1,3 +1,6 @@
 <p>
-This version adds support for JCE 3.0.
+This is a bugfix release addressing two Anthropic-specific issues.
+</p>
+<p>
+System prompts and tone of voice instructions were incorrectly sent as user messages instead of using Anthropic's native <code>system</code> field. This is semantically wrong and could cause the API to return empty responses. Temperature and top_p parameters were also incorrectly sent simultaneously, causing HTTP 400 errors; Anthropic only accepts one of these at a time.
 </p>

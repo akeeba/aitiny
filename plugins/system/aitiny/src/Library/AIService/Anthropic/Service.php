@@ -12,7 +12,6 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Anthropic;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\TextMessage;
-use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
@@ -34,7 +33,6 @@ class Service extends AbstractOpenAICompatService
 	{
 		$this->defaultEndpoint          = 'https://api.anthropic.com/v1';
 		$this->uriPathForChatCompletion = '/messages';
-		$this->defaultSystemPromptRole  = RoleEnum::USER;
 		$this->textMessageClass         = TextMessage::class;
 		$this->imageMessageClass        = ImageMessage::class;
 
@@ -138,19 +136,27 @@ class Service extends AbstractOpenAICompatService
 			return null;
 		}
 
-		// Create the messages for the payload
-		$messages = [
-			TextMessage::fromString($this->config->systemPrompt)->role($this->defaultSystemPromptRole),
-		];
+		// Collect system instructions for the top-level 'system' field (Anthropic native API requirement).
+		$systemParts = [];
+
+		if ($this->config->systemPrompt)
+		{
+			$systemParts[] = $this->config->systemPrompt;
+		}
 
 		if ($configuration->systemPrompt)
 		{
 			if ($configuration->overrideSystem)
 			{
-				$messages = [];
+				$systemParts = [];
 			}
 
-			$messages[] = TextMessage::fromString($configuration->systemPrompt)->role($this->defaultSystemPromptRole);
+			$systemParts[] = $configuration->systemPrompt;
+		}
+
+		if ($configuration->tonePrompt)
+		{
+			$systemParts[] = $configuration->tonePrompt;
 		}
 
 		// The "JSON schema" is just another instruction in this use case.
@@ -169,11 +175,9 @@ class Service extends AbstractOpenAICompatService
 
 			foreach ($jsonSchema as $instruction)
 			{
-				$messages[] = TextMessage::fromString($instruction)->role($this->defaultSystemPromptRole);
+				$systemParts[] = $instruction;
 			}
 		}
-
-		$messages = array_merge($messages, $this->mapUserPrompt($userPrompt));
 
 		$max_completion_tokens = $configuration->max_completion_tokens ?? $this->config->max_completion_tokens ?? 8192;
 
@@ -185,10 +189,15 @@ class Service extends AbstractOpenAICompatService
 		// Construct the payload
 		$payload = [
 			'model'      => $configuration->model ?: $this->config->model,
-			'messages'   => $messages,
+			'messages'   => $this->mapUserPrompt($userPrompt),
 			'stream'     => $streaming,
 			'max_tokens' => $max_completion_tokens,
 		];
+
+		if (!empty($systemParts))
+		{
+			$payload['system'] = implode("\n\n", $systemParts);
+		}
 
 		// Anthropic does not allow both temperature and top_p in the same request; prefer temperature.
 		$temperature = $configuration->temperature ?? $this->config->temperature;

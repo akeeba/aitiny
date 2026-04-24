@@ -1,6 +1,7 @@
 <?php die(); ?>
 AITiny 2.0.2
 --------------------------------------------------------------------------------
+# [HIGH] Anthropic: system prompts and tone of voice instructions were sent as user messages instead of the native system field, potentially causing empty responses
 # [HIGH] Anthropic: HTTP 400 error when both temperature and top_p were sent simultaneously
 
 AITiny 2.0.1
