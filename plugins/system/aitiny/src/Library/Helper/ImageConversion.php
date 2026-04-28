@@ -129,7 +129,7 @@ abstract class ImageConversion
 
 			$outputImageData = ob_get_clean();
 
-			imagedestroy($image);
+			$image = null;
 
 			return $outputImageData;
 		}
@@ -151,8 +151,7 @@ abstract class ImageConversion
 	public static function hasPhpGd(): bool
 	{
 		return function_exists('imagecreatefromstring')
-		       && function_exists('imagepng')
-		       && function_exists('imagedestroy');
+		       && function_exists('imagepng');
 	}
 
 	/**

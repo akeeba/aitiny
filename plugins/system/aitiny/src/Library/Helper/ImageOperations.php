@@ -268,14 +268,13 @@ abstract class ImageOperations
 		imagealphablending($target, false);
 		imagesavealpha($target, true);
 		imagecopyresampled($target, $source, 0, 0, 0, 0, $maxWidth, $newHeight, $width, $height);
-		imagedestroy($source);
-
 		$source = $target;
 
 		ob_start();
 		imagepng($source);
 		$result = ob_get_clean();
-		imagedestroy($source);
+		$source = null;
+		$target = null;
 
 		return $result;
 	}
