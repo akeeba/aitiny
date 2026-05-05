@@ -65,6 +65,15 @@ class Service extends AbstractOpenAICompatService
 	}
 
 	/**
+	 * @inheritDoc
+	 * @since 2.1.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+	}
+
+	/**
 	 * Auto-starts the model if necessary.
 	 *
 	 * @param   UseCaseConfigurationInterface  $configuration

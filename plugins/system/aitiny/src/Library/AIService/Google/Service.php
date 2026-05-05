@@ -29,4 +29,13 @@ class Service extends AbstractOpenAICompatService
 
 		parent::__construct($config);
 	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.1.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+	}
 }

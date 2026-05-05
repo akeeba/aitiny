@@ -40,4 +40,13 @@ class Service extends AbstractOpenAICompatService
 	{
 		return !empty(trim($this->config->apiKey ?? ''));
 	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.1.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+	}
 }

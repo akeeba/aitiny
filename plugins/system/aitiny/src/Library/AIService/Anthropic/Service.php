@@ -35,8 +35,18 @@ class Service extends AbstractOpenAICompatService
 		$this->uriPathForChatCompletion = '/messages';
 		$this->textMessageClass         = TextMessage::class;
 		$this->imageMessageClass        = ImageMessage::class;
+		$this->documentMessageClass     = \Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\DocumentMessage::class;
 
 		parent::__construct($config);
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.1.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
 	}
 
 	/**

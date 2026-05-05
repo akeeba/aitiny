@@ -97,4 +97,13 @@ interface AIServiceInterface
 	 * @since   1.0.0
 	 */
 	public function supportsParameter(string $parameterName): bool;
+
+	/**
+	 * Returns MIME types supported for inline attachment data URIs in chat completion.
+	 * An empty array means attachments are not supported by this provider.
+	 *
+	 * @return  array
+	 * @since   2.1.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array;
 }

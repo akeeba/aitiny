@@ -101,6 +101,14 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 */
 	protected string $imageMessageClass = ImageMessage::class;
 
+	/**
+	 * The class name for creating a document message (null = provider has no non-image document support).
+	 *
+	 * @var   string|null
+	 * @since 2.1.0
+	 */
+	protected ?string $documentMessageClass = null;
+
 	protected RequestInterface $requestProcessor;
 
 	/**
@@ -269,6 +277,15 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	public function supportsParameter(string $parameterName): bool
 	{
 		return true;
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.1.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return [];
 	}
 
 	/**
@@ -519,10 +536,22 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	{
 		if (is_string($userPrompt))
 		{
-			// Detect Base64 images, return them as a single member ImageMessage array
-			if (preg_match('#^data:image/[a-z]+;base64,[A-Za-z0-9+/]+={0,2}$#', $userPrompt))
+			// Detect Base64 data URIs, dispatch by MIME type
+			if (str_starts_with($userPrompt, 'data:') && str_contains($userPrompt, ';base64,'))
 			{
-				return [(new $this->imageMessageClass($userPrompt))->role(RoleEnum::USER)];
+				$mime = substr($userPrompt, 5, strpos($userPrompt, ';') - 5);
+
+				if (str_starts_with($mime, 'image/'))
+				{
+					return [(new $this->imageMessageClass($userPrompt))->role(RoleEnum::USER)];
+				}
+
+				if ($this->documentMessageClass !== null)
+				{
+					return [($this->documentMessageClass::fromDataUri($userPrompt))->role(RoleEnum::USER)];
+				}
+
+				return [];
 			}
 
 			// Otherwise default to a standard TextMessage
