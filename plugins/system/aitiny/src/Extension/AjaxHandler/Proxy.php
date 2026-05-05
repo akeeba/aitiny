@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\FileUpload;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
@@ -24,6 +25,11 @@ use RuntimeException;
  */
 class Proxy extends AbstractHandler implements AjaxHandlerInterface
 {
+	/**
+	 * @since  2.1.0
+	 */
+	private const PRESET_USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise'];
+
 	public function handle(): mixed
 	{
 		Logger::info('Handling AJAX method: proxy');
@@ -117,6 +123,37 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 
 		// The context precedes the prompt, giving the LLM the correct timeline for chat completions.
 		$prompt = array_merge($context, $prompt);
+
+		// Attachment processing — only for custom use cases, never for presets
+		$tempPaths          = [];
+		$attachmentDataUris = [];
+
+		try
+		{
+			$isCustomUseCase = ($useCase === 'custom' || !in_array($useCase, self::PRESET_USE_CASES, true));
+			$uploadedFiles   = $this->getApplication()->getInput()->files->get('attachments', []);
+
+			if ($isCustomUseCase && !empty($uploadedFiles))
+			{
+				$allowedMimes = $service->getSupportedAttachmentMimeTypes();
+
+				if (empty($allowedMimes))
+				{
+					throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ATTACHMENTS_NOT_SUPPORTED'));
+				}
+
+				$maxBytes  = FileUpload::resolveMaxUploadBytes(32 * 1024 * 1024);
+				$tmpDir    = $this->getApplication()->get('tmp_path');
+				$tempPaths = FileUpload::handleUploadedFiles($uploadedFiles, $tmpDir, $maxBytes, $allowedMimes);
+				$attachmentDataUris = FileUpload::embedFilesAsDataUris($tempPaths);
+			}
+		}
+		finally
+		{
+			FileUpload::cleanupTempFiles($tempPaths);
+		}
+
+		$prompt = array_merge($prompt, $attachmentDataUris);
 
 		try
 		{
