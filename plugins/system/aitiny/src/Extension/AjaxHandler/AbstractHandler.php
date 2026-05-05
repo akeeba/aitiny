@@ -25,6 +25,13 @@ abstract class AbstractHandler implements AjaxHandlerInterface
 	use AccessLevelTrait;
 
 	/**
+	 * Use case keys that map to built-in presets. Attachments are suppressed for these.
+	 *
+	 * @since  2.1.0
+	 */
+	protected const PRESET_USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise'];
+
+	/**
 	 * The public constructor for the AJAX handler.
 	 *
 	 * @param   CMSApplicationInterface  $app     The Joomla application.

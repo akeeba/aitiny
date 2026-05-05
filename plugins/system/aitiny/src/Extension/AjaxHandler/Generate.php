@@ -25,11 +25,6 @@ use RuntimeException;
  */
 class Generate extends AbstractHandler implements AjaxHandlerInterface
 {
-	/**
-	 * @since  2.1.0
-	 */
-	private const PRESET_USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise'];
-
 	private bool $checkToken = true;
 
 	private string $requestSource = 'post';
@@ -136,7 +131,7 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 
 		try
 		{
-			$isCustomUseCase = ($useCase === 'custom' || !in_array($useCase, self::PRESET_USE_CASES, true));
+			$isCustomUseCase = !in_array($useCase, self::PRESET_USE_CASES, true);
 			$uploadedFiles   = $this->getApplication()->getInput()->files->get('attachments', []);
 
 			if ($isCustomUseCase && !empty($uploadedFiles))

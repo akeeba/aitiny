@@ -25,11 +25,6 @@ use RuntimeException;
  */
 class Proxy extends AbstractHandler implements AjaxHandlerInterface
 {
-	/**
-	 * @since  2.1.0
-	 */
-	private const PRESET_USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise'];
-
 	public function handle(): mixed
 	{
 		Logger::info('Handling AJAX method: proxy');
@@ -104,7 +99,7 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 		{
 			$tempConfigSource               = $useCaseConfig->toArray();
 			$tempConfigSource['tonePrompt'] = $tonePrompt;
-			$useCaseConfig                  = new UseCaseConfiguration($tempConfigSource);;
+			$useCaseConfig                  = new UseCaseConfiguration($tempConfigSource);
 		}
 
 		Logger::info('Sending chat completion request to the AI service and proxying the streaming results');
@@ -130,7 +125,7 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 
 		try
 		{
-			$isCustomUseCase = ($useCase === 'custom' || !in_array($useCase, self::PRESET_USE_CASES, true));
+			$isCustomUseCase = !in_array($useCase, self::PRESET_USE_CASES, true);
 			$uploadedFiles   = $this->getApplication()->getInput()->files->get('attachments', []);
 
 			if ($isCustomUseCase && !empty($uploadedFiles))
