@@ -11,7 +11,7 @@ use Joomla\CMS\Filter\InputFilter;
 use Joomla\Filesystem\File as JoomlaFile;
 use RuntimeException;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 /**
  * Helper class for handling file uploads safely.
@@ -24,7 +24,7 @@ abstract class FileUpload
 	 * Parse a PHP INI size shorthand string into bytes.
 	 *
 	 * Handles K/k (kilobytes), M/m (megabytes), G/g (gigabytes) suffixes.
-	 * A value of -1 (unlimited) returns PHP_INT_MAX.
+	 * A value of -1 or 0 (unlimited) returns PHP_INT_MAX.
 	 *
 	 * @param   string  $value  The INI size string to parse (e.g. '32M', '512K', '-1').
 	 *
@@ -35,7 +35,7 @@ abstract class FileUpload
 	{
 		$value = trim($value);
 
-		if ($value === '-1')
+		if ($value === '-1' || $value === '0')
 		{
 			return PHP_INT_MAX;
 		}
@@ -73,7 +73,8 @@ abstract class FileUpload
 	 * Validates and moves uploaded files to a temporary directory.
 	 *
 	 * Receives a Joomla-normalised file array from Input\Files::get() and processes each entry.
-	 * Performs upload error checking, size enforcement, MIME type validation, and safe file movement.
+	 * Performs upload error checking, size enforcement, Joomla safe-file scanning, MIME type
+	 * validation, and secure file movement via Joomla\Filesystem\File::upload().
 	 * On partial failure, any already-saved temp files are cleaned up before re-throwing.
 	 *
 	 * @param   array   $files             Joomla-normalised file array (array of associative arrays with name,
@@ -90,6 +91,7 @@ abstract class FileUpload
 	{
 		$saved     = [];
 		$totalSize = 0;
+		$finfo     = finfo_open(FILEINFO_MIME_TYPE);
 
 		try
 		{
@@ -118,7 +120,7 @@ abstract class FileUpload
 					throw new RuntimeException('Total uploaded file size exceeds the maximum allowed limit.');
 				}
 
-				// 3. Run Joomla's safe file check.
+				// 3. Run Joomla's safe file check (null-byte, forbidden extensions, PHP tag scanning).
 				if (!InputFilter::isSafeFile($file))
 				{
 					throw new RuntimeException(
@@ -126,10 +128,8 @@ abstract class FileUpload
 					);
 				}
 
-				// 4. Detect actual MIME type from file contents.
-				$finfo = finfo_open(FILEINFO_MIME_TYPE);
-				$mime  = finfo_file($finfo, $file['tmp_name']);
-				finfo_close($finfo);
+				// 4. Detect actual MIME type from file contents (not the browser-supplied type field).
+				$mime = finfo_file($finfo, $file['tmp_name']);
 
 				if (!in_array($mime, $allowedMimeTypes, true))
 				{
@@ -138,7 +138,8 @@ abstract class FileUpload
 					);
 				}
 
-				// 5. Create a temporary destination path.
+				// 5. Create a temporary destination path and register it for cleanup immediately,
+				//    so that the empty tempnam file is deleted if the upload step fails.
 				$dest = tempnam($tmpDir, 'atn_');
 
 				if ($dest === false)
@@ -148,15 +149,10 @@ abstract class FileUpload
 					);
 				}
 
-				// 6. Move the uploaded file to the destination.
-				if (!JoomlaFile::upload($file['tmp_name'], $dest))
-				{
-					throw new RuntimeException(
-						sprintf('Could not move uploaded file "%s" to temporary storage.', $file['name'])
-					);
-				}
-
 				$saved[] = $dest;
+
+				// 6. Move the uploaded file to the destination using Joomla's secure upload method.
+				JoomlaFile::upload($file['tmp_name'], $dest);
 			}
 		}
 		catch (\Throwable $e)
@@ -164,6 +160,10 @@ abstract class FileUpload
 			self::cleanupTempFiles($saved);
 
 			throw $e;
+		}
+		finally
+		{
+			finfo_close($finfo);
 		}
 
 		return $saved;
@@ -175,20 +175,32 @@ abstract class FileUpload
 	 * @param   array  $tempFilePaths  Absolute paths to temporary files.
 	 *
 	 * @return  array  Data URI strings (e.g. 'data:application/pdf;base64,JVBERi0…').
+	 * @throws  RuntimeException  If a temp file cannot be read.
 	 * @since   2.1.0
 	 */
 	public static function embedFilesAsDataUris(array $tempFilePaths): array
 	{
 		$dataUris = [];
+		$finfo    = finfo_open(FILEINFO_MIME_TYPE);
 
-		foreach ($tempFilePaths as $path)
+		try
 		{
-			$finfo    = finfo_open(FILEINFO_MIME_TYPE);
-			$mime     = finfo_file($finfo, $path);
-			finfo_close($finfo);
+			foreach ($tempFilePaths as $path)
+			{
+				$mime     = finfo_file($finfo, $path);
+				$contents = file_get_contents($path);
 
-			$contents   = file_get_contents($path);
-			$dataUris[] = sprintf('data:%s;base64,%s', $mime, base64_encode($contents));
+				if ($contents === false)
+				{
+					throw new RuntimeException(sprintf('Could not read temporary file "%s".', $path));
+				}
+
+				$dataUris[] = sprintf('data:%s;base64,%s', $mime, base64_encode($contents));
+			}
+		}
+		finally
+		{
+			finfo_close($finfo);
 		}
 
 		return $dataUris;
@@ -212,7 +224,7 @@ abstract class FileUpload
 			}
 			catch (\Throwable)
 			{
-				// Intentionally ignore all errors during cleanup.
+				// Best-effort cleanup: ignore all errors.
 			}
 		}
 	}

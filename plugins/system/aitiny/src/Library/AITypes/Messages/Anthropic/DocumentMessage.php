@@ -9,7 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic;
 
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 
-defined('_JEXEC') || die;
+\defined('_JEXEC') || die;
 
 /**
  * A document message to send to the Anthropic AI API.
@@ -29,7 +29,7 @@ class DocumentMessage extends AbstractMessage
 	 * @return  void
 	 * @since   2.1.0
 	 */
-	public function __construct(private string $dataUri)
+	private function __construct(private string $dataUri)
 	{
 		$this->setType('document');
 	}
@@ -37,13 +37,19 @@ class DocumentMessage extends AbstractMessage
 	/**
 	 * Create an instance from a data URI string.
 	 *
-	 * @param   string  $dataUri  The data URI of the document.
+	 * @param   string  $dataUri  The data URI of the document (must start with 'data:' and contain ';base64,').
 	 *
 	 * @return  static
+	 * @throws  \InvalidArgumentException  If the data URI format is invalid.
 	 * @since   2.1.0
 	 */
 	public static function fromDataUri(string $dataUri): static
 	{
+		if (!str_starts_with($dataUri, 'data:') || !str_contains($dataUri, ';base64,'))
+		{
+			throw new \InvalidArgumentException('Invalid data URI format for DocumentMessage.');
+		}
+
 		return new static($dataUri);
 	}
 
