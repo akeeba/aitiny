@@ -55,6 +55,13 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 		<div id="plg_system_aitiny_card_prompt" class="plg_system_aitiny_card">
 			<label for="plg_system_aitiny_prompt"><?= $l->_('PLG_SYSTEM_AITINY_MODAL_PROMPT') ?></label>
 			<textarea id="plg_system_aitiny_prompt" cols="30" rows="10"></textarea>
+			<div id="plg_system_aitiny_attachments" style="display: none">
+				<div id="plg_system_aitiny_attachment_list"></div>
+				<button type="button" id="plg_system_aitiny_add_attachment" class="btn btn-sm btn-secondary">
+					<span class="fa fa-fw fa-paperclip" aria-hidden="true"></span>
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ADD_ATTACHMENT') ?>
+				</button>
+			</div>
 			<div>
 				<button type="button" id="plg_system_aitiny_send">
 					<span class="fa fa-fw fa-paper-plane" aria-hidden="true"></span>

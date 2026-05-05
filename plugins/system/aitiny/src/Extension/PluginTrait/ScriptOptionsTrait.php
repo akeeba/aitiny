@@ -9,8 +9,11 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 
 defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\FileUpload;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceInterface;
 use Exception;
@@ -120,6 +123,24 @@ trait ScriptOptionsTrait
 			{
 				// Ignore errors, we just won't show the feature
 			}
+		}
+
+		// Attachment capability for the Custom tool
+		$config['attachments'] = [
+			'mimeTypes' => [],
+			'maxBytes'  => FileUpload::resolveMaxUploadBytes(32 * 1024 * 1024),
+			'maxFiles'  => 10,
+		];
+
+		try
+		{
+			$textServiceConfig                  = AIServiceConfiguration::fromPlugin($this->params);
+			$textService                        = (new AIServiceFactory())->get($serviceName, $textServiceConfig);
+			$config['attachments']['mimeTypes'] = $textService->getSupportedAttachmentMimeTypes();
+		}
+		catch (\Throwable)
+		{
+			// Ignore; attachment button stays hidden when service cannot be instantiated
 		}
 
 		// The edit_plugin_url can only be populated if the user is allowed to edit this plugin, and it's the backend
