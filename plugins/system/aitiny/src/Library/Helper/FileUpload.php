@@ -159,7 +159,7 @@ abstract class FileUpload
 				$saved[] = $dest;
 			}
 		}
-		catch (RuntimeException $e)
+		catch (\Throwable $e)
 		{
 			self::cleanupTempFiles($saved);
 
