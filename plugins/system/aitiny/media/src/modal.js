@@ -883,6 +883,7 @@ export class AITinyModal
         {
             wrapper.remove();
             this.#attachmentCount--;
+            this.#clearAttachmentError();
             this.#validateAttachmentSizes();
         });
 
