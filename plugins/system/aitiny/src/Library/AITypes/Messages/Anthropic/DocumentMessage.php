@@ -7,9 +7,9 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic;
 
-use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
-
 \defined('_JEXEC') || die;
+
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 
 /**
  * A document message to send to the Anthropic AI API.

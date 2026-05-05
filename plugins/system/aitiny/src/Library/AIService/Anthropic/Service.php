@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Anthropic;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\DocumentMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
@@ -35,7 +36,7 @@ class Service extends AbstractOpenAICompatService
 		$this->uriPathForChatCompletion = '/messages';
 		$this->textMessageClass         = TextMessage::class;
 		$this->imageMessageClass        = ImageMessage::class;
-		$this->documentMessageClass     = \Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\DocumentMessage::class;
+		$this->documentMessageClass     = DocumentMessage::class;
 
 		parent::__construct($config);
 	}
