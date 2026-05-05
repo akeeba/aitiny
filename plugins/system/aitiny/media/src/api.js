@@ -149,11 +149,12 @@ export class AITinyAPI
      * @param {string} prompt - The input prompt used to generate the response.
      * @param {array} context - The conversation so far
      * @param {string} tone - Tone of Voice
+     * @param {File[]} attachments - Optional file attachments to send with the request
      */
-    async generate(useCase, prompt, context, tone)
+    async generate(useCase, prompt, context, tone, attachments = [])
     {
         const isStreaming = this.#options.stream;
-        const response    = await this.#fetchFromBackend(useCase, prompt, context, tone);
+        const response    = await this.#fetchFromBackend(useCase, prompt, context, tone, attachments);
 
         await this.#checkIfResponseIsOkay(response);
 
@@ -236,12 +237,13 @@ export class AITinyAPI
      *     string or an array of input strings.
      * @param {array} context - The conversation history
      * @param {string} tone - Tone of voice
+     * @param {File[]} attachments - Optional file attachments
      * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
      *
      * @throws {Error} Throws an error if the service type is unknown or unsupported.
      * @since  1.0.0
      */
-    async #fetchFromBackend(useCase, prompt, context, tone)
+    async #fetchFromBackend(useCase, prompt, context, tone, attachments = [])
     {
         prompt = Array.isArray(prompt) ? prompt : [prompt];
 
@@ -269,6 +271,11 @@ export class AITinyAPI
         if (typeof tone === "string" && tone !== "")
         {
             formData.append("tone", tone);
+        }
+
+        if (Array.isArray(attachments))
+        {
+            attachments.forEach(file => formData.append('attachments[]', file));
         }
 
         formData.append(Joomla.getOptions("csrf.token"), 1);

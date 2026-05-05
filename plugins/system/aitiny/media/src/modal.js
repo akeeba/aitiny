@@ -135,6 +135,20 @@ export class AITinyModal
     #onKeyDownHandler = null;
 
     /**
+     * The resolved modal configuration options (includes attachment settings).
+     *
+     * @type {Object}
+     */
+    #options = {};
+
+    /**
+     * Tracks the current number of attachment inputs added by the user.
+     *
+     * @type {number}
+     */
+    #attachmentCount = 0;
+
+    /**
      * Constructor.
      *
      * Note: This is a separate method solely for my sanity.
@@ -159,6 +173,14 @@ export class AITinyModal
             this.#responseCallback   = config.responseCallback ?? null;
             this.#stopCallback       = config.stopCallback ?? null;
             this.#sendCallback       = config.sendCallback ?? null;
+
+            // Attachment options
+            this.#options = {
+                showAttachments:    config.showAttachments ?? false,
+                maxAttachmentBytes: config.maxAttachmentBytes ?? 0,
+                maxAttachmentFiles: config.maxAttachmentFiles ?? 10,
+                attachmentAccept:   config.attachmentAccept ?? '',
+            };
         }
 
         // Make sure the callbacks are functions.
@@ -583,8 +605,13 @@ export class AITinyModal
         const prompt      = document.getElementById("plg_system_aitiny_prompt").value;
         const tone = elTone.disabled ? "" : elTone.value;
 
-        // Send the prompt and history
-        this.#sendCallback(prompt, this.#history, tone);
+        // Collect file attachments
+        const attachments = [...document.querySelectorAll('#plg_system_aitiny_attachment_list input[type=file]')]
+            .map(i => i.files[0])
+            .filter(Boolean);
+
+        // Send the prompt, history, tone, and attachments
+        this.#sendCallback(prompt, this.#history, tone, attachments);
 
         // Push the user prompt to the history
         this.#history.push({
@@ -663,6 +690,125 @@ export class AITinyModal
     hasSend()
     {
         return this.#sendCallback !== null;
+    }
+
+    /**
+     * Validates the total size of all selected attachment files.
+     *
+     * If the total exceeds the configured limit, shows an error and disables the Send button.
+     * Otherwise clears any existing attachment error and re-enables Send.
+     *
+     * @since 1.0.0
+     * @private
+     */
+    #validateAttachmentSizes()
+    {
+        const inputs  = document.querySelectorAll('#plg_system_aitiny_attachment_list input[type=file]');
+        let total     = 0;
+        inputs.forEach(i => { if (i.files[0]) total += i.files[0].size; });
+
+        const sendBtn = document.getElementById('plg_system_aitiny_send');
+
+        if (this.#options.maxAttachmentBytes > 0 && total > this.#options.maxAttachmentBytes)
+        {
+            const limitFormatted = this.#formatBytes(this.#options.maxAttachmentBytes);
+            this.#showAttachmentError(
+                Joomla.Text.sprintf('PLG_SYSTEM_AITINY_MODAL_ATTACHMENTS_TOO_LARGE', limitFormatted)
+            );
+
+            if (sendBtn)
+            {
+                sendBtn.disabled = true;
+            }
+        }
+        else
+        {
+            this.#clearAttachmentError();
+
+            if (sendBtn)
+            {
+                sendBtn.disabled = false;
+            }
+        }
+    }
+
+    /**
+     * Shows an error message in the attachment area.
+     *
+     * @param {string} message
+     * @since 1.0.0
+     * @private
+     */
+    #showAttachmentError(message)
+    {
+        const container = document.getElementById('plg_system_aitiny_attachments');
+
+        if (!container)
+        {
+            return;
+        }
+
+        let errorEl = container.querySelector('.plg_system_aitiny_attachment_error');
+
+        if (!errorEl)
+        {
+            errorEl           = document.createElement('div');
+            errorEl.className = 'plg_system_aitiny_attachment_error alert alert-danger mt-1 mb-0 py-1 px-2 small';
+            container.appendChild(errorEl);
+        }
+
+        errorEl.textContent = message;
+    }
+
+    /**
+     * Clears the attachment error message, if any.
+     *
+     * @since 1.0.0
+     * @private
+     */
+    #clearAttachmentError()
+    {
+        const container = document.getElementById('plg_system_aitiny_attachments');
+
+        if (!container)
+        {
+            return;
+        }
+
+        const errorEl = container.querySelector('.plg_system_aitiny_attachment_error');
+
+        if (errorEl)
+        {
+            errorEl.remove();
+        }
+    }
+
+    /**
+     * Formats a byte count as a human-readable string (e.g. "2.5 MB").
+     *
+     * @param {number} bytes
+     * @returns {string}
+     * @since 1.0.0
+     * @private
+     */
+    #formatBytes(bytes)
+    {
+        if (bytes >= 1073741824)
+        {
+            return (bytes / 1073741824).toFixed(1) + ' GB';
+        }
+
+        if (bytes >= 1048576)
+        {
+            return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+
+        if (bytes >= 1024)
+        {
+            return (bytes / 1024).toFixed(1) + ' KB';
+        }
+
+        return bytes + ' B';
     }
 
     #resetResponseBox()

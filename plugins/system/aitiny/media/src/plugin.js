@@ -318,11 +318,15 @@ const AITinyPlugin = (editor) =>
 
         try
         {
-            let selectedContent = getSelection();
-            const options       = Joomla.getOptions("plg_system_aitiny");
-            const storage       = new AITinySessionStorage();
-            const prompt        = storage.get("plg_system_aitiny.prompt", null);
-            const sendCallback  = async (prompt, context, tone) =>
+            let selectedContent        = getSelection();
+            const options              = Joomla.getOptions("plg_system_aitiny");
+            const storage              = new AITinySessionStorage();
+            const prompt               = storage.get("plg_system_aitiny.prompt", null);
+            const attachmentMimes      = options?.attachments?.mimeTypes ?? [];
+            const maxAttachmentBytes   = options?.attachments?.maxBytes ?? 0;
+            const maxAttachmentFiles   = options?.attachments?.maxFiles ?? 10;
+            const attachmentAccept     = attachmentMimes.join(',');
+            const sendCallback         = async (prompt, context, tone, attachments = []) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", prompt);
@@ -347,6 +351,7 @@ const AITinyPlugin = (editor) =>
                         selectedContent ? [prompt, selectedContent] : prompt,
                         context,
                         tone ?? "",
+                        attachments,
                     );
                 }
                 catch (error)
@@ -365,14 +370,18 @@ const AITinyPlugin = (editor) =>
                 finishedStreaming:    text => modal.setResponse(text, true, false),
             })
             modal               = new AITinyModal({
-                showPrompt:       true,
-                prompt:           prompt,
-                content:          selectedContent,
-                showContent:      !!selectedContent,
-                showResponse:     false,
-                stopCallback:     () => api.abort(),
-                sendCallback:     sendCallback,
-                responseCallback: insertText => replaceSelectionInEditorWith(insertText)
+                showPrompt:          true,
+                prompt:              prompt,
+                content:             selectedContent,
+                showContent:         !!selectedContent,
+                showResponse:        false,
+                stopCallback:        () => api.abort(),
+                sendCallback:        sendCallback,
+                responseCallback:    insertText => replaceSelectionInEditorWith(insertText),
+                showAttachments:     attachmentMimes.length > 0,
+                attachmentAccept:    attachmentAccept,
+                maxAttachmentBytes:  maxAttachmentBytes,
+                maxAttachmentFiles:  maxAttachmentFiles,
             })
         }
         catch (error)
