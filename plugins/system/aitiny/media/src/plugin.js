@@ -111,7 +111,7 @@ const AITinyPlugin = (editor) =>
 
             const storage       = new AITinySessionStorage();
 
-            const sendCallback  = async (additionalPrompt, context, tone) =>
+            const sendCallback  = async (additionalPrompt, context, tone, attachments = []) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", additionalPrompt);
@@ -136,6 +136,7 @@ const AITinyPlugin = (editor) =>
                         selectedContent ? [additionalPrompt, selectedContent] : additionalPrompt,
                         context,
                         tone ?? "",
+                        attachments,
                     );
                 }
                 catch (error)

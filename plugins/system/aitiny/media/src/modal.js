@@ -249,6 +249,12 @@ export class AITinyModal
         btnSend.addEventListener("click", this.onSend.bind(this));
         btnRetry.addEventListener("click", this.onRetry.bind(this));
         btnConverse.addEventListener("click", this.onConverse.bind(this));
+
+        const btnAddAttachment = document.getElementById("plg_system_aitiny_add_attachment");
+        if (btnAddAttachment)
+        {
+            btnAddAttachment.addEventListener("click", this.#onAddAttachment.bind(this));
+        }
         // endregion
 
         // region Modal configuration
@@ -276,6 +282,23 @@ export class AITinyModal
         btnConverse.style.display        = "none";
 
         this.#resetResponseBox();
+        // endregion
+
+        // region Attachments
+        const elAttachments    = document.getElementById("plg_system_aitiny_attachments");
+        const elAttachmentList = document.getElementById("plg_system_aitiny_attachment_list");
+
+        if (elAttachments)
+        {
+            elAttachments.style.display = this.#options.showAttachments ? "block" : "none";
+        }
+
+        if (elAttachmentList)
+        {
+            elAttachmentList.innerHTML = "";
+        }
+
+        this.#attachmentCount = 0;
         // endregion
 
         // Show the modal
@@ -338,6 +361,20 @@ export class AITinyModal
         btnSend.outerHTML     = btnSend.outerHTML;
         btnRetry.outerHTML    = btnRetry.outerHTML;
         btnConverse.outerHTML = btnConverse.outerHTML;
+
+        const btnAddAttachment = document.getElementById("plg_system_aitiny_add_attachment");
+        if (btnAddAttachment)
+        {
+            btnAddAttachment.outerHTML = btnAddAttachment.outerHTML;
+        }
+
+        const elAttachmentList = document.getElementById("plg_system_aitiny_attachment_list");
+        if (elAttachmentList)
+        {
+            elAttachmentList.innerHTML = "";
+        }
+
+        this.#attachmentCount = 0;
 
         // Remove the ESC key handler
         if (this.#onKeyDownHandler)
@@ -809,6 +846,50 @@ export class AITinyModal
         }
 
         return bytes + ' B';
+    }
+
+    /**
+     * Handles the "Add Attachment" button click: creates a new file input row.
+     *
+     * @since 1.0.0
+     * @private
+     */
+    #onAddAttachment()
+    {
+        if (this.#attachmentCount >= this.#options.maxAttachmentFiles)
+        {
+            this.#showAttachmentError(
+                Joomla.Text.sprintf('PLG_SYSTEM_AITINY_MODAL_MAX_ATTACHMENTS_REACHED', this.#options.maxAttachmentFiles)
+            );
+
+            return;
+        }
+
+        const list      = document.getElementById('plg_system_aitiny_attachment_list');
+        const wrapper   = document.createElement('div');
+        wrapper.className = 'd-flex gap-1 mt-1';
+
+        const input   = document.createElement('input');
+        input.type    = 'file';
+        input.accept  = this.#options.attachmentAccept;
+        input.className = 'form-control form-control-sm';
+        input.addEventListener('change', () => this.#validateAttachmentSizes());
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type      = 'button';
+        removeBtn.textContent = '×';
+        removeBtn.className = 'btn btn-sm btn-outline-secondary';
+        removeBtn.addEventListener('click', () =>
+        {
+            wrapper.remove();
+            this.#attachmentCount--;
+            this.#validateAttachmentSizes();
+        });
+
+        wrapper.append(input, removeBtn);
+        list.appendChild(wrapper);
+        this.#attachmentCount++;
+        this.#clearAttachmentError();
     }
 
     #resetResponseBox()
