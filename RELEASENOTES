@@ -1,6 +1,12 @@
 <p>
-This is a bugfix release addressing two Anthropic-specific issues.
+This is a bugfix and minor improvements release.
 </p>
 <p>
 System prompts and tone of voice instructions were incorrectly sent as user messages instead of using Anthropic's native <code>system</code> field. This is semantically wrong and could cause the API to return empty responses. Temperature and top_p parameters were also incorrectly sent simultaneously, causing HTTP 400 errors; Anthropic only accepts one of these at a time.
+</p>
+<p>
+When no text is selected in the editor, AI operations now apply to the entire editor content instead of just the selected paragraph. This makes the behaviour more intuitive when you want to process the whole article.
+</p>
+<p>
+PHP 8.5 compatibility: <code>imagedestroy()</code> has been deprecated in PHP 8.5 and is no longer called.
 </p>

@@ -7,7 +7,7 @@
 <extension type="plugin" group="system" method="upgrade">
     <name>PLG_SYSTEM_AITINY</name>
     <version>2.0.2</version>
-    <creationDate>2026-04-21</creationDate>
+    <creationDate>2026-06-01</creationDate>
     <author>Akeeba Ltd</author>
     <authorEmail>no-reply@akeeba.com</authorEmail>
     <authorUrl>https://www.akeeba.com</authorUrl>
