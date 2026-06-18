@@ -1,6 +1,7 @@
 <?php die(); ?>
 AITiny 2.0.2
 --------------------------------------------------------------------------------
++ Machine translations for Greek (el-GR), French (fr-FR), German (de-DE), Spanish (es-ES), Italian (it-IT), and Portuguese (pt-PT)
 ~ When no text is selected in the editor, AI operations now apply to the entire editor content instead of just the current paragraph
 ~ imagedestroy() is deprecated in PHP 8.5; replaced with nulling the GDImage variable
 # [HIGH] Anthropic: system prompts and tone of voice instructions were sent as user messages instead of the native system field, potentially causing empty responses

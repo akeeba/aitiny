@@ -1,0 +1,315 @@
+# AITiny Translation Glossary — Spanish (Spain) / Español (España)
+
+This glossary establishes consistent terminology for translating AITiny from English (en-GB) to Spanish (Spain) (es-ES).
+
+**Rules:**
+- Brand names are kept in English: Joomla!, TinyMCE, AITiny, OpenAI, Anthropic, Google, Groq, Mistral, Cohere, DeepSeek, Perplexity, Scaleway, OpenRouter, Flux, Minimax, Pixar, SpongeBob, Studio Ghibli, Minecraft, Anime.
+- Technical abbreviations are kept in English: API, URL, HTML, CSS, JSON, PHP, INI, PNG, JPG, WEBP, DNS, HTTP, HTTPS, TLS, cURL, CFG, ALT, IMG, CSS.
+- Use formal register (usted/ustedes) throughout the UI.
+- Numbers, file size units, and pixel dimensions are left unchanged.
+
+---
+
+## 1. General UI / Settings Terms
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Plugin | Plugin |
+| Configuration | Configuración |
+| Service | Servicio |
+| Endpoint | Punto final |
+| Endpoint URL | URL de punto final |
+| API Key | Clave de API |
+| API Key / Token | Clave de API / Token |
+| Token | Token |
+| Model | Modelo |
+| Streaming | Streaming |
+| Temperature | Temperatura |
+| Tone of Voice | Tono de voz |
+| System Prompt | Indicación del sistema |
+| Additional System Prompt | Indicación adicional del sistema |
+| Access Level | Nivel de acceso |
+| Logging | Registro de depuración |
+| Debug Log | Registro de depuración |
+| Keyboard Shortcut | Atajo de teclado |
+| Icon | Icono |
+| Icon Class | Clase de icono |
+| Access | Acceso |
+| Advanced | Avanzado |
+| Auto-Load Model | Carga automática del modelo |
+| Maximum Completion Tokens | Máximo de tokens de finalización |
+| Top_p | Top_p |
+| Nucleus sampling | Muestreo de núcleo |
+| Sampling method | Método de muestreo |
+| Distilled CFG Scale | Escala CFG destilada |
+| Steps | Pasos |
+
+---
+
+## 2. AITiny Feature Names
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| AI Generate | Generar con IA |
+| Proofread | Corregir |
+| Writing Tools | Herramientas de escritura |
+| ALT Generator | Generador de ALT |
+| Meta Generator | Generador de metadatos |
+| Custom Actions | Acciones personalizadas |
+| AI Image | Imagen con IA |
+| AI Edit | Editar con IA |
+| Auto-fill Meta | Rellenar metadatos automáticamente |
+| Edit Plugin | Editar plugin |
+| Alt Text | Texto alternativo |
+| Generate Image | Generar imagen |
+| Edit Image | Editar imagen |
+
+---
+
+## 3. Writing Tools Sub-Actions
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Friendly | Amigable |
+| Professional | Profesional |
+| Concise | Conciso |
+| Custom… | Personalizado… |
+| Unnamed Custom Action | Acción personalizada sin nombre |
+
+---
+
+## 4. Technical AI Terms
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Context length | Longitud de contexto |
+| Hallucination | Alucinación |
+| Tokens | Tokens |
+| Completion tokens | Tokens de finalización |
+| Nucleus sampling | Muestreo de núcleo |
+| Top_p | Top_p |
+| Sampling method | Método de muestreo |
+| Image generation | Generación de imágenes |
+| Image editing | Edición de imágenes |
+| Reasoning | Razonamiento |
+| Reasoning tokens | Tokens de razonamiento |
+| Prompt | Indicación |
+| System Prompt | Indicación del sistema |
+| Generate Prompt | Generar indicación |
+
+---
+
+## 5. UI States and Actions
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Accept | Aceptar |
+| Retry / Try Again | Intentar de nuevo |
+| Stop | Detener |
+| Send | Enviar |
+| Conversation | Conversación |
+| Continue Conversation | Continuar conversación |
+| Prompt | Indicación |
+| Response | Respuesta |
+| AI Response | Respuesta de la IA |
+| Copy to Clipboard | Copiar al portapapeles |
+| Reload | Recargar |
+| Loading… | Cargando… |
+| Please wait… | Por favor, espere… |
+| Generating… | Generando… |
+| Original Content | Contenido original |
+
+---
+
+## 6. Image-Related Terms
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Aspect ratio | Proporción de aspecto |
+| Image size | Tamaño de imagen |
+| Image style | Estilo de imagen |
+| Sampler | Muestreador |
+| Steps | Pasos |
+| Adapter | Adaptador |
+| Image Save Location | Ubicación para guardar imágenes |
+| Subdirectory | Subdirectorio |
+| Image Save Subdirectory | Subdirectorio para guardar imágenes |
+| Format | Formato |
+| Image Format | Formato de imagen |
+| Responsive image | Imagen adaptativa |
+| Insert Responsive Image | Insertar imagen adaptativa |
+| Source Image | Imagen de origen |
+| Open image in new tab | Abrir imagen en pestaña nueva |
+| Generated Image Options | Opciones de imagen generada |
+| AI Image Service | Servicio de IA para imágenes |
+
+---
+
+## 7. Configuration States
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Enable | Activar |
+| Disable | Desactivar |
+| Enabled | Activado |
+| Disabled | Desactivado |
+| Show | Mostrar |
+| Hide | Ocultar |
+| Override | Reemplazar |
+| Override System Prompt | Reemplazar indicación del sistema |
+| Inherit | Heredar |
+| Default | Predeterminado |
+| - Use Default - | - Usar predeterminado - |
+| - Use Plugin Access - | - Usar acceso del plugin - |
+| - Keep Unchanged - | - Mantener sin cambios - |
+| - None - | - Ninguno - |
+| - Select a Model - | - Seleccionar un modelo - |
+| Show action | Mostrar acción |
+| Show "AI Generate" action | Mostrar acción «Generar con IA» |
+| Show "Proofread" action | Mostrar acción «Corregir» |
+| Show "AI Image" action | Mostrar acción «Imagen con IA» |
+| Show ALT generator | Mostrar generador de ALT |
+| Show Meta Generator | Mostrar generador de metadatos |
+
+---
+
+## 8. Tone of Voice Options
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Concise & Direct | Conciso y directo |
+| Knowledgeable Companion | Compañero con conocimiento |
+| Approachable Educator | Educador accesible |
+| Visual Narrator | Narrador visual |
+| Fairytale Friendliness | Amabilidad de cuento de hadas |
+| Witty Cynic | Cínico ingenioso |
+| Empathetic Encourager | Alentador empático |
+| Playful Entertainer | Animador juguetón |
+| Confident Commander | Líder seguro de sí mismo |
+| Thoughtful Advisor | Consejero reflexivo |
+| Provocative Prankster | Bromista provocador |
+| Playful & Witty | Juguetón e ingenioso |
+| Warm & Empathetic | Cálido y empático |
+| Inspiring & Uplifting | Inspirador y motivador |
+| Minimalist & Crisp | Minimalista y conciso |
+| Quirky & Offbeat | Peculiar y original |
+| Sincere & Authentic | Sincero y auténtico |
+| Straightforward & Pragmatic | Directo y pragmático |
+| Dark & Poetic | Oscuro y poético |
+| Sophisticated & Refined | Sofisticado y refinado |
+| Edgy & Provocative | Atrevido y provocador |
+| Academic & Scholarly | Académico y erudito |
+| Retro & Nostalgic | Retro y nostálgico |
+| Friendly & Inclusive | Amigable e inclusivo |
+| Informal & Chatty | Informal y conversacional |
+| Mysterious & Suspenseful | Misterioso y lleno de suspense |
+| Motivational & Persuasive | Motivador y persuasivo |
+| Sentimental & Heartwarming | Sentimental y emotivo |
+| Technical & Detailed | Técnico y detallado |
+| Passionate & Fiery | Apasionado y fogoso |
+| Reflective & Philosophical | Reflexivo y filosófico |
+| Futuristic & Visionary | Futurista y visionario |
+| Luxurious & Indulgent | Lujoso e indulgente |
+| High-Energy & Vibrant | Dinámico y vibrante |
+| Artistic & Abstract | Artístico y abstracto |
+| Urban & Streetwise | Urbano y callejero |
+| Earthy & Rustic | Terroso y rústico |
+| Graceful & Understated | Elegante y sutil |
+| Nurturing & Gentle | Protector y delicado |
+| Calm & Meditative | Tranquilo y meditativo |
+
+---
+
+## 9. Image Style Options
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| (None) | (Ninguno) |
+| 3D Isometric | Isométrico 3D |
+| Model | Modelo 3D |
+| Action Figure Starter Pack | Pack de figuras de acción |
+| Analogue film | Película analógica |
+| Cinematic | Cinematográfico |
+| Claymation | Plastimación |
+| Comic Book | Cómic |
+| Crochet Poster | Póster de ganchillo |
+| Digital Art | Arte digital |
+| Fantasy Art | Arte de fantasía |
+| Foam Toy | Juguete de espuma |
+| Hip-hop Graffiti | Graffiti hip-hop |
+| Hyperrealistic | Hiperrealista |
+| Chinese Ink Painting | Pintura china a tinta |
+| Isometric | Isométrico |
+| Kids' Picture Book | Libro ilustrado infantil |
+| Line Art | Arte lineal |
+| Liquid Glass | Vidrio líquido |
+| Low-poly | Baja poligonización |
+| Neonpunk | Neonpunk |
+| Origami | Origami |
+| Photographic | Fotográfico |
+| Photo Portrait | Retrato fotográfico |
+| Pixel Art | Arte pixelado |
+| Selfie | Selfie |
+| Vector Art | Arte vectorial |
+| Icon, Vector Style | Icono, estilo vectorial |
+| Vintage Anime Poster | Póster de anime vintage |
+| Vinyl Sticker | Pegatina de vinilo |
+| Watercolour | Acuarela |
+| Wooden Toy | Juguete de madera |
+| Toy with USB Port | Juguete con puerto USB |
+
+---
+
+## 10. Error and Status Messages (Key Terms)
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Error | Error |
+| Warning | Aviso |
+| No Models | Sin modelos |
+| Could not load AI models | No se pudieron cargar los modelos de IA |
+| You do not have access to this feature | No tiene acceso a esta función |
+| No prompt was provided | No se proporcionó ninguna indicación |
+| You must specify an Endpoint URL | Debe especificar una URL de punto final |
+| The generated content has been copied to the clipboard | El contenido generado se ha copiado al portapapeles |
+| Copying to clipboard has been denied by the browser | El navegador ha denegado el copiado al portapapeles |
+| Please wait | Por favor, espere |
+| Configure and click on Save to populate | Configure y haga clic en Guardar para rellenar |
+| Alt Attribute | Atributo alt |
+
+---
+
+## 11. Image Size Options
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Small | Pequeño |
+| Medium | Mediano |
+| Large | Grande |
+
+---
+
+## 12. Aspect Ratio Options
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Square (1:1) | Cuadrado (1:1) |
+| Classic Photo Portrait (3:4) | Retrato fotográfico clásico (3:4) |
+| Classic Photo Landscape (4:3) | Paisaje fotográfico clásico (4:3) |
+| Full Frame DSLR Portrait (2:3) | Retrato DSLR de fotograma completo (2:3) |
+| Full Frame DSLR Landscape (3:2) | Paisaje DSLR de fotograma completo (3:2) |
+| Instagram (9:16) | Instagram (9:16) |
+| Widescreen (16:9) | Pantalla panorámica (16:9) |
+| Ultrawide (21:9) | Ultrapanorámico (21:9) |
+
+---
+
+## 13. Flux Endpoint Options
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Global | Global |
+| EU Multi-cluster (GDPR-compliant) | Multiclúster UE (conformidad con GDPR) |
+| EU Single Cluster (GDPR-compliant, finetuning support) | Clúster único UE (conformidad con GDPR, ajuste fino) |
+| USA Multi-cluster | Multiclúster EE. UU. |
+| USA Single Cluster (finetuning support) | Clúster único EE. UU. (ajuste fino) |
