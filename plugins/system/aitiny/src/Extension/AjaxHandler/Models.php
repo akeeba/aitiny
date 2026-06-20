@@ -43,7 +43,7 @@ class Models extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input    = $this->getApplication()->input->post;
+		$input    = $this->getApplication()->getInput()->post;
 		$service  = $input->getString('service');
 		$endpoint = $input->getRaw('endpoint');
 		$apikey   = $input->getRaw('apikey');

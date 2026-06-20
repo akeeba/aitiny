@@ -47,7 +47,7 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input   = $this->getApplication()->input->post;
+		$input   = $this->getApplication()->getInput()->post;
 		$useCase = $input->getString('useCase');
 		$prompt  = $input->getRaw('prompt');
 		$context = $input->getString('context');

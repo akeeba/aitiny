@@ -351,7 +351,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onAjaxAitiny(AjaxEvent $event): void
 	{
-		$akTask      = $this->getApplication()->input->get('aktask', '', 'string');
+		$akTask      = $this->getApplication()->getInput()->get('aktask', '', 'string');
 		$ajaxHandler = __NAMESPACE__ . '\\AjaxHandler\\' . ucfirst($akTask);
 
 		if (empty($akTask))

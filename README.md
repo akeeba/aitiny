@@ -36,7 +36,7 @@ Note: This feature requires an AI image service that supports image-to-image edi
 
 ## Requirements and compatibility
 
-* Joomla 5.1 or later
+* Joomla 5.4 or later (Joomla 5.4, 6.x, and 7.0)
 * PHP 8.1 or later
 * An AI service, SaaS or locally hosted.
 

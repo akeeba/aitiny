@@ -47,7 +47,7 @@ class Metagen extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input  = $this->getApplication()->input->post;
+		$input  = $this->getApplication()->getInput()->post;
 		$prompt = $input->getRaw('prompt', '');
 
 		// Make sure the prompt is an array of strings

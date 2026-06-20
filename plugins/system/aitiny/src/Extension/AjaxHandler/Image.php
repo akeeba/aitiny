@@ -55,7 +55,7 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input       = $this->getApplication()->input->{$this->requestSource};
+		$input       = $this->getApplication()->getInput()->{$this->requestSource};
 		$prompt      = $input->getRaw('prompt', '');
 		$style       = $input->getCmd('style', null);
 		$size        = $input->getCmd('size', null);

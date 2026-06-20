@@ -51,7 +51,7 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		}
 
 		// Get the input
-		$input   = $this->getApplication()->input->{$this->requestSource};
+		$input   = $this->getApplication()->getInput()->{$this->requestSource};
 		$useCase = $input->getString('useCase');
 		$context = $input->getString('context');
 		$prompt  = $input->getRaw('prompt', '');
