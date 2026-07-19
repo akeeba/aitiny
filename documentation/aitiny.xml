@@ -201,7 +201,7 @@
       anthropomorphise machines (attribute human traits to inanimate
       objects).</para>
 
-      <bridgehead>Models dictate the observed behavior</bridgehead>
+      <bridgehead>Models dictate the observed behaviour</bridgehead>
 
       <para>Different models have been trained on different sets of source
       data, using different methods. As a result, they will behave very
@@ -223,7 +223,7 @@
       the input and convert it into <emphasis>tokens</emphasis>. Tokens are
       numbers assigned to different parts of words. The number of tokens may
       vary across languages. In English, you have roughly one token for every
-      4 characters, whereas in Spanish you have roughly one token for ever 2
+      4 characters, whereas in Spanish you have roughly one token for every 2
       characters. The rule of thumb you can use in most cases is that the
       number of tokens is approximately 1.5 to 2 times the number of words.
       This is useful to remember because commercial companies charge you by
@@ -255,7 +255,7 @@
         box stores, and smaller plumbing supply shops directly. You are tasked
         with writing marketing material for the company's products keeping a
         professional, matter of fact tone. You can only use the information
-        provided to determine the properties, such as size and color, and
+        provided to determine the properties, such as size and colour, and
         intended use cases of the company's products. You are not allowed to
         compare the company's products directly against specific competitors
         and their products, but you are allowed and encouraged to talk about
@@ -355,7 +355,7 @@
 
       <para>Choosing the wrong model will lead to low quality or even unusable
       results. You may wrongly perceive this as a failure of the software but
-      is, in fact, a failure of the AI model you're using. AITiny is merely
+      it is, in fact, a failure of the AI model you're using. AITiny is merely
       the "conduit" between your site and the AI model. The actual processing
       is done by the AI model you choose. AITiny shows you the results of the
       AI model's processing; it has minimal say in how that processing is
@@ -383,7 +383,7 @@
       and platform for quality and performance. Even the cheaper models –such
       as ChatGPT-mini and Claude Haiku– tend to yield better results than the
       majority of models you can run locally. Well, at least unless you can
-      spend tens of thousands of Euro / dollars on a beefy AI server.</para>
+      spend tens of thousands of euros or dollars on a beefy AI server.</para>
 
       <para>So, let's discuss the factors which can make or break a model for
       your use case.</para>
@@ -392,7 +392,7 @@
       problems</bridgehead>
 
       <para>Some models are trained for specific tasks, e.g. coding, solving
-      math problems, or following steps (usually marked as "coder",
+      maths problems, or following steps (usually marked as "coder",
       "instruct", etc). These models, by definition, will NOT work properly
       with AITiny for generating and processing text; they are not trained for
       this use case. Likewise, if a model's card says it's trained, for
@@ -758,7 +758,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Auto-load Model</term>
+          <term>Auto-Load Model</term>
 
           <listitem>
             <para>Only shown when using the <option>Custom</option> setting
@@ -874,7 +874,7 @@
                 account. Anthropic <emphasis role="bold">requires</emphasis>
                 setting this parameter; it can never be omitted. When you set
                 this to 0, a default value of <option>8192</option> will be
-                used. This may improper, and cause errors, or trigger a
+                used. This may be inappropriate, and cause errors, or trigger a
                 message about exceeding your rate limit.</para>
               </listitem>
             </itemizedlist>
@@ -1184,7 +1184,7 @@
           </listitem>
 
           <listitem>
-            <para>Locally hosted (LM Studio): Gemma 3, Qwen 2.5 VI</para>
+            <para>Locally hosted (LM Studio): Gemma 3, Qwen 2.5 VL</para>
           </listitem>
         </itemizedlist>
       </important>
@@ -1233,7 +1233,7 @@
 
       <variablelist>
         <varlistentry>
-          <term>Show</term>
+          <term>Show “AI Image” action</term>
 
           <listitem>
             <para>Enable or disable the image generation feature. When
@@ -1243,7 +1243,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Image Service</term>
+          <term>AI Service</term>
 
           <listitem>
             <para>Select the AI image generation service to use. Available
@@ -1316,7 +1316,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Size</term>
+          <term>Image Size</term>
 
           <listitem>
             <para>The default image size: small, medium, or large. Not all
@@ -1348,7 +1348,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>CFG Scale</term>
+          <term>Distilled CFG Scale</term>
 
           <listitem>
             <para>Only shown for the Automatic1111 service. The Classifier
@@ -1359,7 +1359,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Media Adapter</term>
+          <term>Image Save Location</term>
 
           <listitem>
             <para>The Joomla Media Manager adapter to save generated images
@@ -1368,7 +1368,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Subdirectory</term>
+          <term>Image Save Subdirectory</term>
 
           <listitem>
             <para>The subdirectory within the media adapter where generated
@@ -1377,7 +1377,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Format</term>
+          <term>Image Format</term>
 
           <listitem>
             <para>The output image format: PNG, JPG, or WebP. Defaults to
@@ -1386,7 +1386,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Responsive Images</term>
+          <term>Insert Responsive Image</term>
 
           <listitem>
             <para>When enabled, AITiny automatically generates smaller
@@ -1397,7 +1397,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Shortcut</term>
+          <term>Keyboard Shortcut</term>
 
           <listitem>
             <para>An optional keyboard shortcut for the image generation
@@ -1406,7 +1406,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Icon</term>
+          <term>AI Image Icon Class</term>
 
           <listitem>
             <para>The Font Awesome icon class used for the image generation
@@ -1415,7 +1415,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>AI Edit Icon</term>
+          <term>AI Edit Icon Class</term>
 
           <listitem>
             <para>The Font Awesome icon class used for the AI image editing
@@ -1448,7 +1448,7 @@
 
       <variablelist>
         <varlistentry>
-          <term>Show</term>
+          <term>Show “Auto-fill Meta” action</term>
 
           <listitem>
             <para>Enable or disable the Auto-fill Meta button on article edit
@@ -1466,7 +1466,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Extra System Prompt</term>
+          <term>Additional System Prompt</term>
 
           <listitem>
             <para>An additional system prompt appended to the built-in one.
@@ -1498,7 +1498,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Top P</term>
+          <term>Top_p</term>
 
           <listitem>
             <para>Nucleus sampling parameter. The default of 0.95 works well
@@ -1518,7 +1518,7 @@
         </varlistentry>
 
         <varlistentry>
-          <term>Truncate article text</term>
+          <term>Truncate article text (characters)</term>
 
           <listitem>
             <para>The maximum number of characters from the article content to
@@ -1633,8 +1633,9 @@
       below.</para>
 
       <para>If you would like to insert that into your editor, replacing your
-      selection, use the Apply button. Otherwise, just click the dialog by
-      clicking the circled X mark found at its top right corner.</para>
+      selection, use the <guibutton>Accept</guibutton> button. Otherwise, just
+      close the dialog by clicking the circled X mark found at its top right
+      corner.</para>
 
       <para>When the AI comes back with a result — whether you used the
       Custom tool or any of the preset writing tools (Proofread, Friendly,
@@ -1808,7 +1809,7 @@
       author when this is used in an article talking about a. Dark Mode in
       software, b. lunar exploration missions in the 1960s and 1970s, and c.
       fairy tales about witches are entirely different. In the first case it's
-      a metaphor for the color scheme, in the second case it's a literal
+      a metaphor for the colour scheme, in the second case it's a literal
       representation of the subject of the exploration discussed in the
       article, whereas in the third case it's used to invoke the "flying witch
       on a broomstick in front of the full moon" trope of fairy tales. The alt
@@ -1819,8 +1820,8 @@
       <itemizedlist>
         <listitem>
           <para>A close-up shot of a full moon against a dark sky, acting as a
-          metaphor for the dark color scheme which is characterised by
-          contrasting, low-saturation colors, and which is typically used at
+          metaphor for the dark colour scheme which is characterised by
+          contrasting, low-saturation colours, and which is typically used at
           nighttime.</para>
         </listitem>
 
@@ -2416,7 +2417,7 @@
 
       <para>Image editing shares the same service configuration as image
       generation. The only additional parameter specific to image editing is
-      the <guilabel>AI Edit Icon</guilabel>, which controls the icon displayed
+      the <guilabel>AI Edit Icon Class</guilabel>, which controls the icon displayed
       on the <guibutton>AI Edit</guibutton> button in media fields. See the
       <link linkend="params-imagegen">Image generation parameters</link>
       section for the complete list of configuration options.</para>
@@ -2438,15 +2439,15 @@
       something like <uri>https://www.example.com/api/v1</uri>.</para>
 
       <warning>
-        <para>If you have a self-service which is hosted on your computer,
-        local network, or generally speaking any network that your web server
-        cannot connect to directly you'll have to <link linkend="local-ai">do
-        some additional work</link> to make the service available in a way
-        that your web server can connect to.</para>
+        <para>If you have a self-hosted service which is hosted on your
+        computer, local network, or generally speaking any network that your
+        web server cannot connect to directly you'll have to <link
+        linkend="local-ai">do some additional work</link> to make the service
+        available in a way that your web server can connect to.</para>
       </warning>
 
       <para>Moreover, you need to know whether the service you are using needs
-      an API Key or API Token, or if it can be accessed without on (e.g. a
+      an API Key or API Token, or if it can be accessed without one (e.g. a
       self-hosted service on your computer or local network).</para>
     </sect1>
 
@@ -2783,7 +2784,7 @@
           <important>
             <para>Make sure that your project has a valid billing account
             attached to it. Failure to do so will result in HTTP 400 errors.
-            There is no free tier in Google AI; you mist have a billing
+            There is no free tier in Google AI; you must have a billing
             account so that Google can charge you for your usage.</para>
           </important>
         </listitem>
@@ -3004,7 +3005,7 @@
           <para>Go to the <link
           xlink:href="https://admin.mistral.ai/organization/api-keys"
           xmlns:xlink="http://www.w3.org/1999/xlink">API keys</link> page
-          under Le Plateforme.</para>
+          under La Plateforme.</para>
         </listitem>
 
         <listitem>
@@ -3099,13 +3100,13 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use AITiny with Mistral follow these steps:</para>
+      <para>To use AITiny with OpenAI follow these steps:</para>
 
       <orderedlist>
         <listitem>
           <para><link xlink:href="https://platform.openai.com/login"
           xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
-          Mistral account.</para>
+          OpenAI account.</para>
         </listitem>
 
         <listitem>
@@ -3279,7 +3280,7 @@
         </listitem>
       </itemizedlist>
 
-      <para>To use AITiny with OpenRouter follow these steps:</para>
+      <para>To use AITiny with Perplexity follow these steps:</para>
 
       <orderedlist>
         <listitem>
@@ -3349,7 +3350,7 @@
     <sect1 xml:id="service-scaleway">
       <title>Scaleway</title>
 
-      <para>This allows you to use AITiny with the API of ScaleWay, a French
+      <para>This allows you to use AITiny with the API of Scaleway, a French
       Platform as a Service (PaaS) company which also offers a generative AI
       feature.</para>
 
@@ -3365,7 +3366,7 @@
       <itemizedlist>
         <listitem>
           <para><emphasis role="bold">Company</emphasis>: <link
-          xlink:href="https://openai.com"
+          xlink:href="https://www.scaleway.com"
           xmlns:xlink="http://www.w3.org/1999/xlink">Scaleway</link></para>
         </listitem>
 
@@ -3389,7 +3390,7 @@
         <listitem>
           <para><link xlink:href="https://account.scaleway.com/"
           xmlns:xlink="http://www.w3.org/1999/xlink">Log into</link> your
-          ScaleWay account</para>
+          Scaleway account</para>
         </listitem>
 
         <listitem>
@@ -4217,7 +4218,7 @@
       generate PHP deprecation notices, notices, or warnings as they try to
       support a multitude of PHP versions. You can fix that by setting Error
       Reporting to None, and Debug Site to No in your Global Configuration;
-      this is the recommended configuraiton for production sites anyway.
+      this is the recommended configuration for production sites anyway.
       Moreover, we have seen <link
       xlink:href="https://www.dionysopoulos.me/common-mistakes-writing-joomla-plugins.html"
       xmlns:xlink="http://www.w3.org/1999/xlink">badly written plugins which
@@ -4892,7 +4893,7 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
       your thoughts. Which words you choose, how you construct your sentences,
       and the overall flow of your content can dramatically change how the
       same information is perceived by the person reading it. That is, in
-      short, the <emphasis>tone of voice</emphasis> you have chose for your
+      short, the <emphasis>tone of voice</emphasis> you have chosen for your
       content.</para>
 
       <para>When you ask the AI to generate or rewrite content, it will
@@ -4938,7 +4939,7 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
 
         <listitem>
           <para>To further narrow down the tone of voice, you can include a
-          number of words of phrases you want to include or exclude from the
+          number of words or phrases you want to include or exclude from the
           content.</para>
         </listitem>
       </itemizedlist>
@@ -5012,7 +5013,7 @@ Expose-URL:         <emphasis role="bold">https://9spt2t56t7.example.com</emphas
       <para>This use case was implemented in June 2025. The administrator uses
       the <code>aya-expanse-8b</code> model in a locally hosted
       <productname>LM Studio</productname> installation on a base model 2025
-      MacBook Air M4 with 16GB or unified RAM. The administrator chose a
+      MacBook Air M4 with 16GB of unified RAM. The administrator chose a
       locally hosted LLM as they did not want any additional expenditure. The
       model we chose both fits into the memory constraints of the machine the
       administrator already uses, and performs excellently in content
@@ -5821,8 +5822,8 @@ prompt=a+holographic+joomla+logo+over+the+planet+earth</programlisting>
         doesn't appear at all, or it appears and has exactly 0 items; if this
         is not the case, your Joomla cache is stuck. Now go back to
         <guimenu>System</guimenu>, <guilabel>Manage</guilabel>,
-        <guilabel>Plugins</guilabel>, and edit the <guilabel>System - AI Tiny
-        plugin</guilabel>. AITiny will try to reload the list of models
+        <guilabel>Plugins</guilabel>, and edit the <guilabel>System -
+        AITiny</guilabel> plugin. AITiny will try to reload the list of models
         through the API of the AI service you have selected.</para>
 
         <para>If you still do not see a list of models it would appear that
@@ -5904,7 +5905,7 @@ prompt=a+holographic+joomla+logo+over+the+planet+earth</programlisting>
         <para>If your version of Joomla is more than 2 months old it is
         possible that its Certification Authority cache
         (<filename>cacert.pem</filename>) file is out-of-date. This may cause
-        come connections made to HTTPS services, like those made to AI
+        some connections made to HTTPS services, like those made to AI
         services, to fail. The reason is that this file being out of date,
         Joomla does not know that the TLS certificate used by the AI service
         has a valid signature if that signature is issued by a Certification
