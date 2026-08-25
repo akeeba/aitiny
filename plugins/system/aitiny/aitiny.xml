@@ -16,7 +16,10 @@
     <description>PLG_SYSTEM_AITINY_XML_DESCRIPTION</description>
     <namespace path="src">Akeeba\Plugin\System\AITiny</namespace>
 
+    <scriptfile>aitiny.script.php</scriptfile>
+
     <files>
+        <filename>aitiny.script.php</filename>
         <folder plugin="aitiny">src</folder>
         <folder>services</folder>
         <folder>tmpl</folder>
