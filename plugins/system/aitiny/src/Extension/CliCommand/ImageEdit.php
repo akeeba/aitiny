@@ -155,7 +155,7 @@ class ImageEdit extends AbstractCommand
 			->withStyle($style)
 			->withSize($size)
 			->withAspectRatio($aspect);
-		$aiService     = $factory->get($params->set('image_service', 'Imagen'), $serviceConfig);
+		$aiService     = $factory->get($params->get('image_service', 'Imagen'), $serviceConfig);
 		$imageData     = $aiService->imageToImage($prompt, [$imageData]);
 
 		if ($inPlace)

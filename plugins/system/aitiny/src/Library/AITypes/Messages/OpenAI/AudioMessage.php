@@ -126,15 +126,11 @@ class AudioMessage extends AbstractMessage
 		// MIME type detection.
 		$mime = 'application/octet-stream';
 
-		if (function_exists('finfo_open') && function_exists('finfo_file') && function_exists('finfo_close')
-		    && defined(
-			    'FILEINFO_MIME_TYPE'
-		    ))
+		if (function_exists('finfo_open') && function_exists('finfo_file') && defined('FILEINFO_MIME_TYPE'))
 		{
+			// Note: finfo_close() is deprecated since PHP 8.5. The finfo object is freed when it goes out of scope.
 			$fi   = finfo_open(FILEINFO_MIME_TYPE);
 			$mime = finfo_file($fi, $path) ?: $mime;
-
-			finfo_close($fi);
 
 			return $mime;
 		}

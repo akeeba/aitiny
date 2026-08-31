@@ -15,7 +15,6 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
-use function PHPUnit\Framework\matches;
 
 /**
  * AI Image service integration with Google's Imagen.
