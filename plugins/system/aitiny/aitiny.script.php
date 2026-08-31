@@ -16,6 +16,8 @@ use Joomla\CMS\Installer\InstallerAdapter;
  *
  * Prevents the plugin from being installed on unsupported Joomla! and PHP versions.
  *
+ * The version limits below are maintained by the build script; see extra.akcompat in composer.json.
+ *
  * @since 2.0.2
  */
 class PlgSystemAitinyInstallerScript
@@ -26,7 +28,15 @@ class PlgSystemAitinyInstallerScript
 	 * @var   string
 	 * @since 2.0.2
 	 */
-	private const MINIMUM_JOOMLA = '5.4.0';
+	private string $minimumJoomla = '5.4.0';
+
+	/**
+	 * The first Joomla! version which is NOT supported by this plugin.
+	 *
+	 * @var   string
+	 * @since 2.0.2
+	 */
+	private string $maximumJoomla = '6.3';
 
 	/**
 	 * The minimum PHP version required to install this plugin.
@@ -34,7 +44,15 @@ class PlgSystemAitinyInstallerScript
 	 * @var   string
 	 * @since 2.0.2
 	 */
-	private const MINIMUM_PHP = '8.1.0';
+	private string $minimumPhp = '8.1.0';
+
+	/**
+	 * The first PHP version which is NOT supported by this plugin.
+	 *
+	 * @var   string
+	 * @since 2.0.2
+	 */
+	private string $maximumPhp = '8.7';
 
 	/**
 	 * Runs before installation, update, or uninstallation of the plugin.
@@ -53,12 +71,12 @@ class PlgSystemAitinyInstallerScript
 			return true;
 		}
 
-		if (version_compare(PHP_VERSION, self::MINIMUM_PHP, 'lt'))
+		if (version_compare(PHP_VERSION, $this->minimumPhp, 'lt'))
 		{
 			$this->enqueueError(
 				sprintf(
 					'AITiny requires PHP %s or later. You are currently using PHP %s. Please ask your host to upgrade PHP.',
-					self::MINIMUM_PHP,
+					$this->minimumPhp,
 					PHP_VERSION
 				)
 			);
@@ -66,12 +84,40 @@ class PlgSystemAitinyInstallerScript
 			return false;
 		}
 
-		if (version_compare(JVERSION, self::MINIMUM_JOOMLA, 'lt'))
+		// Note: $maximumPhp holds the first PHP version which is NOT supported, hence the 'ge' comparison.
+		if (!empty($this->maximumPhp) && version_compare(PHP_VERSION, $this->maximumPhp, 'ge'))
+		{
+			$this->enqueueError(
+				sprintf(
+					'AITiny supports PHP versions lower than %s. You are currently using PHP %s which has not been tested with it. The installation cannot proceed.',
+					$this->maximumPhp,
+					PHP_VERSION
+				)
+			);
+
+			return false;
+		}
+
+		if (version_compare(JVERSION, $this->minimumJoomla, 'lt'))
 		{
 			$this->enqueueError(
 				sprintf(
 					'AITiny requires Joomla! %s or later. You are currently using Joomla! %s. Please update Joomla! before installing this plugin.',
-					self::MINIMUM_JOOMLA,
+					$this->minimumJoomla,
+					JVERSION
+				)
+			);
+
+			return false;
+		}
+
+		// Note: $maximumJoomla holds the first Joomla! version which is NOT supported, hence the 'ge' comparison.
+		if (!empty($this->maximumJoomla) && version_compare(JVERSION, $this->maximumJoomla, 'ge'))
+		{
+			$this->enqueueError(
+				sprintf(
+					'AITiny supports Joomla! versions lower than %s. Your site is using Joomla! %s which has not been tested with it. The installation cannot proceed.',
+					$this->maximumJoomla,
 					JVERSION
 				)
 			);

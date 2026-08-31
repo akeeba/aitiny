@@ -13,7 +13,7 @@
 		}
 	],
 	"require": {
-		"php": "^8.1",
+		"php": ">=8.1 <8.7",
 		"ext-curl": "*",
 		"ext-simplexml": "*"
 	},
@@ -24,6 +24,38 @@
 	"config": {
 		"platform": {
 			"php": "8.1.999"
+		}
+	},
+	"extra": {
+		"akcompat": {
+			"limit_type": "joomla",
+			"limit": ">=5.4.0 <6.3",
+			"locations": [
+				{
+					"file": "plugins/system/aitiny/aitiny.script.php",
+					"type": "variable",
+					"marker": "$minimumPhp",
+					"value": "PHP_MIN"
+				},
+				{
+					"file": "plugins/system/aitiny/aitiny.script.php",
+					"type": "variable",
+					"marker": "$maximumPhp",
+					"value": "PHP_MAX"
+				},
+				{
+					"file": "plugins/system/aitiny/aitiny.script.php",
+					"type": "variable",
+					"marker": "$minimumJoomla",
+					"value": "LIMIT_MIN"
+				},
+				{
+					"file": "plugins/system/aitiny/aitiny.script.php",
+					"type": "variable",
+					"marker": "$maximumJoomla",
+					"value": "LIMIT_MAX"
+				}
+			]
 		}
 	},
 	"autoload": {
