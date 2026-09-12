@@ -6,7 +6,7 @@ AITiny 2.1.0
 ~ Preparing for Joomla 7.0
 # [HIGH] AJAX "models" task: closed authenticated SSRF by requiring core.edit on com_plugins
 # [HIGH] AJAX "image" task: validate reference image inputs (MIME allow-list, magic bytes, 50 MB cap)
-# [HIGH] Alt modal: AI-supplied "reason" is now assigned via innerText, not innerHTML, preventing XSS via the AI service
+# [HIGH] Alt modal: AI "reason" rendered via innerText, not innerHTML; closes the XSS sink
 
 AITiny 2.0.2
 --------------------------------------------------------------------------------
