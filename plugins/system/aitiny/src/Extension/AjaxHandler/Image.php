@@ -63,15 +63,28 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		$referenceImage     = $input->getRaw('reference_image', '');
 		$referenceImagePath = $input->getRaw('reference_image_path', '');
 
-		if (empty($referenceImage) && !empty($referenceImagePath))
+		// Validate the reference image submitted as a base64 data URI. This closes the
+		// authenticated-SSRF / parser-bomb vector (issue H2) by ensuring the AI image
+		// service only ever receives a properly typed, size-capped image payload.
+		if (!empty($referenceImage))
 		{
-			$referenceImage = ImageOperations::readImage($referenceImagePath);
+			if (str_starts_with($referenceImage, 'data:'))
+			{
+				$referenceImage = ImageOperations::validateDataUriImage($referenceImage);
+			}
+			elseif (!ImageOperations::isValidImage($referenceImage))
+			{
+				throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_REFERENCE_IMAGE'));
+			}
 		}
 
-		if (!empty($referenceImage) && str_contains($referenceImage, ';base64,'))
+		// Read the reference image from the supplied path / Media URI / URL.
+		// Uses the safe counterpart of readImage(): URL normalisation, host check,
+		// local-file fast path when the URL is under the site domain, HTTP fetch
+		// otherwise, and an unconditional magic-byte validation on the payload.
+		if (empty($referenceImage) && !empty($referenceImagePath))
 		{
-			$referenceImageParts = explode(';base64,', $referenceImage);
-			$referenceImage      = base64_decode(array_pop($referenceImageParts));
+			$referenceImage = ImageOperations::readReferenceImage($referenceImagePath);
 		}
 
 		// Get plugin parameters
