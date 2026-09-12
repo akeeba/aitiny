@@ -174,7 +174,11 @@ export class AITinyModalAlt
         elWait.style.display = "";
         elResults.style.display = "none";
         elAlt.value = this.#altAttribute;
-        elReasoning.innerHTML = this.#reasoning;
+        // Use innerText (not innerHTML) so the AI-supplied reasoning is rendered
+        // as text. innerText treats the value as plain text and never parses it
+        // as HTML, which prevents a hostile or compromised AI service from
+        // injecting script tags through the reason field.
+        elReasoning.innerText = this.#reasoning;
 
         if (this.#altAttribute !== "" || this.#reasoning !== "")
         {
@@ -285,7 +289,11 @@ export class AITinyModalAlt
         elWait.style.display    = "none";
         elResults.style.display = "";
         elAlt.value             = this.#altAttribute;
-        elReasoning.innerHTML   = this.#reasoning;
+        // Use innerText (not innerHTML) so the AI-supplied reasoning is rendered
+        // as text. innerText treats the value as plain text and never parses it
+        // as HTML, which prevents a hostile or compromised AI service from
+        // injecting script tags through the reason field.
+        elReasoning.innerText   = this.#reasoning;
 
         elAlt.focus();
     }
