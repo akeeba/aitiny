@@ -1,9 +1,10 @@
 <?php die(); ?>
-AITiny 2.0.3
+AITiny 2.1.0
 --------------------------------------------------------------------------------
 ! Minimum Joomla version is now 5.4; maximum supported Joomla version is 6.2
 + Machine translations for Greek (el-GR), French (fr-FR), German (de-DE), Spanish (es-ES), Italian (it-IT), and Portuguese (pt-PT)
 ~ Preparing for Joomla 7.0
+# [HIGH] AJAX "models" task: any logged-in user could submit arbitrary endpoint / API key values and use the server as an HTTP(S) proxy (authenticated SSRF); the handler now requires core.edit on com_plugins, matching the standard "edit plugin configuration" capability
 
 AITiny 2.0.2
 --------------------------------------------------------------------------------
