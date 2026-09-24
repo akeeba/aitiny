@@ -121,3 +121,9 @@ if ($prompt) {
 - `plugins/system/aitiny/src/voices.json` - 20+ tone of voice presets
 - `plugins/system/aitiny/src/styles.json` - Image generation style presets
 - `plugins/system/aitiny/media/joomla.asset.json` - Joomla Web Asset Manager config
+
+## Project Memory
+
+Durable, non-obvious project knowledge (workflows, conventions, past-decision context) is kept as Markdown files under `.claude/memory/` in this repo, not in this file. Consult the relevant file when the task matches its topic:
+
+- `.claude/memory/translation-flow.md` - How to add/update translations (source language, file format, glossary convention, chunking, manifest updates). Read this before doing any translation work.
