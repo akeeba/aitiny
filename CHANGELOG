@@ -7,6 +7,7 @@ AITiny 2.1.0
 # [HIGH] AJAX "models" task: closed authenticated SSRF by requiring core.edit on com_plugins
 # [HIGH] AJAX "image" task: validate reference image inputs (MIME allow-list, magic bytes, 50 MB cap)
 # [HIGH] Alt modal: AI "reason" rendered via innerText, not innerHTML; closes the XSS sink
+# [MEDIUM] Streaming responses: AI service errors (e.g. out of credits) were silently ignored instead of being shown to the user
 
 AITiny 2.0.2
 --------------------------------------------------------------------------------

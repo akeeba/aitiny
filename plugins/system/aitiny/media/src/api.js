@@ -380,142 +380,12 @@ export class AITinyAPI
             return;
         }
 
-        if (!reader)
-        {
-            console.error("Streaming response body is not readable");
-
-            return;
-        }
+        let parseDataLine;
 
         switch (this.#options.service.toLowerCase())
         {
             case "anthropic":
-                while (true)
-                {
-                    if (this.#abortFlag)
-                    {
-                        console.info("User aborted streaming AI response");
-
-                        reader.cancel();
-                        this.#controller.abort();
-                        this.#controller = new AbortController();
-
-                        break;
-                    }
-
-                    const {value, done} = await reader.read();
-
-                    if (done)
-                    {
-                        console.debug("Streaming AI response done (no more data)");
-
-                        break;
-                    }
-
-                    value.split("\n").forEach((data) =>
-                    {
-                        // Ignore empty lines, and lines starting with "event:".
-                        if (data === "" || data.startsWith("event:"))
-                        {
-                            return;
-                        }
-
-                        // Abort if it does not start with the string literal "data:"
-                        if (!data.startsWith("data:"))
-                        {
-                            // Is it a JSON error response?
-                            let errorMessage = this.#decodeServiceError(data);
-
-                            if (errorMessage)
-                            {
-                                throw new Error(errorMessage);
-                            }
-
-                            console.error("Streaming AI response does not start with \"data:\"", data);
-
-                            return;
-                        }
-
-                        // Get the payload message
-                        const actualMessage = data.substring(5).trim();
-
-                        // Am I already done?
-                        if (actualMessage === "data: {\"type\":\"message_stop\"}")
-                        {
-                            console.debug("Streaming AI response done (message_stop received)");
-
-                            this.#abortFlag = true;
-
-                            return;
-                        }
-
-                        let json;
-
-                        try
-                        {
-                            json = JSON.parse(actualMessage);
-                        }
-                        catch (e)
-                        {
-                            console.error("Streaming AI response is not valid JSON", e);
-
-                            return;
-                        }
-
-                        const type = json?.type ?? "";
-
-                        if (type === "message_stop")
-                        {
-                            console.debug("Streaming AI response done (message_stop received)");
-
-                            this.#abortFlag = true;
-
-                            return;
-                        }
-
-                        if (type !== "content_block_delta")
-                        {
-                            console.debug("Ignoring message type: ", type);
-
-                            return;
-                        }
-
-                        if (type === "error")
-                        {
-                            const errorMessage = json?.error?.message ?? null;
-
-                            console.error("Error in streaming response: ", errorMessage ?? json);
-
-                            throw new Error(errorMessage ?? data);
-                        }
-
-                        if (typeof json?.delta !== "object")
-                        {
-                            console.debug("Streaming AI response does not contain a delta object");
-
-                            return;
-                        }
-
-                        if (json?.delta?.type !== "text_delta")
-                        {
-                            console.debug("Streaming AI response does not contain a text delta");
-
-                            return;
-                        }
-
-                        if (typeof json.delta.text !== "string")
-                        {
-                            console.debug("Streaming AI response does not contain a text delta string literal");
-                        }
-
-                        responseLiteral += json.delta.text;
-
-                        if (this.#streamingResponse)
-                        {
-                            this.#streamingResponse(responseLiteral);
-                        }
-                    });
-                }
+                parseDataLine = message => this.#parseAnthropicDataLine(message);
                 break;
 
             case "custom":
@@ -529,90 +399,7 @@ export class AITinyAPI
             case "openrouter":
             case "perplexity":
             case "scaleway":
-                while (true)
-                {
-                    if (this.#abortFlag)
-                    {
-                        console.info("User aborted streaming AI response");
-
-                        reader.cancel();
-                        this.#controller.abort();
-                        this.#controller = new AbortController();
-
-                        break;
-                    }
-
-                    const {value, done} = await reader.read();
-
-                    if (done)
-                    {
-                        console.debug("Streaming AI response done (no more data)");
-
-                        break;
-                    }
-
-                    value.split("\n").forEach((data) =>
-                    {
-                        // Abort if it does not start with the string literal "data:"
-                        if (!data.startsWith("data:"))
-                        {
-                            // Is it a JSON error response?
-                            let errorMessage = this.#decodeServiceError(data);
-
-                            if (errorMessage)
-                            {
-                                throw new Error(errorMessage);
-                            }
-
-                            console.error("Streaming AI response does not start with \"data:\"", data);
-
-                            return;
-                        }
-
-                        // Get the payload message
-                        const actualMessage = data.substring(5).trim();
-
-                        // Am I already done?
-                        if (actualMessage === "[DONE]")
-                        {
-                            console.debug("Streaming AI response done ([DONE] message received)");
-
-                            this.#abortFlag = true;
-
-                            return;
-                        }
-
-                        let json;
-
-                        try
-                        {
-                            json = JSON.parse(actualMessage);
-                        }
-                        catch (e)
-                        {
-                            console.error("Streaming AI response is not valid JSON", e);
-
-                            return;
-                        }
-
-                        if (!(json?.choices ?? []).length)
-                        {
-                            console.error("Streaming AI response does not contain the choices element");
-
-                            return;
-                        }
-
-                        json.choices.forEach(choice =>
-                        {
-                            responseLiteral += choice.delta?.content ?? "";
-                        });
-
-                        if (this.#streamingResponse)
-                        {
-                            this.#streamingResponse(responseLiteral);
-                        }
-                    });
-                }
+                parseDataLine = message => this.#parseOpenAICompatDataLine(message);
                 break;
 
             default:
@@ -621,10 +408,219 @@ export class AITinyAPI
                     sprintf(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_UNKNOWN_SERVICE"), this.#options.service));
         }
 
+        /**
+         * Anything we received which is not a Server-Sent Event.
+         *
+         * This is typically an error response from the AI service (e.g. out of credits), sent as plain JSON instead
+         * of an SSE stream. That JSON is often pretty-printed, therefore spread over multiple lines, and possibly
+         * over multiple network chunks. We need to accumulate it before we can decode it.
+         */
+        let nonStreamText = "";
+
+        // Incomplete line left over from the previous network chunk.
+        let pendingLine = "";
+
+        const processLine = line =>
+        {
+            line = line.endsWith("\r") ? line.slice(0, -1) : line;
+
+            // Ignore empty lines, event names, and SSE comments (e.g. OpenRouter's keep-alive messages).
+            if (line.trim() === "" || line.startsWith("event:") || line.startsWith(":"))
+            {
+                return;
+            }
+
+            if (!line.startsWith("data:"))
+            {
+                nonStreamText += line + "\n";
+
+                // Is it a JSON error response?
+                const errorMessage = this.#decodeServiceError(nonStreamText);
+
+                if (errorMessage)
+                {
+                    throw new Error(errorMessage);
+                }
+
+                return;
+            }
+
+            const delta = parseDataLine(line.substring(5).trim());
+
+            // The AI service told us the response is complete.
+            if (delta === null)
+            {
+                this.#abortFlag = true;
+
+                return;
+            }
+
+            if (delta === "")
+            {
+                return;
+            }
+
+            responseLiteral += delta;
+
+            if (this.#streamingResponse)
+            {
+                this.#streamingResponse(responseLiteral);
+            }
+        };
+
+        while (true)
+        {
+            if (this.#abortFlag)
+            {
+                console.info("User aborted streaming AI response");
+
+                reader.cancel();
+                this.#controller.abort();
+                this.#controller = new AbortController();
+
+                break;
+            }
+
+            const {value, done} = await reader.read();
+
+            if (done)
+            {
+                console.debug("Streaming AI response done (no more data)");
+
+                processLine(pendingLine);
+
+                break;
+            }
+
+            const lines = (pendingLine + value).split("\n");
+
+            pendingLine = lines.pop();
+
+            for (const line of lines)
+            {
+                processLine(line);
+            }
+        }
+
+        // We got something, but it was neither an AI response, nor an error we could decode.
+        if (responseLiteral === "" && nonStreamText.trim() !== "")
+        {
+            console.error("Unexpected response from the AI service", nonStreamText);
+
+            // “The AI failed to respond.”
+            throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
+        }
+
         if (this.#finishedStreaming)
         {
             this.#finishedStreaming(responseLiteral);
         }
+    }
+
+    /**
+     * Parses the payload of an Anthropic streaming response `data:` line.
+     *
+     * @param   {string} message  The payload, i.e. everything after the `data:` prefix.
+     * @returns {string|null} The text delta, empty string if there is none, NULL when the response is complete.
+     * @throws  {Error} When the AI service reports an error.
+     * @since   2.1.0
+     */
+    #parseAnthropicDataLine(message)
+    {
+        let json;
+
+        try
+        {
+            json = JSON.parse(message);
+        }
+        catch (e)
+        {
+            console.error("Streaming AI response is not valid JSON", e);
+
+            return "";
+        }
+
+        const type = json?.type ?? "";
+
+        if (type === "error")
+        {
+            const errorMessage = json?.error?.message ?? null;
+
+            console.error("Error in streaming response: ", errorMessage ?? json);
+
+            throw new Error(errorMessage ?? message);
+        }
+
+        if (type === "message_stop")
+        {
+            console.debug("Streaming AI response done (message_stop received)");
+
+            return null;
+        }
+
+        if (type !== "content_block_delta")
+        {
+            console.debug("Ignoring message type: ", type);
+
+            return "";
+        }
+
+        if (json?.delta?.type !== "text_delta" || typeof json.delta.text !== "string")
+        {
+            console.debug("Streaming AI response does not contain a text delta string literal");
+
+            return "";
+        }
+
+        return json.delta.text;
+    }
+
+    /**
+     * Parses the payload of an OpenAI-compatible streaming response `data:` line.
+     *
+     * @param   {string} message  The payload, i.e. everything after the `data:` prefix.
+     * @returns {string|null} The text delta, empty string if there is none, NULL when the response is complete.
+     * @throws  {Error} When the AI service reports an error.
+     * @since   2.1.0
+     */
+    #parseOpenAICompatDataLine(message)
+    {
+        if (message === "[DONE]")
+        {
+            console.debug("Streaming AI response done ([DONE] message received)");
+
+            return null;
+        }
+
+        let json;
+
+        try
+        {
+            json = JSON.parse(message);
+        }
+        catch (e)
+        {
+            console.error("Streaming AI response is not valid JSON", e);
+
+            return "";
+        }
+
+        // Some services report errors in the middle of the stream.
+        const errorMessage = this.#decodeServiceError(json);
+
+        if (errorMessage)
+        {
+            throw new Error(errorMessage);
+        }
+
+        if (!(json?.choices ?? []).length)
+        {
+            console.error("Streaming AI response does not contain the choices element");
+
+            return "";
+        }
+
+        return json.choices.map(choice => choice.delta?.content ?? "").join("");
     }
 
     /**
@@ -712,12 +708,12 @@ export class AITinyAPI
      */
     #decodeServiceError(data)
     {
-        if (typeof data === "object" && data.error?.message)
+        if (typeof data === "object" && data !== null && data.error?.message)
         {
             return data.error?.message;
         }
 
-        if (typeof data === "object" && data.success === false && data.message)
+        if (typeof data === "object" && data !== null && data.success === false && data.message)
         {
             return data.message;
         }
@@ -738,12 +734,12 @@ export class AITinyAPI
             return null;
         }
 
-        if (typeof json === "object" && json.error?.message)
+        if (typeof json === "object" && json !== null && json.error?.message)
         {
             return json.error?.message;
         }
 
-        if (typeof json === "object" && json.success === false && json.message)
+        if (typeof json === "object" && json !== null && json.success === false && json.message)
         {
             return json.message;
         }
