@@ -1,4 +1,8 @@
 <?php die(); ?>
+AITiny 2.1.1
+--------------------------------------------------------------------------------
+~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
+
 AITiny 2.1.0
 --------------------------------------------------------------------------------
 ! Minimum Joomla version is now 5.4; maximum supported Joomla version is 6.2

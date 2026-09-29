@@ -20,6 +20,22 @@ use Joomla\Event\DispatcherInterface;
 return new class implements ServiceProviderInterface {
 	public function register(Container $container): void
 	{
+		// Enforce minimum / maximum PHP and Joomla versions.
+		$minimumPhp    = '8.1.0';
+		$maximumPhp    = '8.7';
+		$minimumJoomla = '5.4.0';
+		$maximumJoomla = '6.3';
+
+		if (
+			version_compare(PHP_VERSION, $minimumPhp, 'lt')
+			|| version_compare(PHP_VERSION, $maximumPhp, 'ge')
+			|| version_compare(JVERSION, $minimumJoomla, 'lt')
+			|| version_compare(JVERSION, $maximumJoomla, 'ge')
+		)
+		{
+			return;
+		}
+
 		$container->registerServiceProvider(new CommandFactoryProvider());
 
 		$container->set(
