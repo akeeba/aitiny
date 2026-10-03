@@ -39,10 +39,10 @@ The project uses Phing for creating distribution packages.
 ## Architecture
 
 ### Backend Structure (PHP 8.1+)
-- **Main plugin**: `plugins/system/aitiny/src/Extension/AITiny.php` - extends CMSPlugin with 11 feature traits
+- **Main plugin**: `plugins/system/aitiny/src/Extension/AITiny.php` - extends CMSPlugin and composes the feature traits in `Extension/PluginTrait/`
 - **AI Services**: `plugins/system/aitiny/src/Library/AIService/` - implementations for each provider (OpenAI, Anthropic, Google, etc.)
 - **Image Services**: `plugins/system/aitiny/src/Library/ImageService/` - DALL-E, Gemini, Flux, A1111, etc.
-- **AJAX Handlers**: `plugins/system/aitiny/src/Extension/AjaxHandler/` - Proxy, Generate, Image, Models, Altgen
+- **AJAX Handlers**: `plugins/system/aitiny/src/Extension/AjaxHandler/` - Proxy, Generate, Image, ImagePrompt, Models, Altgen, Metagen
 - **CLI Commands**: `plugins/system/aitiny/src/Extension/CliCommand/` - ImageGenerate, ImageEdit, ImageStyles
 - **Configuration**: JSON files in `plugins/system/aitiny/src/` (defaults.json, voices.json, styles.json)
 
@@ -51,11 +51,13 @@ Namespace: `Akeeba\Plugin\System\AITiny\`
 ### Frontend Structure (ES6+)
 Source: `plugins/system/aitiny/media/src/`
 
-Webpack entry points (5 bundles):
+Webpack entry points (defined in `webpack.config.js`):
 - `app.js` → `main.bundle.js` - Main TinyMCE plugin
 - `mediaaltgen.js` → `altgen.bundle.js` - Alt text generation for media manager
 - `mediaimagegen.js` → `imagegen.bundle.js` - Image generation for media manager
+- `mediaimageedit.js` → `imageedit.bundle.js` - Image editing for media manager
 - `fields/model_field.js` → `model_field.bundle.js` - Model selection form field
+- `metagen.js` → `metagen.bundle.js` - Meta description and keywords generation
 - `jce.js` → `jce.bundle.js` - JCE editor integration
 
 Key modules: `plugin.js` (core), `modal.js` (dialogs), `api.js` (backend communication), `cleanText.js` (sanitization)
