@@ -1,0 +1,405 @@
+{
+    "home": "index",
+    "pages": [
+        {
+            "slug": "index",
+            "title": "AITiny"
+        },
+        {
+            "slug": "getting-started",
+            "title": "Getting Started",
+            "children": [
+                {
+                    "slug": "crash-course-in-genai",
+                    "title": "A crash course in generative AI"
+                },
+                {
+                    "slug": "pick-your-models",
+                    "title": "Pick your models wisely"
+                }
+            ]
+        },
+        {
+            "slug": "using-the-plugin",
+            "title": "Using the plugin",
+            "children": [
+                {
+                    "slug": "updates",
+                    "title": "Updates"
+                },
+                {
+                    "slug": "where-does-it-show-up",
+                    "title": "When and where does AITiny show up?"
+                },
+                {
+                    "slug": "plugin-params",
+                    "title": "The plugin parameters"
+                },
+                {
+                    "slug": "using-in-tinymce",
+                    "title": "Using in your editor"
+                },
+                {
+                    "slug": "alt-generation",
+                    "title": "Generating alt attributes for images"
+                },
+                {
+                    "slug": "metagen",
+                    "title": "Auto-filling meta descriptions and keywords"
+                },
+                {
+                    "slug": "image-generation",
+                    "title": "Generating images"
+                },
+                {
+                    "slug": "image-editing",
+                    "title": "Editing images with AI"
+                }
+            ]
+        },
+        {
+            "slug": "ai-service-reference",
+            "title": "AI service reference",
+            "children": [
+                {
+                    "slug": "service-cohere",
+                    "title": "Cohere"
+                },
+                {
+                    "slug": "service-deepseek",
+                    "title": "DeepSeek"
+                },
+                {
+                    "slug": "service-github",
+                    "title": "GitHub Models"
+                },
+                {
+                    "slug": "service-google",
+                    "title": "Google"
+                },
+                {
+                    "slug": "service-groq",
+                    "title": "Groq"
+                },
+                {
+                    "slug": "service-mistral",
+                    "title": "Mistral"
+                },
+                {
+                    "slug": "service-openai",
+                    "title": "OpenAI (“ChatGPT”)"
+                },
+                {
+                    "slug": "service-openrouter",
+                    "title": "OpenRouter"
+                },
+                {
+                    "slug": "service-perplexity",
+                    "title": "Perplexity"
+                },
+                {
+                    "slug": "service-scaleway",
+                    "title": "Scaleway"
+                }
+            ]
+        },
+        {
+            "slug": "image-service-reference",
+            "title": "Image service reference",
+            "children": [
+                {
+                    "slug": "imgservice-gemini",
+                    "title": "Google Gemini"
+                },
+                {
+                    "slug": "imgservice-imagen",
+                    "title": "Google Imagen"
+                },
+                {
+                    "slug": "imgservice-flux",
+                    "title": "Black Forest Labs Flux"
+                },
+                {
+                    "slug": "imgservice-minimax",
+                    "title": "Minimax"
+                },
+                {
+                    "slug": "imgservice-a1111",
+                    "title": "Automatic1111 (Stable Diffusion)"
+                }
+            ]
+        },
+        {
+            "slug": "deep-dives",
+            "title": "Deep dives",
+            "children": [
+                {
+                    "slug": "local-ai",
+                    "title": "Using a locally hosted AI service",
+                    "children": [
+                        {
+                            "slug": "local-ai-localdev",
+                            "title": "Local development web server"
+                        },
+                        {
+                            "slug": "local-ai-commercial-host",
+                            "title": "Commercially hosted development server"
+                        }
+                    ]
+                },
+                {
+                    "slug": "shortcuts",
+                    "title": "Keyboard shortcuts"
+                },
+                {
+                    "slug": "user-groups",
+                    "title": "How user groups are handled"
+                },
+                {
+                    "slug": "security-considerations",
+                    "title": "Security considerations"
+                },
+                {
+                    "slug": "find-your-voice",
+                    "title": "Finding your voice"
+                },
+                {
+                    "slug": "writing-tool-examples",
+                    "title": "Writing tool examples"
+                },
+                {
+                    "slug": "cli-integration",
+                    "title": "Joomla! CLI application integration",
+                    "children": [
+                        {
+                            "slug": "cli-image-commands",
+                            "title": "Available commands"
+                        },
+                        {
+                            "slug": "cli-image-generate",
+                            "title": "aitiny:image:generate"
+                        },
+                        {
+                            "slug": "cli-image-edit",
+                            "title": "aitiny:image:edit"
+                        },
+                        {
+                            "slug": "cli-image-styles",
+                            "title": "aitiny:image:styles"
+                        },
+                        {
+                            "slug": "cli-exit-codes",
+                            "title": "Exit codes"
+                        },
+                        {
+                            "slug": "cli-scripting",
+                            "title": "Scripting and automation"
+                        }
+                    ]
+                },
+                {
+                    "slug": "joomla-api",
+                    "title": "Joomla! API application integration",
+                    "children": [
+                        {
+                            "slug": "joomla-api-generate",
+                            "title": "Text generation endpoint"
+                        },
+                        {
+                            "slug": "joomla-api-image",
+                            "title": "Image generation endpoint"
+                        },
+                        {
+                            "slug": "joomla-api-access-control",
+                            "title": "Access control"
+                        },
+                        {
+                            "slug": "joomla-api-errors",
+                            "title": "Error handling"
+                        }
+                    ]
+                },
+                {
+                    "slug": "troubleshooting",
+                    "title": "Troubleshooting",
+                    "children": [
+                        {
+                            "slug": "ts-network-issues",
+                            "title": "Problems communicating with AI services"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "slug": "tone-of-voice-sample",
+            "title": "Tone of Voice samples",
+            "children": [
+                {
+                    "slug": "approachable-educator",
+                    "title": "Approachable Educator"
+                },
+                {
+                    "slug": "tovs-artistic-abstract",
+                    "title": "Artistic & Abstract"
+                },
+                {
+                    "slug": "tovs-calm-meditative",
+                    "title": "Calm & Meditative"
+                },
+                {
+                    "slug": "tovs-concise",
+                    "title": "Concise"
+                },
+                {
+                    "slug": "tovs-confident-commander",
+                    "title": "Confident Commander"
+                },
+                {
+                    "slug": "tovs-dark-poetic",
+                    "title": "Dark & Poetic"
+                },
+                {
+                    "slug": "tovs-earthy-rustic",
+                    "title": "Earthy & Rustic"
+                },
+                {
+                    "slug": "tovs-edgy-provocative",
+                    "title": "Edgy & Provocative"
+                },
+                {
+                    "slug": "tovs-empathetic-encourager",
+                    "title": "Empathetic Encourager"
+                },
+                {
+                    "slug": "tovs-fairytale-friendliness",
+                    "title": "Fairytale Friendliness"
+                },
+                {
+                    "slug": "tovs-friendly-inclusive",
+                    "title": "Friendly & Inclusive"
+                },
+                {
+                    "slug": "tovs-futuristic-visionary",
+                    "title": "Futuristic & Visionary"
+                },
+                {
+                    "slug": "tovs-graceful-understated",
+                    "title": "Graceful & Understated"
+                },
+                {
+                    "slug": "tovs-high-energy-vibrant",
+                    "title": "High-Energy & Vibrant"
+                },
+                {
+                    "slug": "tovs-informal-chatty",
+                    "title": "Informal & Chatty"
+                },
+                {
+                    "slug": "tovs-inspiring-uplifting",
+                    "title": "Inspiring & Uplifting"
+                },
+                {
+                    "slug": "tovs-knowledgeable-companion",
+                    "title": "Knowledgeable Companion"
+                },
+                {
+                    "slug": "tovs-luxurious-indulgent",
+                    "title": "Luxurious & Indulgent"
+                },
+                {
+                    "slug": "tovs-minimalist-crisp",
+                    "title": "Minimalist & Crisp"
+                },
+                {
+                    "slug": "tovs-motivational-persuasive",
+                    "title": "Motivational & Persuasive"
+                },
+                {
+                    "slug": "tovs-mysterious-suspenseful",
+                    "title": "Mysterious & Suspenseful"
+                },
+                {
+                    "slug": "tovs-nurturing-gentle",
+                    "title": "Nurturing & Gentle"
+                },
+                {
+                    "slug": "tovs-passionate-fiery",
+                    "title": "Passionate & Fiery"
+                },
+                {
+                    "slug": "tovs-playful-witty",
+                    "title": "Playful & Witty"
+                },
+                {
+                    "slug": "tovs-playful-entertainer",
+                    "title": "Playful Entertainer"
+                },
+                {
+                    "slug": "tovs-provocative-prankster",
+                    "title": "Provocative Prankster"
+                },
+                {
+                    "slug": "tovs-quirky-offbeat",
+                    "title": "Quirky & Offbeat"
+                },
+                {
+                    "slug": "tovs-reflective-philosophical",
+                    "title": "Reflective & Philosophical"
+                },
+                {
+                    "slug": "tovs-retro-nostalgic",
+                    "title": "Retro & Nostalgic"
+                },
+                {
+                    "slug": "tovs-sentimental-heartwarming",
+                    "title": "Sentimental & Heartwarming"
+                },
+                {
+                    "slug": "tovs-sincere-authentic",
+                    "title": "Sincere & Authentic"
+                },
+                {
+                    "slug": "tovs-sophisticated-refined",
+                    "title": "Sophisticated & Refined"
+                },
+                {
+                    "slug": "tovs-straightforward-pragmatic",
+                    "title": "Straightforward & Pragmatic"
+                },
+                {
+                    "slug": "tovs-technical-detailed",
+                    "title": "Technical & Detailed"
+                },
+                {
+                    "slug": "tovs-thoughtful-advisor",
+                    "title": "Thoughtful Advisor"
+                },
+                {
+                    "slug": "tovs-urban-streetwise",
+                    "title": "Urban & Streetwise"
+                },
+                {
+                    "slug": "tovs-visual-narrator",
+                    "title": "Visual Narrator"
+                },
+                {
+                    "slug": "tovs-warm-empathetic",
+                    "title": "Warm & Empathetic"
+                },
+                {
+                    "slug": "tovs-witty-cynic",
+                    "title": "Witty Cynic"
+                }
+            ]
+        },
+        {
+            "slug": "gpl",
+            "title": "GNU General Public License version 3"
+        },
+        {
+            "slug": "fdl",
+            "title": "GNU Free Documentation License"
+        }
+    ]
+}

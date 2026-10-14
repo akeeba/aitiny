@@ -27,17 +27,17 @@
 			depends="docsdeploy-aitiny"/>
 
 	<target name="doc-epub">
-		<phingcall target="docbook-epub">
-			<property name="docs.input" value="aitiny.xml"/>
+		<phingcall target="gfm-epub">
+			<property name="docs.input" value="aitiny"/>
 		</phingcall>
 	</target>
 
 	<target name="docsdeploy-aitiny">
-		<phingcall target="docbook-zip">
-			<property name="docs.input" value="aitiny.xml"/>
+		<phingcall target="gfm-zip">
+			<property name="docs.input" value="aitiny"/>
 		</phingcall>
 
-		<property name="docsdeploy.path.source" value="aitiny-import.zip"/>
+		<property name="docsdeploy.path.source" value="aitiny.zip"/>
 		<property name="docsdeploy.path.target" value="aitiny"/>
 
 		<curlsftp
