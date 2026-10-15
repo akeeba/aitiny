@@ -333,7 +333,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		$messages = array_merge($messages, $this->mapUserPrompt($userPrompt));
 
-		// Construct the payload
+		// Construct the payload. Temperature and top_p lower than 0.001 are not sent at all.
 		$payload = [
 			'model'       => $configuration->model ?: $this->config->model,
 			'messages'    => $messages,
@@ -343,12 +343,12 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			'top_p'       => $configuration->top_p ?? $this->config->top_p,
 		];
 
-		if ($payload['temperature'] < 0)
+		if ($payload['temperature'] < 0.001)
 		{
 			unset($payload['temperature']);
 		}
 
-		if ($payload['top_p'] < 0)
+		if ($payload['top_p'] < 0.001)
 		{
 			unset($payload['top_p']);
 		}

@@ -1,6 +1,7 @@
 <?php die(); ?>
 AITiny 2.1.1
 --------------------------------------------------------------------------------
++ Temperature and Top_p set to 0 are no longer sent to the AI service, for models which reject them
 ~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
 
 AITiny 2.1.0
