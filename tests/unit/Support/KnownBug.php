@@ -26,6 +26,19 @@ trait KnownBug
 	}
 
 	/**
+	 * A bug found while writing the test suites, not yet filed as an issue. Same behaviour as knownBug().
+	 */
+	protected function newBug(string $summary): void
+	{
+		if (getenv('AITINY_RUN_KNOWN_BUGS'))
+		{
+			return;
+		}
+
+		$this->markTestSkipped('New bug: ' . $summary);
+	}
+
+	/**
 	 * Returns a closure which calls a private or protected static method of $class.
 	 */
 	protected static function privateStatic(string $class, string $method): \Closure
