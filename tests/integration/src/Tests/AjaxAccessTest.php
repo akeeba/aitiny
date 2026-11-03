@@ -58,6 +58,41 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 		self::assertRefused($reply, self::REFUSED_NO_TOKEN, 'A models request from a Registered user');
 	}
 
+	public static function controlTasks(): array
+	{
+		$tasks = self::tasks();
+
+		// The proxy task streams its reply instead of answering with com_ajax JSON; generate shares its checks.
+		unset($tasks['proxy']);
+
+		return $tasks;
+	}
+
+	/**
+	 * Control for every refusal row above: a Super User with a token gets past the token, "show" and access level
+	 * checks, and is stopped by the provider instead (an invalid API key, so the control costs nothing). Without
+	 * this, a request which fails for another reason with the same message (a wrong use case resolves to "not
+	 * shown") would let a refusal test pass.
+	 */
+	#[DataProvider('controlTasks')]
+	public function testSuperUserPassesAccessChecks(string $task, array $fields): void
+	{
+		self::docker()->mergePluginParams(['service' => 'OpenAI', 'apikey' => 'invalid-key-for-the-control-test', 'model' => 'gpt-5.4-nano']);
+
+		try
+		{
+			$reply = self::ajax(self::adminBrowser(), $task, $fields, true);
+		}
+		finally
+		{
+			self::useProvider('minimax');
+		}
+
+		$this->assertFalse($reply['success'] ?? null, "The $task control succeeded with an invalid API key");
+		$this->assertNotSame(self::REFUSED_NO_ACCESS, $reply['message'] ?? null, "A Super User was refused $task");
+		$this->assertNotSame(self::REFUSED_NO_TOKEN, $reply['message'] ?? null, "A Super User was refused $task");
+	}
+
 	/**
 	 * Control: the same kind of request, from a permitted user with a token, is answered by the AI. Without this, a
 	 * broken request shape would make every refusal test above pass for the wrong reason.

@@ -53,8 +53,13 @@ for (const provider of PROVIDERS)
 	{
 		test.describe.serial(`${provider} / ${editor}`, () =>
 		{
-			// Every group sets its own provider: an earlier group failing half-way must not leave this one on another.
-			test.beforeAll(() => useProvider(provider));
+			// Every group sets its own provider and mode: an earlier group failing half-way must not leave this one on
+			// another provider, or streaming.
+			test.beforeAll(() =>
+			{
+				useProvider(provider);
+				setParams({stream: 0});
+			});
 
 			for (const {feature, label, input, greek} of ACTIONS)
 			{
@@ -102,7 +107,10 @@ for (const provider of PROVIDERS)
 			await openArticle(page, 'tinymce');
 			await setEditorContent(page, '<p>Write one short sentence about lighthouses.</p>');
 
+			const viaProxy = page.waitForRequest(r => r.url().includes('aktask=proxy'), {timeout: 30_000});
+
 			await runAction(page, 'tinymce', 'AI Generate');
+			await viaProxy;
 			const reply = await waitForReply(page);
 
 			expect(reply, 'The streamed AI reply is empty').not.toBe('');

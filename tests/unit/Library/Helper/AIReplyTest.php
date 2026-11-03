@@ -9,10 +9,13 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Helper;
 
 use Akeeba\Plugin\System\AITiny\Library\Helper\AIReply;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
 use PHPUnit\Framework\TestCase;
 
 final class AIReplyTest extends TestCase
 {
+	use KnownBug;
+
 	public static function jsonReplies(): array
 	{
 		return [
@@ -36,13 +39,13 @@ final class AIReplyTest extends TestCase
 	}
 
 	/**
-	 * Pins today's behaviour: whitespace after the closing fence stops the backticks from being trimmed.
+	 * Providers return the reply untrimmed, and a fenced reply commonly ends with a newline after the closing fence.
 	 */
-	public function testTrailingWhitespaceAfterFenceIsNotStripped(): void
+	public function testTrailingWhitespaceAfterFenceIsTolerated(): void
 	{
-		$this->expectException(\JsonException::class);
+		$this->newBug('a fenced JSON reply followed by a newline fails to decode ("Syntax error") in Altgen/Metagen');
 
-		AIReply::decodeJson("```json\n{\"alt\":\"A cat\"}\n```\n");
+		$this->assertEquals((object) ['alt' => 'A cat'], AIReply::decodeJson("```json\n{\"alt\":\"A cat\"}\n```\n"));
 	}
 
 	public function testTruncateTextCutsAtWordBoundary(): void
