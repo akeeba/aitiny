@@ -1,0 +1,42 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+/**
+ * Unit test bootstrap. Loads Composer's autoloader and stand-ins for the handful of Joomla CMS classes the Library
+ * code touches. It does not boot Joomla.
+ */
+
+define('_JEXEC', 1);
+define('AKEEBA_AITINY_DISABLE_LOGGING', 1);
+
+require_once __DIR__ . '/../../vendor/autoload.php';
+
+/**
+ * `phing git` runs `composer install --no-dev`, which removes the framework packages these tests need.
+ */
+if (!class_exists(\Joomla\Registry\Registry::class))
+{
+	fwrite(STDERR, "The unit tests need the Composer dev dependencies. Run `composer install` and try again.\n");
+
+	exit(1);
+}
+
+foreach (
+	[
+		\Joomla\CMS\Language\Text::class   => 'Text.php',
+		\Joomla\CMS\Log\Log::class         => 'Log.php',
+		\Joomla\CMS\Factory::class         => 'Factory.php',
+		\Joomla\CMS\Uri\Uri::class         => 'Uri.php',
+		\Joomla\CMS\Plugin\PluginHelper::class => 'PluginHelper.php',
+	] as $class => $file
+)
+{
+	if (!class_exists($class, false))
+	{
+		require_once __DIR__ . '/Stubs/' . $file;
+	}
+}

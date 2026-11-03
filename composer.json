@@ -9,7 +9,6 @@
 			"email": "nicholas_NOSPAM@dionysopoulos.me",
 			"homepage": "http://www.dionysopoulos.me",
 			"role": "Lead Developer"
-
 		}
 	],
 	"require": {
@@ -86,5 +85,33 @@
 		"psr-4": {
 			"Akeeba\\Plugin\\System\\AITiny\\": "plugins/system/aitiny/src"
 		}
+	},
+	"require-dev": {
+		"joomla/registry": "^3.0",
+		"joomla/filesystem": "^3.2",
+		"joomla/uri": "^3.0",
+		"symfony/http-client": "^6.4",
+		"composer/ca-bundle": "^1.5"
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Akeeba\\Plugin\\System\\AITiny\\Tests\\Unit\\": "tests/unit/"
+		}
+	},
+	"scripts": {
+		"test": [
+			"@test:unit",
+			"@test:integration"
+		],
+		"test:unit": [
+			"@composer install --no-interaction --quiet",
+			"phpunit"
+		],
+		"test:integration": "tests/integration/docker/run.sh"
+	},
+	"scripts-descriptions": {
+		"test": "Run the unit tests, then the live end-to-end suite (Docker + PHPUnit over HTTP + Playwright)",
+		"test:unit": "Run the offline PHPUnit unit tests",
+		"test:integration": "Run the live end-to-end suite via tests/integration/docker/run.sh"
 	}
 }

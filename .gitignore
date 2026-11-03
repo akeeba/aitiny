@@ -68,3 +68,6 @@ assets/videos
 # at release time and deleted afterwards. An aborted release leaves them behind.
 /release.yaml
 /release.json
+
+### Tests
+/tests/unit/.phpunit.cache/
