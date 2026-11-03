@@ -1,0 +1,198 @@
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ *
+ * State helpers for the browser specs. Everything is set up programmatically, never by clicking through the plugin
+ * options: AI provider settings carry API keys, and Playwright keeps traces and screenshots of failed tests.
+ */
+import {test as base, expect, collectPageProblems, PHP_ERROR_PATTERN} from '../../../buildfiles/playwright/lib/index.mjs';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const here      = dirname(fileURLToPath(import.meta.url));
+const dockerDir = process.env.AITINY_E2E_DOCKER_DIR ?? join(here, '..', 'integration', 'docker');
+
+export const PROVIDERS   = ['minimax', 'openai', 'google', 'anthropic'];
+export const ARTICLE_ID  = process.env.AITINY_E2E_ARTICLE_ID ?? '1';
+export const SAMPLE_IMAGE = process.env.AITINY_E2E_IMAGE ?? 'images/aitiny-e2e/sample.png';
+export const WWW         = process.env.AKEEBA_E2E_WWW ?? join(dockerDir, 'www');
+export const JCE_MAJOR   = process.env.AITINY_E2E_JCE_MAJOR ?? '2';
+
+/**
+ * Runs `docker compose exec -T <service> <command…>` with `input` on STDIN. Errors never include the input: it may
+ * hold an API key.
+ */
+function compose(service, command, input = '')
+{
+	try
+	{
+		return execFileSync('docker', ['compose', 'exec', '-T', service, ...command], {cwd: dockerDir, input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe']});
+	}
+	catch (e)
+	{
+		throw new Error(`docker compose exec ${service} ${command[0]} failed (exit ${e.status})`);
+	}
+}
+
+/**
+ * Runs SQL in the db container ("#__" is the table prefix) and returns the rows as arrays of strings.
+ */
+export function sql(statement)
+{
+	const prefix = process.env.AITINY_E2E_DB_PREFIX ?? 'test_';
+	const output = compose(
+		'db',
+		['mysql', '-N', '-uroot', `-p${process.env.AITINY_E2E_DB_ROOT_PASSWORD ?? 'root'}`, process.env.AITINY_E2E_DB_NAME ?? 'integration'],
+		statement.replaceAll('#__', prefix)
+	);
+
+	return output.split('\n').filter(line => line.length).map(line => line.split('\t'));
+}
+
+/**
+ * Merges settings into the AITiny plugin parameters (tests/integration/docker/scripts/merge-params.php).
+ */
+export function setParams(params)
+{
+	compose('php', ['php', '/opt/e2e/merge-params.php'], JSON.stringify(params));
+}
+
+/**
+ * Points AITiny at one of the live providers, using the settings run.sh exported.
+ */
+export function useProvider(provider)
+{
+	const value = key => process.env[`AITINY_${provider.toUpperCase()}_${key}`] ?? '';
+
+	if (!value('SERVICE') || !value('APIKEY') || !value('MODEL'))
+	{
+		throw new Error(`Provider ${provider} is not configured: run the suite through tests/integration/docker/run.sh`);
+	}
+
+	const params = {service: value('SERVICE'), endpoint: value('ENDPOINT'), apikey: value('APIKEY'), model: value('MODEL')};
+
+	if (value('IMAGE_SERVICE'))
+	{
+		Object.assign(params, {image_service: value('IMAGE_SERVICE'), image_apikey: value('IMAGE_APIKEY'), image_model: value('IMAGE_MODEL')});
+	}
+
+	setParams(params);
+}
+
+/**
+ * Whether the provider offers images in this suite (it has image settings in .env).
+ */
+export function hasImages(provider)
+{
+	return !!process.env[`AITINY_${provider.toUpperCase()}_IMAGE_SERVICE`];
+}
+
+/**
+ * Selects the editor for the Super User, both as their own preference and as the site default.
+ */
+export function useEditor(editor)
+{
+	sql(`UPDATE #__users SET params = JSON_SET(IF(JSON_VALID(params), params, '{}'), '$.editor', '${editor}') WHERE id = 1234`);
+	compose('php', ['php', 'cli/joomla.php', 'config:set', `editor=${editor}`]);
+}
+
+let exemptions = null;
+
+/**
+ * The declared reason a provider/feature pair does not run (tests/integration/exemptions.json), or null.
+ */
+export function exemption(provider, feature)
+{
+	exemptions ??= JSON.parse(readFileSync(join(here, '..', 'integration', 'exemptions.json'), 'utf8'));
+
+	return exemptions[provider]?.[feature] ?? null;
+}
+
+export const articleEditUrl = () => `/administrator/index.php?option=com_content&task=article.edit&id=${ARTICLE_ID}`;
+
+/**
+ * `test` with page problem collection: every test fails on an uncaught JS exception, a console error, a failed
+ * request or a PHP error on the page. Specs which expect a console error (none yet) must take() it themselves.
+ */
+export const test = base.extend({
+	problems: [async ({page}, use) =>
+	{
+		const problems = collectPageProblems(page);
+
+		await use(problems);
+
+		expect(problems.take(), 'Page problems').toEqual([]);
+		// The visible text only: Joomla's script options carry language strings such as "An error has occurred".
+		expect(await page.locator('body').innerText().catch(() => ''), 'PHP error on the page').not.toMatch(PHP_ERROR_PATTERN);
+	}, {auto: true}],
+});
+
+export {expect};
+
+/**
+ * The AITiny toolbar control in each editor. JCE 2.x still uses TinyMCE 3's split button.
+ */
+const AITINY_BUTTON = {
+	tinymce: '.tox-tbtn[aria-label="AITiny"]',
+	jce:     '#jform_articletext_aitiny_generate_open',
+};
+
+const MENU_ITEM = {
+	tinymce: label => `.tox-menu .tox-collection__item[aria-label="${label}"]`,
+	jce:     label => `.mceMenuItem[title="${label}"]`,
+};
+
+/**
+ * Opens the seeded article in the given editor and waits until AITiny's toolbar control is there.
+ */
+export async function openArticle(page, editor)
+{
+	useEditor(editor);
+	await page.goto(articleEditUrl());
+	await page.locator(AITINY_BUTTON[editor]).waitFor();
+}
+
+export async function setEditorContent(page, html)
+{
+	await page.evaluate(content => window.tinymce.get('jform_articletext').setContent(content), html);
+}
+
+export async function getEditorContent(page)
+{
+	return page.evaluate(() => window.tinymce.get('jform_articletext').getContent());
+}
+
+/**
+ * Runs an AITiny action from the editor's AITiny menu.
+ */
+export async function runAction(page, editor, label)
+{
+	await page.locator(AITINY_BUTTON[editor]).click();
+	await page.locator(MENU_ITEM[editor](label)).click();
+}
+
+/**
+ * Waits for the AITiny modal to show a finished reply and returns its text. Fails on the AITiny error notification,
+ * so a provider error is reported as itself instead of as a timeout.
+ */
+export async function waitForReply(page)
+{
+	const accept = page.locator('#plg_system_aitiny_accept');
+	const error  = page.locator('.tox-notification--error, .mceNotification, [role="alert"]').filter({hasText: 'Error executing the AI command'});
+
+	await expect(accept.or(error).first()).toBeVisible();
+	expect(await error.count(), await error.first().textContent().catch(() => '')).toBe(0);
+
+	return (await page.frameLocator('#plg_system_aitiny_response').locator('body').innerText()).trim();
+}
+
+/**
+ * Plain text of an HTML fragment, whitespace collapsed: what a reader would see.
+ */
+export function plainText(html)
+{
+	return html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
