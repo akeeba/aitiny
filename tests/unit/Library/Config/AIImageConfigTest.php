@@ -1,0 +1,125 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Config;
+
+use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
+use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
+use Joomla\Registry\Registry;
+use PHPUnit\Framework\TestCase;
+
+final class AIImageConfigTest extends TestCase
+{
+	use KnownBug;
+
+	/**
+	 * A complete set of image params, so tests are not tripped up by bug #42.
+	 */
+	private static function registry(array $params = []): Registry
+	{
+		return new Registry(
+			$params + [
+				'image_service'   => 'OpenAI',
+				'image_apikey'    => 'k',
+				'image_model'     => 'gpt-image-1',
+				'image_aspect'    => '1:1',
+				'image_size'      => 'small',
+				'image_sampler'   => 'Euler',
+				'image_steps'     => 20,
+				'image_cfg_scale' => 7,
+			]
+		);
+	}
+
+	public function testSamplerWhitelist(): void
+	{
+		$this->assertSame('DPM++ 2M', AIImageConfig::fromPlugin(self::registry(['image_sampler' => 'DPM++ 2M']))->sampler);
+		$this->assertSame('Euler', AIImageConfig::fromPlugin(self::registry(['image_sampler' => 'rm -rf']))->sampler);
+	}
+
+	public function testStepsAndCfgScaleAreClamped(): void
+	{
+		$this->assertSame(1, AIImageConfig::fromPlugin(self::registry(['image_steps' => 0]))->steps);
+		$this->assertSame(150, AIImageConfig::fromPlugin(self::registry(['image_steps' => 500]))->steps);
+		$this->assertSame(1.0, AIImageConfig::fromPlugin(self::registry(['image_cfg_scale' => 0.2]))->cfg_scale);
+		$this->assertSame(30.0, AIImageConfig::fromPlugin(self::registry(['image_cfg_scale' => 99]))->cfg_scale);
+	}
+
+	public function testAspectRatioAndSizeDefaults(): void
+	{
+		$config = AIImageConfig::fromPlugin(self::registry(['image_aspect' => 'bogus', 'image_size' => 'huge']));
+
+		$this->assertSame(AspectRatioEnum::SQUARE, $config->aspectRatio);
+		$this->assertSame(ImageSizeEnum::MEDIUM, $config->size);
+	}
+
+	public function testFluxEndpoint(): void
+	{
+		$this->assertSame(
+			'https://api.eu.bfl.ai/v1/',
+			AIImageConfig::fromPlugin(self::registry(['image_service' => 'Flux', 'image_flux_endpoint' => 'api.eu.bfl.ai']))->endpoint
+		);
+	}
+
+	public function testWithMethodsReturnCopies(): void
+	{
+		$config = AIImageConfig::fromPlugin(self::registry());
+
+		$styled = $config->withStyle('watercolor');
+		$this->assertNotSame($config, $styled);
+		$this->assertSame('', $config->style);
+		$this->assertSame('watercolor', $styled->style);
+
+		$wide = $config->withAspectRatio('16:9');
+		$this->assertSame(AspectRatioEnum::SQUARE, $config->aspectRatio);
+		$this->assertSame(AspectRatioEnum::WIDESCREEN_LANDSCAPE, $wide->aspectRatio);
+
+		$this->assertSame($config, $config->withAspectRatio('nonsense'));
+
+		$large = $config->withSize(ImageSizeEnum::LARGE);
+		$this->assertSame(ImageSizeEnum::SMALL, $config->size);
+		$this->assertSame(ImageSizeEnum::LARGE, $large->size);
+	}
+
+	public function testA1111EndpointIsUsed(): void
+	{
+		$this->knownBug(37, 'A1111 image endpoint is never used');
+
+		$config = AIImageConfig::fromPlugin(
+			self::registry(['image_service' => 'A1111', 'image_endpoint' => 'http://127.0.0.1:7860'])
+		);
+
+		$this->assertSame('http://127.0.0.1:7860', $config->endpoint);
+	}
+
+	public function testWithSizeAcceptsString(): void
+	{
+		$this->knownBug(39, 'image size passed as a string is silently ignored');
+
+		$this->assertSame(ImageSizeEnum::LARGE, AIImageConfig::fromPlugin(self::registry())->withSize('large')->size);
+	}
+
+	public function testDefaultStyleIsRead(): void
+	{
+		$this->knownBug(40, 'default image style setting has no effect server-side');
+
+		$this->assertSame('watercolor', AIImageConfig::fromPlugin(self::registry(['image_style' => 'watercolor']))->style);
+	}
+
+	public function testMissingSamplerStepsCfgUseDefaults(): void
+	{
+		$this->knownBug(42, 'missing image sampler/steps/CFG scale raise a TypeError');
+
+		$config = AIImageConfig::fromPlugin(new Registry(['image_service' => 'OpenAI', 'image_aspect' => '1:1']));
+
+		$this->assertSame('Euler', $config->sampler);
+		$this->assertSame(20, $config->steps);
+		$this->assertSame(7.0, $config->cfg_scale);
+	}
+}
