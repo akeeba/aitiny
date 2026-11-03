@@ -52,7 +52,14 @@ class OpenAIRequest extends AbstractRequest
 
 		if (strtoupper($method) === 'POST' && is_string($postData))
 		{
-			Logger::debug('POST data: ' . $postData);
+			if (str_contains($postData, ';base64,'))
+			{
+				Logger::debug('POST data: [base64 payload omitted]');
+			}
+			else
+			{
+				Logger::debug('POST data: ' . $postData);
+			}
 		}
 
 		/** @var \Symfony\Contracts\HttpClient\ResponseInterface $response */

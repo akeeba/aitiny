@@ -10,7 +10,11 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Google;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
+use Joomla\CMS\Language\Text;
+use RuntimeException;
 
 /**
  * AI service implementation for Google.
@@ -28,5 +32,33 @@ class Service extends AbstractOpenAICompatService
 		$this->defaultEndpoint = 'https://generativelanguage.googleapis.com/v1beta/openai/';
 
 		parent::__construct($config);
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return [
+			'image/jpeg',
+			'image/png',
+			'image/gif',
+			'image/webp',
+		];
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
+	{
+		if (!in_array($attachment->getMimeType(), $this->getSupportedAttachmentMimeTypes(), true))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED'));
+		}
+
+		return new $this->imageMessageClass($attachment->getDataUri());
 	}
 }

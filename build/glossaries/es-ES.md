@@ -313,3 +313,16 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | EU Single Cluster (GDPR-compliant, finetuning support) | Clúster único UE (conformidad con GDPR, ajuste fino) |
 | USA Multi-cluster | Multiclúster EE. UU. |
 | USA Single Cluster (finetuning support) | Clúster único EE. UU. (ajuste fino) |
+
+---
+
+## 14. Attachments
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Attachment | Archivo adjunto |
+| Attachments | Archivos adjuntos |
+| Add Attachment | Añadir archivo adjunto |
+| Remove Attachment | Eliminar archivo adjunto |
+| File attachments | Archivos adjuntos |
+| Custom action follow-ups | Seguimientos de acciones personalizadas |

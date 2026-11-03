@@ -114,6 +114,37 @@ it makes for an excellent starting point to manually work your way through it.
 "Does the following article contain any objectionable content or language? Give me a single word reply." Quick and dirty
 moderation, especially if you're not fluent in that language. You can customise the prompt to suit your editorial needs.
 
+## Attaching files to requests
+
+When your configured AI service supports file attachments, the **Custom…** modal includes an **Attachments** card. The
+same controls also appear when you click **Try Again** or **Continue Conversation** for a user-defined custom action.
+They are not shown for the initial one-click run of a custom action, and they are never shown for the built-in writing
+tools or **AI Generate**.
+
+The card contains an **Add Attachment** button. Each click adds one empty file row; every row has its own **Remove
+Attachment** button. You can attach up to 10 files at once. **Add Attachment** becomes unavailable once 10 rows exist,
+and becomes available again as soon as you remove a row. Removing a row also updates the combined-size validation.
+
+Each file input only accepts the MIME types your provider allows. You cannot select a file larger than the effective
+server limit, and the combined size of all selected files must also stay within that limit. The effective limit is the
+smallest of 32 MiB, PHP's `upload_max_filesize`, and PHP's `post_max_size`. The browser checks these limits before
+sending the request; the server checks them again when the upload arrives. If a selection breaks a rule, a validation
+message appears and submission is blocked; the **Send** button stays available so you can correct the selection and try
+again.
+
+When you click **Send**, the files are uploaded to your Joomla site first. AITiny validates each file's actual content
+type, scans it for unsafe content, moves it to a temporary location, and converts it to base64. The base64 data is then
+sent to the configured AI provider as part of the same request. Temporary files are deleted as soon as they are
+embedded, and again in a cleanup step after the request finishes or fails. The provider never receives a direct URL to
+your files; it receives the file contents inline.
+
+Because files are uploaded to your Joomla server before being forwarded to the AI provider, they pass through your
+server's logs and temporary storage, and are subject to your provider's terms of service and data-handling policies. Do
+not attach confidential or sensitive information unless you are satisfied with both.
+
+If you click **Try Again** or **Continue Conversation**, all attachment rows are cleared and you must select the files
+again. Closing the modal also clears them.
+
 ## Your custom actions
 
 If you have defined any custom actions they will appear below the built-in features. If you are wondering what you can

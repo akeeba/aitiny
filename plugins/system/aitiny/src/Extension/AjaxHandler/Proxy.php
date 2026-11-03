@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\FileUpload;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
@@ -118,9 +119,40 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 		// The context precedes the prompt, giving the LLM the correct timeline for chat completions.
 		$prompt = array_merge($context, $prompt);
 
+		// Handle optional file attachments.
+		$attachmentsInput = $this->getApplication()->getInput()->files->get('attachments', []);
+
+		if (!empty($attachmentsInput))
+		{
+			if ($useCase !== 'custom' && !str_starts_with($useCase, 'customaction'))
+			{
+				throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_CUSTOM'), 403);
+			}
+
+			$supportedMimeTypes = $service->getSupportedAttachmentMimeTypes();
+
+			if (empty($supportedMimeTypes))
+			{
+				throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED'), 403);
+			}
+		}
+
+		$attachments = [];
+
 		try
 		{
-			// This never returns; it will close the application
+			if (!empty($attachmentsInput))
+			{
+				$attachments           = FileUpload::handleUploadedFiles($attachmentsInput, $supportedMimeTypes);
+				$embeddedAttachments   = FileUpload::embedFilesAsDataUris($attachments);
+				$prompt                = array_merge($prompt, $embeddedAttachments);
+
+				// Temp files are no longer needed once embedded; clean up before the AI invocation.
+				FileUpload::cleanupTempFiles($attachments);
+				$attachments           = [];
+			}
+
+			// This never returns; it will close the application.
 			$service->proxyChatCompletion($useCaseConfig, $prompt);
 		}
 		catch (\Throwable $e)
@@ -129,6 +161,10 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 			Logger::debug($e->getFile() . ':' . $e->getLine());
 
 			throw $e;
+		}
+		finally
+		{
+			FileUpload::cleanupTempFiles($attachments);
 		}
 	}
 }

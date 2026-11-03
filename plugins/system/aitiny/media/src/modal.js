@@ -5,6 +5,7 @@
  */
 
 import {cleanText} from "./cleanText";
+import {AITinyAttachments} from "./attachments";
 
 /**
  * A class representing a modal dialog for interacting with an AI service.
@@ -135,6 +136,20 @@ export class AITinyModal
     #onKeyDownHandler = null;
 
     /**
+     * Attachment configuration supplied during construction.
+     *
+     * @type {{enabled: boolean, maxFiles: number, maxBytes: number, mimeTypes: string[]}|null}
+     */
+    #attachmentsConfig = null;
+
+    /**
+     * The attachment controller instance.
+     *
+     * @type {AITinyAttachments|null}
+     */
+    #attachmentsController = null;
+
+    /**
      * Constructor.
      *
      * Note: This is a separate method solely for my sanity.
@@ -159,12 +174,16 @@ export class AITinyModal
             this.#responseCallback   = config.responseCallback ?? null;
             this.#stopCallback       = config.stopCallback ?? null;
             this.#sendCallback       = config.sendCallback ?? null;
+            this.#attachmentsConfig  = config.attachments ?? null;
         }
 
         // Make sure the callbacks are functions.
         this.#responseCallback = typeof this.#responseCallback === "function" ? this.#responseCallback : null;
         this.#stopCallback     = typeof this.#stopCallback === "function" ? this.#stopCallback : null;
         this.#sendCallback     = typeof this.#sendCallback === "function" ? this.#sendCallback : null;
+
+        // Instantiate the attachment controller once; it will be configured each time open() runs.
+        this.#attachmentsController = new AITinyAttachments();
 
         // Open the modal if autoOpen is true.
         if (this.#autoOpen)
@@ -254,6 +273,13 @@ export class AITinyModal
         btnConverse.style.display        = "none";
 
         this.#resetResponseBox();
+        // -- Attachment area
+        this.#attachmentsController.configure({
+            enabled:   this.#attachmentsConfig?.enabled ?? false,
+            maxFiles:  this.#attachmentsConfig?.maxFiles ?? 10,
+            maxBytes:  this.#attachmentsConfig?.maxBytes ?? 0,
+            mimeTypes: this.#attachmentsConfig?.mimeTypes ?? [],
+        });
         // endregion
 
         // Show the modal
@@ -324,6 +350,11 @@ export class AITinyModal
 
             this.#onKeyDownHandler = null;
         }
+
+        // Unbind, clear and re-enable attachment controls.
+        this.#attachmentsController.unbind();
+        this.#attachmentsController.clear();
+        this.#attachmentsController.setDisabled(false);
 
         // Mark the modal closed.
         this.#isOpen = false;
@@ -564,6 +595,9 @@ export class AITinyModal
             document.getElementById("plg_system_aitiny_send").style.display     = "";
             document.getElementById("plg_system_aitiny_prompt").disabled        = false;
             document.getElementById("plg_system_aitiny_tone").disabled        = false;
+
+            // Re-enable attachment controls, preserving current selections.
+            this.#attachmentsController.setDisabled(false);
         }
     }
 
@@ -579,12 +613,19 @@ export class AITinyModal
             return;
         }
 
-        const elTone = document.getElementById("plg_system_aitiny_tone");
-        const prompt      = document.getElementById("plg_system_aitiny_prompt").value;
-        const tone = elTone.disabled ? "" : elTone.value;
+        // Validate attachments before sending.
+        if (!this.#attachmentsController.validate())
+        {
+            return;
+        }
 
-        // Send the prompt and history
-        this.#sendCallback(prompt, this.#history, tone);
+        const files  = this.#attachmentsController.getFiles();
+        const elTone = document.getElementById("plg_system_aitiny_tone");
+        const prompt = document.getElementById("plg_system_aitiny_prompt").value;
+        const tone   = elTone.disabled ? "" : elTone.value;
+
+        // Send the prompt, history, tone and current attachments.
+        this.#sendCallback(prompt, this.#history, tone, files);
 
         // Push the user prompt to the history
         this.#history.push({
@@ -602,6 +643,9 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_converse").style.display = "none";
         document.getElementById("plg_system_aitiny_prompt").disabled        = true;
         elTone.disabled        = true;
+
+        // Disable attachment controls during submission.
+        this.#attachmentsController.setDisabled(true);
 
         this.#resetResponseBox();
     }
@@ -623,6 +667,10 @@ export class AITinyModal
         elPrompt.focus();
 
         document.getElementById("plg_system_aitiny_tone").disabled        = false;
+
+        // Clear and re-enable attachment controls for a fresh attempt.
+        this.#attachmentsController.clear();
+        this.#attachmentsController.setDisabled(false);
     }
 
     onConverse()
@@ -641,6 +689,10 @@ export class AITinyModal
         elPrompt.focus();
 
         document.getElementById("plg_system_aitiny_tone").disabled        = false;
+
+        // Clear and re-enable attachment controls for the next conversation turn.
+        this.#attachmentsController.clear();
+        this.#attachmentsController.setDisabled(false);
     }
 
     /**

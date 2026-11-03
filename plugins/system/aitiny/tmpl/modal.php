@@ -63,6 +63,20 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 			</div>
 		</div>
 
+		<div id="plg_system_aitiny_card_attachments" class="plg_system_aitiny_card" style="display: none">
+			<label id="plg_system_aitiny_attachments_label">
+				<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ATTACHMENTS') ?>
+			</label>
+			<div id="plg_system_aitiny_attachment_rows" aria-labelledby="plg_system_aitiny_attachments_label"></div>
+			<div>
+				<button type="button" id="plg_system_aitiny_add_attachment">
+					<span class="fa fa-fw fa-paperclip" aria-hidden="true"></span>
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ADD_ATTACHMENT') ?>
+				</button>
+			</div>
+			<div id="plg_system_aitiny_attachment_validation" class="text-danger" aria-live="polite"></div>
+		</div>
+
 		<div id="plg_system_aitiny_card_tone" class="plg_system_aitiny_card" style="display: none">
 			<label for="plg_system_aitiny_tone"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_TONE') ?></label>
 			<?= HTMLHelper::_(

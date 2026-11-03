@@ -283,3 +283,16 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | The AI response contains no useful content. | La risposta AI non contiene contenuto utile. |
 | Error executing the AI command. | Errore durante l'esecuzione del comando AI. |
 | Generating… | Generazione in corso… |
+
+---
+
+## 10. Attachments
+
+| English | Italian (Italy) |
+|---|---|
+| Attachment | Allegato |
+| Attachments | Allegati |
+| Add Attachment | Aggiungi allegato |
+| Remove Attachment | Rimuovi allegato |
+| File attachments | Allegati |
+| Custom action follow-ups | Seguiti delle azioni personalizzate |

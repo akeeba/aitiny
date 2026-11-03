@@ -264,3 +264,16 @@ This glossary ensures consistency across all French (France) translation passes 
 | The generated content has been copied to the clipboard. | Le contenu généré a été copié dans le presse-papiers. |
 | Copying to clipboard has been denied by the browser. | La copie dans le presse-papiers a été refusée par le navigateur. |
 | Please select an image first before attempting to edit it. | Veuillez d'abord sélectionner une image avant de tenter de la modifier. |
+
+---
+
+## 10. Attachments
+
+| English | French (France) (Français (France)) |
+|---|---|
+| Attachment | Pièce jointe |
+| Attachments | Pièces jointes |
+| Add Attachment | Ajouter une pièce jointe |
+| Remove Attachment | Supprimer la pièce jointe |
+| File attachments | Pièces jointes |
+| Custom action follow-ups | Suites d'action personnalisée |

@@ -261,3 +261,16 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | The AI failed to respond. | Die KI hat nicht geantwortet. |
 | The AI response contains no useful content. | Die KI-Antwort enthält keinen verwendbaren Inhalt. |
 | Error executing the AI command. | Fehler beim Ausführen des KI-Befehls. |
+
+---
+
+## 10. Attachments
+
+| English | German (Germany) (Deutsch (Deutschland)) |
+|---|---|
+| Attachment | Anhang |
+| Attachments | Anhänge |
+| Add Attachment | Anhang hinzufügen |
+| Remove Attachment | Anhang entfernen |
+| File attachments | Dateianhänge |
+| Custom action follow-ups | Benutzerdefinierte Folgeaktionen |

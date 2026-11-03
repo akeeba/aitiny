@@ -259,3 +259,16 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Copying to clipboard has been denied by the browser. | A cópia para a área de transferência foi negada pelo navegador. |
 | Failed generating an image. | Falhou a geração de uma imagem. |
 | Generating… | A gerar… |
+
+---
+
+## 10. Attachments
+
+| English | Português (Portugal) |
+|---|---|
+| Attachment | Anexo |
+| Attachments | Anexos |
+| Add Attachment | Adicionar Anexo |
+| Remove Attachment | Remover Anexo |
+| File attachments | Anexos |
+| Custom action follow-ups | Seguimentos de ações personalizadas |

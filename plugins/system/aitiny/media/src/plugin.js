@@ -110,8 +110,17 @@ const AITinyPlugin = (editor) =>
             }
 
             const storage       = new AITinySessionStorage();
+            const isCustomAction = useCase.startsWith("customaction");
+            const attachmentsConfig = isCustomAction && (options.attachments?.mimeTypes?.length > 0)
+                ? {
+                    enabled:   true,
+                    maxFiles:  options.attachments.maxFiles,
+                    maxBytes:  options.attachments.maxBytes,
+                    mimeTypes: options.attachments.mimeTypes,
+                }
+                : null;
 
-            const sendCallback  = async (additionalPrompt, context, tone) =>
+            const sendCallback  = async (additionalPrompt, context, tone, files) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", additionalPrompt);
@@ -136,6 +145,7 @@ const AITinyPlugin = (editor) =>
                         selectedContent ? [additionalPrompt, selectedContent] : additionalPrompt,
                         context,
                         tone ?? "",
+                        files ?? [],
                     );
                 }
                 catch (error)
@@ -160,6 +170,7 @@ const AITinyPlugin = (editor) =>
                 stopCallback:     () => api.abort(),
                 sendCallback:     sendCallback,
                 responseCallback: insertText => replaceSelectionInEditorWith(insertText),
+                attachments:      attachmentsConfig,
             });
 
             const api = new AITinyAPI(options, {
@@ -322,7 +333,15 @@ const AITinyPlugin = (editor) =>
             const options       = Joomla.getOptions("plg_system_aitiny");
             const storage       = new AITinySessionStorage();
             const prompt        = storage.get("plg_system_aitiny.prompt", null);
-            const sendCallback  = async (prompt, context, tone) =>
+            const attachmentsConfig = (options.attachments?.mimeTypes?.length > 0)
+                ? {
+                    enabled:   true,
+                    maxFiles:  options.attachments.maxFiles,
+                    maxBytes:  options.attachments.maxBytes,
+                    mimeTypes: options.attachments.mimeTypes,
+                }
+                : null;
+            const sendCallback  = async (prompt, context, tone, files) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", prompt);
@@ -347,6 +366,7 @@ const AITinyPlugin = (editor) =>
                         selectedContent ? [prompt, selectedContent] : prompt,
                         context,
                         tone ?? "",
+                        files ?? [],
                     );
                 }
                 catch (error)
@@ -372,7 +392,8 @@ const AITinyPlugin = (editor) =>
                 showResponse:     false,
                 stopCallback:     () => api.abort(),
                 sendCallback:     sendCallback,
-                responseCallback: insertText => replaceSelectionInEditorWith(insertText)
+                responseCallback: insertText => replaceSelectionInEditorWith(insertText),
+                attachments:      attachmentsConfig,
             })
         }
         catch (error)

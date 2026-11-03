@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
@@ -55,13 +56,23 @@ interface AIServiceInterface
 	public function getModels(bool $forceReload = false, bool $withMeta = false): array;
 
 	/**
+	 * Returns the MIME types this service supports for file attachments.
+	 *
+	 * An empty array means the service does not accept attachments.
+	 *
+	 * @return  array
+	 * @since   3.0.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array;
+
+	/**
 	 * Get generated text from the AI service.
 	 *
 	 * Strings in the prompts array are parsed as if they are user-originating TextMessage objects.
 	 *
-	 * @param   UseCaseConfigurationInterface          $configuration  The use case configuration.
-	 * @param   string|array<string|MessageInterface>  $prompts        The prompts to parse.
-	 * @param   array|null                             $jsonSchema     Optional. Use this JSON schema for replies.
+	 * @param   UseCaseConfigurationInterface                                $configuration  The use case configuration.
+	 * @param   string|array<string|MessageInterface|EmbeddedAttachment|array{role: string, message: string}>     $prompts        The prompts to parse.
+	 * @param   array|null                                                   $jsonSchema     Optional. Use this JSON schema for replies.
 	 *
 	 * @return  string
 	 * @since   1.0.0
@@ -77,9 +88,9 @@ interface AIServiceInterface
 	 *
 	 * Strings in the prompts array are parsed as if they are user-originating TextMessage objects.
 	 *
-	 * @param   UseCaseConfigurationInterface          $configuration  The use case configuration.
-	 * @param   string|array<string|MessageInterface>  $userPrompt     The user prompt(s) to use.
-	 * @param   array|null                             $jsonSchema     Optional. JSON schema for replies.
+	 * @param   UseCaseConfigurationInterface                                $configuration  The use case configuration.
+	 * @param   string|array<string|MessageInterface|EmbeddedAttachment|array{role: string, message: string}>     $userPrompt     The user prompt(s) to use.
+	 * @param   array|null                                                   $jsonSchema     Optional. JSON schema for replies.
 	 *
 	 * @return  never
 	 * @since   1.0.0

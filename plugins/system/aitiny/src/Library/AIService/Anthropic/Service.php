@@ -10,8 +10,11 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Anthropic;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\DocumentMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\TextMessage;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
@@ -86,6 +89,37 @@ class Service extends AbstractOpenAICompatService
 			=> true,
 			// Everything else: let's assume it's not supported...
 			default => false,
+		};
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return [
+			'image/jpeg',
+			'image/png',
+			'image/gif',
+			'image/webp',
+			'application/pdf',
+		];
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
+	{
+		return match ($attachment->getMimeType())
+		{
+			'image/jpeg', 'image/png', 'image/gif', 'image/webp' => new ImageMessage($attachment->getDataUri()),
+			'application/pdf'                                    => new DocumentMessage($attachment->getDataUri()),
+			default                                              => throw new RuntimeException(
+				Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED')
+			),
 		};
 	}
 

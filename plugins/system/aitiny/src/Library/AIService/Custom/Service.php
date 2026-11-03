@@ -10,6 +10,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Custom;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
 use Exception;
 use Joomla\CMS\Language\Text;
@@ -62,6 +64,34 @@ class Service extends AbstractOpenAICompatService
 		$endpoint = trim($this->config->endpoint ?: $this->defaultEndpoint);;
 
 		return $this->sanitiseEndpoint($endpoint);
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return [
+			'image/jpeg',
+			'image/png',
+			'image/gif',
+			'image/webp',
+		];
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
+	{
+		if (!in_array($attachment->getMimeType(), $this->getSupportedAttachmentMimeTypes(), true))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED'));
+		}
+
+		return new $this->imageMessageClass($attachment->getDataUri());
 	}
 
 	/**

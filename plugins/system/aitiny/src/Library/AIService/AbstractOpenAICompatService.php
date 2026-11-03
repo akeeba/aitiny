@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
@@ -268,6 +269,31 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	public function supportsParameter(string $parameterName): bool
 	{
 		return true;
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 3.0.0
+	 */
+	public function getSupportedAttachmentMimeTypes(): array
+	{
+		return [];
+	}
+
+	/**
+	 * Creates a provider-specific message from an embedded attachment.
+	 *
+	 * The default implementation rejects all attachments.
+	 *
+	 * @param   EmbeddedAttachment  $attachment  The embedded attachment to convert.
+	 *
+	 * @return  MessageInterface
+	 * @throws  RuntimeException When the provider does not support this attachment type.
+	 * @since   3.0.0
+	 */
+	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
+	{
+		throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED'));
 	}
 
 	/**
@@ -536,9 +562,12 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 
 		return array_map(
-			fn($aUserPrompt) => $aUserPrompt instanceof MessageInterface
-				? $aUserPrompt
-				: $this->mapUserPrompt($aUserPrompt)[0],
+			fn($aUserPrompt) => match (true)
+				{
+					$aUserPrompt instanceof MessageInterface     => $aUserPrompt,
+					$aUserPrompt instanceof EmbeddedAttachment  => $this->createAttachmentMessage($aUserPrompt)->role(RoleEnum::USER),
+					default                                      => $this->mapUserPrompt($aUserPrompt)[0],
+				},
 			$userPrompt
 		);
 	}

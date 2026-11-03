@@ -262,3 +262,16 @@ It must be applied consistently across all translation passes.
 | The AI failed to respond. | Η AI απέτυχε να αποκριθεί. |
 | Failed generating an image. | Η δημιουργία εικόνας απέτυχε. |
 | Error executing the AI command. | Σφάλμα κατά την εκτέλεση της εντολής AI. |
+
+---
+
+## 10. Attachments
+
+| English | Greek (Greece) (Ελληνικά (Ελλάδα)) |
+|---|---|
+| Attachment | Συνημμένο |
+| Attachments | Συνημμένα |
+| Add Attachment | Προσθήκη συνημμένου |
+| Remove Attachment | Αφαίρεση συνημμένου |
+| File attachments | Συνημμένα αρχεία |
+| Custom action follow-ups | Συνέχειες προσαρμοσμένων ενεργειών |
