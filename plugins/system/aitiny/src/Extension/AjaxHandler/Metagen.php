@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\AIReply;
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Joomla\CMS\Language\Text;
 use RuntimeException;
@@ -74,7 +75,7 @@ class Metagen extends AbstractHandler implements AjaxHandlerInterface
 
 		if ($charLimit > 0)
 		{
-			$prompt = $this->filterAndProcessStrings($prompt, $charLimit);
+			$prompt = AIReply::limitStrings($prompt, $charLimit);
 		}
 
 		// Get plugin parameters
@@ -133,21 +134,11 @@ class Metagen extends AbstractHandler implements AjaxHandlerInterface
 		Logger::info('Got reply from the AI service');
 		Logger::debug($ret);
 
-		if (str_starts_with($ret, '```json'))
-		{
-			$ret = '```' . substr($ret, 7);
-		}
-
-		if (str_starts_with($ret, '`'))
-		{
-			$ret = trim($ret, '`');
-		}
-
 		try
 		{
 			Logger::info('Returning results to the frontend');
 
-			return json_decode($ret, false, flags: JSON_THROW_ON_ERROR);
+			return AIReply::decodeJson($ret);
 		}
 		catch (\JsonException $e)
 		{
@@ -155,63 +146,5 @@ class Metagen extends AbstractHandler implements AjaxHandlerInterface
 
 			throw $e;
 		}
-	}
-
-	/**
-	 * Truncates text to a specified length while preserving whole words
-	 *
-	 * @param   string  $text   The text to truncate
-	 * @param   int     $limit  Maximum number of characters
-	 *
-	 * @return  string  The truncated text
-	 * @since   2.1.0
-	 */
-	private function truncateText(string $text, int $limit): string
-	{
-		if (strlen($text) <= $limit)
-		{
-			return $text;
-		}
-
-		$truncated = substr($text, 0, $limit);
-		$lastSpace = strrpos($truncated, ' ');
-
-		if ($lastSpace !== false)
-		{
-			$truncated = substr($truncated, 0, $lastSpace);
-		}
-
-		return trim($truncated);
-	}
-
-	/**
-	 * Filters and processes an array of strings based on character count limits
-	 *
-	 * @param   array  $strings    Array of strings to process
-	 * @param   int    $charLimit  Maximum character count
-	 *
-	 * @return  array   Filtered array of strings
-	 * @since   2.1.0
-	 */
-	private function filterAndProcessStrings(array $strings, int $charLimit): array
-	{
-		$result     = [];
-		$totalChars = 0;
-
-		foreach ($strings as $string)
-		{
-			$stringLength = strlen($string);
-
-			if (($totalChars + $stringLength) > $charLimit)
-			{
-				$result[] = $this->truncateText($string, $charLimit - $totalChars);
-				break;
-			}
-
-			$result[]   = $string;
-			$totalChars += $stringLength;
-		}
-
-		return $result;
 	}
 }
