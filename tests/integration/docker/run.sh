@@ -695,7 +695,7 @@ run_tests() {
 
 	# Prove the notice collector is alive, so "0 notices" in the report means zero and not "not collecting".
 	rm -f "${WWW_DIR}/akeeba-e2e-notices.jsonl"
-	printf '<?php trigger_error("akeeba-e2e-probe", E_USER_DEPRECATED);\n' > "${WWW_DIR}/akeeba-e2e-probe.php"
+	printf '<?php @trigger_error("akeeba-e2e-probe", E_USER_DEPRECATED);\n' > "${WWW_DIR}/akeeba-e2e-probe.php"
 	curl -fsS -o /dev/null "http://localhost:${HTTP_PORT}/akeeba-e2e-probe.php" || true
 	rm -f "${WWW_DIR}/akeeba-e2e-probe.php"
 	until grep -qs 'akeeba-e2e-probe' "${WWW_DIR}/akeeba-e2e-notices.jsonl" || [ "${tries}" -ge 10 ]; do tries=$((tries + 1)); sleep 1; done

@@ -59,8 +59,11 @@
 	$handler = 
 		static function (int $errno, string $errstr, string $errfile, int $errline) use ($names, $write)
 		{
-			// Skip errors silenced with the @ operator (PHP 8 leaves only the fatal bits in error_reporting()).
-			if (error_reporting() === 4437 && !($errno & 4437))
+			// Skip warnings and notices silenced with the @ operator (PHP 8 leaves only the fatal bits in
+			// error_reporting()). This only works while error_reporting is not 0, so keep Joomla's Error Reporting at
+			// "Default". Deprecations are recorded even when silenced: Joomla and Symfony raise theirs with
+			// @trigger_error(), so they are not displayed but reach collectors like this one.
+			if (error_reporting() === 4437 && !($errno & (4437 | E_DEPRECATED | E_USER_DEPRECATED)))
 			{
 				return false;
 			}
