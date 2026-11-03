@@ -269,6 +269,10 @@ resolve_secrets() {
 		case "${!name:-}" in op://*) needs_op=1;; esac
 	done
 
+	# Without this, `op` launched from some app-hosted shells (e.g. an agent session) cannot see the 1Password app's
+	# accounts at all, even though the app integration is on.
+	export OP_BIOMETRIC_UNLOCK_ENABLED="${OP_BIOMETRIC_UNLOCK_ENABLED:-true}"
+
 	if [ "${needs_op}" -eq 1 ] && ! command -v op >/dev/null 2>&1; then
 		die "The 1Password CLI (op) is not on PATH, and .env holds op:// references. Install it and sign in."
 	fi
