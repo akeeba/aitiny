@@ -9,6 +9,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\Request;
 
 defined('_JEXEC') || die;
 
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
 /**
  * Abstract base class representing a request processor.
  *
@@ -16,9 +18,17 @@ defined('_JEXEC') || die;
  */
 abstract class AbstractRequest implements RequestInterface
 {
+	/**
+	 * @param   string                    $endpoint    The service endpoint URL.
+	 * @param   array                     $headers     HTTP headers to send with every request.
+	 * @param   HttpClientInterface|null  $httpClient  The HTTP client to use; NULL creates one per request. (Since 2.2.0)
+	 *
+	 * @since   2.0.0
+	 */
 	public function __construct(
 		protected string $endpoint,
 		protected array $headers = [],
+		protected ?HttpClientInterface $httpClient = null,
 	) {}
 
 	/**
@@ -31,7 +41,7 @@ abstract class AbstractRequest implements RequestInterface
 	 */
 	public function withEndpoint(string $endpoint): static
 	{
-		return new static($endpoint, $this->headers);
+		return new static($endpoint, $this->headers, $this->httpClient);
 	}
 
 	/**
@@ -44,6 +54,6 @@ abstract class AbstractRequest implements RequestInterface
 	 */
 	public function withHeaders(array $headers): static
 	{
-		return new static($this->endpoint, $headers);
+		return new static($this->endpoint, $headers, $this->httpClient);
 	}
 }

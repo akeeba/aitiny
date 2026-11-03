@@ -41,7 +41,7 @@ class OpenAIRequest extends AbstractRequest
 			array_keys($this->headers), array_values($this->headers),
 		);
 
-		$client = HttpClient::create(
+		$client = $this->httpClient ?? HttpClient::create(
 			[
 				'cafile' => CaBundle::getBundledCaBundlePath(),
 			]
