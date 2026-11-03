@@ -9,7 +9,7 @@
  */
 import {
 	test, expect, PROVIDERS, useProvider, setParams, openArticle, setEditorContent, getEditorContent, runAction,
-	waitForReply, plainText,
+	waitForReply, plainText, rawReplies,
 } from '../fixtures.mjs';
 
 // Each input needs the rewrite its action performs, so "returned unchanged" is a real failure, not a fair verdict.
@@ -21,9 +21,22 @@ const ARTICLE = '<p>The lighthouse keeper climbed the spiral stairs every evenin
 /**
  * Provider/feature pairs failing because of a bug in AITiny: written to pass once it is fixed, marked fixme until then.
  */
+const THINK_BUG = 'New bug: a reasoning model\'s inline <think>…</think> block reaches the article (MiniMax-M3)';
+
 const KNOWN_BUGS = {
 	'anthropic/friendly': 'New bug: Friendly fails with Anthropic; its default temperature (1.3) is outside Anthropic\'s 0..1 range',
+	...Object.fromEntries(['gen', 'proofread', 'friendly', 'professional', 'concise', 'translate-greek', 'streaming gen'].map(f => [`minimax/${f}`, THINK_BUG])),
 };
+
+const knownBug = key => (!process.env.AITINY_RUN_KNOWN_BUGS && KNOWN_BUGS[key]) || null;
+
+/**
+ * Reasoning models may put their reasoning in the reply as <think>…</think>; it must never reach the user.
+ */
+async function expectNoReasoning(page)
+{
+	expect(await rawReplies(page), 'The AI reply carries the model\'s reasoning (<think>)').not.toMatch(/<\/?think>/i);
+}
 
 const ACTIONS = [
 	{feature: 'gen', label: 'AI Generate', input: '<p>Write one short sentence about lighthouses.</p>'},
@@ -47,7 +60,7 @@ for (const provider of PROVIDERS)
 			{
 				test(`${provider} / ${editor} / ${feature}`, async ({page}) =>
 				{
-					test.fixme(!process.env.AITINY_RUN_KNOWN_BUGS && !!KNOWN_BUGS[`${provider}/${feature}`], KNOWN_BUGS[`${provider}/${feature}`]);
+					test.fixme(!!knownBug(`${provider}/${feature}`), knownBug(`${provider}/${feature}`));
 
 					await openArticle(page, editor);
 					await setEditorContent(page, input);
@@ -57,6 +70,7 @@ for (const provider of PROVIDERS)
 
 					expect(reply, 'The AI reply is empty').not.toBe('');
 					expect(plainText(reply), 'The AI handed the input back unchanged').not.toBe(plainText(input));
+					await expectNoReasoning(page);
 
 					if (greek)
 					{
@@ -83,6 +97,8 @@ for (const provider of PROVIDERS)
 
 		test(`${provider} / tinymce / streaming gen`, async ({page}) =>
 		{
+			test.fixme(!!knownBug(`${provider}/streaming gen`), knownBug(`${provider}/streaming gen`));
+
 			await openArticle(page, 'tinymce');
 			await setEditorContent(page, '<p>Write one short sentence about lighthouses.</p>');
 
@@ -90,6 +106,7 @@ for (const provider of PROVIDERS)
 			const reply = await waitForReply(page);
 
 			expect(reply, 'The streamed AI reply is empty').not.toBe('');
+			await expectNoReasoning(page);
 		});
 	});
 }

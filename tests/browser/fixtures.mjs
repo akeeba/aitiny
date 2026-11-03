@@ -99,6 +99,17 @@ export function useEditor(editor)
 	compose('php', ['php', 'cli/joomla.php', 'config:set', `editor=${editor}`]);
 }
 
+const rawReplyBodies = new WeakMap();
+
+/**
+ * Everything AITiny's AJAX endpoints sent this page so far, verbatim (JSON, or the event stream when streaming).
+ * The rendered reply hides markup such as <think>; this does not.
+ */
+export async function rawReplies(page)
+{
+	return (await Promise.all(rawReplyBodies.get(page) ?? [])).join('\n');
+}
+
 let exemptions = null;
 
 /**
@@ -121,10 +132,24 @@ export const test = base.extend({
 	problems: [async ({page}, use) =>
 	{
 		const problems = collectPageProblems(page);
+		const dialogs  = [];
+
+		rawReplyBodies.set(page, []);
+		page.on('response', response =>
+		{
+			if (response.url().includes('plugin=aitiny'))
+			{
+				rawReplyBodies.get(page).push(response.text().catch(() => ''));
+			}
+		});
+
+		// Playwright dismisses dialogs on its own; an AITiny alert() is a failure report, so record it.
+		page.on('dialog', dialog => dialogs.push(`${dialog.type()}: ${dialog.message()}`));
 
 		await use(problems);
 
 		expect(problems.take(), 'Page problems').toEqual([]);
+		expect(dialogs, 'Unexpected dialogs').toEqual([]);
 		// The visible text only: Joomla's script options carry language strings such as "An error has occurred".
 		expect(await page.locator('body').innerText().catch(() => ''), 'PHP error on the page').not.toMatch(PHP_ERROR_PATTERN);
 	}, {auto: true}],
@@ -180,17 +205,27 @@ export async function runAction(page, editor, label)
  */
 export async function waitForReply(page)
 {
-	// AITiny reports every failure the same way in both editors: console.error() plus an editor notification.
-	const failure = page.waitForEvent('console', {
-		predicate: message => message.type() === 'error' && message.text().includes('Error executing the AI command'),
-		timeout:   0,
-	}).then(message => Promise.reject(new Error(`AITiny reported an error: ${message.text()}`)));
-
-	failure.catch(() => {});
-
-	await Promise.race([expect(page.locator('#plg_system_aitiny_accept')).toBeVisible(), failure]);
+	await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_accept')).toBeVisible());
 
 	return (await page.frameLocator('#plg_system_aitiny_response').locator('body').innerText({timeout: 10_000})).trim();
+}
+
+/**
+ * Waits for `done` (a promise, usually an expect()) unless AITiny reports a failure first. AITiny reports failures
+ * as console.error() plus an editor notification, or as an alert() outside the editor (meta, media fields).
+ */
+export async function untilDoneOrFailed(page, done)
+{
+	const isFailure = text => text.includes('Error executing the AI command');
+	const consoleFailure = page.waitForEvent('console', {predicate: m => m.type() === 'error' && isFailure(m.text()), timeout: 0})
+		.then(m => Promise.reject(new Error(`AITiny reported an error: ${m.text()}`)));
+	const dialogFailure  = page.waitForEvent('dialog', {predicate: d => isFailure(d.message()), timeout: 0})
+		.then(d => Promise.reject(new Error(`AITiny reported an error: ${d.message()}`)));
+
+	consoleFailure.catch(() => {});
+	dialogFailure.catch(() => {});
+
+	await Promise.race([done, consoleFailure, dialogFailure]);
 }
 
 /**
