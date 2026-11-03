@@ -23,6 +23,12 @@ abstract class AbstractE2ETestCase extends TestCase
 
 	protected const AJAX = 'index.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=';
 
+	/** Joomla's anti-CSRF refusal (JERROR_ALERTNOAUTHOR, en-GB). */
+	protected const REFUSED_NO_TOKEN = "You don't have permission to access this. Please contact a website administrator if this is incorrect.";
+
+	/** AITiny's access level refusal (PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL, en-GB). */
+	protected const REFUSED_NO_ACCESS = 'You do not have access to this feature.';
+
 	protected static function config(): array
 	{
 		return $GLOBALS['testConfiguration'];
@@ -54,6 +60,39 @@ abstract class AbstractE2ETestCase extends TestCase
 		$browser->login(self::config()['frontend']['username'], self::config()['frontend']['password'], false);
 
 		return $browser;
+	}
+
+	/**
+	 * POSTs to an AITiny AJAX task and decodes com_ajax's JSON envelope ({success, message, data}).
+	 *
+	 * @param   bool  $withToken  Add the anti-CSRF token scraped from a page the same visitor can see.
+	 */
+	protected static function ajax(Browser $browser, string $task, array $fields, bool $backend, bool $withToken = true): array
+	{
+		$prefix = $backend ? 'administrator/' : '';
+
+		if ($withToken)
+		{
+			$page                                              = $browser->get($backend ? 'administrator/index.php' : 'index.php');
+			$fields[Browser::formToken($page['body'])] = '1';
+		}
+
+		$response = $browser->post($prefix . self::AJAX . $task, $fields);
+		$decoded  = json_decode($response['body'], true);
+
+		self::assertIsArray($decoded, "The $task task did not answer with com_ajax JSON (HTTP {$response['status']})");
+
+		return $decoded;
+	}
+
+	/**
+	 * Asserts a com_ajax reply is the given refusal. The refusal message is checked exactly, so a request which
+	 * failed for another reason (a provider error, a missing parameter) does not pass as "refused".
+	 */
+	protected static function assertRefused(array $reply, string $message, string $what): void
+	{
+		self::assertFalse($reply['success'] ?? null, "$what was not refused");
+		self::assertSame($message, $reply['message'] ?? null, "$what failed, but not with the expected refusal");
 	}
 
 	/**
