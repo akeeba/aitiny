@@ -180,13 +180,17 @@ export async function runAction(page, editor, label)
  */
 export async function waitForReply(page)
 {
-	const accept = page.locator('#plg_system_aitiny_accept');
-	const error  = page.locator('.tox-notification--error, .mceNotification, [role="alert"]').filter({hasText: 'Error executing the AI command'});
+	// AITiny reports every failure the same way in both editors: console.error() plus an editor notification.
+	const failure = page.waitForEvent('console', {
+		predicate: message => message.type() === 'error' && message.text().includes('Error executing the AI command'),
+		timeout:   0,
+	}).then(message => Promise.reject(new Error(`AITiny reported an error: ${message.text()}`)));
 
-	await expect(accept.or(error).first()).toBeVisible();
-	expect(await error.count(), await error.first().textContent().catch(() => '')).toBe(0);
+	failure.catch(() => {});
 
-	return (await page.frameLocator('#plg_system_aitiny_response').locator('body').innerText()).trim();
+	await Promise.race([expect(page.locator('#plg_system_aitiny_accept')).toBeVisible(), failure]);
+
+	return (await page.frameLocator('#plg_system_aitiny_response').locator('body').innerText({timeout: 10_000})).trim();
 }
 
 /**
