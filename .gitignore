@@ -71,3 +71,8 @@ assets/videos
 
 ### Tests
 /tests/unit/.phpunit.cache/
+
+### E2E tests
+/tests/integration/config.php
+/tests/integration/reports/
+/tests/integration/.phpunit.cache/

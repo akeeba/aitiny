@@ -1,0 +1,73 @@
+<?php
+/**
+ * @package   AITiny
+ * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+ * @license   GNU General Public License version 3, or later
+ */
+
+namespace Akeeba\Plugin\System\AITiny\Tests\Integration\Engine;
+
+/**
+ * Reaches into the throwaway stack through `docker compose exec`. Whatever may hold a secret (SQL with an API key,
+ * plugin parameters) travels over STDIN, never on the command line.
+ */
+final class Docker
+{
+	public function __construct(private string $dockerDir, private string $dbName, private string $prefix, private string $rootPass) {}
+
+	/**
+	 * Runs SQL in the db container. "#__" is replaced with the table prefix. Returns the rows, tab-separated.
+	 *
+	 * @return  string[][]
+	 */
+	public function sql(string $sql): array
+	{
+		$output = $this->exec(
+			['db', 'mysql', '-N', '-uroot', '-p' . $this->rootPass, $this->dbName],
+			str_replace('#__', $this->prefix, $sql)
+		);
+
+		return array_map(fn($line) => explode("\t", $line), array_filter(explode("\n", trim($output)), 'strlen'));
+	}
+
+	/**
+	 * Merges $params into the AITiny plugin parameters (docker/scripts/merge-params.php).
+	 */
+	public function mergePluginParams(array $params): void
+	{
+		$this->exec(['php', 'php', '/opt/e2e/merge-params.php'], json_encode($params));
+	}
+
+	/**
+	 * Runs a Joomla console command in the php container.
+	 */
+	public function joomlaCli(string ...$arguments): string
+	{
+		return $this->exec(['php', 'php', 'cli/joomla.php', ...$arguments]);
+	}
+
+	private function exec(array $command, string $stdin = ''): string
+	{
+		$process = proc_open(
+			['docker', 'compose', 'exec', '-T', ...$command],
+			[0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+			$pipes,
+			$this->dockerDir
+		);
+
+		fwrite($pipes[0], $stdin);
+		fclose($pipes[0]);
+		$stdout = stream_get_contents($pipes[1]);
+		$stderr = stream_get_contents($pipes[2]);
+		fclose($pipes[1]);
+		fclose($pipes[2]);
+
+		if (proc_close($process) !== 0)
+		{
+			// The command line holds no secrets (they travel over STDIN), but stderr might echo the input back.
+			throw new \RuntimeException(sprintf('docker compose exec %s failed', $command[0]));
+		}
+
+		return $stdout;
+	}
+}

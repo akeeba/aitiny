@@ -1,0 +1,10 @@
+# Local environment (holds your 1Password references)
+.env
+# Backed up by run.sh --reset-env before recreating .env from env.dist
+.env.bak
+
+# The throwaway Joomla site (bind-mounted web root) is generated on every run.
+www/
+
+# Package staging
+*.zip

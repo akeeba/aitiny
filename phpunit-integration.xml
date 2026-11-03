@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  E2E suite: real HTTP requests against the throwaway Docker site, which talks to LIVE AI providers.
+  Run it through tests/integration/docker/run.sh, which provisions the site and resolves the provider settings.
+  No <source> block on purpose: the code under test runs inside Docker, not in this PHPUnit process.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="tests/integration/bootstrap-e2e.php"
+         colors="true"
+         cacheDirectory="tests/integration/.phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+	<testsuites>
+		<testsuite name="e2e">
+			<directory>tests/integration/src/Tests</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

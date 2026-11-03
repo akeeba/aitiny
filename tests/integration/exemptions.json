@@ -1,0 +1,6 @@
+{
+	"minimax": {
+		"altgen": "No MiniMax model accepts image input",
+		"models": "MiniMax's OpenAI-compatible API has no model listing"
+	}
+}
