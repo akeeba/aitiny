@@ -205,7 +205,7 @@ final class MediaProviderHelper
 	 *
 	 * @return  string
 	 * @throws  FileNotFoundException
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public function mediaUriToMediaFieldURI(string $mediaUri): string
 	{
@@ -285,7 +285,7 @@ final class MediaProviderHelper
 	 * @param   string  $fieldUri
 	 *
 	 * @return  string
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public function mediaFieldUriToMediaUri(string $fieldUri): string
 	{

@@ -28,14 +28,14 @@ abstract class ImageOperations
 	/**
 	 * Maximum allowed size for reference images (50 MB).
 	 *
-	 * @since  3.0.0
+	 * @since  2.2.0
 	 */
 	private const REFERENCE_IMAGE_MAX_SIZE = 50 * 1024 * 1024;
 
 	/**
 	 * MIME types accepted as reference images for AI processing.
 	 *
-	 * @since  3.0.0
+	 * @since  2.2.0
 	 */
 	private const ALLOWED_REFERENCE_IMAGE_MIME_TYPES = [
 		'image/png',
@@ -48,14 +48,14 @@ abstract class ImageOperations
 	/**
 	 * Timeout (in seconds) for fetching a reference image over HTTP(S).
 	 *
-	 * @since  3.0.0
+	 * @since  2.2.0
 	 */
 	private const REFERENCE_IMAGE_FETCH_TIMEOUT = 10;
 
 	/**
 	 * Maximum number of HTTP redirects to follow when fetching a reference image.
 	 *
-	 * @since  3.0.0
+	 * @since  2.2.0
 	 */
 	private const REFERENCE_IMAGE_FETCH_MAX_REDIRECTS = 3;
 
@@ -257,7 +257,7 @@ abstract class ImageOperations
 	 *
 	 * @return  string  The raw, decoded image bytes.
 	 * @throws  \RuntimeException  When the data URI is malformed, unsupported, or oversized.
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public static function validateDataUriImage(string $dataUri): string
 	{
@@ -332,7 +332,7 @@ abstract class ImageOperations
 	 *
 	 * @return  string  The raw image bytes.
 	 * @throws  \RuntimeException  When the value cannot be resolved to a supported image.
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public static function readReferenceImage(string $value): string
 	{
@@ -394,7 +394,7 @@ abstract class ImageOperations
 	 * @param   string  $content  The binary content to inspect.
 	 *
 	 * @return  bool
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public static function isValidImage(string $content): bool
 	{
@@ -444,7 +444,7 @@ abstract class ImageOperations
 	 *
 	 * @return  string  The raw image bytes.
 	 * @throws  \RuntimeException  When the URL cannot be fetched or the response is not an image.
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	private static function fetchAndValidateImage(string $url): string
 	{
@@ -495,7 +495,7 @@ abstract class ImageOperations
 	 *
 	 * @return  string  A fully-qualified URL.
 	 * @throws  \RuntimeException  When the value cannot be normalised.
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	private static function normaliseToUrl(string $value): string
 	{
@@ -537,7 +537,7 @@ abstract class ImageOperations
 	 * @param   string  $siteHost  The host of the current site.
 	 *
 	 * @return  bool
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	private static function isHostUnderSite(string $urlHost, string $siteHost): bool
 	{
