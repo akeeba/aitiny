@@ -10,37 +10,65 @@ namespace Akeeba\Plugin\System\AITiny\Library\Helper;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Attachment;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Filesystem\File;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\Language\Text;
+use Joomla\Filesystem\Exception\FilesystemException;
+use Joomla\Filesystem\File;
 
 \defined('_JEXEC') || die;
 
 /**
  * Helper class that implements the secure attachment upload lifecycle.
  *
- * @since 3.0.0
+ * @since 2.2.0
  */
 abstract class FileUpload
 {
     /**
      * Hard ceiling applied to every upload limit (32 MiB).
      *
-     * @since 3.0.0
+     * @since 2.2.0
      */
     private const ABSOLUTE_MAX_BYTES = 32 * 1024 * 1024;
 
     /**
      * Maximum number of files accepted in a single upload batch.
      *
-     * @since 3.0.0
+     * @since 2.2.0
      */
     private const MAX_FILE_COUNT = 10;
 
     /**
+     * Headroom kept below post_max_size for the prompt, context and multipart overhead (1 MiB).
+     *
+     * A request larger than post_max_size is discarded by PHP in its entirety, which would make the
+     * anti-CSRF check fail instead of reporting an oversized attachment.
+     *
+     * @since 2.2.0
+     */
+    private const POST_OVERHEAD_BYTES = 1024 * 1024;
+
+    /**
+     * The attachments may use at most this fraction (1/n) of PHP's memory_limit.
+     *
+     * Peak memory is several times the raw file size: the base64 data URI (4/3), a per-provider copy of
+     * the base64 payload (4/3), and the JSON-encoded request body (4/3 or more).
+     *
+     * @since 2.2.0
+     */
+    private const MEMORY_LIMIT_DIVISOR = 5;
+
+    /**
+     * Chunk size for streaming base64 encoding. Must be a multiple of 3 so chunks encode without padding.
+     *
+     * @since 2.2.0
+     */
+    private const ENCODE_CHUNK_BYTES = 3 * 1024 * 1024;
+
+    /**
      * Mapping of supported MIME types to safe file extensions.
      *
-     * @since 3.0.0
+     * @since 2.2.0
      */
     private static array $mimeToExtension = [
         'image/png'         => 'png',
@@ -62,30 +90,36 @@ abstract class FileUpload
     /**
      * Resolve the effective maximum upload size in bytes.
      *
-     * Parses the PHP `post_max_size` and `upload_max_filesize` ini settings,
-     * treats non-positive values as unlimited, and caps the result at 32 MiB.
+     * Parses the PHP `post_max_size`, `upload_max_filesize` and `memory_limit` ini settings, treating
+     * non-positive values as unlimited. The result is the smallest of:
+     * - 32 MiB;
+     * - `upload_max_filesize`;
+     * - `post_max_size` minus 1 MiB of headroom for the rest of the request;
+     * - one fifth of `memory_limit`, since embedding and sending the files needs several times their size.
      *
      * @return  int
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public static function resolveMaxUploadBytes(): int
     {
-        $postMaxSize       = self::parseIniBytes(\ini_get('post_max_size'));
-        $uploadMaxFilesize = self::parseIniBytes(\ini_get('upload_max_filesize'));
+        $postMaxSize       = self::parseIniBytes((string) \ini_get('post_max_size'));
+        $uploadMaxFilesize = self::parseIniBytes((string) \ini_get('upload_max_filesize'));
+        $memoryLimit       = self::parseIniBytes((string) \ini_get('memory_limit'));
 
-        if ($postMaxSize <= 0)
-        {
-            $postMaxSize = PHP_INT_MAX;
-        }
+        $postMaxSize = $postMaxSize <= 0
+            ? PHP_INT_MAX
+            : max(0, $postMaxSize - self::POST_OVERHEAD_BYTES);
 
         if ($uploadMaxFilesize <= 0)
         {
             $uploadMaxFilesize = PHP_INT_MAX;
         }
 
-        $effectiveLimit = min($postMaxSize, $uploadMaxFilesize, self::ABSOLUTE_MAX_BYTES);
+        $memoryLimit = $memoryLimit <= 0
+            ? PHP_INT_MAX
+            : intdiv($memoryLimit, self::MEMORY_LIMIT_DIVISOR);
 
-        return (int) $effectiveLimit;
+        return (int) min($postMaxSize, $uploadMaxFilesize, $memoryLimit, self::ABSOLUTE_MAX_BYTES);
     }
 
     /**
@@ -97,7 +131,7 @@ abstract class FileUpload
      *
      * @return  Attachment[]
      * @throws  \RuntimeException  When the supported MIME list is empty, or a file is malformed, unsafe, oversized, or of the wrong type.
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public static function handleUploadedFiles(array $files, array $supportedMimeTypes, ?int $maxBytes = null): array
     {
@@ -240,7 +274,7 @@ abstract class FileUpload
      * @return  EmbeddedAttachment[]
      * @throws  \InvalidArgumentException When a non-Attachment item is supplied.
      * @throws  \RuntimeException         When a file cannot be read.
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public static function embedFilesAsDataUris(array $attachments): array
     {
@@ -260,24 +294,21 @@ abstract class FileUpload
                 throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_READ', $attachment->getOriginalName()));
             }
 
-            $contents = \file_get_contents($path);
+            $dataUri = self::fileToDataUri($path, $attachment->getMimeType());
 
-            if ($contents === false)
+            if ($dataUri === null)
             {
                 throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_READ', $attachment->getOriginalName()));
             }
-
-            $dataUri = sprintf(
-                'data:%s;base64,%s',
-                $attachment->getMimeType(),
-                \base64_encode($contents)
-            );
 
             $embedded[] = new EmbeddedAttachment(
                 $attachment->getOriginalName(),
                 $attachment->getMimeType(),
                 $dataUri
             );
+
+            // Drop our reference; the EmbeddedAttachment now holds the only copy of the data URI.
+            unset($dataUri);
         }
 
         return $embedded;
@@ -291,7 +322,7 @@ abstract class FileUpload
      * @param   Attachment[]  $attachments  Attachment objects whose files should be removed.
      *
      * @return  void
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public static function cleanupTempFiles(array $attachments): void
     {
@@ -317,7 +348,7 @@ abstract class FileUpload
      * @param   array  $files  Raw file input.
      *
      * @return  array
-     * @since   3.0.0
+     * @since   2.2.0
      */
     private static function normalizeFilesArray(array $files): array
     {
@@ -370,7 +401,7 @@ abstract class FileUpload
      *
      * @return  Attachment
      * @throws  \RuntimeException  When validation or moving fails.
-     * @since   3.0.0
+     * @since   2.2.0
      */
     private static function processSingleFile(array $preflighted, array $supportedMimeTypes): Attachment
     {
@@ -379,9 +410,8 @@ abstract class FileUpload
         $actualSize   = $preflighted['actualSize'];
         $originalName = $preflighted['originalName'];
 
-        // Safe-file check: real uploads must pass is_uploaded_file(); test fixtures must live
-        // inside the system temporary directory.
-        if (!\is_uploaded_file($realPath) && !self::isPathInAllowedTempDirectory($realPath))
+        // Only files PHP itself received in this request are acceptable.
+        if (!\is_uploaded_file($realPath))
         {
             throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_UNSAFE', $originalName));
         }
@@ -413,7 +443,17 @@ abstract class FileUpload
         $extension   = self::$mimeToExtension[\strtolower($detectedMime)] ?? 'tmp';
         $destination = \rtrim($tmpPath, '/\\') . \DIRECTORY_SEPARATOR . self::randomName($originalName) . '.' . $extension;
 
-        if (!File::upload($realPath, $destination))
+        try
+        {
+            // The framework's File::upload() throws on failure; older versions may still return false.
+            $moved = File::upload($realPath, $destination);
+        }
+        catch (FilesystemException $e)
+        {
+            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_UPLOAD', $originalName), 0, $e);
+        }
+
+        if ($moved === false)
         {
             throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_UPLOAD', $originalName));
         }
@@ -422,25 +462,58 @@ abstract class FileUpload
     }
 
     /**
-     * Returns true when a path resides inside the system temporary directory.
+     * Read a file into a base64 data URI without ever holding its raw contents in memory in full.
      *
-     * @param   string  $path  Absolute path to check.
+     * The file is read and encoded in chunks of whole 3-byte groups, so the concatenated chunks are
+     * identical to encoding the whole file at once.
      *
-     * @return  bool
-     * @since   3.0.0
+     * @param   string  $path      Absolute path to the file.
+     * @param   string  $mimeType  MIME type to declare in the data URI.
+     *
+     * @return  string|null  The data URI; NULL if the file cannot be read.
+     * @since   2.2.0
      */
-    private static function isPathInAllowedTempDirectory(string $path): bool
+    private static function fileToDataUri(string $path, string $mimeType): ?string
     {
-        $tempDir     = \sys_get_temp_dir();
-        $realTempDir = \realpath($tempDir);
+        $fp = @\fopen($path, 'rb');
 
-        if ($realTempDir === false)
+        if ($fp === false)
         {
-            return false;
+            return null;
         }
 
-        return \str_starts_with($path, $realTempDir . \DIRECTORY_SEPARATOR)
-            || $path === $realTempDir;
+        $dataUri = 'data:' . $mimeType . ';base64,';
+        $carry   = '';
+
+        try
+        {
+            while (!\feof($fp))
+            {
+                $chunk = \fread($fp, self::ENCODE_CHUNK_BYTES);
+
+                if ($chunk === false)
+                {
+                    return null;
+                }
+
+                // Only encode whole 3-byte groups; carry any remainder over to the next read.
+                $chunk  = $carry . $chunk;
+                $usable = \strlen($chunk) - (\strlen($chunk) % 3);
+                $carry  = (string) \substr($chunk, $usable);
+
+                $dataUri .= \base64_encode(\substr($chunk, 0, $usable));
+
+                unset($chunk);
+            }
+
+            $dataUri .= \base64_encode($carry);
+        }
+        finally
+        {
+            \fclose($fp);
+        }
+
+        return $dataUri;
     }
 
     /**
@@ -451,7 +524,7 @@ abstract class FileUpload
      *
      * @return  string
      * @throws  \RuntimeException  When MIME detection fails.
-     * @since   3.0.0
+     * @since   2.2.0
      */
     private static function detectMimeType(string $path, string $originalName): string
     {
@@ -472,7 +545,7 @@ abstract class FileUpload
      * @param   string  $value  Ini value such as "8M", "2g", or "0".
      *
      * @return  int
-     * @since   3.0.0
+     * @since   2.2.0
      */
     private static function parseIniBytes(string $value): int
     {
@@ -520,7 +593,7 @@ abstract class FileUpload
      * @param   int  $bytes  Number of bytes.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     private static function formatBytes(int $bytes): string
     {
@@ -549,7 +622,7 @@ abstract class FileUpload
      *
      * @return  string
      * @throws  \RuntimeException  When secure randomness is unavailable.
-     * @since   3.0.0
+     * @since   2.2.0
      */
     private static function randomName(string $originalName): string
     {

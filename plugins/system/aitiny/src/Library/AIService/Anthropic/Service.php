@@ -94,7 +94,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 3.0.0
+	 * @since 2.2.0
 	 */
 	public function getSupportedAttachmentMimeTypes(): array
 	{
@@ -109,7 +109,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 3.0.0
+	 * @since 2.2.0
 	 */
 	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
 	{

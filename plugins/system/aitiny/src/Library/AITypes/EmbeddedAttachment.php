@@ -12,7 +12,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AITypes;
 /**
  * Immutable value object describing a base64-encoded data-URI attachment.
  *
- * @since   3.0.0
+ * @since   2.2.0
  */
 class EmbeddedAttachment
 {
@@ -23,7 +23,7 @@ class EmbeddedAttachment
      * @param   string  $mimeType      MIME type of the embedded data.
      * @param   string  $dataUri       Base64-encoded data URI.
      *
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function __construct(
         private string $originalName,
@@ -50,7 +50,7 @@ class EmbeddedAttachment
      * Returns the original filename supplied by the client.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getOriginalName(): string
     {
@@ -61,7 +61,7 @@ class EmbeddedAttachment
      * Returns the MIME type of the embedded data.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getMimeType(): string
     {
@@ -72,7 +72,7 @@ class EmbeddedAttachment
      * Returns the base64-encoded data URI.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getDataUri(): string
     {

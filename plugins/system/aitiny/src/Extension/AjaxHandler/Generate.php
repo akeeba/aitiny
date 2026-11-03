@@ -153,6 +153,9 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 				$embeddedAttachments   = FileUpload::embedFilesAsDataUris($attachments);
 				$prompt                = array_merge($prompt, $embeddedAttachments);
 
+				// The prompt now holds the only references to the (potentially large) embedded data.
+				unset($embeddedAttachments, $attachmentsInput);
+
 				// Temp files are no longer needed once embedded; clean up before the AI invocation.
 				FileUpload::cleanupTempFiles($attachments);
 				$attachments           = [];

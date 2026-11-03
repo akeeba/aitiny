@@ -12,7 +12,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AITypes;
 /**
  * Immutable value object describing an uploaded file attachment.
  *
- * @since   3.0.0
+ * @since   2.2.0
  */
 class Attachment
 {
@@ -24,7 +24,7 @@ class Attachment
      * @param   string  $mimeType      Content-detected MIME type of the file.
      * @param   int     $size          Size of the file in bytes.
      *
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function __construct(
         private string $path,
@@ -52,7 +52,7 @@ class Attachment
      * Returns the absolute path to the attachment file.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getPath(): string
     {
@@ -63,7 +63,7 @@ class Attachment
      * Returns the original filename supplied by the client.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getOriginalName(): string
     {
@@ -74,7 +74,7 @@ class Attachment
      * Returns the content-detected MIME type of the attachment.
      *
      * @return  string
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getMimeType(): string
     {
@@ -85,7 +85,7 @@ class Attachment
      * Returns the size of the attachment in bytes.
      *
      * @return  int
-     * @since   3.0.0
+     * @since   2.2.0
      */
     public function getSize(): int
     {

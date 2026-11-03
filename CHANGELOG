@@ -1,5 +1,5 @@
 <?php die(); ?>
-AITiny 2.1.1
+AITiny 2.2.0
 --------------------------------------------------------------------------------
 + Attach images (and PDFs with Anthropic) to Custom… prompts and custom-action follow-ups
 + Temperature and Top_p set to 0 are no longer sent to the AI service, for models which reject them

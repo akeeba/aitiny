@@ -61,7 +61,7 @@ interface AIServiceInterface
 	 * An empty array means the service does not accept attachments.
 	 *
 	 * @return  array
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public function getSupportedAttachmentMimeTypes(): array;
 

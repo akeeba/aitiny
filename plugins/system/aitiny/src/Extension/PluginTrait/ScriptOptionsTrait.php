@@ -134,6 +134,12 @@ trait ScriptOptionsTrait
 
 		try
 		{
+			if ($config['attachments']['maxBytes'] <= 0)
+			{
+				// PHP's limits leave no room for attachments at all; keep the UI hidden.
+				throw new \RuntimeException('Attachments do not fit in the PHP upload or memory limits.');
+			}
+
 			$aiServiceFactory                 = new AIServiceFactory();
 			$aiServiceConfig                  = AIServiceConfiguration::fromPlugin($this->params);
 			$aiService                        = $aiServiceFactory->get($serviceName, $aiServiceConfig);

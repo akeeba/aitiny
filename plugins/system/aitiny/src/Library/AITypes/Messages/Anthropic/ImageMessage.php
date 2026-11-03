@@ -47,15 +47,20 @@ class ImageMessage extends OpenAIImageMessage
 	 */
 	protected function getPayloadData(): string|array
 	{
-		// data:image/png;base64,iVBORw0KGgo… => image/png;base64,iVBORw0KGgo…
-		$imageData = substr($this->imageURL, 5);
-		[$mime, $imageData] = explode(';', $imageData, 2);
-		[$encoding, $imageData] = explode(',', $imageData, 2);
+		// data:image/png;base64,iVBORw0KGgo… Only the payload is copied, once: it can be tens of MiB.
+		$commaPos = strpos($this->imageURL, ',');
+
+		if ($commaPos === false || !str_starts_with($this->imageURL, 'data:'))
+		{
+			throw new \InvalidArgumentException('Invalid image data URI.');
+		}
+
+		[$mime, $encoding] = explode(';', substr($this->imageURL, 5, $commaPos - 5), 2) + [1 => 'base64'];
 
 		return [
 			'type'       => $encoding,
 			'media_type' => $mime,
-			'data'       => $imageData,
+			'data'       => substr($this->imageURL, $commaPos + 1),
 		];
 	}
 }

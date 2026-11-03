@@ -14,7 +14,7 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 /**
  * A PDF document message to send to the Anthropic AI API.
  *
- * @since  3.0.0
+ * @since  2.2.0
  * @link   https://docs.anthropic.com/en/api/messages-examples
  */
 class DocumentMessage extends AbstractMessage
@@ -24,7 +24,7 @@ class DocumentMessage extends AbstractMessage
 	 *
 	 * @param   string  $dataUri  The base64-encoded PDF data URI.
 	 *
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	public function __construct(protected string $dataUri)
 	{
@@ -33,7 +33,7 @@ class DocumentMessage extends AbstractMessage
 
 	/**
 	 * @inheritDoc
-	 * @since 3.0.0
+	 * @since 2.2.0
 	 */
 	protected function getPayloadKey(): string
 	{
@@ -42,20 +42,25 @@ class DocumentMessage extends AbstractMessage
 
 	/**
 	 * @inheritDoc
-	 * @since 3.0.0
+	 * @since 2.2.0
 	 */
 	protected function getPayloadData(): string|array
 	{
-		// data:application/pdf;base64,PAYLOAD => application/pdf;base64,PAYLOAD
-		$headerAndData = substr($this->dataUri, 5);
+		// data:application/pdf;base64,PAYLOAD. Only the payload is copied, once: it can be tens of MiB.
+		$commaPos = strpos($this->dataUri, ',');
 
-		[$mime, $remainder] = explode(';', $headerAndData, 2);
-		[$encoding, $data] = explode(',', $remainder, 2);
+		if ($commaPos === false || !str_starts_with($this->dataUri, 'data:'))
+		{
+			throw new \InvalidArgumentException('Invalid PDF data URI.');
+		}
+
+		$header   = substr($this->dataUri, 5, $commaPos - 5);
+		$encoding = explode(';', $header, 2)[1] ?? 'base64';
 
 		return [
 			'type'       => $encoding,
 			'media_type' => 'application/pdf',
-			'data'       => $data,
+			'data'       => substr($this->dataUri, $commaPos + 1),
 		];
 	}
 }

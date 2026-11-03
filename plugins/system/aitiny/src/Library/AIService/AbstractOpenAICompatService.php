@@ -174,12 +174,18 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOT_CONFIGURED'));
 		}
 
-		$payload = $this->prepareChatCompletionPayload($configuration, $prompts, $jsonSchema);
+		$payload  = $this->prepareChatCompletionPayload($configuration, $prompts, $jsonSchema);
+		$postData = json_encode($payload);
+
+		// The payload may carry attachments tens of MiB in size; free it before the request.
+		unset($payload);
 
 		// Get the response.
 		$response = $this->requestProcessor->request(
-			$this->uriPathForChatCompletion, 'POST', json_encode($payload), 600
+			$this->uriPathForChatCompletion, 'POST', $postData, 600
 		);
+
+		unset($postData);
 
 		return $this->extractContentFromResponse($response);
 	}
@@ -203,10 +209,14 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		}
 
 		// Get the request payload
-		$payload = $this->prepareChatCompletionPayload($configuration, $userPrompt, $jsonSchema, true);
+		$payload  = $this->prepareChatCompletionPayload($configuration, $userPrompt, $jsonSchema, true);
+		$postData = json_encode($payload);
+
+		// The payload may carry attachments tens of MiB in size; free it before the request.
+		unset($payload);
 
 		// Execute the request
-		$this->requestProcessor->proxyRequest($this->uriPathForChatCompletion, 'POST', json_encode($payload), 600);
+		$this->requestProcessor->proxyRequest($this->uriPathForChatCompletion, 'POST', $postData, 600);
 
 		// Finally, close the application.
 		Factory::getApplication()->close();
@@ -273,7 +283,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 	/**
 	 * @inheritDoc
-	 * @since 3.0.0
+	 * @since 2.2.0
 	 */
 	public function getSupportedAttachmentMimeTypes(): array
 	{
@@ -289,7 +299,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 *
 	 * @return  MessageInterface
 	 * @throws  RuntimeException When the provider does not support this attachment type.
-	 * @since   3.0.0
+	 * @since   2.2.0
 	 */
 	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
 	{
