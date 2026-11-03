@@ -27,7 +27,7 @@ The following table shows which providers accept attachments and which MIME type
 | ---------- | -------------------------------------------------------------------------- |
 | Anthropic  | `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `application/pdf`    |
 | OpenAI     | `image/jpeg`, `image/png`, `image/gif`, `image/webp`                       |
-| Google     | `image/jpeg`, `image/png`, `image/gif`, `image/webp`                       |
+| Google     | `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`        |
 | Custom     | `image/jpeg`, `image/png`, `image/gif`, `image/webp`                       |
 | All others | none — attachment controls are hidden                                      |
 

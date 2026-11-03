@@ -128,7 +128,7 @@ and becomes available again as soon as you remove a row. Removing a row also upd
 Each file input only accepts the MIME types your provider allows. You cannot select a file larger than the effective
 server limit, and the combined size of all selected files must also stay within that limit. The effective limit is the
 smallest of 32 MiB, PHP's `upload_max_filesize`, PHP's `post_max_size` minus 1 MiB (room for the rest of the request),
-and one fifth of PHP's `memory_limit` (sending a file to the AI service needs several times its size in memory). If
+and one sixth of PHP's `memory_limit` (sending a file to the AI service needs several times its size in memory). If
 this works out to zero, the attachment controls are not shown. The browser checks these limits before
 sending the request; the server checks them again when the upload arrives. If a selection breaks a rule, a validation
 message appears and submission is blocked; the **Send** button stays available so you can correct the selection and try

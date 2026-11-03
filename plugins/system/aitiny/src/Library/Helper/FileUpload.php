@@ -51,12 +51,12 @@ abstract class FileUpload
     /**
      * The attachments may use at most this fraction (1/n) of PHP's memory_limit.
      *
-     * Peak memory is several times the raw file size: the base64 data URI (4/3), a per-provider copy of
-     * the base64 payload (4/3), and the JSON-encoded request body (4/3 or more).
+     * Measured peak memory is about 4x the raw file size: the base64 data URI (4/3), a per-provider copy of
+     * the base64 payload (4/3), and the JSON-encoded request body (4/3 or more). The rest is left for Joomla.
      *
      * @since 2.2.0
      */
-    private const MEMORY_LIMIT_DIVISOR = 5;
+    private const MEMORY_LIMIT_DIVISOR = 6;
 
     /**
      * Chunk size for streaming base64 encoding. Must be a multiple of 3 so chunks encode without padding.
@@ -76,6 +76,8 @@ abstract class FileUpload
         'image/jpg'         => 'jpg',
         'image/gif'         => 'gif',
         'image/webp'        => 'webp',
+        'image/heic'        => 'heic',
+        'image/heif'        => 'heif',
         'image/bmp'         => 'bmp',
         'application/pdf'   => 'pdf',
         'text/plain'        => 'txt',
@@ -95,7 +97,7 @@ abstract class FileUpload
      * - 32 MiB;
      * - `upload_max_filesize`;
      * - `post_max_size` minus 1 MiB of headroom for the rest of the request;
-     * - one fifth of `memory_limit`, since embedding and sending the files needs several times their size.
+     * - one sixth of `memory_limit`, since embedding and sending the files needs about 4x their size.
      *
      * @return  int
      * @since   2.2.0

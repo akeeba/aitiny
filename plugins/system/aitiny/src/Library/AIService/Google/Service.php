@@ -43,8 +43,9 @@ class Service extends AbstractOpenAICompatService
 		return [
 			'image/jpeg',
 			'image/png',
-			'image/gif',
 			'image/webp',
+			'image/heic',
+			'image/heif',
 		];
 	}
 
