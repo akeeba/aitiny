@@ -44,6 +44,28 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 			throw new RuntimeException(Text::_('JERROR_ALERTNOAUTHOR'), 403);
 		}
 
+		// Feature and access level check, as for every other AI feature. Hiding the button is not enough.
+		$imageParams = $this->getPluginParams();
+
+		if (!$imageParams->get('image_show', 1) || !$this->isAllowedAccessLevel((int) $imageParams->get('image_accesslevel', 6)))
+		{
+			if (!$imageParams->get('image_show', 1))
+			{
+				Logger::alert('The image generation feature has been disabled.');
+			}
+			else
+			{
+				Logger::alert(
+					sprintf(
+						'User ‘%s’ does not have access to the image generation feature.',
+						$this->getApplication()->getIdentity()?->name ?? '(Guest)'
+					)
+				);
+			}
+
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL'), 403);
+		}
+
 		if (function_exists('set_time_limit'))
 		{
 			@set_time_limit(0);
