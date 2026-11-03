@@ -78,44 +78,29 @@ External dependency: `editor-api` (Joomla's editor module)
 
 ## Testing
 
-No automated tests currently. For manual verification of Library classes, mock Joomla dependencies:
-```php
-if (!defined('_JEXEC')) define('_JEXEC', 1);
-// Mock Text, Factory, etc. as needed
-```
+Two suites, both run by `composer test` (and `phing test`, which delegates to it):
 
-**Manual Verification Example:**
-You can verify core logic using simple scripts that mock the Joomla environment.
+- **Unit** — `composer test:unit` (or plain `phpunit`): offline, free, seconds. `tests/unit/`, configured by the root
+  `phpunit.xml`; uses the global `phpunit` binary, never a project copy. The bootstrap stubs the few CMS classes the
+  Library code touches (`tests/unit/Stubs/`). Text services are tested by swapping their protected
+  `$requestProcessor` for `tests/unit/Support/FakeRequest`; image services through `createRequest()` (and
+  `postMultipart()`, `downloadImage()`, `pause()`, `getTemporaryDirectory()`) overridden by
+  `tests/unit/Support/RecordsImageHttp`.
+- **E2E** — `composer test:integration` = `tests/integration/docker/run.sh`: a throwaway Joomla site in Docker with
+  JCE and the built package, **live** AI providers (MiniMax, OpenAI, Google, Anthropic), PHPUnit over HTTP
+  (`phpunit-integration.xml`, `tests/integration/src/Tests/`) then Playwright (`tests/browser/`). It costs money;
+  see `tests/integration/README.md` for options, `.env` / 1Password setup and how to run one spec and one provider.
 
-```php
-<?php
-// Example: verify_logic.php
-require_once 'vendor/autoload.php';
+Rules that apply to both:
 
-// Mock Joomla's defined check
-if (!defined('_JEXEC')) {
-    define('_JEXEC', 1);
-}
+- A test for a **known bug** asserts the correct behaviour and is skipped with the issue number (PHPUnit
+  `$this->knownBug(NN, '…')`, Playwright a `KNOWN_BUGS` entry → `test.fixme`). Fixing the bug means deleting the
+  skip; the test then guards the fix. `AITINY_RUN_KNOWN_BUGS=1` runs them anyway, to watch one fail.
+- Live failures fail the run. The only provider/feature pairs that do not run are the declared ones in
+  `tests/integration/exemptions.json`, printed at the start of every run.
+- Never assert exact AI wording; never put a request or reply body in an assertion message (it may carry an API key).
 
-// Mock Joomla's Text class if running outside Joomla
-if (!class_exists('Joomla\CMS\Language\Text')) {
-    class Text {
-        public static function _($string) { return $string; }
-    }
-}
-
-use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
-
-$prompt = ToneOfVoice::getPrompt('concise');
-if ($prompt) {
-    echo "Logic verified!\n";
-}
-```
-
-### Guidelines for New Tests
-- **Frontend**: Use a browser-based testing environment or Jest if integrated later.
-- **Backend**: Focus on testing the `Library` classes in `plugins/system/aitiny/src/Library`. Mock Joomla CMS dependencies (like `Text`, `Factory`, etc.) when running unit tests.
-
+## Configuration Files
 ## Configuration Files
 
 - `plugins/system/aitiny/aitiny.xml` - Plugin manifest and admin form fields
@@ -144,6 +129,7 @@ and across agentic harnesses (Claude Code, Codex, Qwen Code, Kimi Code, Junie, �
 | Before you… | Read |
 |---|---|
 | add, change or translate language strings, or add a new language | `.claude/memory/translation-flow.md` |
+| add or change E2E or browser tests, or run the live suite | `.claude/memory/browser-tests.md` |
 
 ### Recording new memories
 

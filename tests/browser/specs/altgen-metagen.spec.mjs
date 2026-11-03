@@ -26,7 +26,7 @@ const KNOWN_BUGS = {
 const knownBug = key => (!process.env.AITINY_RUN_KNOWN_BUGS && KNOWN_BUGS[key]) || null;
 
 const ALT_MENU_ITEM = {
-	tinymce: '.tox-menu .tox-collection__item[aria-label="Alt Text"]',
+	tinymce: '.tox-menu .tox-collection__item:is([aria-label="Alt Text"], [title="Alt Text"])',
 	jce:     '.mceMenuItem[title="Alt Text"]',
 };
 

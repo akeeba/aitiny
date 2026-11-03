@@ -166,7 +166,8 @@ const AITINY_BUTTON = {
 };
 
 const MENU_ITEM = {
-	tinymce: label => `.tox-menu .tox-collection__item[aria-label="${label}"]`,
+	// TinyMCE 7 (Joomla 6) labels menu items with aria-label, TinyMCE 6 (Joomla 5.4) with title.
+	tinymce: label => `.tox-menu .tox-collection__item:is([aria-label="${label}"], [title="${label}"])`,
 	jce:     label => `.mceMenuItem[title="${label}"]`,
 };
 

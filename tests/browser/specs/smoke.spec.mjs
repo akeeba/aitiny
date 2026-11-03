@@ -6,7 +6,11 @@
  * AITiny has no views of its own; its "views" are the places it adds controls to. Each must render cleanly (no PHP
  * error, no JS error, no failed request) and carry AITiny's controls. No AI calls here.
  */
-import {test, expect, openArticle} from '../fixtures.mjs';
+import {test, expect, openArticle, setParams} from '../fixtures.mjs';
+
+// AI Edit is only offered when the image service can edit images; Imagen (the default) cannot. No key is needed to
+// show the buttons, and no spec may rely on what an earlier one left configured.
+test.beforeAll(() => setParams({image_show: 1, image_service: 'Gemini'}));
 
 for (const editor of ['tinymce', 'jce'])
 {
