@@ -11,7 +11,6 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Composer\CaBundle\CaBundle;
 use CURLFile;
 use Joomla\CMS\Factory;
@@ -71,7 +70,7 @@ class Service extends AbstractService
 			'Content-Type'  => 'application/json',
 		];
 
-		$request = new OpenAIRequest($endpoint, $headers);
+		$request = $this->createRequest($endpoint, $headers);
 		$size    = $this->translateAspectRatio($model, $this->config->aspectRatio, $this->config->size);
 
 		Logger::info('Preparing to generate image with OpenAI');
@@ -137,6 +136,69 @@ class Service extends AbstractService
 	}
 
 	/**
+	 * POSTs a multipart/form-data request and returns the decoded JSON reply.
+	 *
+	 * @param   string  $url      The full URL to POST to.
+	 * @param   array   $fields   Form fields; CURLFile values are uploaded as files.
+	 * @param   array   $headers  HTTP headers, as name => value.
+	 *
+	 * @return  array
+	 * @throws  \RuntimeException  On a cURL error or a non-200 HTTP status.
+	 * @since   2.2.0
+	 */
+	protected function postMultipart(string $url, array $fields, array $headers): array
+	{
+		$curl = curl_init();
+
+		curl_setopt_array(
+			$curl, [
+				CURLOPT_URL            => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_POST           => true,
+				CURLOPT_POSTFIELDS     => $fields,
+				CURLOPT_HTTPHEADER     => array_map(
+					fn($name, $value) => $name . ': ' . $value,
+					array_keys($headers),
+					$headers
+				),
+				CURLOPT_CAINFO         => CaBundle::getBundledCaBundlePath(),
+			]
+		);
+
+		$response = curl_exec($curl);
+
+		if (curl_errno($curl))
+		{
+			$error = curl_error($curl);
+
+			throw new \RuntimeException("cURL Error: $error");
+		}
+
+		$httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+		if ($httpCode !== 200)
+		{
+			throw new \RuntimeException('HTTP code ' . $httpCode);
+		}
+
+		$result = json_decode($response, true);
+
+		// A reply which is not a JSON object is reported by the caller as a failed generation, as before.
+		return is_array($result) ? $result : [];
+	}
+
+	/**
+	 * Returns the directory where temporary reference image files are written.
+	 *
+	 * @return  string
+	 * @since   2.2.0
+	 */
+	protected function getTemporaryDirectory(): string
+	{
+		return Factory::getApplication()->get('tmp_path');
+	}
+
+	/**
 	 * @inheritDoc
 	 */
 	protected function imageEditing(string $prompt, array $referenceImages): string
@@ -155,7 +217,7 @@ class Service extends AbstractService
 		// Create temporary files for the reference images
 		$referenceImages = array_map(
 			function (string $referenceImage) {
-				$tempFile = tempnam(Factory::getApplication()->get('tmp_path'), 'atn_') . '.png';
+				$tempFile = tempnam($this->getTemporaryDirectory(), 'atn_') . '.png';
 				file_put_contents($tempFile, $referenceImage);
 
 				return $tempFile;
@@ -187,38 +249,13 @@ class Service extends AbstractService
 
 		try
 		{
-			$curl = curl_init();
-
-			curl_setopt_array(
-				$curl, [
-					CURLOPT_URL            => $endpoint . $path,
-					CURLOPT_RETURNTRANSFER => true,
-					CURLOPT_POST           => true,
-					CURLOPT_POSTFIELDS     => $payload,
-					CURLOPT_HTTPHEADER     => [
-						'Authorization: Bearer ' . $this->config->apiKey,
-					],
-					CURLOPT_CAINFO         => CaBundle::getBundledCaBundlePath(),
+			$result = $this->postMultipart(
+				$endpoint . $path,
+				$payload,
+				[
+					'Authorization' => 'Bearer ' . $this->config->apiKey,
 				]
 			);
-
-			$response = curl_exec($curl);
-
-			if (curl_errno($curl))
-			{
-				$error = curl_error($curl);
-
-				throw new \RuntimeException("cURL Error: $error");
-			}
-
-			$httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-			if ($httpCode !== 200)
-			{
-				throw new \RuntimeException('HTTP code ' . $httpCode);
-			}
-
-			$result = json_decode($response, true);
 		}
 		catch (\Throwable $e)
 		{

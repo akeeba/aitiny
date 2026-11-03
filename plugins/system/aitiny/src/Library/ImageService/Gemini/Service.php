@@ -10,7 +10,6 @@ namespace Akeeba\Plugin\System\AITiny\Library\ImageService\Gemini;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
@@ -75,7 +74,7 @@ class Service extends AbstractService
 			'Content-Type'   => 'application/json',
 		];
 
-		$request = new OpenAIRequest($endpoint, $headers);
+		$request = $this->createRequest($endpoint, $headers);
 
 		Logger::info('Preparing to generate image with Google Gemini (Nano Banana)');
 		Logger::warning('Gemini ignores the aspect ratio and size preferences for image generation, producing 1024x1024 pixel images.');

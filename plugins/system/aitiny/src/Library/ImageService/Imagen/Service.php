@@ -13,7 +13,6 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
 
 /**
@@ -61,7 +60,7 @@ class Service extends AbstractService
 			'Content-Type'   => 'application/json',
 		];
 
-		$request = new OpenAIRequest($endpoint, $headers);
+		$request = $this->createRequest($endpoint, $headers);
 
 		// Only aspect ratios "1:1", "3:4", "4:3", "9:16", and "16:9" are supported.
 		$aspectRatio = match ($this->config->aspectRatio)

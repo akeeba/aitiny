@@ -12,7 +12,6 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
 
 /**
@@ -75,7 +74,7 @@ class Service extends AbstractService
 			'x-key'        => $this->config->apiKey,
 		];
 
-		$request = new OpenAIRequest($endpoint, $headers);
+		$request = $this->createRequest($endpoint, $headers);
 
 		Logger::info('Preparing to generate image with BlackForestLabs Flux');
 		Logger::debug(sprintf('Prompt : %s', $prompt));
@@ -224,7 +223,7 @@ class Service extends AbstractService
 			{
 				Logger::debug('Flux not ready; sleeping for another 0.5 seconds.');
 
-				usleep(500000);
+				$this->pause(500000);
 
 				continue;
 			}
@@ -236,7 +235,7 @@ class Service extends AbstractService
 			break;
 		}
 
-		$data = @file_get_contents($imageUrl);
+		$data = $this->downloadImage($imageUrl);
 
 		if ($data === false)
 		{
@@ -254,6 +253,32 @@ class Service extends AbstractService
 	protected function imageEditing(string $prompt, array $referenceImages): string
 	{
 		return $this->imageGeneration($prompt, $referenceImages[0]);
+	}
+
+	/**
+	 * Downloads the generated image from the temporary URL Flux returned.
+	 *
+	 * @param   string  $url  The image URL.
+	 *
+	 * @return  string|false  The image data; false on failure.
+	 * @since   2.2.0
+	 */
+	protected function downloadImage(string $url): string|false
+	{
+		return @file_get_contents($url);
+	}
+
+	/**
+	 * Waits between two polling requests.
+	 *
+	 * @param   int  $microseconds  How long to wait.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	protected function pause(int $microseconds): void
+	{
+		usleep($microseconds);
 	}
 
 	/**

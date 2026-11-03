@@ -12,7 +12,6 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Joomla\CMS\Language\Text;
 
 /**
@@ -62,7 +61,7 @@ class Service extends AbstractService
 		$model    = $this->config->model;
 		$model    = in_array($model, array_keys($this->getModels())) ? $model : array_keys($this->getModels())[0];
 
-		$request = new OpenAIRequest($endpoint, $headers);
+		$request = $this->createRequest($endpoint, $headers);
 
 		[$width, $height] = $this->config->aspectRatio->toPixels(
 			match ($this->config->size)

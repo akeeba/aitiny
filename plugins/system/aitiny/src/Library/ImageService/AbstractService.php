@@ -10,6 +10,8 @@ namespace Akeeba\Plugin\System\AITiny\Library\ImageService;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageConversion;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
+use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
+use Akeeba\Plugin\System\AITiny\Library\Request\RequestInterface;
 use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
@@ -113,6 +115,20 @@ abstract class AbstractService implements ImageServiceInterface
 		$prompt      = $stylePrompt ? sprintf("%s\n\n%s", trim($prompt), $stylePrompt) : $prompt;
 
 		return $this->imageEditing($prompt, $referenceImages);
+	}
+
+	/**
+	 * Creates the HTTP request object used to talk to the image service.
+	 *
+	 * @param   string  $endpoint  The service endpoint URL.
+	 * @param   array   $headers   HTTP headers to send with every request.
+	 *
+	 * @return  RequestInterface
+	 * @since   2.2.0
+	 */
+	protected function createRequest(string $endpoint, array $headers): RequestInterface
+	{
+		return new OpenAIRequest($endpoint, $headers);
 	}
 
 	/**
