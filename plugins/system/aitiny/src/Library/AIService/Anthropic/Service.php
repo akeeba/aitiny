@@ -71,7 +71,7 @@ class Service extends AbstractOpenAICompatService
 			'user',
 			'modalities',
 			'top_logprobs',
-			'Reasoning_effort' => false,
+			'reasoning_effort' => false,
 			/**
 			 * Explicitly supported parameters.
 			 *
