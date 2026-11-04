@@ -284,15 +284,26 @@ resolve_secrets() {
 		die "The 1Password CLI has no accounts. In the 1Password app, turn on Settings > Developer > Integrate with 1Password CLI (or run 'op account add'), then run 'op whoami' once."
 	fi
 
+	local op_err
+	op_err="$(mktemp)"
+
 	for name in ${REQUIRED_PROVIDER_VARS}; do
 		value="${!name:-}"
 
 		case "${value}" in
 			op://*)
-				# stderr stays attached, so 1Password's own prompt and error messages reach the terminal.
-				if resolved="$(op read --no-newline "${value}")" && [ -n "${resolved}" ]; then
+				# Its stderr goes to a file so a cancelled or refused prompt can be told from a missing item; it
+				# is replayed below. Never the value: op does not print secrets on stderr.
+				if resolved="$(op read --no-newline "${value}" 2>"${op_err}")" && [ -n "${resolved}" ]; then
 					export "${name}=${resolved}"
 				else
+					cat "${op_err}" >&2
+					# A cancelled prompt or a locked / unauthorised vault fails every following reference the same way
+					# and prompts again for each. Stop at the first one.
+					if grep -qiE 'cancel|dismiss|authoriz|authoris|unlock|authenticat|not signed in|session expired|biometric|timed out' "${op_err}"; then
+						rm -f "${op_err}"
+						die "1Password did not authorise reading ${name} (prompt cancelled, vault locked, or not signed in). Unlock 1Password and run again; no further references were tried."
+					fi
 					failed="${failed} ${name}"
 				fi
 				;;
@@ -303,6 +314,7 @@ resolve_secrets() {
 	done
 
 	resolved=""
+	rm -f "${op_err}"
 
 	if [ -n "${failed}" ]; then
 		die "These provider settings are missing or could not be read from 1Password:${failed}. Fix them in ${SCRIPT_DIR}/.env. The live suite does not run with a provider missing."
