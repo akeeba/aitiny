@@ -41,6 +41,7 @@ AITiny 2.2.0
 # [LOW] OpenAI image editing left an empty temporary file behind for every reference image
 # [LOW] A silenced PHP notice was logged with every streamed AI reply
 # [LOW] PHP warnings when refreshing the list of AI models
+# [LOW] PHP warning when generating an image which was not generated before
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

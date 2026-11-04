@@ -222,6 +222,17 @@ abstract class ImageOperations
 		$uriInfo  = $mpHelper->splitMediaPath($mediaUri);
 		$adapter  = $mpHelper->getAdapter($uriInfo['adapter']);
 
+		// Callers use this to probe for a file which may not exist yet (e.g. the generated image cache). Ask the adapter
+		// first: it throws a FileNotFoundException, whereas getResource() raises a PHP warning from fopen().
+		try
+		{
+			$adapter->getFile($uriInfo['path']);
+		}
+		catch (FileNotFoundException)
+		{
+			throw new \RuntimeException('Image not found in media provider: ' . $mediaUri);
+		}
+
 		$resource = $adapter->getResource($uriInfo['path']);
 
 		if ($resource === false)
