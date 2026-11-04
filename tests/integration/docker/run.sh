@@ -209,6 +209,20 @@ teardown() {
 	ok "Stack down"
 }
 
+# Matrix mode: one line per finished pair, and whether the summary was printed already.
+RESULTS=""
+SUMMARY_PRINTED=0
+print_matrix_summary() {
+	SUMMARY_PRINTED=1
+	echo
+	echo "Matrix results"
+	if [ -n "${RESULTS}" ]; then
+		printf '%s' "${RESULTS}"
+	else
+		echo "  (no pair finished)"
+	fi
+}
+
 FINISHED=0
 finish() {
 	FINISHED=1
@@ -219,6 +233,11 @@ on_exit() {
 	local status=$?
 
 	trap - EXIT INT TERM
+
+	# A fatal error (or Ctrl-C) between pairs must not lose the results of the pairs which did run.
+	if [ "${MATRIX_MODE}" -eq 1 ] && [ "${SUMMARY_PRINTED}" -eq 0 ]; then
+		print_matrix_summary || true
+	fi
 
 	# Bash 3.2 (macOS) hands an EXIT trap $? = 0 after a fatal shell error such as a failed ${VAR:?} check, then
 	# exits with the trap's own status. A run which did not end through finish() has failed.
@@ -785,15 +804,38 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 if [ "${MATRIX_MODE}" -eq 1 ]; then
-	RESULTS=""
 	FAILED=0
 
 	for pair in ${JOOMLA_MATRIX}; do
 		case "${pair}" in *:*) ;; *) die "Malformed JOOMLA_MATRIX entry '${pair}'. Expected JOOMLA:PHP.";; esac
+	done
 
+	pair_state="$(mktemp)"
+
+	for pair in ${JOOMLA_MATRIX}; do
+		# Each pair runs in its own subshell, started with errexit on and NOT as the operand of ||, && or if:
+		# in those contexts bash ignores `set -e` for everything inside, so a failed provisioning step would be
+		# swallowed. A step failing, or a die, ends this pair only; the EXIT trap tears its stack down and records
+		# what the summary needs (the subshell cannot set the parent's variables).
+		: > "${pair_state}"
 		pair_status=0
-		PHPUNIT_SUMMARY=""
-		run_one_pair "${pair%%:*}" "${pair##*:}" || pair_status=$?
+		set +e
+		(
+			set -e
+			PAIR_OK=0
+			trap 'rc=$?
+				[ "${rc}" -ne 0 ] || [ "${PAIR_OK}" -eq 1 ] || rc=1
+				printf "%s\n%s\n" "${JOOMLA_RESOLVED:-${pair%%:*}}" "${PHPUNIT_SUMMARY}" > "${pair_state}"
+				[ "${STACK_DOWN}" -eq 1 ] || teardown
+				exit "${rc}"' EXIT
+			trap 'exit 130' INT
+			trap 'exit 143' TERM
+			PHPUNIT_SUMMARY=""
+			run_one_pair "${pair%%:*}" "${pair##*:}"
+			PAIR_OK=1
+		)
+		pair_status=$?
+		set -e
 
 		case "${pair_status}" in
 			0) verdict=PASS;;
@@ -801,13 +843,18 @@ if [ "${MATRIX_MODE}" -eq 1 ]; then
 			*) verdict=FAIL; FAILED=1;;
 		esac
 
-		RESULTS="${RESULTS}$(printf '  Joomla %-10s PHP %-6s %s  %s' "${JOOMLA_RESOLVED}" "${pair##*:}" "${verdict}" "${PHPUNIT_SUMMARY}")
+		pair_joomla=""
+		pair_summary=""
+		{ IFS= read -r pair_joomla; IFS= read -r pair_summary; } < "${pair_state}" || true
+
+		RESULTS="${RESULTS}$(printf '  Joomla %-10s PHP %-6s %s  %s' "${pair_joomla:-${pair%%:*}}" "${pair##*:}" "${verdict}" "${pair_summary}")
 "
+		# Ctrl-C ended the pair: stop the matrix too (the summary is printed on the way out).
+		[ "${pair_status}" -ne 130 ] && [ "${pair_status}" -ne 143 ] || { FAILED=1; break; }
 	done
 
-	echo
-	echo "Matrix results"
-	printf '%s' "${RESULTS}"
+	rm -f "${pair_state}"
+	print_matrix_summary
 
 	finish "${FAILED}"
 fi
