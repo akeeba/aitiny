@@ -7,6 +7,7 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\CliCommand;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\CliTranslateTrait;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
@@ -14,7 +15,6 @@ use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
 use Joomla\Console\Command\AbstractCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -30,6 +30,8 @@ defined('_JEXEC') || die;
  */
 class ImageStyles extends AbstractCommand
 {
+	use CliTranslateTrait;
+
 	protected static $defaultName = 'aitiny:image:styles';
 
 	/**
@@ -37,8 +39,8 @@ class ImageStyles extends AbstractCommand
 	 */
 	protected function configure(): void
 	{
-		$this->setDescription(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_DESC'));
-		$this->setHelp(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_HELP'));
+		$this->setDescription($this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_DESC'));
+		$this->setHelp($this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_HELP'));
 	}
 
 	/**
@@ -63,8 +65,8 @@ class ImageStyles extends AbstractCommand
 		$ioStyle = new SymfonyStyle($input, $output);
 		$ioStyle->table(
 			[
-				Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_LBL_STYLE'),
-				Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_LBL_DESCRIPTION')
+				$this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_LBL_STYLE'),
+				$this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_STYLES_LBL_DESCRIPTION')
 			],
 			$data
 		);

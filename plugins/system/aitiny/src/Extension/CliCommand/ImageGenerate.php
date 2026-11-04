@@ -7,13 +7,13 @@
 
 namespace Akeeba\Plugin\System\AITiny\Extension\CliCommand;
 
+use Akeeba\Plugin\System\AITiny\Extension\Helper\CliTranslateTrait;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
 use Joomla\Console\Command\AbstractCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -28,6 +28,8 @@ defined('_JEXEC') || die;
  */
 class ImageGenerate extends AbstractCommand
 {
+	use CliTranslateTrait;
+
 	protected static $defaultName = 'aitiny:image:generate';
 
 	/**
@@ -36,31 +38,31 @@ class ImageGenerate extends AbstractCommand
 	protected function configure(): void
 	{
 		$this->addOption(
-			'filename', 'f', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FILENAME'),
+			'filename', 'f', InputOption::VALUE_OPTIONAL, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FILENAME'),
 			null
 		);
 		$this->addOption(
-			'format', 'm', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FORMAT'),
+			'format', 'm', InputOption::VALUE_OPTIONAL, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_FORMAT'),
 			null
 		);
 		$this->addOption(
-			'output', 'o', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
+			'output', 'o', InputOption::VALUE_OPTIONAL, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_OUTPUT'), null
 		);
 		$this->addOption(
-			'style', 's', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_STYLE'), null
+			'style', 's', InputOption::VALUE_OPTIONAL, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_STYLE'), null
 		);
 		$this->addOption(
-			'size', 'z', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_SIZE'), null
+			'size', 'z', InputOption::VALUE_OPTIONAL, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_SIZE'), null
 		);
 		$this->addOption(
-			'aspect', 'a', InputOption::VALUE_OPTIONAL, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_ASPECT'), null
+			'aspect', 'a', InputOption::VALUE_OPTIONAL, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_OPT_ASPECT'), null
 		);
 		$this->addArgument(
-			'prompt', InputOption::VALUE_REQUIRED, Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_ARG_PROMPT')
+			'prompt', InputOption::VALUE_REQUIRED, $this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_ARG_PROMPT')
 		);
 
-		$this->setDescription(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_DESC'));
-		$this->setHelp(Text::_('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_HELP'));
+		$this->setDescription($this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_DESC'));
+		$this->setHelp($this->translate('PLG_SYSTEM_AITINY_CLI_IMAGE_GENERATE_HELP'));
 	}
 
 	/**
