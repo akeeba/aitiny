@@ -27,14 +27,11 @@ final class AIReply
 	 */
 	public static function decodeJson(string $reply): mixed
 	{
-		if (str_starts_with($reply, '```json'))
-		{
-			$reply = '```' . substr($reply, 7);
-		}
+		$reply = trim($reply);
 
-		if (str_starts_with($reply, '`'))
+		if (preg_match('/^```[A-Za-z0-9_-]*\s*\n?(.*?)\n?\s*```$/s', $reply, $matches))
 		{
-			$reply = trim($reply, '`');
+			$reply = trim($matches[1]);
 		}
 
 		return json_decode($reply, false, flags: JSON_THROW_ON_ERROR);

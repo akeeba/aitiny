@@ -24,6 +24,7 @@ AITiny 2.2.0
 # [MEDIUM] "Generate image prompt from article" sent the AI the article without its spaces and punctuation
 # [MEDIUM] Perplexity Sonar Reasoning failed; AITiny used Sonar Chat Completions, which Perplexity no longer supports
 # [MEDIUM] Flux image generation never ended when Flux refused the prompt or image, or lost the task
+# [MEDIUM] Alt text and meta generation failed with "Syntax error" when the AI wrapped its JSON in a code block
 # [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2

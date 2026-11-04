@@ -22,6 +22,11 @@ final class AIReplyTest extends TestCase
 			'plain'        => ['{"alt":"A cat"}'],
 			'json fence'   => ["```json\n{\"alt\":\"A cat\"}\n```"],
 			'bare fence'   => ["```\n{\"alt\":\"A cat\"}\n```"],
+			'trailing newline'      => ["```json\n{\"alt\":\"A cat\"}\n```\n"],
+			'CRLF line endings'     => ["```json\r\n{\"alt\":\"A cat\"}\r\n```\r\n"],
+			'leading whitespace'    => ["  \n```json\n{\"alt\":\"A cat\"}\n```"],
+			'uppercase tag'         => ["```JSON\n{\"alt\":\"A cat\"}\n```"],
+			'padded plain JSON'     => ["\n {\"alt\":\"A cat\"} \n"],
 		];
 	}
 
@@ -43,8 +48,6 @@ final class AIReplyTest extends TestCase
 	 */
 	public function testTrailingWhitespaceAfterFenceIsTolerated(): void
 	{
-		$this->newBug('a fenced JSON reply followed by a newline fails to decode ("Syntax error") in Altgen/Metagen');
-
 		$this->assertEquals((object) ['alt' => 'A cat'], AIReply::decodeJson("```json\n{\"alt\":\"A cat\"}\n```\n"));
 	}
 
