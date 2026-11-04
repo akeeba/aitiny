@@ -107,9 +107,12 @@ final class AIImageConfigTest extends TestCase
 
 	public function testWithSizeAcceptsString(): void
 	{
-		$this->knownBug(39, 'image size passed as a string is silently ignored');
+		$config = AIImageConfig::fromPlugin(self::registry());
 
-		$this->assertSame(ImageSizeEnum::LARGE, AIImageConfig::fromPlugin(self::registry())->withSize('large')->size);
+		$this->assertSame(ImageSizeEnum::LARGE, $config->withSize('large')->size);
+		$this->assertSame(ImageSizeEnum::MEDIUM, $config->withSize('medium')->size);
+		$this->assertSame($config, $config->withSize('small'));
+		$this->assertSame($config, $config->withSize('nonsense'));
 	}
 
 	public function testDefaultStyleIsRead(): void

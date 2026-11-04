@@ -195,7 +195,7 @@ class AIImageConfig implements AIImageConfigurationInterface
 	 */
 	public function withSize(string|ImageSizeEnum|null $size): self
 	{
-		$newSize = is_string($size) ? AspectRatioEnum::tryFrom($size) : $size;
+		$newSize = is_string($size) ? ImageSizeEnum::tryFrom($size) : $size;
 
 		if ($newSize === null || $newSize === $this->size)
 		{
