@@ -89,13 +89,20 @@ final class AIImageConfigTest extends TestCase
 
 	public function testA1111EndpointIsUsed(): void
 	{
-		$this->knownBug(37, 'A1111 image endpoint is never used');
-
 		$config = AIImageConfig::fromPlugin(
 			self::registry(['image_service' => 'A1111', 'image_endpoint' => 'http://127.0.0.1:7860'])
 		);
 
 		$this->assertSame('http://127.0.0.1:7860', $config->endpoint);
+	}
+
+	public function testEndpointIgnoredForOtherServices(): void
+	{
+		$config = AIImageConfig::fromPlugin(
+			self::registry(['image_service' => 'OpenAI', 'image_endpoint' => 'http://127.0.0.1:7860'])
+		);
+
+		$this->assertNull($config->endpoint);
 	}
 
 	public function testWithSizeAcceptsString(): void

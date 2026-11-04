@@ -117,8 +117,8 @@ class AIImageConfig implements AIImageConfigurationInterface
 	{
 		/** @var Registry $registry */
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
-		$isCustom = strtolower($registry->get('service', '') ?: '') === 'A1111';
-		$endpoint = $isCustom ? $registry->get('image_endpoint', '') : null;
+		$isA1111  = $registry->get('image_service') === 'A1111';
+		$endpoint = $isA1111 ? $registry->get('image_endpoint', '') : null;
 
 		// Special case: Flux
 		if ($registry->get('image_service') === 'Flux')
