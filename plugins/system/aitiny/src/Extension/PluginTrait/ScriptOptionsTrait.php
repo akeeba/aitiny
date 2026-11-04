@@ -202,7 +202,7 @@ trait ScriptOptionsTrait
 			$accessLevel = $customAction['accesslevel'] ?? null;
 			$accessLevel = is_numeric($accessLevel) ? intval($accessLevel) : null;
 
-			if (!empty($accessLevel) && !$this->isAllowedAccessLevel($accessLevel))
+			if (!$this->isAllowedAccessLevel($accessLevel))
 			{
 				continue;
 			}

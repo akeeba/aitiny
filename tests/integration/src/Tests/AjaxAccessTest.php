@@ -44,6 +44,67 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 		self::assertRefused($reply, self::REFUSED_NO_ACCESS, "A $task request from a Registered user");
 	}
 
+	/**
+	 * The empty "- Use Plugin Access -" option means Super Users only, not "anyone the plugin itself admits".
+	 */
+	public static function emptyLevelTasks(): array
+	{
+		$tasks = self::tasks();
+
+		return [
+			'generate'    => [...$tasks['generate'], 'gen_accesslevel'],
+			'proxy'       => [...$tasks['proxy'], 'gen_accesslevel'],
+			'altgen'      => [...$tasks['altgen'], 'alt_accesslevel'],
+			'metagen'     => [...$tasks['metagen'], 'metagen_accesslevel'],
+			'imageprompt' => [...$tasks['imageprompt'], 'custom_accesslevel'],
+		];
+	}
+
+	#[DataProvider('emptyLevelTasks')]
+	public function testRefusedBelowEmptyAccessLevel(string $task, array $fields, string $param): void
+	{
+		try
+		{
+			self::docker()->mergePluginParams([$param => '']);
+
+			$reply = self::ajax(self::frontendBrowser(), $task, $fields, false);
+		}
+		finally
+		{
+			self::docker()->mergePluginParams([$param => 6]);
+		}
+
+		self::assertRefused($reply, self::REFUSED_NO_ACCESS, "A $task request from a Registered user with an empty access level");
+	}
+
+	#[DataProvider('emptyLevelTasks')]
+	public function testSuperUserPassesEmptyAccessLevel(string $task, array $fields, string $param): void
+	{
+		if ($task === 'proxy')
+		{
+			// The proxy task streams its reply instead of answering with com_ajax JSON.
+			$this->markTestSkipped('The proxy task does not answer with JSON.');
+		}
+
+		try
+		{
+			self::docker()->mergePluginParams(
+				[$param => '', 'service' => 'OpenAI', 'apikey' => 'invalid-key-for-the-control-test', 'model' => 'gpt-5.4-nano']
+			);
+
+			$reply = self::ajax(self::adminBrowser(), $task, $fields, true);
+		}
+		finally
+		{
+			self::docker()->mergePluginParams([$param => 6]);
+			self::useProvider('minimax');
+		}
+
+		$this->assertFalse($reply['success'] ?? null, "The $task control succeeded with an invalid API key");
+		$this->assertNotSame(self::REFUSED_NO_ACCESS, $reply['message'] ?? null, "A Super User was refused $task");
+		$this->assertNotSame(self::REFUSED_NO_TOKEN, $reply['message'] ?? null, "A Super User was refused $task");
+	}
+
 	public function testModelsRefusedWithoutToken(): void
 	{
 		$reply = self::ajax(self::adminBrowser(), 'models', ['service' => 'OpenAI', 'apikey' => 'x'], true, false);

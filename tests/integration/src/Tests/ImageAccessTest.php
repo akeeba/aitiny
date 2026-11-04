@@ -55,6 +55,28 @@ final class ImageAccessTest extends AbstractE2ETestCase
 		);
 	}
 
+	public function testRegisteredUserRefusedWithEmptyAccessLevel(): void
+	{
+		self::docker()->mergePluginParams(['image_accesslevel' => '']);
+
+		$this->assertNoNewImages(
+			fn() => self::assertRefused(
+				self::ajax(self::frontendBrowser(), 'image', self::FIELDS, false), self::REFUSED_NO_ACCESS,
+				'An image request from a Registered user with an empty access level'
+			)
+		);
+	}
+
+	public function testSuperUserPassesEmptyAccessLevel(): void
+	{
+		self::docker()->mergePluginParams(['image_accesslevel' => '', 'image_apikey' => 'invalid-key-for-the-control-test']);
+
+		$reply = self::ajax(self::adminBrowser(), 'image', self::FIELDS, true);
+
+		$this->assertFalse($reply['success'] ?? null, 'The control request generated an image with an invalid key');
+		$this->assertNotSame(self::REFUSED_NO_ACCESS, $reply['message'] ?? null, 'A Super User was refused');
+	}
+
 	public function testGuestRefused(): void
 	{
 		$this->assertNoNewImages(

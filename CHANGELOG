@@ -13,6 +13,7 @@ AITiny 2.2.0
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
 # [HIGH] Fatal error when some plugin options were left empty or had never been saved
+# [HIGH] Users below Super User could use AI features whose Access option was left empty
 # [HIGH] Image generation failed with the default Google Imagen service, which Google shut down
 # [HIGH] Image generation failed with DALL-E, GPT Image 1 and the default Gemini model, all shut down
 # [HIGH] Image generation failed with FLUX.1 [Pro], which Black Forest Labs retired
