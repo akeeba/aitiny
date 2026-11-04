@@ -46,9 +46,16 @@ final class ProviderSpecificTest extends ServiceTestCase
 
 	public function testAnthropicMetagenSchemaBecomesEnglishInstructions(): void
 	{
-		$this->newBug('Anthropic meta generation sends "metagen" and an array (PHP warning) instead of the JSON instructions');
+		$handler = set_error_handler(fn() => $this->fail('A PHP warning was raised'), E_ALL);
 
-		$payload = $this->anthropicPayload([], 'Hi', ['name' => 'metagen', 'schema' => DefaultConfig::jsonSchema('metagen')]);
+		try
+		{
+			$payload = $this->anthropicPayload([], 'Hi', ['name' => 'metagen', 'schema' => DefaultConfig::jsonSchema('metagen')]);
+		}
+		finally
+		{
+			restore_error_handler();
+		}
 
 		$this->assertStringEndsWith(DefaultConfig::jsonSchemaAsEnglishText('metagen'), $payload['system']);
 	}

@@ -37,6 +37,7 @@ AITiny 2.2.0
 # [LOW] Image editing failed, or sent an empty image, when one of the selected images could not be converted
 # [LOW] Requesting a non-existent AITiny AJAX task could cause a PHP error instead of an error message
 # [LOW] The maximum completion tokens setting had no effect with Cohere, GitHub Models and Mistral
+# [LOW] Anthropic meta generation sent garbled JSON format instructions and raised a PHP warning
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

@@ -197,19 +197,29 @@ class Service extends AbstractOpenAICompatService
 		if (!empty($jsonSchema))
 		{
 			/**
-			 * HACK: Replace the JSON schema we got from AjaxHandler\Altgen with its description in English.
+			 * HACK: Replace the JSON schema we got from AjaxHandler\Altgen or AjaxHandler\Metagen with its description in
+			 * English.
 			 *
 			 * This is necessary because Anthropic does not allow passing a JSON schema. It expects us to describe in
 			 * words what the schema looks like. Good grief...
 			 */
-			if (($jsonSchema['name'] ?? null) === 'altgen')
+			$useCase = match ($jsonSchema['name'] ?? null)
 			{
-				$jsonSchema = [DefaultConfig::jsonSchemaAsEnglishText('alt')];
-			}
+				'altgen' => 'alt',
+				'metagen' => 'metagen',
+				default => null,
+			};
+			$english = $useCase === null ? null : DefaultConfig::jsonSchemaAsEnglishText($useCase);
+
+			$jsonSchema = is_string($english) ? [$english] : $jsonSchema;
 
 			foreach ($jsonSchema as $instruction)
 			{
-				$systemParts[] = $instruction;
+				// Only strings can be instructions; never let an array reach implode().
+				if (is_string($instruction))
+				{
+					$systemParts[] = $instruction;
+				}
 			}
 		}
 
