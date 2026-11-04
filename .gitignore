@@ -76,3 +76,7 @@ assets/videos
 /tests/integration/config.php
 /tests/integration/reports/
 /tests/integration/.phpunit.cache/
+
+### Findings
+/known-issues.md
+/security.md
