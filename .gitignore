@@ -80,3 +80,6 @@ assets/videos
 ### Findings
 /known-issues.md
 /security.md
+
+### Agent plans
+/.plans/
