@@ -97,16 +97,21 @@ abstract class AbstractService implements ImageServiceInterface
 			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_TO_EDIT'));
 		}
 
-		if (!$this->hasCapability(self::CAP_MULTI_IMAGE))
-		{
-			$referenceImages = [$referenceImages[0]];
-		}
-
-		$referenceImages = array_map(fn($img) => ImageConversion::convertToImageFormat($img, 'png', false), $referenceImages);
+		// Images which cannot be converted are skipped, before keeping only the first one, so a bad image never hides a good one.
+		$referenceImages = array_values(
+			array_filter(
+				array_map(fn($img) => ImageConversion::convertToImageFormat($img, 'png', false), $referenceImages)
+			)
+		);
 
 		if (empty($referenceImages))
 		{
 			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_USABLE_IMAGES'));
+		}
+
+		if (!$this->hasCapability(self::CAP_MULTI_IMAGE))
+		{
+			$referenceImages = [$referenceImages[0]];
 		}
 
 		// Apply the image style. This allows image-to-image style transformations with an empty prompt.

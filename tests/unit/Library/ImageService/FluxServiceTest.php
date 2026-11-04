@@ -150,6 +150,20 @@ final class FluxServiceTest extends ImageServiceTestCase
 	}
 
 	/**
+	 * Flux takes a single reference image: an unusable first image must not hide a usable second one (gh-45).
+	 */
+	public function testUnusableFirstReferenceImageIsSkipped(): void
+	{
+		$service = $this->flux(['model' => 'flux-2-pro']);
+		$service->fake->queue(['id' => 'j', 'polling_url' => 'u'])->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		$service->imageToImage('Make it blue', ['not an image', self::pngBytes()]);
+
+		$payload = json_decode($service->fake->calls[0]['postData'], true);
+		$this->assertStringStartsWith("\x89PNG", base64_decode($payload['input_image']));
+	}
+
+	/**
 	 * FLUX.1 [pro] (flux-pro) was retired by BFL; FLUX 3 was added (gh-46).
 	 */
 	public function testModels(): void

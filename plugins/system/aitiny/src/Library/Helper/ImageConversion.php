@@ -97,6 +97,11 @@ abstract class ImageConversion
 
 			if ($image === false)
 			{
+				if (!$throw)
+				{
+					return null;
+				}
+
 				throw new \RuntimeException('Invalid image data');
 			}
 

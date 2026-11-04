@@ -167,6 +167,41 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 		$this->assertSame([], preg_grep('/\.png$/', $this->tempFiles()), 'Temporary reference images were left behind');
 	}
 
+	/**
+	 * An image which cannot be converted is skipped; the usable ones are still sent (gh-45).
+	 */
+	public function testEditingSkipsUnusableImages(): void
+	{
+		$service = $this->makeImageService('OpenAI', ['model' => 'gpt-image-2']);
+		$service->multipartQueue[] = self::reply();
+
+		$this->assertSame(self::IMAGE, $service->imageToImage('Make it blue', ['not an image', self::pngBytes()]));
+
+		$fields = $service->multipartCalls[0]['fields'];
+		$this->assertStringStartsWith("\x89PNG", $fields['image[0]']['file']);
+		$this->assertArrayNotHasKey('image[1]', $fields);
+	}
+
+	/**
+	 * When no image can be converted, the user is told so and nothing is sent (gh-45).
+	 */
+	public function testEditingWithNoUsableImagesThrows(): void
+	{
+		$service = $this->makeImageService('OpenAI', ['model' => 'gpt-image-2']);
+
+		try
+		{
+			$service->imageToImage('Make it blue', ['not an image', 'not one either']);
+			$this->fail('Unusable images were accepted');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertSame('PLG_SYSTEM_AITINY_LIB_ERR_NO_USABLE_IMAGES', $e->getMessage());
+		}
+
+		$this->assertSame([], $service->multipartCalls);
+	}
+
 	public function testEditingErrorCleansUpAndRethrows(): void
 	{
 		$service = $this->makeImageService('OpenAI');

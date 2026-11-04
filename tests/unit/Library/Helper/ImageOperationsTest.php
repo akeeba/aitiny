@@ -103,8 +103,6 @@ final class ImageOperationsTest extends TestCase
 
 	public function testGdInvalidDataWithThrowFalseReturnsNull(): void
 	{
-		$this->knownBug(45, 'GD conversion throws even when $throw is false');
-
 		$this->assertNull(ImageConversion::convertToImageFormat('definitely not an image', 'png', false));
 	}
 }
