@@ -143,6 +143,63 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 	}
 
 	/**
+	 * Up to 2.1.0 "EU Single Cluster" saved api.us.bfl.ai. Options without the marker were saved by such a version: the
+	 * update gives them the endpoint they chose, and sets the marker (gh-46).
+	 */
+	public function testUpdateCorrectsFluxEndpointSavedWithSwappedLabels(): void
+	{
+		$names    = ['image_flux_endpoint', 'image_flux_endpoint_fixed'];
+		$snapshot = $this->params($names);
+
+		try
+		{
+			$this->writeParams(['image_flux_endpoint' => 'api.us.bfl.ai', 'image_flux_endpoint_fixed' => self::MISSING]);
+
+			$this->reinstallPackage();
+
+			$this->assertSame(
+				['image_flux_endpoint' => 'api.eu1.bfl.ai', 'image_flux_endpoint_fixed' => '1'],
+				$this->params($names),
+				'The Flux endpoint chosen under the swapped label was not corrected'
+			);
+
+			// Updating again must not swap it back.
+			$this->reinstallPackage();
+
+			$this->assertSame(
+				['image_flux_endpoint' => 'api.eu1.bfl.ai', 'image_flux_endpoint_fixed' => '1'],
+				$this->params($names),
+				'A second update swapped the Flux endpoint back'
+			);
+		}
+		finally
+		{
+			$this->writeParams($snapshot);
+		}
+	}
+
+	/**
+	 * The Imagen service, removed in 2.2.0, is deleted on update; Joomla leaves files a new version no longer has.
+	 */
+	public function testUpdateRemovesImagenServiceFolder(): void
+	{
+		$folder = self::config()['site']['root'] . '/plugins/system/aitiny/src/Library/ImageService/Imagen';
+
+		@mkdir($folder, 0777, true);
+		file_put_contents($folder . '/Service.php', "<?php\n");
+
+		$this->assertFileExists($folder . '/Service.php', 'Could not simulate the 2.1.0 Imagen service folder');
+
+		$this->reinstallPackage();
+
+		clearstatcache();
+		$this->assertDirectoryDoesNotExist($folder, 'The update left the Imagen service folder behind');
+		$this->assertFileExists(
+			dirname($folder) . '/Gemini/Service.php', 'The update removed more than the Imagen service folder'
+		);
+	}
+
+	/**
 	 * The given saved options, as option name => value (MISSING when not saved).
 	 *
 	 * @param   string[]  $names

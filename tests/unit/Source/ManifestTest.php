@@ -38,6 +38,18 @@ final class ManifestTest extends TestCase
 		$this->assertSame($labelKey, $this->fieldOptions('image_flux_endpoint')[$host] ?? null);
 	}
 
+	/**
+	 * The hidden marker telling the installer that the saved Flux endpoint was chosen under the correct labels. It must
+	 * default to 0: only the installer sets it to 1 (gh-46).
+	 */
+	public function testFluxEndpointMarkerIsHiddenAndDefaultsToZero(): void
+	{
+		$field = $this->field('image_flux_endpoint_fixed');
+
+		$this->assertSame('hidden', (string) $field['type']);
+		$this->assertSame('0', (string) $field['default']);
+	}
+
 	public static function imageServices(): array
 	{
 		return [

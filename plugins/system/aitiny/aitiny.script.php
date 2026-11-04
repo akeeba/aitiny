@@ -16,8 +16,8 @@ use Joomla\Database\ParameterType;
 /**
  * Installation script for the System - AITiny plugin.
  *
- * Prevents the plugin from being installed on unsupported Joomla! and PHP versions, and migrates the saved plugin
- * options when updating.
+ * Prevents the plugin from being installed on unsupported Joomla! and PHP versions, migrates the saved plugin options,
+ * and removes the files of earlier versions which this version no longer has.
  *
  * The version limits below are maintained by the build script; see extra.akcompat in composer.json.
  *
@@ -139,6 +139,41 @@ class PlgSystemAitinyInstallerScript
 	];
 
 	/**
+	 * The hidden option marking the saved Flux endpoint as chosen under the correct labels.
+	 *
+	 * Up to 2.1.0 the Flux endpoint options labelled "EU Single Cluster" and "USA Multi-cluster" saved each other's
+	 * endpoint (gh-46). The installer cannot tell which version it updates from, so it sets this option on every install
+	 * and update. Its form default is 0: options without it, or with 0, were saved by an affected version.
+	 *
+	 * @var   string
+	 * @since 2.2.0
+	 */
+	private const FLUX_FIXED_PARAM = 'image_flux_endpoint_fixed';
+
+	/**
+	 * The Flux endpoints whose labels were swapped up to 2.1.0, as saved endpoint => the endpoint its label named.
+	 *
+	 * @var   array<string, string>
+	 * @since 2.2.0
+	 */
+	private const SWAPPED_FLUX_ENDPOINTS = [
+		'api.us.bfl.ai'  => 'api.eu1.bfl.ai',
+		'api.eu1.bfl.ai' => 'api.us.bfl.ai',
+	];
+
+	/**
+	 * Folders of earlier versions which this version no longer has, relative to the plugin's folder.
+	 *
+	 * Joomla does not remove them on update. The Imagen image service was removed in 2.2.0 (gh-46).
+	 *
+	 * @var   string[]
+	 * @since 2.2.0
+	 */
+	private const OBSOLETE_FOLDERS = [
+		'src/Library/ImageService/Imagen',
+	];
+
+	/**
 	 * Runs before installation, update, or uninstallation of the plugin.
 	 *
 	 * @param   string            $type    Installation type: install, update, discover_install, or uninstall.
@@ -223,14 +258,26 @@ class PlgSystemAitinyInstallerScript
 	 */
 	public function postflight(string $type, InstallerAdapter $parent): void
 	{
-		if ($type !== 'update')
+		if (!in_array($type, ['install', 'discover_install', 'update'], true))
 		{
 			return;
 		}
 
+		if ($type === 'update')
+		{
+			try
+			{
+				$this->removeObsoleteFolders(JPATH_PLUGINS . '/system/aitiny');
+			}
+			catch (Throwable $e)
+			{
+				// Leftover files are not used by this version; failing to remove them must not abort the update.
+			}
+		}
+
 		/**
 		 * A failed migration must not abort the update. The plugin still reads the old option names and values, so the
-		 * saved options keep working until they are saved again.
+		 * saved options keep working until they are saved again. A new install only gets the Flux endpoint marker.
 		 */
 		try
 		{
@@ -246,7 +293,7 @@ class PlgSystemAitinyInstallerScript
 	}
 
 	/**
-	 * Applies the option renames in RENAMED_PARAMS and RENAMED_VALUES to the plugin's saved options in the database.
+	 * Applies the option migrations (migrateParams, migrateFluxEndpoint) to the plugin's saved options in the database.
 	 *
 	 * @return  void
 	 * @since   2.2.0
@@ -285,7 +332,7 @@ class PlgSystemAitinyInstallerScript
 			return;
 		}
 
-		$migrated = $this->migrateParams($params);
+		$migrated = $this->migrateFluxEndpoint($this->migrateParams($params));
 
 		if ($migrated === $params)
 		{
@@ -348,6 +395,68 @@ class PlgSystemAitinyInstallerScript
 		}
 
 		return $params;
+	}
+
+	/**
+	 * Corrects a Flux endpoint chosen under the labels swapped up to 2.1.0, then marks the options as corrected.
+	 *
+	 * Running it again changes nothing.
+	 *
+	 * @param   array  $params  The plugin options, as decoded from the database.
+	 *
+	 * @return  array
+	 * @since   2.2.0
+	 */
+	private function migrateFluxEndpoint(array $params): array
+	{
+		if ((int) ($params[self::FLUX_FIXED_PARAM] ?? 0) === 1)
+		{
+			return $params;
+		}
+
+		$endpoint = $params['image_flux_endpoint'] ?? null;
+
+		if (is_string($endpoint) && isset(self::SWAPPED_FLUX_ENDPOINTS[$endpoint]))
+		{
+			$params['image_flux_endpoint'] = self::SWAPPED_FLUX_ENDPOINTS[$endpoint];
+		}
+
+		$params[self::FLUX_FIXED_PARAM] = '1';
+
+		return $params;
+	}
+
+	/**
+	 * Deletes the folders listed in OBSOLETE_FOLDERS, with everything in them.
+	 *
+	 * @param   string  $pluginRoot  The plugin's folder.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	private function removeObsoleteFolders(string $pluginRoot): void
+	{
+		foreach (self::OBSOLETE_FOLDERS as $folder)
+		{
+			$path = rtrim($pluginRoot, '/') . '/' . $folder;
+
+			if (!is_dir($path) || is_link($path))
+			{
+				continue;
+			}
+
+			$items = new RecursiveIteratorIterator(
+				new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+				RecursiveIteratorIterator::CHILD_FIRST
+			);
+
+			foreach ($items as $item)
+			{
+				$item->isDir() && !$item->isLink() ? @rmdir($item->getPathname()) : @unlink($item->getPathname());
+			}
+
+			@rmdir($path);
+		}
 	}
 
 	/**

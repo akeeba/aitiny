@@ -16,7 +16,7 @@ AITiny 2.2.0
 # [HIGH] Image generation failed with the default Google Imagen service, which Google shut down
 # [HIGH] Image generation failed with DALL-E, GPT Image 1 and the default Gemini model, all shut down
 # [HIGH] Image generation failed with FLUX.1 [Pro], which Black Forest Labs retired
-# [MEDIUM] The Flux "EU Single Cluster" endpoint option used BFL's US multi-cluster, and "USA Multi-cluster" the EU one
+# [MEDIUM] Flux "EU Single Cluster" used BFL's US multi-cluster and vice versa; saved choices are corrected on update
 # [MEDIUM] Per-action maximum completion tokens was ignored for all actions except Generate and Proofread
 # [MEDIUM] The image size chosen in the image dialog or the CLI commands was ignored; the default size was always used
 # [MEDIUM] The default image style was ignored by the CLI image commands and by "Use Default" in the image dialog

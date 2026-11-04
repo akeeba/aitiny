@@ -216,6 +216,95 @@ final class InstallerScriptTest extends TestCase
 		$this->assertSame($once, $this->migrate($once));
 	}
 
+	/**
+	 * Up to 2.1.0 the Flux options labelled "EU Single Cluster" and "USA Multi-cluster" saved each other's endpoint. A
+	 * site without the marker option was saved by such a version: it gets the endpoint it chose (gh-46).
+	 */
+	public static function swappedFluxEndpoints(): array
+	{
+		return [
+			'chose EU single cluster, no marker' => [['image_flux_endpoint' => 'api.us.bfl.ai'], 'api.eu1.bfl.ai'],
+			'chose US multi-cluster, no marker'  => [['image_flux_endpoint' => 'api.eu1.bfl.ai'], 'api.us.bfl.ai'],
+			'chose EU1, marker 0'                => [['image_flux_endpoint' => 'api.us.bfl.ai', 'image_flux_endpoint_fixed' => '0'], 'api.eu1.bfl.ai'],
+			'correct labels, marker 1'           => [['image_flux_endpoint' => 'api.us.bfl.ai', 'image_flux_endpoint_fixed' => '1'], 'api.us.bfl.ai'],
+			'correct labels, integer marker'     => [['image_flux_endpoint' => 'api.eu1.bfl.ai', 'image_flux_endpoint_fixed' => 1], 'api.eu1.bfl.ai'],
+			'EU multi-cluster'                   => [['image_flux_endpoint' => 'api.eu.bfl.ai'], 'api.eu.bfl.ai'],
+			'US single cluster'                  => [['image_flux_endpoint' => 'api.us1.bfl.ai'], 'api.us1.bfl.ai'],
+			'global'                             => [['image_flux_endpoint' => 'api.bfl.ai'], 'api.bfl.ai'],
+		];
+	}
+
+	#[DataProvider('swappedFluxEndpoints')]
+	public function testFluxEndpointChosenUnderSwappedLabelIsCorrected(array $params, string $expected): void
+	{
+		$migrated = $this->migrateFlux($params);
+
+		$this->assertSame($expected, $migrated['image_flux_endpoint']);
+		$this->assertSame('1', (string) $migrated['image_flux_endpoint_fixed']);
+		$this->assertSame($migrated, $this->migrateFlux($migrated), 'A second run swapped the endpoint back');
+	}
+
+	/**
+	 * A new install, or a site which never chose a Flux endpoint, only gets the marker.
+	 */
+	public function testFluxMarkerIsSetWithoutEndpoint(): void
+	{
+		$this->assertSame(['image_flux_endpoint_fixed' => '1'], $this->migrateFlux([]));
+		$this->assertSame(
+			['image_flux_endpoint' => '', 'image_flux_endpoint_fixed' => '1'],
+			$this->migrateFlux(['image_flux_endpoint' => ''])
+		);
+	}
+
+	/**
+	 * The Imagen service folder, removed in 2.2.0, is deleted on update: Joomla leaves files the new version no longer
+	 * has in place.
+	 */
+	public function testObsoleteFoldersAreRemoved(): void
+	{
+		$root   = sys_get_temp_dir() . '/aitiny-installer-' . bin2hex(random_bytes(4));
+		$imagen = $root . '/src/Library/ImageService/Imagen';
+		$gemini = $root . '/src/Library/ImageService/Gemini';
+
+		mkdir($imagen . '/Sub', 0777, true);
+		mkdir($gemini, 0777, true);
+		file_put_contents($imagen . '/Service.php', '<?php');
+		file_put_contents($imagen . '/Sub/Other.php', '<?php');
+		file_put_contents($gemini . '/Service.php', '<?php');
+
+		try
+		{
+			$this->removeObsoleteFolders($root);
+
+			$this->assertDirectoryDoesNotExist($imagen);
+			$this->assertFileExists($gemini . '/Service.php');
+
+			// Nothing to remove: no error.
+			$this->removeObsoleteFolders($root);
+		}
+		finally
+		{
+			@unlink($gemini . '/Service.php');
+			@rmdir($gemini);
+			@rmdir($root . '/src/Library/ImageService');
+			@rmdir($root . '/src/Library');
+			@rmdir($root . '/src');
+			@rmdir($root);
+		}
+	}
+
+	private function migrateFlux(array $params): array
+	{
+		return (new ReflectionMethod(PlgSystemAitinyInstallerScript::class, 'migrateFluxEndpoint'))
+			->invoke(new PlgSystemAitinyInstallerScript(), $params);
+	}
+
+	private function removeObsoleteFolders(string $root): void
+	{
+		(new ReflectionMethod(PlgSystemAitinyInstallerScript::class, 'removeObsoleteFolders'))
+			->invoke(new PlgSystemAitinyInstallerScript(), $root);
+	}
+
 	private function migrate(array $params): array
 	{
 		return (new ReflectionMethod(PlgSystemAitinyInstallerScript::class, 'migrateParams'))

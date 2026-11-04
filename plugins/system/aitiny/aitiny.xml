@@ -1158,6 +1158,12 @@
                     <option value="api.us1.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_US1</option>
                 </field>
 
+                <!-- Set to 1 by the installer. 0 or missing: image_flux_endpoint was saved with swapped labels (gh-46). -->
+                <field name="image_flux_endpoint_fixed"
+                       type="hidden"
+                       default="0"
+                />
+
                 <field name="image_apikey"
                        type="password"
                        maxlength="1024"
