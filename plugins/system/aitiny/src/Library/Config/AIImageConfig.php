@@ -255,7 +255,10 @@ class AIImageConfig implements AIImageConfigurationInterface
 		$this->size = ImageSizeEnum::tryFrom($normalised) ?: ImageSizeEnum::MEDIUM;
 	}
 
-	protected function setSampler(string $sampler): void
+	/**
+	 * The A1111 setters take NULL for a parameter which was never saved, and keep the property's default.
+	 */
+	protected function setSampler(?string $sampler): void
 	{
 		$validSamplers = [
 			'DPM2',
@@ -274,13 +277,23 @@ class AIImageConfig implements AIImageConfigurationInterface
 		$this->sampler = $sampler;
 	}
 
-	protected function setSteps(int $steps): void
+	protected function setSteps(?int $steps): void
 	{
-		$this->steps = max(1, min((int) $steps, 150));
+		if ($steps === null)
+		{
+			return;
+		}
+
+		$this->steps = max(1, min($steps, 150));
 	}
 
-	protected function setCfgScale(float $cfgScale): void
+	protected function setCfgScale(?float $cfgScale): void
 	{
+		if ($cfgScale === null)
+		{
+			return;
+		}
+
 		if ($cfgScale < 1.0)
 		{
 			$cfgScale = 1.0;

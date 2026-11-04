@@ -10,16 +10,13 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Config;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
-use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\TestCase;
 
 final class AIImageConfigTest extends TestCase
 {
-	use KnownBug;
-
 	/**
-	 * A complete set of image params, so tests are not tripped up by bug #42.
+	 * A complete set of image params.
 	 */
 	private static function registry(array $params = []): Registry
 	{
@@ -127,9 +124,19 @@ final class AIImageConfigTest extends TestCase
 
 	public function testMissingSamplerStepsCfgUseDefaults(): void
 	{
-		$this->knownBug(42, 'missing image sampler/steps/CFG scale raise a TypeError');
-
 		$config = AIImageConfig::fromPlugin(new Registry(['image_service' => 'OpenAI', 'image_aspect' => '1:1']));
+
+		$this->assertSame('Euler', $config->sampler);
+		$this->assertSame(20, $config->steps);
+		$this->assertSame(7.0, $config->cfg_scale);
+	}
+
+	public function testEmptySamplerStepsCfgUseDefaults(): void
+	{
+		// Fields the user cleared are saved as empty strings
+		$config = AIImageConfig::fromPlugin(
+			self::registry(['image_sampler' => '', 'image_steps' => '', 'image_cfg_scale' => ''])
+		);
 
 		$this->assertSame('Euler', $config->sampler);
 		$this->assertSame(20, $config->steps);

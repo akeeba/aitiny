@@ -115,7 +115,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 				'apiKey'                => $registry->get('apikey', ''),
 				'systemPrompt'          => $registry->get('system_prompt', ''),
 				'model'                 => $registry->get('model', ''),
-				'max_completion_tokens' => $registry->get('max_completion_tokens', ''),
+				'max_completion_tokens' => $registry->get('max_completion_tokens', null),
 				'temperature'           => $registry->get('temperature', null),
 				'top_p'                 => $registry->get('top_p', null),
 				'try_start'             => $registry->get('try_start', false),
@@ -136,8 +136,7 @@ class AIServiceConfiguration implements AIServiceConfigurationInterface
 
 	protected function setSystemPrompt(?string $value): void
 	{
-		$this->systemPrompt = trim($value ?? '') ?: null;
-		$this->systemPrompt ??= DefaultConfig::systemPrompt();
+		$this->systemPrompt = trim($value ?? '') ?: DefaultConfig::systemPrompt();
 	}
 
 	protected function setMaxCompletionTokens(?int $value): void

@@ -8,6 +8,7 @@
 namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Config;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
+use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -82,6 +83,36 @@ final class UseCaseConfigurationTest extends TestCase
 		$this->expectException(\InvalidArgumentException::class);
 
 		UseCaseConfiguration::fromPlugin('nonexistent', new Registry([]));
+	}
+
+	public static function builtInActions(): array
+	{
+		return [
+			'gen'          => ['gen'],
+			'proofread'    => ['proofread'],
+			'friendly'     => ['friendly'],
+			'professional' => ['professional'],
+			'concise'      => ['concise'],
+		];
+	}
+
+	/**
+	 * The installer does not store the prompt options (they have no default in the manifest; the options form fills
+	 * them in). A site whose options were never saved must still have its built-in actions (gh-42).
+	 */
+	#[DataProvider('builtInActions')]
+	public function testNeverSavedBuiltInActionUsesDefaultPrompt(string $useCase): void
+	{
+		$config = UseCaseConfiguration::fromPlugin($useCase, new Registry(['service' => 'OpenAI']));
+
+		$this->assertNotEmpty(DefaultConfig::systemPrompt($useCase));
+		$this->assertSame(trim(DefaultConfig::systemPrompt($useCase)), $config->systemPrompt);
+	}
+
+	#[DataProvider('builtInActions')]
+	public function testPromptSavedEmptyStaysEmpty(string $useCase): void
+	{
+		$this->assertNull(UseCaseConfiguration::fromPlugin($useCase, new Registry([$useCase . '_system_prompt' => '']))->systemPrompt);
 	}
 
 	/**

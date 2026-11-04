@@ -9,15 +9,12 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Config;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
-use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class AIServiceConfigurationTest extends TestCase
 {
-	use KnownBug;
-
 	private static function registry(array $params): Registry
 	{
 		return new Registry(
@@ -98,20 +95,36 @@ final class AIServiceConfigurationTest extends TestCase
 
 	public function testEmptySystemPromptFallsBackToDefault(): void
 	{
-		$this->knownBug(42, 'empty system prompt raises a TypeError');
+		$this->assertSame(
+			DefaultConfig::systemPrompt(),
+			AIServiceConfiguration::fromPlugin(self::registry(['system_prompt' => '']))->systemPrompt
+		);
+		$this->assertSame(
+			DefaultConfig::systemPrompt(),
+			AIServiceConfiguration::fromPlugin(self::registry(['system_prompt' => "  \n"]))->systemPrompt
+		);
 
-		$config = AIServiceConfiguration::fromPlugin(self::registry(['system_prompt' => '']));
+		$registry = self::registry([]);
+		$registry->remove('system_prompt');
+
+		$this->assertSame(DefaultConfig::systemPrompt(), AIServiceConfiguration::fromPlugin($registry)->systemPrompt);
+	}
+
+	public function testNeverSavedOptionsUseDefaults(): void
+	{
+		$config = AIServiceConfiguration::fromPlugin(new Registry([]));
 
 		$this->assertSame(DefaultConfig::systemPrompt(), $config->systemPrompt);
+		$this->assertNull($config->max_completion_tokens);
 	}
 
 	public function testMissingMaxTokensIsNull(): void
 	{
-		$this->knownBug(42, 'missing max_completion_tokens raises a TypeError');
-
 		$registry = self::registry([]);
 		$registry->remove('max_completion_tokens');
 
 		$this->assertNull(AIServiceConfiguration::fromPlugin($registry)->max_completion_tokens);
+		// A field the user cleared is saved as an empty string
+		$this->assertNull(AIServiceConfiguration::fromPlugin(self::registry(['max_completion_tokens' => '']))->max_completion_tokens);
 	}
 }

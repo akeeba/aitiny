@@ -35,9 +35,11 @@ Playwright keeps traces and screenshots of failed tests.
 `scripts/baseline-params.php` writes the default prompts from `defaults.json` into the prompt options, as the options
 form does when an administrator opens and saves it once. The installer stores them empty.
 
-**Why:** an untouched install hits bug #42 (empty system prompt → TypeError) on every AI request.
+**Why:** that is the site most users run. The never-saved case (#42: an untouched install hit a TypeError on every AI
+request) has its own test, `UntouchedInstallTest`, plus offline unit tests in `tests/unit/Library/Config/`.
 
-**How to apply:** when #42 is fixed, consider a test against an untouched install as well.
+**How to apply:** test against the baseline by default. A test which changes the options wholesale rebuilds the
+suite's state afterwards as `UntouchedInstallTest::tearDown()` does: installer defaults, baseline, MiniMax.
 
 ## Editors
 

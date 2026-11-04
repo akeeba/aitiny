@@ -137,8 +137,13 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	{
 		$registry ??= Factory::getApplication()->bootPlugin('aitiny', 'system')->params;
 
+		/**
+		 * Built-in actions have a default prompt in defaults.json. They exist even if the options were never saved: the
+		 * installer does not store the prompt options, which have no default in the manifest.
+		 */
 		if (
 			$useCase !== 'custom' && $useCase !== 'alt' && $useCase !== 'metagen'
+			&& DefaultConfig::systemPrompt($useCase) === null
 			&& !$registry->exists($useCase . '_system_prompt')
 			&& !$registry->exists('customactions.' . $useCase . '.system_prompt')
 		)
@@ -159,7 +164,10 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 				'shortcut'              => $registry->get($prefix . 'shortcut', null),
 				'icon'                  => $registry->get($prefix . 'icon', null),
 				'model'                 => $registry->get($prefix . 'model', $registry->get('model', '')),
-				'systemPrompt'          => $registry->get($prefix . 'system_prompt', ''),
+				// Never saved: use the default prompt, which the options form fills in. Saved empty: no prompt.
+				'systemPrompt'          => $registry->exists($prefix . 'system_prompt')
+					? $registry->get($prefix . 'system_prompt', '')
+					: DefaultConfig::systemPrompt($useCase),
 				'overrideSystem'        => $registry->get($prefix . 'override_system', false),
 				'tonePrompt'            => ToneOfVoice::getPrompt($registry->get($prefix . 'tone', $defaultTone)),
 				/**

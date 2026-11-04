@@ -7,9 +7,9 @@
  * Runs on the HOST. Prints the AITiny parameters every E2E run starts from, as JSON, for merge-params.php.
  *
  * It mimics a site whose administrator opened the plugin options once and saved them: the prompt fields then hold
- * the default prompts from defaults.json (the form fills them in; the installer stores them empty). Without that,
- * an untouched install hits bug #42 (empty system prompt => TypeError) on every request. No secrets here: the
- * provider settings are applied separately, per provider.
+ * the default prompts from defaults.json (the form fills them in; the installer stores them empty). Empty or missing
+ * settings (bug #42) are covered by the unit tests in tests/unit/Library/Config. No secrets here: the provider
+ * settings are applied separately, per provider.
  */
 
 $defaults = json_decode(file_get_contents(__DIR__ . '/../../../../plugins/system/aitiny/src/defaults.json'), true, flags: JSON_THROW_ON_ERROR);
