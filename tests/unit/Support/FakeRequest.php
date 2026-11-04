@@ -8,6 +8,7 @@
 namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Support;
 
 use Akeeba\Plugin\System\AITiny\Library\Request\RequestInterface;
+use Akeeba\Plugin\System\AITiny\Library\Request\StreamFilterInterface;
 use PHPUnit\Framework\Assert;
 
 /**
@@ -49,7 +50,7 @@ final class FakeRequest implements RequestInterface
 		return $next;
 	}
 
-	public function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600): void
+	public function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600, ?StreamFilterInterface $filter = null): void
 	{
 		throw new \LogicException('proxyRequest() is not unit-testable');
 	}

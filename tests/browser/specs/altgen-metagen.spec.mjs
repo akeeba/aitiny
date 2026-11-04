@@ -18,9 +18,7 @@ const TEXT = '<p>The lighthouse keeper climbed the spiral stairs every evening t
 /**
  * Failing because of a bug in AITiny: written to pass once it is fixed, marked fixme until then.
  */
-const KNOWN_BUGS = {
-	'minimax/meta description and keywords': 'New bug: a reasoning model\'s inline <think>…</think> block breaks the JSON reply (MiniMax-M3: "Syntax error")',
-};
+const KNOWN_BUGS = {};
 
 const knownBug = key => (!process.env.AITINY_RUN_KNOWN_BUGS && KNOWN_BUGS[key]) || null;
 

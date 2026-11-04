@@ -125,7 +125,9 @@ class OpenAIRequest extends AbstractRequest
 	 * @inheritDoc
 	 * @since   2.0.0
 	 */
-	public function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600
+	public function proxyRequest(
+		string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600,
+		?StreamFilterInterface $filter = null
 	): void
 	{
 		// Set a reasonable time limit.
@@ -216,8 +218,8 @@ class OpenAIRequest extends AbstractRequest
 			CURLOPT_HTTPHEADER       => $headers,
 			CURLOPT_POSTFIELDS       => $postData,
 			CURLOPT_BUFFERSIZE       => 128,
-			CURLOPT_WRITEFUNCTION    => function ($ch, $data) {
-				echo $data;
+			CURLOPT_WRITEFUNCTION    => function ($ch, $data) use ($filter) {
+				echo $filter ? $filter->write($data) : $data;
 
 				flush();
 
@@ -272,6 +274,13 @@ class OpenAIRequest extends AbstractRequest
 
 		curl_setopt_array($ch, $cURLOptions);
 		curl_exec($ch);
+
+		if ($filter)
+		{
+			echo $filter->finish();
+
+			flush();
+		}
 
 		// Cache any errors
 		$errno = curl_errno($ch);

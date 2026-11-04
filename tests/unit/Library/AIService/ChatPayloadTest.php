@@ -192,4 +192,12 @@ final class ChatPayloadTest extends ServiceTestCase
 
 		$service->getChatCompletion($this->useCase(), 'Hi');
 	}
+
+	public function testLeadingThinkBlockIsStrippedFromTheReply(): void
+	{
+		[$service, $fake] = $this->makeService('Custom');
+		$fake->queue(self::chatReply("<think>x</think>\n\nHello"));
+
+		$this->assertSame('Hello', $service->getChatCompletion($this->useCase(), 'Hi'));
+	}
 }

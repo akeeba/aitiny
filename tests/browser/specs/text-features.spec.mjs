@@ -21,11 +21,7 @@ const ARTICLE = '<p>The lighthouse keeper climbed the spiral stairs every evenin
 /**
  * Provider/feature pairs failing because of a bug in AITiny: written to pass once it is fixed, marked fixme until then.
  */
-const THINK_BUG = 'New bug: a reasoning model\'s inline <think>…</think> block reaches the article (MiniMax-M3)';
-
-const KNOWN_BUGS = {
-	...Object.fromEntries(['gen', 'proofread', 'friendly', 'professional', 'concise', 'translate-greek', 'streaming gen'].map(f => [`minimax/${f}`, THINK_BUG])),
-};
+const KNOWN_BUGS = {};
 
 const knownBug = key => (!process.env.AITINY_RUN_KNOWN_BUGS && KNOWN_BUGS[key]) || null;
 

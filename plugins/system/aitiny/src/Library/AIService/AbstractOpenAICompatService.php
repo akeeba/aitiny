@@ -17,6 +17,8 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfigurationInterface;
+use Akeeba\Plugin\System\AITiny\Library\Helper\ReasoningStripper;
+use Akeeba\Plugin\System\AITiny\Library\Helper\SseReasoningFilter;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Akeeba\Plugin\System\AITiny\Library\Request\RequestInterface;
 use Composer\CaBundle\CaBundle;
@@ -216,7 +218,9 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 		unset($payload);
 
 		// Execute the request
-		$this->requestProcessor->proxyRequest($this->uriPathForChatCompletion, 'POST', $postData, 600);
+		$this->requestProcessor->proxyRequest(
+			$this->uriPathForChatCompletion, 'POST', $postData, 600, new SseReasoningFilter()
+		);
 
 		// Finally, close the application.
 		Factory::getApplication()->close();
@@ -323,7 +327,8 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_CONTENT'));
 		}
 
-		return $content;
+		// Reasoning models may return their reasoning inline, in a leading <think>…</think> block.
+		return ReasoningStripper::strip($content);
 	}
 
 	/**

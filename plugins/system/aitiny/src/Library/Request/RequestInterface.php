@@ -46,11 +46,14 @@ interface RequestInterface
 	 * @param   string       $method    The HTTP method (default: POST).
 	 * @param   string|null  $postData  POST data to send.
 	 * @param   int          $timeout   Timeout in seconds (default: 600).
+	 * @param   StreamFilterInterface|null  $filter  Optional filter for the response body sent to the browser.
 	 *
 	 * @return  void
 	 * @throws  Exception
 	 * @since   2.0.0
 	 */
-	public function proxyRequest(string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600
+	public function proxyRequest(
+		string $path, string $method = 'POST', ?string $postData = '', int $timeout = 600,
+		?StreamFilterInterface $filter = null
 	): void;
 }
