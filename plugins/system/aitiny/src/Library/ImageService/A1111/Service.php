@@ -12,7 +12,7 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 /**
  * AI Image service integration with Automatic1111 and its forks (e.g. Forge)
@@ -104,7 +104,7 @@ class Service extends AbstractService
 			Logger::error('Error generating image. Expected JSON path .images.[0] not found.');
 			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Work around bad hosts.
@@ -117,7 +117,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Could not decode generated image.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		return $decoded;
@@ -128,6 +128,6 @@ class Service extends AbstractService
 	 */
 	protected function imageEditing(string $prompt, array $referenceImages): string
 	{
-		throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
+		throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
 	}
 }

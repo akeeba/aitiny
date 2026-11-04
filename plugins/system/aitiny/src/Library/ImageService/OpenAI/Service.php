@@ -14,7 +14,7 @@ use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Composer\CaBundle\CaBundle;
 use CURLFile;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 defined('_JEXEC') || die;
 
@@ -133,7 +133,7 @@ class Service extends AbstractService
 			Logger::error('Error generating image. Expected JSON path .data.[0].b64_json not found.');
 			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Work around bad hosts.
@@ -146,7 +146,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Could not decode generated image.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		return $decoded;
@@ -298,7 +298,7 @@ class Service extends AbstractService
 			Logger::error('Error generating image. Expected JSON path .data.[0].b64_json not found.');
 			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Work around bad hosts.
@@ -311,7 +311,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Could not decode generated image.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		return $decoded;

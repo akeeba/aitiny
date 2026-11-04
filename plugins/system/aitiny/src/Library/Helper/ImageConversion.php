@@ -7,7 +7,6 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\Helper;
 
-use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
 
@@ -42,7 +41,7 @@ abstract class ImageConversion
 				return null;
 			}
 
-			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
+			throw new \RuntimeException(Translate::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
 		}
 
 		$imageFormat = strtolower($imageFormat);
@@ -139,7 +138,7 @@ abstract class ImageConversion
 			return null;
 		}
 
-		throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_CANNOT_CONVERT_IMAGE'));
+		throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_CANNOT_CONVERT_IMAGE'));
 	}
 
 	/**

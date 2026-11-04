@@ -12,7 +12,7 @@ use Akeeba\Plugin\System\AITiny\Library\Helper\ImageConversion;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
 use Akeeba\Plugin\System\AITiny\Library\Request\OpenAIRequest;
 use Akeeba\Plugin\System\AITiny\Library\Request\RequestInterface;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 defined('_JEXEC') || die;
 
@@ -50,7 +50,7 @@ abstract class AbstractService implements ImageServiceInterface
 	{
 		if (!$this->hasCapability(self::CAP_TXT2IMG))
 		{
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_TXT2IMG'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_TXT2IMG'));
 		}
 
 		// Convert the reference image to PNG, if one is provided and the service supports it.
@@ -58,7 +58,7 @@ abstract class AbstractService implements ImageServiceInterface
 
 		if ($needsImageProcessing && !ImageConversion::hasPhpGd() && !ImageConversion::hasPhpImagick())
 		{
-			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
+			throw new \RuntimeException(Translate::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
 		}
 
 		$referenceImage = $needsImageProcessing
@@ -82,19 +82,19 @@ abstract class AbstractService implements ImageServiceInterface
 	{
 		if (!$this->hasCapability(self::CAP_IMG2IMG))
 		{
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
 		}
 
 		if (!ImageConversion::hasPhpGd() && !ImageConversion::hasPhpImagick())
 		{
-			throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
+			throw new \RuntimeException(Translate::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_EXTENSION', PHP_VERSION));
 		}
 
 		$referenceImages = array_values(array_filter($referenceImages));
 
 		if (empty($referenceImages))
 		{
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_TO_EDIT'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_IMAGE_TO_EDIT'));
 		}
 
 		if (!$this->hasCapability(self::CAP_MULTI_IMAGE))
@@ -106,7 +106,7 @@ abstract class AbstractService implements ImageServiceInterface
 
 		if (empty($referenceImages))
 		{
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_USABLE_IMAGES'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NO_USABLE_IMAGES'));
 		}
 
 		// Apply the image style. This allows image-to-image style transformations with an empty prompt.

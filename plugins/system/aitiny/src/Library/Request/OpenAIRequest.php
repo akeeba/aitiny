@@ -12,7 +12,7 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Composer\CaBundle\CaBundle;
 use Joomla\CMS\Factory;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 use Joomla\CMS\Version;
 use RuntimeException;
 use Symfony\Component\HttpClient\HttpClient;
@@ -95,7 +95,7 @@ class OpenAIRequest extends AbstractRequest
 				if ($errorMessage)
 				{
 					throw new RuntimeException(
-						Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $errorMessage)
+						Translate::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $errorMessage)
 					);
 				}
 			}
@@ -105,7 +105,7 @@ class OpenAIRequest extends AbstractRequest
 			}
 
 			throw new RuntimeException(
-				Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $errorResponse)
+				Translate::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_HTTP', $statusCode, $errorResponse)
 			);
 		}
 
@@ -117,7 +117,7 @@ class OpenAIRequest extends AbstractRequest
 		}
 		catch (\JsonException $e)
 		{
-			throw new RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_BODY', $e->getMessage()));
+			throw new RuntimeException(Translate::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_BODY', $e->getMessage()));
 		}
 	}
 

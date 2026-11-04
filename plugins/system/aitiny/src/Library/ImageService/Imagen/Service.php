@@ -13,7 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 /**
  * AI Image service integration with Google's Imagen.
@@ -39,10 +39,10 @@ class Service extends AbstractService
 	final public function getModels(): array
 	{
 		return [
-			'imagen-4.0-generate-001'       => Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4'),
-			'imagen-4.0-ultra-generate-001' => Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4ULTRA'),
-			'imagen-4.0-fast-generate-001'  => Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST'),
-			'imagen-3.0-generate-002'       => Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3'),
+			'imagen-4.0-generate-001'       => Translate::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4'),
+			'imagen-4.0-ultra-generate-001' => Translate::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4ULTRA'),
+			'imagen-4.0-fast-generate-001'  => Translate::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_4FAST'),
+			'imagen-3.0-generate-002'       => Translate::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_IMAGEN_3'),
 		];
 	}
 
@@ -127,7 +127,7 @@ class Service extends AbstractService
 			Logger::error('Error generating image. Expected JSON path .predictions.[0].bytesBase64Encoded not found.');
 			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Work around bad hosts.
@@ -140,7 +140,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Could not decode generated image.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		return $decoded;
@@ -151,6 +151,6 @@ class Service extends AbstractService
 	 */
 	protected function imageEditing(string $prompt, array $referenceImages): string
 	{
-		throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
+		throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_NOCAP_IMG2IMG'));
 	}
 }

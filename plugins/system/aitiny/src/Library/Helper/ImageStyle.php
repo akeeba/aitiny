@@ -7,7 +7,6 @@
 
 namespace Akeeba\Plugin\System\AITiny\Library\Helper;
 
-use Joomla\CMS\Language\Text;
 
 defined('_JEXEC') || die;
 
@@ -109,7 +108,7 @@ class ImageStyle
 			array_map(
 				function (array $item): array {
 					$langKey       = 'PLG_SYSTEM_AITINY_CONFIG_IMAGE_STYLE_OPT_' . strtoupper($item['slug']);
-					$translation   = Text::_($langKey);
+					$translation   = Translate::_($langKey);
 					$item['title'] = $translation === $langKey ? $item['title'] : $translation;
 
 					return $item;

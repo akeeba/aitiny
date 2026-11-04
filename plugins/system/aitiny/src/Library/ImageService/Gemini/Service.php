@@ -10,7 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\ImageService\Gemini;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 defined('_JEXEC') || die;
 
@@ -141,7 +141,7 @@ class Service extends AbstractService
 			Logger::error('Error generating image. Expected JSON path .candidates.[0].content.parts not found.');
 			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Find the part which contains the image data
@@ -172,7 +172,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Error generating image. No image returned from service.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		// Work around bad hosts.
@@ -185,7 +185,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Could not decode generated image.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		return $decoded;

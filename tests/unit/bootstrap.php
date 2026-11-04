@@ -40,3 +40,11 @@ foreach (
 		require_once __DIR__ . '/Stubs/' . $file;
 	}
 }
+
+/**
+ * Translate (code which also runs in the CLI) uses the application's language object. Like the Text stub, return
+ * the language key, and "KEY:arg1|arg2" for sprintf(), so tests assert on keys, not translations.
+ */
+\Akeeba\Plugin\System\AITiny\Library\Helper\Translate::setTranslator(
+	fn(string $key, array $args): string => $args === [] ? $key : $key . ':' . implode('|', array_map('strval', $args))
+);

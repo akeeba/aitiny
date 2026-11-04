@@ -12,7 +12,7 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
-use Joomla\CMS\Language\Text;
+use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 /**
  * AI Image service integration with BlackForestLabs Flux.
@@ -198,7 +198,7 @@ class Service extends AbstractService
 			Logger::error('Error generating image. Expected JSON path .polling_url not found.');
 			Logger::debug('JSON data received: ' . json_encode($result, JSON_PRETTY_PRINT));
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		$pollingUrl = $result['polling_url'];
@@ -215,7 +215,7 @@ class Service extends AbstractService
 				Logger::error('Flux image generation failed. Polling result: ' . json_encode($pollingResult));
 
 				throw new \RuntimeException(
-					Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED') . ' ' . json_encode($pollingResult)
+					Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED') . ' ' . json_encode($pollingResult)
 				);
 			}
 
@@ -241,7 +241,7 @@ class Service extends AbstractService
 		{
 			Logger::error('Could not download image data from the temporary image URL.');
 
-			throw new \RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
+			throw new \RuntimeException(Translate::_('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED'));
 		}
 
 		return $data;
