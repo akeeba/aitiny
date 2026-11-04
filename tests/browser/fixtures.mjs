@@ -20,6 +20,7 @@ export const ARTICLE_ID  = process.env.AITINY_E2E_ARTICLE_ID ?? '1';
 export const SAMPLE_IMAGE = process.env.AITINY_E2E_IMAGE ?? 'images/aitiny-e2e/sample.png';
 export const WWW         = process.env.AKEEBA_E2E_WWW ?? join(dockerDir, 'www');
 export const JCE_MAJOR   = process.env.AITINY_E2E_JCE_MAJOR ?? '2';
+export const JCE_PRO     = process.env.AITINY_E2E_JCE_PRO ?? '0';
 
 /**
  * Runs `docker compose exec -T <service> <command…>` with `input` on STDIN. Errors never include the input: it may

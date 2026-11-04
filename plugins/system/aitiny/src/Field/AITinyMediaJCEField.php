@@ -11,6 +11,11 @@ defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Field\FieldTrait\AltGenTrait;
 
+/**
+ * JCE 2's `mediajce` field with AITiny's buttons.
+ *
+ * @see AITinyMediaJCE3Field for JCE 3.
+ */
 class AITinyMediaJCEField extends \JFormFieldMediaJce
 {
 	use AltGenTrait;

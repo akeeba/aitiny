@@ -45,7 +45,8 @@ op run --env-file=tests/integration/docker/.env -- tests/integration/docker/run.
 | `--matrix` | Every pair in `../buildfiles/docker/e2e/matrix`, one full provision-test-teardown cycle each |
 | `--filter=PATTERN` | Only the PHPUnit tests matching PATTERN |
 | `--browser-grep=RE` | Only the browser tests whose title matches RE, e.g. `'openai / tinymce'`, `'/ images'` |
-| `--jce=2\|3` | JCE Core line to install: `2` (default, latest 2.9.99.x) or `3` (latest 3.x). Every JCE spec runs on either |
+| `--jce=2\|3` | JCE line to install: `2` (default, latest 2.9.99.x) or `3` (latest 3.x). Every JCE spec runs on either |
+| `--jce-pro` | Install JCE Pro instead of JCE Core; needs your joomlacontenteditor.net download key as `AITINY_JCE_PRO_KEY` in `.env` |
 | `--skip-build` | Install the newest `release/plg_system_aitiny-*.zip` instead of running `phing git` |
 | `--keep-containers` | Leave the site up afterwards, to re-run tests against it in seconds |
 | `--no-tests` | Provision the site and stop (the site stays up) |
@@ -83,6 +84,7 @@ tests/integration/docker/run.sh --down
 | `images.spec` | Image generation from the editor and an image field, and image editing (Google, OpenAI) |
 | `perplexity.spec` | Streaming with Perplexity's Agent API events, played back (no Perplexity key, no AI calls) |
 | `jce3.spec` | Only with `--jce=3`: the editor is JCE 3's and AITiny's control is on it |
+| `jce-pro.spec` | Only with `--jce-pro`: the article's image fields stay JCE Pro's media fields and carry AITiny's buttons |
 
 Checks are deliberately loose: a reply exists, it is not the input handed back, it carries no `<think>` reasoning,
 the "Translate To Greek" tool replies with Greek, there is at least one keyword, a generated image is a real image

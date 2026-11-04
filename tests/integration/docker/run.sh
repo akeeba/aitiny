@@ -2,7 +2,7 @@
 #
 # One-shot E2E test harness for AITiny.
 #
-# Provisions a throwaway Joomla site in Docker (Apache + PHP-FPM + MySQL), installs JCE Core and the AITiny build
+# Provisions a throwaway Joomla site in Docker (Apache + PHP-FPM + MySQL), installs JCE and the AITiny build
 # into it, configures AITiny against LIVE AI providers, and runs the PHPUnit-over-HTTP suite and the Playwright
 # browser suite against it. Every run starts from a clean slate and tears the stack down on every exit path.
 #
@@ -16,7 +16,7 @@
 #   3. Acquire Joomla (inbox/ or download), check it supports the PHP version under test.
 #   4. Bring up the stack on the shared akeeba-e2e/* images; install Joomla with its CLI installer.
 #   5. Normalise the site; create the frontend Registered test user.
-#   6. Install JCE Core (downloaded once, cached in inbox/) and the AITiny package built with `phing git`.
+#   6. Install JCE Core or Pro (downloaded once, cached in inbox/) and the AITiny package built with `phing git`.
 #   7. Configure AITiny (baseline settings + the MiniMax provider) and seed an article and an image.
 #   8. Run the PHPUnit E2E suite, then the Playwright browser suite; write the PHP notices report.
 #
@@ -28,7 +28,8 @@
 #                          --keep-containers.
 #       --filter=PATTERN   Only run PHPUnit tests matching PATTERN
 #       --browser-grep=RE  Only run browser tests whose title matches RE (e.g. 'openai / tinymce')
-#       --jce=MAJOR        JCE Core line to install: 2 (default, latest 2.9.99.x) or 3 (latest 3.x)
+#       --jce=MAJOR        JCE line to install: 2 (default, latest 2.9.99.x) or 3 (latest 3.x)
+#       --jce-pro          Install JCE Pro instead of JCE Core (needs AITINY_JCE_PRO_KEY, the download key, in .env)
 #       --skip-build       Do not run `phing git`; install the newest package already in release/
 #       --keep-containers  Leave the stack running afterwards (re-run tests against it in seconds)
 #       --down             Tear everything down and exit
@@ -93,6 +94,7 @@ MATRIX_MODE=0
 RESET_ENV=0
 BROWSER_GREP=""
 JCE_MAJOR=2
+JCE_PRO=0
 PHPUNIT_ARGS=()
 
 while [ $# -gt 0 ]; do
@@ -107,6 +109,7 @@ while [ $# -gt 0 ]; do
 		--browser-grep=*) BROWSER_GREP="${1#*=}"; shift;;
 		--jce)            JCE_MAJOR="$2"; shift 2;;
 		--jce=*)          JCE_MAJOR="${1#*=}"; shift;;
+		--jce-pro)        JCE_PRO=1; shift;;
 		--skip-build)     SKIP_BUILD=1; shift;;
 		--down)           ONLY_DOWN=1; shift;;
 		--no-tests)       RUN_TESTS=0; shift;;
@@ -278,6 +281,11 @@ AITINY_GOOGLE_IMAGE_SERVICE AITINY_GOOGLE_IMAGE_APIKEY AITINY_GOOGLE_IMAGE_MODEL
 AITINY_ANTHROPIC_SERVICE AITINY_ANTHROPIC_APIKEY AITINY_ANTHROPIC_MODEL
 "
 
+# Not a provider setting, but a secret resolved the same way: JCE Pro's download key, needed only for --jce-pro.
+if [ "${JCE_PRO}" -eq 1 ]; then
+	REQUIRED_PROVIDER_VARS="${REQUIRED_PROVIDER_VARS} AITINY_JCE_PRO_KEY"
+fi
+
 resolve_secrets() {
 	log "Resolving the AI provider settings"
 
@@ -335,7 +343,7 @@ resolve_secrets() {
 	rm -f "${op_err}"
 
 	if [ -n "${failed}" ]; then
-		die "These provider settings are missing or could not be read from 1Password:${failed}. Fix them in ${SCRIPT_DIR}/.env. The live suite does not run with a provider missing."
+		die "These settings are missing or could not be read from 1Password:${failed}. Fix them in ${SCRIPT_DIR}/.env. The live suite does not run with a provider missing."
 	fi
 
 	ok "All provider settings resolved"
@@ -501,11 +509,13 @@ extension_count() {
 	mysql_cli -N "${DB_NAME}" -e "SELECT COUNT(*) FROM \`${DB_PREFIX}extensions\` WHERE $1" | tr -d '\r'
 }
 
-# JCE Core, downloaded once per major version and cached in inbox/ (delete inbox/pkg_jce_<major>.zip to pick up a
-# newer release). The default is the 2.9.99.x line; --jce=3 installs JCE 3. Both lines run the same editor (JCE 3's
-# "Ibis" is JCE 2's TinyMCE 3 fork, renamed, and still answers to window.tinymce), so AITiny's JCE integration is the
-# same for both.
+# JCE, downloaded once per edition and major version and cached in inbox/ (delete inbox/pkg_jce_<major>.zip or
+# inbox/pkg_jce_pro_<major>.zip to pick up a newer release). The default is JCE Core 2.9.99.x; --jce=3 installs JCE 3,
+# --jce-pro JCE Pro. Both lines run the same editor (JCE 3's "Ibis" is JCE 2's TinyMCE 3 fork, renamed, and still
+# answers to window.tinymce), so AITiny's JCE integration is the same for both.
 JCE_SITE='https://www.joomlacontenteditor.net'
+# JCE Pro's own update feed: every current Pro release, each with its download URL and SHA-256.
+JCE_PRO_FEED='https://cdn.joomlacontenteditor.net/updates/xml/editor/pkg_jce_pro.xml'
 
 jce_download_id() {
 	local page slug
@@ -526,8 +536,55 @@ jce_download_id() {
 		| grep -oE 'task=release\.download&(amp;)+id=[0-9]+' | head -1 | grep -oE '[0-9]+$'
 }
 
+# Prints the download URL and SHA-256 of the newest JCE Pro release of the JCE_MAJOR line, one per line.
+jce_pro_release() {
+	local feed line
+
+	feed="$(curl -fsSL -A 'AITiny-E2E' "${JCE_PRO_FEED}")" || return 1
+	[ "${JCE_MAJOR}" = "3" ] && line='3\.' || line='2\.9\.99\.'
+
+	# The feed lists the newest release of each line first.
+	printf '%s' "${feed}" | JCE_LINE="${line}" perl -0777 -ne '
+		for (split m{</update>}) {
+			next unless /<version>$ENV{JCE_LINE}/;
+			next unless /<downloadurl[^>]*><!\[CDATA\[([^\]]+)\]\]>/;
+			my $url = $1;
+			next unless /<sha256>([0-9a-f]{64})<\/sha256>/;
+			print "$url\n$1\n";
+			last;
+		}'
+}
+
+# The download key is a secret: it reaches curl through its standard input, never its command line.
+download_jce_pro() {
+	local zip="$1" release url sha
+
+	release="$(jce_pro_release || true)"
+	url="$(printf '%s\n' "${release}" | sed -n 1p)"
+	sha="$(printf '%s\n' "${release}" | sed -n 2p)"
+	[ -n "${url}" ] && [ -n "${sha}" ] \
+		|| die "Could not find the JCE Pro ${JCE_MAJOR}.x release in ${JCE_PRO_FEED}. Download it by hand and save it as ${zip}."
+
+	printf 'url = "%s&key=%s"\n' "${url}" "${AITINY_JCE_PRO_KEY}" \
+		| curl -fsSL -A 'AITiny-E2E' -o "${zip}.part" -K - \
+		|| { rm -f "${zip}.part"; die "Could not download JCE Pro. Check AITINY_JCE_PRO_KEY, or download it by hand and save it as ${zip}."; }
+
+	[ "$(shasum -a 256 "${zip}.part" | cut -d' ' -f1)" = "${sha}" ] \
+		|| { rm -f "${zip}.part"; die "The JCE Pro download does not match the SHA-256 in JCE's update feed (wrong download key?)."; }
+}
+
 install_jce() {
-	local zip="${INBOX_DIR}/pkg_jce_${JCE_MAJOR}.zip"
+	local edition='Core' suffix=''
+	[ "${JCE_PRO}" -eq 1 ] && { edition='Pro'; suffix='_pro'; }
+	local zip="${INBOX_DIR}/pkg_jce${suffix}_${JCE_MAJOR}.zip"
+
+	if [ ! -f "${zip}" ] && [ "${JCE_PRO}" -eq 1 ]; then
+		log "Downloading the latest JCE Pro ${JCE_MAJOR}.x release"
+		download_jce_pro "${zip}"
+		unzip -l "${zip}.part" 2>/dev/null | grep -q 'pkg_jce.xml' \
+			|| { rm -f "${zip}.part"; die "The JCE download is not a JCE package. Download it by hand and save it as ${zip}."; }
+		mv "${zip}.part" "${zip}"
+	fi
 
 	if [ ! -f "${zip}" ]; then
 		log "Downloading the latest JCE ${JCE_MAJOR}.x Core release"
@@ -541,7 +598,7 @@ install_jce() {
 		mv "${zip}.part" "${zip}"
 	fi
 
-	log "Installing JCE Core $(unzip -p "${zip}" pkg_jce.xml | sed -nE 's#.*<version>([0-9.]+)</version>.*#\1#p' | head -1)"
+	log "Installing JCE ${edition} $(unzip -p "${zip}" pkg_jce.xml | sed -nE 's#.*<version>([0-9.]+)</version>.*#\1#p' | head -1)"
 	cp "${zip}" "${WWW_DIR}/e2e-jce.zip"
 	php_cli cli/joomla.php extension:install --path=/var/www/html/e2e-jce.zip \
 		|| { rm -f "${WWW_DIR}/e2e-jce.zip"; die "JCE installation failed."; }
@@ -550,7 +607,11 @@ install_jce() {
 	[ "$(extension_count "element = 'com_jce' AND enabled = 1")" = "1" ] || die "JCE's component is not installed."
 	[ "$(extension_count "type = 'plugin' AND folder = 'editors' AND element = 'jce' AND enabled = 1")" = "1" ] \
 		|| die "JCE's editor plugin is not installed and enabled."
-	ok "JCE Core installed"
+	if [ "${JCE_PRO}" -eq 1 ]; then
+		[ "$(extension_count "type = 'plugin' AND folder = 'system' AND element = 'jcepro' AND enabled = 1")" = "1" ] \
+			|| die "JCE Pro's system plugin is not installed and enabled."
+	fi
+	ok "JCE ${edition} installed"
 }
 
 build_aitiny() {
@@ -670,6 +731,7 @@ export_test_environment() {
 	export AKEEBA_E2E_WWW="${WWW_DIR}"
 	export AITINY_E2E_ARTICLE_ID AITINY_E2E_IMAGE
 	export AITINY_E2E_JCE_MAJOR="${JCE_MAJOR}"
+	export AITINY_E2E_JCE_PRO="${JCE_PRO}"
 	export AITINY_E2E_DOCKER_DIR="${SCRIPT_DIR}"
 	export AITINY_E2E_DB_NAME="${DB_NAME}" AITINY_E2E_DB_PREFIX="${DB_PREFIX}" AITINY_E2E_DB_ROOT_PASSWORD="${DB_ROOT_PASSWORD}"
 }

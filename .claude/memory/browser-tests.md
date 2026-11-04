@@ -56,9 +56,9 @@ checking that a feature works end to end.
 
 ## Editors
 
-The suite installs JCE **2.9.99.x** by default (`run.sh --jce=3` for the latest JCE 3). Every JCE spec runs unchanged
-on JCE 2 and 3; `jce3.spec` runs only on a JCE 3 site. Editor selection sets both the Super User's `params.editor`
-and the global `editor` (`useEditor()`).
+The suite installs JCE Core **2.9.99.x** by default (`run.sh --jce=3` for the latest JCE 3, `--jce-pro` for JCE Pro
+of either line). Every JCE spec runs unchanged on JCE 2 and 3; `jce3.spec` and `jce-pro.spec` run only on their own
+kind of site. Editor selection sets both the Super User's `params.editor` and the global `editor` (`useEditor()`).
 
 **Why:** JCE 3's editor ("Ibis", `ibis.js`) is JCE 2's TinyMCE 3 fork renamed, and still sets `window.tinymce`; JCE 3
 only renamed the render event to `onWfEditorBeforeRender`, which AITiny subscribes to. A JCE 3 incompatibility was

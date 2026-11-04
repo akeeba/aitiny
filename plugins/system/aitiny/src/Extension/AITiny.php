@@ -35,6 +35,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Event\Event;
+use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
 use RuntimeException;
@@ -89,7 +90,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onWfEditorBeforeRender'          => 'onBeforeWfEditorRender', // JCE 3.x
 			'onAjaxAitiny'                    => 'onAjaxAitiny',
 			'onLoadAitinyModal'               => 'onLoadAitinyModal',
-			'onContentPrepareForm'            => 'onPreprocessForm',
+			// Low priority: see each form after other plugins changed it, e.g. after JCE Pro turned media fields
+			// into mediajce fields. Plugins sharing an `ordering` value load in no defined order.
+			'onContentPrepareForm'            => ['onPreprocessForm', Priority::LOW],
 			ApplicationEvents::BEFORE_EXECUTE => 'registerCLICommands',
 			'onBeforeApiRoute'                => 'onBeforeApiRoute',
 			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument'
@@ -233,20 +236,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			 * for an error condition that should never occur. But that's me. I always include paranoid precautions in
 			 * my code because I've been around long enough to know that only the paranoid survive ;)
 			 */
-			if ($type === 'mediajce' && !$this->canLoadJceMediaField())
-			{
-				$type = 'media';
-			}
+			$newType = $type === 'mediajce' ? $this->getJceMediaFieldType() : null;
+			$newType ??= 'AITinyMedia';
 
 			// Do we have a field whose name follows Joomla's default ALT attribute convention?
 			$altField = $this->getFieldId($form, $name . '_alt');
-
-			// The new field type we will inject into the form
-			$newType = match ($type)
-			{
-				'media' => 'AITinyMedia',
-				'mediajce' => 'AITinyMediaJCE',
-			};
 
 			$field->attributes()['type'] = $newType;
 
@@ -517,33 +511,52 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	}
 
 	/**
-	 * Can I load JCE Pro's extended media field class?
+	 * Which of AITiny's field types extends the installed JCE's extended media field?
 	 *
-	 * @return  bool  True if I succeeded in loading the class.
+	 * JCE 2 ships the field as the global class `JFormFieldMediaJce` in `fields/mediajce.php`. JCE 3 ships it as the
+	 * autoloaded, namespaced class `MediajceField`, and has neither the file nor the global class.
+	 *
+	 * @return  string|null  The AITiny field type, or NULL if JCE's media field class cannot be loaded.
 	 * @since   1.0.0
 	 */
-	private function canLoadJceMediaField(): bool
+	private function getJceMediaFieldType(): ?string
 	{
-		if (class_exists('JFormFieldMediaJce'))
+		// The autoloader only knows JCE 3's namespace by the manifest's spelling, MediaJce.
+		$jce3Class = 'Joomla\Plugin\Fields\MediaJce\Field\MediajceField';
+
+		// Already loaded, e.g. by JCE itself.
+		if (class_exists($jce3Class, false))
 		{
-			return true;
+			return 'AITinyMediaJCE3';
+		}
+
+		if (class_exists('JFormFieldMediaJce', false))
+		{
+			return 'AITinyMediaJCE';
 		}
 
 		if (!PluginHelper::isEnabled('fields', 'mediajce'))
 		{
-			return false;
+			return null;
 		}
 
 		if (!PluginHelper::isEnabled('system', 'jcepro'))
 		{
-			return false;
+			return null;
 		}
 
+		// JCE 3.
+		if (class_exists($jce3Class))
+		{
+			return 'AITinyMediaJCE3';
+		}
+
+		// JCE 2. Its field class is not autoloaded.
 		$filePath = JPATH_PLUGINS . '/fields/mediajce/fields/mediajce.php';
 
 		if (!file_exists($filePath) || !is_file($filePath) || !is_readable($filePath))
 		{
-			return false;
+			return null;
 		}
 
 		try
@@ -552,10 +565,10 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		}
 		catch (Throwable)
 		{
-			return false;
+			return null;
 		}
 
-		return class_exists('JFormFieldMediaJce');
+		return class_exists('JFormFieldMediaJce') ? 'AITinyMediaJCE' : null;
 	}
 
 	private function applyTinyMCEProfileOptions(array $tinyMceProfileOptions): array

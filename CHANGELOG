@@ -29,6 +29,7 @@ AITiny 2.2.0
 # [MEDIUM] Right-clicking an image in JCE showed no context menu, so Alt Text and AI Edit were unreachable
 # [MEDIUM] AI Edit on an image field, such as the article's intro image, failed for any image
 # [MEDIUM] Reasoning models' <think> blocks were inserted into the article and broke alt text and meta generation
+# [MEDIUM] With JCE Pro, image fields could lose JCE's file browser and turn into plain Joomla media fields
 # [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2
