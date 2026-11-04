@@ -9,14 +9,12 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Config;
 
 use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
-use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
 use Joomla\Registry\Registry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class UseCaseConfigurationTest extends TestCase
 {
-	use KnownBug;
-
 	public function testBuiltInUseCaseReadsPrefixedParams(): void
 	{
 		$config = UseCaseConfiguration::fromPlugin(
@@ -86,14 +84,63 @@ final class UseCaseConfigurationTest extends TestCase
 		UseCaseConfiguration::fromPlugin('nonexistent', new Registry([]));
 	}
 
-	public function testFriendlyMaxTokensAreRead(): void
+	/**
+	 * Up to 2.1.0 the manifest named these actions' field "<action>_completion_tokens"; it is now
+	 * "<action>_max_completion_tokens" like gen and proofread.
+	 */
+	public static function renamedActions(): array
 	{
-		$this->knownBug(38, 'per-action max completion tokens ignored for six actions');
+		return [
+			'friendly'     => ['friendly'],
+			'professional' => ['professional'],
+			'concise'      => ['concise'],
+			'custom'       => ['custom'],
+			'alt'          => ['alt'],
+			'metagen'      => ['metagen'],
+		];
+	}
 
-		$config = UseCaseConfiguration::fromPlugin(
-			'friendly', new Registry(['friendly_system_prompt' => 'x', 'friendly_completion_tokens' => 777])
+	#[DataProvider('renamedActions')]
+	public function testPerActionMaxTokensAreRead(string $useCase): void
+	{
+		$this->assertSame(777, $this->maxTokens($useCase, ['_max_completion_tokens' => 777]));
+	}
+
+	#[DataProvider('renamedActions')]
+	public function testPre220PerActionMaxTokensAreRead(string $useCase): void
+	{
+		$this->assertSame(777, $this->maxTokens($useCase, ['_completion_tokens' => 777]));
+	}
+
+	#[DataProvider('renamedActions')]
+	public function testCurrentNameWinsOverPre220Name(string $useCase): void
+	{
+		$this->assertSame(
+			777, $this->maxTokens($useCase, ['_max_completion_tokens' => 777, '_completion_tokens' => 555])
 		);
+	}
 
-		$this->assertSame(777, $config->max_completion_tokens);
+	#[DataProvider('renamedActions')]
+	public function testPerActionMaxTokensFallBackToGlobal(string $useCase): void
+	{
+		$this->assertSame(111, $this->maxTokens($useCase, ['_max_completion_tokens' => '']));
+	}
+
+	/**
+	 * Resolves a use case's max completion tokens, with a global value of 111.
+	 *
+	 * @param   string  $useCase    The use case.
+	 * @param   array   $perAction  Per-action options, keyed by the suffix after the use case name.
+	 */
+	private function maxTokens(string $useCase, array $perAction): ?int
+	{
+		$params = [$useCase . '_system_prompt' => 'x', 'max_completion_tokens' => 111];
+
+		foreach ($perAction as $suffix => $value)
+		{
+			$params[$useCase . $suffix] = $value;
+		}
+
+		return UseCaseConfiguration::fromPlugin($useCase, new Registry($params))->max_completion_tokens;
 	}
 }

@@ -162,9 +162,17 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 				'systemPrompt'          => $registry->get($prefix . 'system_prompt', ''),
 				'overrideSystem'        => $registry->get($prefix . 'override_system', false),
 				'tonePrompt'            => ToneOfVoice::getPrompt($registry->get($prefix . 'tone', $defaultTone)),
+				/**
+				 * Up to 2.1.0 the friendly, professional, concise, custom, alt and metagen fields were named
+				 * "<action>_completion_tokens". The installer script renames saved values on update; the old
+				 * name is still read in case that migration did not run.
+				 */
 				'max_completion_tokens' => $registry->get(
 					$prefix . 'max_completion_tokens',
-					$registry->get('max_completion_tokens', null)
+					$registry->get(
+						$prefix . 'completion_tokens',
+						$registry->get('max_completion_tokens', null)
+					)
 				),
 				'temperature'           => $registry->get(
 					$prefix . 'temperature',

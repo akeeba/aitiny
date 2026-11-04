@@ -6,6 +6,7 @@ AITiny 2.2.0
 ~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
+# [MEDIUM] Per-action maximum completion tokens was ignored for all actions except Generate and Proofread
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

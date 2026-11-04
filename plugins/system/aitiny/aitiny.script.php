@@ -10,11 +10,14 @@
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 
 /**
  * Installation script for the System - AITiny plugin.
  *
- * Prevents the plugin from being installed on unsupported Joomla! and PHP versions.
+ * Prevents the plugin from being installed on unsupported Joomla! and PHP versions, and migrates the saved plugin
+ * options when updating.
  *
  * The version limits below are maintained by the build script; see extra.akcompat in composer.json.
  *
@@ -55,6 +58,23 @@ class PlgSystemAitinyInstallerScript
 	private string $maximumPhp = '8.7';
 
 	/**
+	 * Plugin options renamed since an earlier version, as old name => new name.
+	 *
+	 * Up to 2.1.0 these six fields lacked the "max_" the code reads, so their values were ignored (gh-38).
+	 *
+	 * @var   array<string, string>
+	 * @since 2.2.0
+	 */
+	private const RENAMED_PARAMS = [
+		'friendly_completion_tokens'     => 'friendly_max_completion_tokens',
+		'professional_completion_tokens' => 'professional_max_completion_tokens',
+		'concise_completion_tokens'      => 'concise_max_completion_tokens',
+		'custom_completion_tokens'       => 'custom_max_completion_tokens',
+		'alt_completion_tokens'          => 'alt_max_completion_tokens',
+		'metagen_completion_tokens'      => 'metagen_max_completion_tokens',
+	];
+
+	/**
 	 * Runs before installation, update, or uninstallation of the plugin.
 	 *
 	 * @param   string            $type    Installation type: install, update, discover_install, or uninstall.
@@ -73,7 +93,7 @@ class PlgSystemAitinyInstallerScript
 
 		if (version_compare(PHP_VERSION, $this->minimumPhp, 'lt'))
 		{
-			$this->enqueueError(
+			$this->enqueueMessage(
 				sprintf(
 					'AITiny requires PHP %s or later. You are currently using PHP %s. Please ask your host to upgrade PHP.',
 					$this->minimumPhp,
@@ -87,7 +107,7 @@ class PlgSystemAitinyInstallerScript
 		// Note: $maximumPhp holds the first PHP version which is NOT supported, hence the 'ge' comparison.
 		if (!empty($this->maximumPhp) && version_compare(PHP_VERSION, $this->maximumPhp, 'ge'))
 		{
-			$this->enqueueError(
+			$this->enqueueMessage(
 				sprintf(
 					'AITiny supports PHP versions lower than %s. You are currently using PHP %s which has not been tested with it. The installation cannot proceed.',
 					$this->maximumPhp,
@@ -100,7 +120,7 @@ class PlgSystemAitinyInstallerScript
 
 		if (version_compare(JVERSION, $this->minimumJoomla, 'lt'))
 		{
-			$this->enqueueError(
+			$this->enqueueMessage(
 				sprintf(
 					'AITiny requires Joomla! %s or later. You are currently using Joomla! %s. Please update Joomla! before installing this plugin.',
 					$this->minimumJoomla,
@@ -114,7 +134,7 @@ class PlgSystemAitinyInstallerScript
 		// Note: $maximumJoomla holds the first Joomla! version which is NOT supported, hence the 'ge' comparison.
 		if (!empty($this->maximumJoomla) && version_compare(JVERSION, $this->maximumJoomla, 'ge'))
 		{
-			$this->enqueueError(
+			$this->enqueueMessage(
 				sprintf(
 					'AITiny supports Joomla! versions lower than %s. Your site is using Joomla! %s which has not been tested with it. The installation cannot proceed.',
 					$this->maximumJoomla,
@@ -129,14 +149,137 @@ class PlgSystemAitinyInstallerScript
 	}
 
 	/**
-	 * Displays an error message to the user, if there is an application to display it with.
+	 * Runs after installation, update, or uninstallation of the plugin.
+	 *
+	 * @param   string            $type    Installation type: install, update, discover_install, or uninstall.
+	 * @param   InstallerAdapter  $parent  The parent installer adapter.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	public function postflight(string $type, InstallerAdapter $parent): void
+	{
+		if ($type !== 'update')
+		{
+			return;
+		}
+
+		/**
+		 * A failed migration must not abort the update. The plugin still reads the old option names, so the saved
+		 * values keep working until the options are saved again.
+		 */
+		try
+		{
+			$this->migrateSavedParams();
+		}
+		catch (Throwable $e)
+		{
+			$this->enqueueMessage(
+				'AITiny could not update its saved options. Please review the Maximum completion tokens of each action in the plugin options and save them.',
+				'warning'
+			);
+		}
+	}
+
+	/**
+	 * Applies the option renames in RENAMED_PARAMS to the plugin's saved options in the database.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	private function migrateSavedParams(): void
+	{
+		/** @var \Joomla\Database\DatabaseDriver $db */
+		$db      = Factory::getContainer()->get(DatabaseInterface::class);
+		$extType = 'plugin';
+		$folder  = 'system';
+		$element = 'aitiny';
+		$query   = $db->createQuery()
+			->select($db->quoteName(['extension_id', 'params']))
+			->from($db->quoteName('#__extensions'))
+			->where(
+				[
+					$db->quoteName('type') . ' = :type',
+					$db->quoteName('folder') . ' = :folder',
+					$db->quoteName('element') . ' = :element',
+				]
+			)
+			->bind(':type', $extType, ParameterType::STRING)
+			->bind(':folder', $folder, ParameterType::STRING)
+			->bind(':element', $element, ParameterType::STRING);
+		$row     = $db->setQuery($query)->loadObject();
+
+		if (empty($row))
+		{
+			return;
+		}
+
+		$params = json_decode($row->params ?: '{}', true);
+
+		if (!is_array($params))
+		{
+			return;
+		}
+
+		$migrated = $this->migrateParams($params);
+
+		if ($migrated === $params)
+		{
+			return;
+		}
+
+		$json  = json_encode($migrated);
+		$id    = (int) $row->extension_id;
+		$query = $db->createQuery()
+			->update($db->quoteName('#__extensions'))
+			->set($db->quoteName('params') . ' = :params')
+			->where($db->quoteName('extension_id') . ' = :id')
+			->bind(':params', $json, ParameterType::STRING)
+			->bind(':id', $id, ParameterType::INTEGER);
+
+		$db->setQuery($query)->execute();
+	}
+
+	/**
+	 * Renames the options listed in RENAMED_PARAMS.
+	 *
+	 * A value already saved under the new name wins over the old one. Running it again changes nothing.
+	 *
+	 * @param   array  $params  The plugin options, as decoded from the database.
+	 *
+	 * @return  array
+	 * @since   2.2.0
+	 */
+	private function migrateParams(array $params): array
+	{
+		foreach (self::RENAMED_PARAMS as $oldName => $newName)
+		{
+			if (!array_key_exists($oldName, $params))
+			{
+				continue;
+			}
+
+			if (!isset($params[$newName]) || $params[$newName] === '')
+			{
+				$params[$newName] = $params[$oldName];
+			}
+
+			unset($params[$oldName]);
+		}
+
+		return $params;
+	}
+
+	/**
+	 * Displays a message to the user, if there is an application to display it with.
 	 *
 	 * @param   string  $message  The message to display.
+	 * @param   string  $type     The message type: error, warning, notice, or message.
 	 *
 	 * @return  void
 	 * @since   2.0.2
 	 */
-	private function enqueueError(string $message): void
+	private function enqueueMessage(string $message, string $type = 'error'): void
 	{
 		try
 		{
@@ -149,7 +292,7 @@ class PlgSystemAitinyInstallerScript
 
 		if ($app instanceof CMSApplicationInterface)
 		{
-			$app->enqueueMessage($message, 'error');
+			$app->enqueueMessage($message, $type);
 
 			return;
 		}

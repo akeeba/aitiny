@@ -459,7 +459,7 @@
                        unchanged="false"
                 />
 
-                <field name="friendly_completion_tokens"
+                <field name="friendly_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
                        description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
@@ -567,7 +567,7 @@
                        unchanged="false"
                 />
 
-                <field name="professional_completion_tokens"
+                <field name="professional_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
                        description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
@@ -674,7 +674,7 @@
                        unchanged="false"
                 />
 
-                <field name="concise_completion_tokens"
+                <field name="concise_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
                        description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
@@ -763,7 +763,7 @@
                        showon="custom_show:1"
                 />
 
-                <field name="custom_completion_tokens"
+                <field name="custom_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
                        description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
@@ -828,7 +828,7 @@
                        showon="custom_show:1"
                 />
 
-                <field name="alt_completion_tokens"
+                <field name="alt_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
                        description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
@@ -924,7 +924,7 @@
                        showon="metagen_show:1"
                 />
 
-                <field name="metagen_completion_tokens"
+                <field name="metagen_max_completion_tokens"
                        type="number"
                        label="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS"
                        description="PLG_SYSTEM_AITINY_CONFIG_MAX_COMPLETION_TOKENS_DESC"
