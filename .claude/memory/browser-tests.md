@@ -41,6 +41,19 @@ request) has its own test, `UntouchedInstallTest`, plus offline unit tests in `t
 **How to apply:** test against the baseline by default. A test which changes the options wholesale rebuilds the
 suite's state afterwards as `UntouchedInstallTest::tearDown()` does: installer defaults, baseline, MiniMax.
 
+## Checking what AITiny sends: the echo stub
+
+To test what reaches the AI service (input filtering, prompt assembly), point the `Custom` service at
+`docker/fixtures/echo-ai.php`, an OpenAI-compatible endpoint that replies with the last user message verbatim. See
+`ImagePromptTest`: copy it into `www/`, set the endpoint to `http://web/echo-ai.php/` (the php container reaches the
+site as `web`; `chat/completions` arrives as PATH_INFO), and restore MiniMax and remove the stub in `tearDown()`.
+
+**Why:** live replies can't be asserted exactly, so a live call cannot show whether the input arrived intact. #44
+(the article text lost its spaces and punctuation through `getCmd()`) was invisible to every live test.
+
+**How to apply:** use the stub for request-shape checks, which also makes them free. Keep live providers for
+checking that a feature works end to end.
+
 ## Editors
 
 The suite installs JCE **2.9.99.x** by default (`run.sh --jce=3` for the latest JCE 3). Editor selection sets both

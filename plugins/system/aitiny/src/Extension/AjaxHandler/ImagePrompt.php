@@ -52,7 +52,7 @@ class ImagePrompt extends AbstractHandler implements AjaxHandlerInterface
 		// Get the input
 		$input       = $this->getApplication()->getInput()->post;
 		$title       = $input->getRaw('title', '');
-		$articleText = $input->getCmd('article', '');
+		$articleText = $input->getRaw('article', '');
 
 		// Get plugin parameters
 		$pluginParams = $this->getPluginParams();

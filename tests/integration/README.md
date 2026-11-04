@@ -71,6 +71,7 @@ tests/integration/docker/run.sh --down
 | `PluginInstalledTest` | AITiny and JCE installed; AITiny's editor integration loads on the article form in both editors |
 | `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token and from users below the access level; a control request gets through |
 | `ImageAccessTest` | The image task honours the image feature's visibility and access level (guests, Registered users, feature off) |
+| `ImagePromptTest` | "Generate image prompt from article" sends the article text as written (no AI calls: the Custom service points at the `docker/fixtures/echo-ai.php` stub, which echoes the prompt back) |
 | `DockerSqlTest` | The suite's SQL helper returns every row and column, empty values included |
 | `ModelsTest` | Each provider's model list loads and still offers the test model |
 | `UpdateMigrationTest` | Installing the package over a 2.1.0-style install (an update) renames the saved per-action token options, keeping a value already saved under the new name, and replaces the pre-2.2.0 GPT Image 1.5 model ID |
