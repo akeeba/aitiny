@@ -17,6 +17,8 @@ defined('_JEXEC') || die;
 /**
  * AI Image service integration with Google Gemini (Nano Banana).
  *
+ * It also replaces the Imagen service, removed in 2.2.0 after Google shut down every Imagen model.
+ *
  * @link   https://ai.google.dev/gemini-api/docs/image-generation
  * @since  2.0.0
  */
@@ -43,9 +45,15 @@ class Service extends AbstractService
 	 */
 	public function getModels(): array
 	{
+		/**
+		 * The first model is used whenever the configured model is not listed, e.g. a retired model.
+		 *
+		 * @link https://ai.google.dev/gemini-api/docs/deprecations
+		 */
 		return [
-			'gemini-3-pro-image-preview' => 'Gemini 3 Pro Image (Nano Banana) [PREVIEW]',
-			'gemini-2.5-flash-image' => 'Gemini 2.5 Flash Image (Nano Banana)',
+			'gemini-nano-banana-2.1'      => 'Nano Banana 2.1',
+			'gemini-3-pro-image'          => 'Nano Banana Pro (Gemini 3 Pro Image)',
+			'gemini-3.1-flash-lite-image' => 'Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)',
 		];
 	}
 

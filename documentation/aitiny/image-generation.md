@@ -73,4 +73,4 @@ smaller, appropriately sized version of the image, improving page load times.
 * If the result isn't what you wanted, click **Retry**. Image generation is non-deterministic; the same prompt can
   produce quite different results on successive runs.
 * Different services excel at different types of images. For photorealistic images, OpenAI's GPT Image models and
-  Google's Imagen tend to produce the best results. For artistic styles, Flux and Gemini can be excellent choices.
+  Google's Nano Banana Pro tend to produce the best results. For artistic styles, Flux and Gemini can be excellent choices.

@@ -16,22 +16,21 @@ use Joomla\Registry\Registry;
 $l       = $this->getApplication()->getLanguage();
 $pParams = new Registry(PluginHelper::getPlugin('system', 'aitiny')?->params ?: '{}');
 
-$imageModel      = $pParams->get('image_model') ?: match ($pParams->get('image_service', 'Imagen'))
+$imageModel      = $pParams->get('image_model') ?: match ($pParams->get('image_service', 'Gemini'))
 {
 	default => 'default',
-	'Gemini' => 'gemini-3-pro-image-preview',
-	'Imagen' => 'imagen-4.0-generate-001',
-	'Flux' => 'flux-kontext-pro',
+	'Gemini', 'Imagen' => 'gemini-nano-banana-2.1',
+	'Flux' => 'flux-3-image',
 	'Minimax' => 'image-01',
-	'OpenAI' => 'gpt-image-1.5',
+	'OpenAI' => 'gpt-image-2.5-sunburst',
 };
-$showAspectRatio = !in_array($imageModel, ['dall-e-2']);
+// Models which take no image size, or work out the size from the aspect ratio alone.
 $showSize        = !in_array(
 		$imageModel,
 		[
-				'gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'image-01', 'flux-kontext-pro',
-				'flux-kontext-max', 'flux-pro-1.1-ultra', 'gpt-image-1-mini', 'gpt-image-1', 'gpt-image-1.5', 'gpt-image-1-5',
-				'dall-e-3',
+				'gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-lite-image', 'image-01',
+				'flux-kontext-pro', 'flux-kontext-max', 'flux-pro-1.1-ultra', 'gpt-image-2.5-sunburst',
+				'gpt-image-2.5-flare', 'gpt-image-2',
 		]
 );
 
@@ -60,7 +59,6 @@ $showSize        = !in_array(
 							  cols="30" rows="10"></textarea>
 				</div>
 
-				<?php if ($showAspectRatio): ?>
 				<div class="plg_system_aitiny_form_row">
 					<label for="plg_system_aitiny_imagemodal_aspectratio" class="plg_system_aitiny_form_label">
 						<?= Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT') ?>
@@ -70,18 +68,13 @@ $showSize        = !in_array(
 						<option value="1:1"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_1_1') ?></option>
 						<option value="3:4"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_4') ?></option>
 						<option value="4:3"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_4_3') ?></option>
-						<?php if (!in_array($imageModel, ['imagen-4.0-generate-001', 'imagen-4.0-ultra-generate-001', 'imagen-4.0-fast-generate-001', 'imagen-3.0-generate-002'])): ?>
 						<option value="2:3"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_2_3') ?></option>
 						<option value="3:2"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_3_2') ?></option>
-						<?php endif; ?>
 						<option value="9:16"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_9_16') ?></option>
 						<option value="16:9"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_16_9') ?></option>
-						<?php if (!in_array($imageModel, ['imagen-4.0-generate-001', 'imagen-4.0-ultra-generate-001', 'imagen-4.0-fast-generate-001', 'imagen-3.0-generate-002'])): ?>
 						<option value="21:9"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_ASPECT_OPT_21_9') ?></option>
-						<?php endif; ?>
 					</select>
 				</div>
-				<?php endif; ?>
 
 				<?php if ($showSize): ?>
 				<div class="plg_system_aitiny_form_row">
@@ -89,10 +82,8 @@ $showSize        = !in_array(
 						<?= Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE') ?>
 					</label>
 					<select name="plg_system_aitiny_imagemodal_size" id="plg_system_aitiny_imagemodal_size" class="plg_system_aitiny_form_input">
-						<?php if (!in_array($imageModel, ['imagen-4.0-generate-001', 'imagen-4.0-ultra-generate-001', 'imagen-4.0-fast-generate-001', 'imagen-3.0-generate-002'])): ?>
-							<option value=""><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_INHERIT') ?></option>
-							<option value="small"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL') ?></option>
-						<?php endif ?>
+						<option value=""><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_INHERIT') ?></option>
+						<option value="small"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL') ?></option>
 						<option value="medium"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_MEDIUM') ?></option>
 						<option value="large"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_LARGE') ?></option>
 					</select>

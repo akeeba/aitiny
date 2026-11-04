@@ -3,18 +3,24 @@ AITiny 2.2.0
 --------------------------------------------------------------------------------
 + Attach images (and PDFs with Anthropic) to Custom… prompts and custom-action follow-ups
 + Temperature and Top_p set to 0 are no longer sent to the AI service, for models which reject them
++ Image models GPT Image 2.5 Sunburst, GPT Image 2.5 Flare and GPT Image 2 (OpenAI)
++ Image models Nano Banana 2.1, Nano Banana Pro and Nano Banana 2 Lite (Google Gemini)
++ Image models FLUX 3 Image and FLUX 3 Image Klein (Black Forest Labs)
+- Google Imagen image service, shut down by Google; sites using it switch to Gemini on update
 ~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
+~ GPT Image 1 Mini and 1.5 are replaced by GPT Image 2.5 Sunburst; OpenAI removes them on December 1st, 2026
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
-# [HIGH] OpenAI image generation failed with GPT Image 1 Mini and GPT Image 1.5, and image editing with GPT Image 1.5
 # [HIGH] Fatal error when some plugin options were left empty or had never been saved
+# [HIGH] Image generation failed with the default Google Imagen service, which Google shut down
+# [HIGH] Image generation failed with DALL-E, GPT Image 1 and the default Gemini model, all shut down
+# [HIGH] Image generation failed with FLUX.1 [Pro], which Black Forest Labs retired
 # [MEDIUM] The Flux "EU Single Cluster" endpoint option used BFL's US multi-cluster, and "USA Multi-cluster" the EU one
 # [MEDIUM] Per-action maximum completion tokens was ignored for all actions except Generate and Proofread
 # [MEDIUM] The image size chosen in the image dialog or the CLI commands was ignored; the default size was always used
 # [MEDIUM] The default image style was ignored by the CLI image commands and by "Use Default" in the image dialog
 # [MEDIUM] "Generate image prompt from article" sent the AI the article without its spaces and punctuation
 # [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
-# [LOW] The image size option was shown for GPT Image 1 Mini, which ignores it
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2
 # [LOW] PHP deprecation notices from AITiny with every Joomla CLI command, including its image commands, on Joomla 6.2

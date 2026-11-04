@@ -20,6 +20,18 @@ use Joomla\Filesystem\Folder;
 class ImageServiceFactory
 {
 	/**
+	 * Removed image services, as saved service name => the service which replaces it.
+	 *
+	 * Google shut down every Imagen model on 2026-08-17 (gh-46). The installer moves the saved option to Gemini, which
+	 * takes the same API key, on update; this covers a skipped migration. The Gemini service falls back to its default
+	 * model for the Imagen model IDs.
+	 *
+	 * @var   array<string, string>
+	 * @since 2.2.0
+	 */
+	private const REPLACED_SERVICES = ['Imagen' => 'Gemini'];
+
+	/**
 	 * Gets an AI image service object.
 	 *
 	 * @param   string                         $serviceName
@@ -30,7 +42,8 @@ class ImageServiceFactory
 	 */
 	public function get(string $serviceName, AIImageConfigurationInterface $config): ImageServiceInterface
 	{
-		$className = __NAMESPACE__ . '\\' . ucfirst($serviceName) . '\\Service';
+		$serviceName = self::REPLACED_SERVICES[$serviceName] ?? $serviceName;
+		$className   = __NAMESPACE__ . '\\' . ucfirst($serviceName) . '\\Service';
 
 		if (!class_exists($className) || !is_subclass_of($className, ImageServiceInterface::class))
 		{

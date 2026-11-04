@@ -13,7 +13,6 @@ use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\A1111\Service as A1111Service;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\Flux\Service as FluxService;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\Gemini\Service as GeminiService;
-use Akeeba\Plugin\System\AITiny\Library\ImageService\Imagen\Service as ImagenService;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\Minimax\Service as MinimaxService;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\OpenAI\Service as OpenAIService;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +71,6 @@ abstract class ImageServiceTestCase extends TestCase
 			'A1111'   => new class($config) extends A1111Service { use RecordsImageHttp; },
 			'Flux'    => new class($config) extends FluxService { use RecordsImageHttp; },
 			'Gemini'  => new class($config) extends GeminiService { use RecordsImageHttp; },
-			'Imagen'  => new class($config) extends ImagenService { use RecordsImageHttp; },
 			'Minimax' => new class($config) extends MinimaxService { use RecordsImageHttp; },
 			'OpenAI'  => new class($config) extends OpenAIService { use RecordsImageHttp; },
 		};

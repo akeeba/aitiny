@@ -181,7 +181,7 @@ HTML;
 		try
 		{
 			$pParams             = $this->getPluginParams();
-			$serviceName         = $pParams->get('image_service', 'Imagen');
+			$serviceName         = $pParams->get('image_service', 'Gemini');
 			$imageServiceFactory = new ImageServiceFactory();
 			$imageServiceConfig  = AIImageConfig::fromPlugin($pParams);
 			$imageService        = $imageServiceFactory->get($serviceName, $imageServiceConfig);

@@ -111,7 +111,7 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 
 		// Get plugin parameters
 		$pluginParams  = $this->getPluginParams();
-		$serviceName   = $pluginParams->get('image_service', 'Imagen');
+		$serviceName   = $pluginParams->get('image_service', 'Gemini');
 		$factory       = new ImageServiceFactory();
 		$serviceConfig = AIImageConfig::fromPlugin($pluginParams)
 			->withStyle($style ?: null)

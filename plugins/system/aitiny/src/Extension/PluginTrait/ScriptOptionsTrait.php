@@ -96,7 +96,7 @@ trait ScriptOptionsTrait
 					'%sindex.php?option=com_ajax&plugin=aitiny&group=system&format=json&aktask=image',
 					Uri::base()
 				),
-				'service'     => $this->params->get('image_service', 'Imagen'),
+				'service'     => $this->params->get('image_service', 'Gemini'),
 				'show'        => $this->params->get('image_show', 1)
 				                 && $this->isAllowedAccessLevel($this->params->get('image_accesslevel', '6')),
 				'shortcut'    => $this->params->get('image_shortcut', ''),

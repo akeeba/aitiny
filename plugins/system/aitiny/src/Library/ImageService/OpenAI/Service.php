@@ -9,7 +9,6 @@ namespace Akeeba\Plugin\System\AITiny\Library\ImageService\OpenAI;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\AspectRatioEnum;
-use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
 use Composer\CaBundle\CaBundle;
 use CURLFile;
@@ -21,31 +20,12 @@ defined('_JEXEC') || die;
 /**
  * AI Image service integration with OpenAI.
  *
- * @link   https://www.minimaxi.com/news/image-01
+ * @link   https://developers.openai.com/api/docs/guides/image-generation
  *
  * @since  2.0.0
  */
 class Service extends AbstractService
 {
-	/**
-	 * The GPT Image models. They take no response_format, and use their own sizes and parameters.
-	 *
-	 * @var   string[]
-	 * @since 2.2.0
-	 */
-	private const GPT_IMAGE_MODELS = ['gpt-image-1', 'gpt-image-1-mini', 'gpt-image-1.5'];
-
-	/**
-	 * Model IDs saved by earlier versions which are not OpenAI's names for the model, as saved ID => OpenAI's ID.
-	 *
-	 * Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5 (gh-41). The installer migrates the saved option on update;
-	 * this mapping covers a skipped migration.
-	 *
-	 * @var   array<string, string>
-	 * @since 2.2.0
-	 */
-	private const LEGACY_MODELS = ['gpt-image-1-5' => 'gpt-image-1.5'];
-
 	/**
 	 * @inheritDoc
 	 * @since  2.0.0
@@ -65,12 +45,16 @@ class Service extends AbstractService
 	 */
 	public function getModels(): array
 	{
+		/**
+		 * The first model is used whenever the configured model is not listed, e.g. a retired model. DALL-E 2 and 3 were
+		 * shut down on 2026-05-12, GPT Image 1 on 2026-10-23; GPT Image 1 Mini and 1.5 are removed on 2026-12-01.
+		 *
+		 * @link https://developers.openai.com/api/docs/deprecations
+		 */
 		return [
-			'gpt-image-1-mini' => 'GPT Image 1 Mini',
-			'gpt-image-1'      => 'GPT Image 1',
-			'gpt-image-1.5'    => 'GPT Image 1.5',
-			'dall-e-2'         => 'Dall-E 2',
-			'dall-e-3'         => 'Dall-E 3 (no image editing)',
+			'gpt-image-2.5-sunburst' => 'GPT Image 2.5 Sunburst',
+			'gpt-image-2.5-flare'    => 'GPT Image 2.5 Flare',
+			'gpt-image-2'            => 'GPT Image 2',
 		];
 	}
 
@@ -88,28 +72,22 @@ class Service extends AbstractService
 		];
 
 		$request = $this->createRequest($endpoint, $headers);
-		$size    = $this->translateAspectRatio($model, $this->config->aspectRatio, $this->config->size);
+		$size    = $this->translateAspectRatio($this->config->aspectRatio);
 
 		Logger::info('Preparing to generate image with OpenAI');
 		Logger::debug(sprintf('Model  : %s', $model));
 		Logger::debug(sprintf('Prompt : %s', $prompt));
 
+		// GPT Image models always reply with base64 image data, and take no response_format.
 		$payload = [
-			'prompt'          => $prompt,
-			'model'           => $model,
-			'n'               => 1,
-			'partial_images'  => 0,
-			'response_format' => 'b64_json',
-			'size'            => $size,
+			'prompt'         => $prompt,
+			'model'          => $model,
+			'n'              => 1,
+			'partial_images' => 0,
+			'size'           => $size,
+			'moderation'     => 'low',
+			'output_format'  => 'png',
 		];
-
-		if ($this->isGptImageModel($model))
-		{
-			unset($payload['response_format']);
-
-			$payload['moderation']    = 'low';
-			$payload['output_format'] = 'png';
-		}
 
 		try
 		{
@@ -224,7 +202,7 @@ class Service extends AbstractService
 		$endpoint    = 'https://api.openai.com/v1/';
 		$path        = 'images/edits';
 
-		$size = $this->translateAspectRatio($model, $this->config->aspectRatio, $this->config->size);
+		$size = $this->translateAspectRatio($this->config->aspectRatio);
 
 		Logger::info('Preparing to edit an image with OpenAI');
 		Logger::debug(sprintf('Model  : %s', $model));
@@ -241,26 +219,23 @@ class Service extends AbstractService
 			$referenceImages
 		);
 
+		/**
+		 * No input_fidelity: gpt-image-2 rejects it, as it always processes input images at high fidelity.
+		 *
+		 * @link https://developers.openai.com/api/docs/guides/image-generation
+		 */
 		$payload = [
-			'prompt'          => $prompt,
-			'model'           => $model,
-			'n'               => 1,
-			'partial_images'  => 0,
-			'response_format' => 'b64_json',
-			'size'            => $size,
+			'prompt'         => $prompt,
+			'model'          => $model,
+			'n'              => 1,
+			'partial_images' => 0,
+			'size'           => $size,
+			'output_format'  => 'png',
 		];
 
 		foreach ($referenceImages as $index => $referenceImage)
 		{
 			$payload['image[' . $index . ']'] = new CURLFile($referenceImage, 'image/png', basename($referenceImage));
-		}
-
-		if ($this->isGptImageModel($model))
-		{
-			unset($payload['response_format']);
-
-			$payload['input_fidelity'] = 'high';
-			$payload['output_format']  = 'png';
 		}
 
 		try
@@ -326,57 +301,25 @@ class Service extends AbstractService
 	private function resolveModel(): string
 	{
 		$validModels = array_keys($this->getModels());
-		$model       = self::LEGACY_MODELS[$this->config->model ?? ''] ?? $this->config->model;
 
-		return in_array($model, $validModels, true) ? $model : $validModels[0];
+		return in_array($this->config->model, $validModels, true) ? $this->config->model : $validModels[0];
 	}
 
 	/**
-	 * Is this one of the GPT Image models?
+	 * Returns the GPT Image size closest to the aspect ratio: square, landscape, or portrait.
 	 *
-	 * @param   string  $model  The OpenAI model ID.
+	 * @param   AspectRatioEnum  $aspectRatio  The requested aspect ratio.
 	 *
-	 * @return  bool
-	 * @since   2.2.0
+	 * @return  string
+	 * @since   2.0.0
 	 */
-	private function isGptImageModel(string $model): bool
+	private function translateAspectRatio(AspectRatioEnum $aspectRatio): string
 	{
-		return in_array($model, self::GPT_IMAGE_MODELS, true);
+		return match ($aspectRatio)
+		{
+			AspectRatioEnum::CINEMASCOPE, AspectRatioEnum::PHOTO_LANDSCAPE, AspectRatioEnum::SCREEN_LANDSCAPE, AspectRatioEnum::WIDESCREEN_LANDSCAPE => '1536x1024',
+			AspectRatioEnum::PHOTO_PORTRAIT, AspectRatioEnum::SCREEN_PORTRAIT, AspectRatioEnum::WIDESCREEN_PORTRAIT => '1024x1536',
+			default => '1024x1024'
+		};
 	}
-
-	private function translateAspectRatio(string $model, AspectRatioEnum $aspectRatio, ImageSizeEnum $size): string
-	{
-		if ($this->isGptImageModel($model))
-		{
-			return match ($aspectRatio)
-			{
-				AspectRatioEnum::CINEMASCOPE, AspectRatioEnum::PHOTO_LANDSCAPE, AspectRatioEnum::SCREEN_LANDSCAPE, AspectRatioEnum::WIDESCREEN_LANDSCAPE => '1536x1024',
-				AspectRatioEnum::PHOTO_PORTRAIT, AspectRatioEnum::SCREEN_PORTRAIT, AspectRatioEnum::WIDESCREEN_PORTRAIT => '1024x1536',
-				default => '1024x1024'
-			};
-		}
-
-		if ($model === 'dall-e-2')
-		{
-			return match ($size)
-			{
-				ImageSizeEnum::SMALL => '256x256',
-				default => '512x512',
-				ImageSizeEnum::LARGE => '1024x1024',
-			};
-		}
-
-		if ($model === 'dall-e-3')
-		{
-			return match ($aspectRatio)
-			{
-				AspectRatioEnum::CINEMASCOPE, AspectRatioEnum::PHOTO_LANDSCAPE, AspectRatioEnum::SCREEN_LANDSCAPE, AspectRatioEnum::WIDESCREEN_LANDSCAPE => '1792x1024',
-				AspectRatioEnum::PHOTO_PORTRAIT, AspectRatioEnum::SCREEN_PORTRAIT, AspectRatioEnum::WIDESCREEN_PORTRAIT => '1024x1792',
-				default => '1024x1024'
-			};
-		}
-
-		return '1024x1024';
-	}
-
 }

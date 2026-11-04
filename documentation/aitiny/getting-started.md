@@ -19,8 +19,8 @@ visitors with disabilities.
 
 * Generating context-aware image alt attributes to correctly describe visual elements of your site to visitors with
   disabilities.
-* Generating images from text prompts using AI image generation services such as OpenAI's DALL-E / GPT Image, Google's
-  Gemini and Imagen, Black Forest Labs' Flux, Minimax, or a self-hosted Stable Diffusion instance.
+* Generating images from text prompts using AI image generation services such as OpenAI's GPT Image, Google's
+  Gemini (Nano Banana), Black Forest Labs' Flux, Minimax, or a self-hosted Stable Diffusion instance.
 * Expanding sparse content provided by the client.
 * Distilling long content into shorter text appropriate for use on the web.
 * Automatically generating meta descriptions and meta keywords for your articles based on their title, body content, and

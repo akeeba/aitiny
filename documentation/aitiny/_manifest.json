@@ -112,10 +112,6 @@
                     "title": "Google Gemini"
                 },
                 {
-                    "slug": "imgservice-imagen",
-                    "title": "Google Imagen"
-                },
-                {
                     "slug": "imgservice-flux",
                     "title": "Black Forest Labs Flux"
                 },

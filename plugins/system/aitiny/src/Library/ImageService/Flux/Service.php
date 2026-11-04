@@ -12,6 +12,7 @@ defined('_JEXEC') || die;
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\ImageParams\ImageSizeEnum;
 use Akeeba\Plugin\System\AITiny\Library\ImageService\AbstractService;
+use Akeeba\Plugin\System\AITiny\Library\Request\RequestInterface;
 use Akeeba\Plugin\System\AITiny\Library\Helper\Translate;
 
 /**
@@ -43,7 +44,15 @@ class Service extends AbstractService
 	 */
 	public function getModels(): array
 	{
+		/**
+		 * The first model is used whenever the configured model is not listed, e.g. FLUX.1 [pro] (flux-pro), which BFL
+		 * retired on 2025-10-31.
+		 *
+		 * @link https://docs.bfl.ml/release-notes
+		 */
 		return [
+			'flux-3-image'       => 'FLUX 3 Image',
+			'flux-3-image-klein' => 'FLUX 3 Image Klein',
 			'flux-2-max'         => 'FLUX.2 [max]',
 			'flux-2-pro'         => 'FLUX.2 [pro]',
 			'flux-2-flex'        => 'FLUX.2 [flex]',
@@ -53,7 +62,6 @@ class Service extends AbstractService
 			'flux-kontext-pro'   => 'FLUX.1 Kontext [pro]',
 			'flux-pro-1.1-ultra' => 'FLUX1.1 [pro] Ultra',
 			'flux-pro-1.1'       => 'FLUX1.1 [Pro]',
-			'flux-pro'           => 'FLUX.1 [Pro]',
 			'flux-dev'           => 'FLUX.1 [Dev]',
 		];
 	}
@@ -80,6 +88,88 @@ class Service extends AbstractService
 		Logger::debug(sprintf('Prompt : %s', $prompt));
 		Logger::debug(sprintf('Model  : %s', $model));
 
+		$payload = str_starts_with($model, 'flux-3-')
+			? $this->flux3Payload($model, $prompt, $referenceImage)
+			: $this->legacyPayload($model, $prompt, $referenceImage);
+
+		try
+		{
+			$result = $request->request($path, 'POST', json_encode($payload));
+		}
+		catch (\Throwable $e)
+		{
+			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+
+			throw $e;
+		}
+
+		return $this->pollAndDownload($request, $result);
+	}
+
+	/**
+	 * Returns the request payload for the FLUX 3 models.
+	 *
+	 * Their API rejects any field it does not define. They take reference images as images[], and a resolution tier
+	 * instead of exact dimensions. No safety_tolerance is sent: BFL only accepts levels above the default (2) on routes
+	 * approved for them. Only Klein takes an output_format.
+	 *
+	 * @param   string       $model           The FLUX 3 model.
+	 * @param   string       $prompt          The image prompt.
+	 * @param   string|null  $referenceImage  The raw reference image data, if any.
+	 *
+	 * @return  array
+	 * @link    https://docs.bfl.ml/api-reference/utility/generate-an-image-with-flux-3
+	 * @link    https://docs.bfl.ml/api-reference/utility/generate-an-image-with-flux-3-klein
+	 * @since   2.2.0
+	 */
+	private function flux3Payload(string $model, string $prompt, ?string $referenceImage): array
+	{
+		$isKlein = $model === 'flux-3-image-klein';
+		$payload = ['prompt' => $prompt];
+
+		// With a reference image the model keeps its framing and size.
+		if (!$referenceImage)
+		{
+			$payload['aspect_ratio'] = $this->config->aspectRatio->value;
+			$payload['resolution']   = match ($this->config->size)
+			{
+				ImageSizeEnum::SMALL => '768sq',
+				ImageSizeEnum::MEDIUM => '1k',
+				ImageSizeEnum::LARGE => '2k',
+			};
+		}
+
+		if ($isKlein)
+		{
+			$payload['output_format'] = 'png';
+		}
+
+		if ($referenceImage)
+		{
+			$payload['images'] = [base64_encode($referenceImage)];
+
+			// Klein already uses the reference image's size when no resolution is given; it does not take match_input.
+			if (!$isKlein)
+			{
+				$payload['resolution'] = 'match_input';
+			}
+		}
+
+		return $payload;
+	}
+
+	/**
+	 * Returns the request payload for the FLUX.1 and FLUX.2 models.
+	 *
+	 * @param   string       $model           The model.
+	 * @param   string       $prompt          The image prompt.
+	 * @param   string|null  $referenceImage  The raw reference image data, if any.
+	 *
+	 * @return  array
+	 * @since   2.2.0
+	 */
+	private function legacyPayload(string $model, string $prompt, ?string $referenceImage): array
+	{
 		$payload = [
 			'prompt'            => $prompt,
 			'prompt_upsampling' => true,
@@ -110,7 +200,6 @@ class Service extends AbstractService
 			 * @link https://docs.bfl.ml/api-reference/tasks/generate-an-image-with-flux-11-[pro]
 			 */
 			case "flux-pro-1.1":
-			case "flux-pro":
 			case "flux-dev":
 				/**
 				 * The longest side size is selected so that even 21:9 fits into the 256 <= side <= 1440 size limit
@@ -175,17 +264,20 @@ class Service extends AbstractService
 			$payload['input_image'] = base64_encode($referenceImage);
 		}
 
-		try
-		{
-			$result = $request->request($path, 'POST', json_encode($payload));
-		}
-		catch (\Throwable $e)
-		{
-			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+		return $payload;
+	}
 
-			throw $e;
-		}
-
+	/**
+	 * Polls the URL Flux replied with until the image is ready, then downloads it.
+	 *
+	 * @param   RequestInterface  $request  The request object the generation request was sent with.
+	 * @param   mixed             $result   Flux's reply to the generation request.
+	 *
+	 * @return  string  The image data.
+	 * @since   2.2.0
+	 */
+	private function pollAndDownload(RequestInterface $request, mixed $result): string
+	{
 		/**
 		 * Flux sends us a polling URL. We need to check on it every 0.5 seconds until its status is Ready, Error, or
 		 * Failed.

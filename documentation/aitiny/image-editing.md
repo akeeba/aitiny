@@ -10,7 +10,7 @@ preserving the rest.
 > Edit** button in media fields will not appear.
 >
 > Services that support image editing: OpenAI (GPT Image models), Google Gemini, and Black Forest Labs Flux. Services
-> that do _not_ support image editing: Google Imagen and Automatic1111.
+> that do _not_ support image editing: Minimax and Automatic1111.
 
 ## Where does the image editing feature appear?
 

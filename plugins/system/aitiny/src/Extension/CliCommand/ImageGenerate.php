@@ -89,7 +89,7 @@ class ImageGenerate extends AbstractCommand
 			->withStyle($style)
 			->withSize($size)
 			->withAspectRatio($aspect);
-		$aiService       = $factory->get($params->get('image_service', 'Imagen'), $serviceConfig);
+		$aiService       = $factory->get($params->get('image_service', 'Gemini'), $serviceConfig);
 		$imageData       = $aiService->textToImage($prompt);
 		$mediaUri        = ImageOperations::makeMediaURI($filename);
 		$actualMediaPath = ImageOperations::saveImage($imageData, $mediaUri);

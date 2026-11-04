@@ -7,6 +7,8 @@
 
 namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Source;
 
+use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
+use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
@@ -36,6 +38,60 @@ final class ManifestTest extends TestCase
 		$this->assertSame($labelKey, $this->fieldOptions('image_flux_endpoint')[$host] ?? null);
 	}
 
+	public static function imageServices(): array
+	{
+		return [
+			'Flux'    => ['Flux'],
+			'Gemini'  => ['Gemini'],
+			'Minimax' => ['Minimax'],
+			'OpenAI'  => ['OpenAI'],
+		];
+	}
+
+	/**
+	 * The Image Model options offered for a service are the models the service uses, in the same order: the first one is
+	 * the model a saved model the service no longer knows falls back to.
+	 */
+	#[DataProvider('imageServices')]
+	public function testImageModelOptionsMatchTheService(string $serviceName): void
+	{
+		$service = (new ImageServiceFactory())->get($serviceName, new AIImageConfig([]));
+
+		$this->assertSame(array_keys($service->getModels()), array_keys($this->imageModelOptions($serviceName)));
+	}
+
+	/**
+	 * Google shut down every Imagen model (gh-46); its replacement, Gemini, is the default image service.
+	 */
+	public function testImagenIsNoLongerOffered(): void
+	{
+		$this->assertArrayNotHasKey('Imagen', $this->fieldOptions('image_service'));
+		$this->assertSame([], $this->imageModelOptions('Imagen'));
+		$this->assertSame('Gemini', (string) $this->field('image_service')['default']);
+	}
+
+	/**
+	 * Returns the Image Model options shown for an image service, as value => label language key.
+	 *
+	 * @param   string  $serviceName  The image service, as saved in image_service.
+	 *
+	 * @return  array<string, string>
+	 */
+	private function imageModelOptions(string $serviceName): array
+	{
+		$options = [];
+
+		foreach ($this->field('image_model')->option as $option)
+		{
+			if ((string) $option['showon'] === 'image_service:' . $serviceName)
+			{
+				$options[(string) $option['value']] = trim((string) $option);
+			}
+		}
+
+		return $options;
+	}
+
 	/**
 	 * Returns a list field's options from the manifest, as value => label language key.
 	 *
@@ -45,18 +101,30 @@ final class ManifestTest extends TestCase
 	 */
 	private function fieldOptions(string $fieldName): array
 	{
-		$xml    = new SimpleXMLElement(file_get_contents(__DIR__ . '/../../../plugins/system/aitiny/aitiny.xml'));
-		$fields = $xml->xpath(sprintf('//config//field[@name="%s"]', $fieldName));
-
-		$this->assertCount(1, $fields, sprintf('Expected exactly one %s field in aitiny.xml', $fieldName));
-
 		$options = [];
 
-		foreach ($fields[0]->option as $option)
+		foreach ($this->field($fieldName)->option as $option)
 		{
 			$options[(string) $option['value']] = trim((string) $option);
 		}
 
 		return $options;
+	}
+
+	/**
+	 * Returns the one plugin option field with this name from the manifest.
+	 *
+	 * @param   string  $fieldName  The field's name attribute.
+	 *
+	 * @return  SimpleXMLElement
+	 */
+	private function field(string $fieldName): SimpleXMLElement
+	{
+		$xml    = new SimpleXMLElement(file_get_contents(__DIR__ . '/../../../plugins/system/aitiny/aitiny.xml'));
+		$fields = $xml->xpath(sprintf('//config//field[@name="%s"]', $fieldName));
+
+		$this->assertCount(1, $fields, sprintf('Expected exactly one %s field in aitiny.xml', $fieldName));
+
+		return $fields[0];
 	}
 }

@@ -311,7 +311,7 @@ manager.
 **AI Service**
 
 Select the AI image generation service to use. Available options are: Automatic1111 (self-hosted Stable Diffusion),
-Google Gemini, Google Imagen, Black Forest Labs Flux, Minimax, and OpenAI.
+Google Gemini, Black Forest Labs Flux, Minimax, and OpenAI.
 
 **Endpoint**
 

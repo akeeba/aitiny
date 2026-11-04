@@ -32,7 +32,7 @@ AITiny supports AI-assisted image editing (image-to-image transformation). You c
 * **Add elements**: "Add a pair of sunglasses to the person in the image".
 * **Change lighting**: "Change the lighting to a sunset golden hour effect".
 
-Note: This feature requires an AI image service that supports image-to-image editing, such as Google (Gemini/Imagen), OpenAI (DALL-E 2), or a local Automatic1111 instance.
+Note: This feature requires an AI image service that supports image-to-image editing, such as Google Gemini, OpenAI (GPT Image), or Black Forest Labs Flux.
 
 ## Requirements and compatibility
 

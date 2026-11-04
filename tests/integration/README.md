@@ -93,7 +93,7 @@ file. Exact wording is the model's business, not the suite's.
 |---|---|---|---|
 | MiniMax | `Custom` (OpenAI-compatible) | yes | no |
 | OpenAI | `OpenAI` | yes | yes |
-| Google | `Google` | yes | yes (`Gemini`; Imagen cannot edit images) |
+| Google | `Google` | yes | yes (`Gemini`) |
 | Anthropic | `Anthropic` | yes | no (no image API) |
 
 Pairs a provider cannot do at all are declared in `exemptions.json` and never run; every run prints them as "Not

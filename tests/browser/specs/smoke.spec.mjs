@@ -8,7 +8,7 @@
  */
 import {test, expect, openArticle, setParams} from '../fixtures.mjs';
 
-// AI Edit is only offered when the image service can edit images; Imagen (the default) cannot. No key is needed to
+// AI Edit is only offered when the image service can edit images, as Gemini (the default) can. No key is needed to
 // show the buttons, and no spec may rely on what an earlier one left configured.
 test.beforeAll(() => setParams({image_show: 1, image_service: 'Gemini'}));
 
@@ -34,12 +34,13 @@ for (const editor of ['tinymce', 'jce'])
  * of the article form (hidden until opened), so no AI call is needed.
  */
 const sizeControl = [
-	{service: 'Flux', model: 'flux-pro', shown: true},
+	{service: 'Flux', model: 'flux-3-image', shown: true},
+	{service: 'Flux', model: 'flux-pro-1.1', shown: true},
 	{service: 'Flux', model: 'flux-kontext-pro', shown: false},
 	{service: 'Flux', model: 'flux-kontext-max', shown: false},
-	{service: 'OpenAI', model: 'dall-e-2', shown: true},
-	{service: 'OpenAI', model: 'gpt-image-1-mini', shown: false},
-	{service: 'OpenAI', model: 'gpt-image-1.5', shown: false},
+	{service: 'Gemini', model: 'gemini-nano-banana-2.1', shown: false},
+	{service: 'OpenAI', model: 'gpt-image-2.5-sunburst', shown: false},
+	{service: 'OpenAI', model: 'gpt-image-2', shown: false},
 ];
 
 test.describe.serial('smoke / image dialog size', () =>

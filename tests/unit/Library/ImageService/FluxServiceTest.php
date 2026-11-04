@@ -107,6 +107,101 @@ final class FluxServiceTest extends ImageServiceTestCase
 		$this->assertStringStartsWith("\x89PNG", base64_decode($payload['input_image']));
 	}
 
+	/**
+	 * FLUX.1 [pro] (flux-pro) was retired by BFL; FLUX 3 was added (gh-46).
+	 */
+	public function testModels(): void
+	{
+		$this->assertSame(
+			[
+				'flux-3-image', 'flux-3-image-klein', 'flux-2-max', 'flux-2-pro', 'flux-2-flex', 'flux-2-klein-4b',
+				'flux-2-klein-9b', 'flux-kontext-max', 'flux-kontext-pro', 'flux-pro-1.1-ultra', 'flux-pro-1.1', 'flux-dev',
+			],
+			array_keys($this->flux()->getModels())
+		);
+	}
+
+	public function testRetiredFluxProFallsBackToFlux3(): void
+	{
+		$service = $this->flux(['model' => 'flux-pro']);
+		$service->fake->queue(['id' => 'j', 'polling_url' => 'u'])->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		$service->textToImage('A red dot');
+
+		$this->assertSame('/flux-3-image', $service->fake->calls[0]['path']);
+	}
+
+	public static function flux3Resolutions(): array
+	{
+		return [
+			'small'  => [ImageSizeEnum::SMALL, '768sq'],
+			'medium' => [ImageSizeEnum::MEDIUM, '1k'],
+			'large'  => [ImageSizeEnum::LARGE, '2k'],
+		];
+	}
+
+	/**
+	 * FLUX 3 rejects unknown fields, so it gets only the fields its API defines: no prompt_upsampling, no
+	 * safety_tolerance above the default its route may not allow, and output_format on Klein only.
+	 */
+	#[DataProvider('flux3Resolutions')]
+	public function testFlux3TextToImagePayload(ImageSizeEnum $size, string $resolution): void
+	{
+		$service = $this->flux(['model' => 'flux-3-image', 'size' => $size, 'aspectRatio' => AspectRatioEnum::CINEMASCOPE]);
+		$service->fake->queue(['id' => 'j', 'polling_url' => 'u'])->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		$this->assertSame(self::IMAGE, $service->textToImage('A red dot'));
+
+		$this->assertSame('/flux-3-image', $service->fake->calls[0]['path']);
+		$this->assertSame(
+			['prompt' => 'A red dot', 'aspect_ratio' => '21:9', 'resolution' => $resolution],
+			json_decode($service->fake->calls[0]['postData'], true)
+		);
+	}
+
+	public function testFlux3KleinTextToImagePayload(): void
+	{
+		$service = $this->flux(['model' => 'flux-3-image-klein', 'size' => ImageSizeEnum::LARGE, 'aspectRatio' => AspectRatioEnum::SCREEN_PORTRAIT]);
+		$service->fake->queue(['id' => 'j', 'polling_url' => 'u'])->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		$service->textToImage('A red dot');
+
+		$this->assertSame('/flux-3-image-klein', $service->fake->calls[0]['path']);
+		$this->assertSame(
+			['prompt' => 'A red dot', 'aspect_ratio' => '3:4', 'resolution' => '2k', 'output_format' => 'png'],
+			json_decode($service->fake->calls[0]['postData'], true)
+		);
+	}
+
+	/**
+	 * With a reference image FLUX 3 keeps its framing and size; it takes images[] instead of input_image.
+	 */
+	public function testFlux3ReferenceImage(): void
+	{
+		$service = $this->flux(['model' => 'flux-3-image']);
+		$service->fake->queue(['id' => 'j', 'polling_url' => 'u'])->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		$service->imageToImage('Make it blue', [self::pngBytes()]);
+
+		$payload = json_decode($service->fake->calls[0]['postData'], true);
+		$this->assertSame(['prompt', 'images', 'resolution'], array_keys($payload));
+		$this->assertSame('match_input', $payload['resolution']);
+		$this->assertCount(1, $payload['images']);
+		$this->assertStringStartsWith("\x89PNG", base64_decode($payload['images'][0]));
+	}
+
+	public function testFlux3KleinReferenceImage(): void
+	{
+		$service = $this->flux(['model' => 'flux-3-image-klein']);
+		$service->fake->queue(['id' => 'j', 'polling_url' => 'u'])->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		$service->imageToImage('Make it blue', [self::pngBytes()]);
+
+		$payload = json_decode($service->fake->calls[0]['postData'], true);
+		$this->assertSame(['prompt', 'output_format', 'images'], array_keys($payload));
+		$this->assertStringStartsWith("\x89PNG", base64_decode($payload['images'][0]));
+	}
+
 	public function testQuantize(): void
 	{
 		$this->assertSame(64, $this->call($this->flux(), 'quantize', 64));

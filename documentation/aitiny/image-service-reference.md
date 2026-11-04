@@ -2,43 +2,40 @@
 
 ## <a id="imgservice-openai"></a>OpenAI
 
-OpenAI offers image generation through the DALL-E and GPT Image model families.
+OpenAI offers image generation through the GPT Image model family.
 
 Good to know:
 
 * **Company**: [OpenAI](https://openai.com)
-* **Model Families**: GPT Image, DALL-E
+* **Model Families**: GPT Image
 * **Free Tier**: No
 
 ## Available models
 
-**GPT Image 1 Mini**
+**GPT Image 2.5 Sunburst**
 
-A smaller, more cost-effective image generation model. Supports text-to-image, image-to-image editing, and multi-image
-input.
+OpenAI's most capable image generation and editing model, and the default. Best where editing precision matters most.
 
-**GPT Image 1**
+**GPT Image 2.5 Flare**
 
-OpenAI's standard image generation model. Supports text-to-image, image-to-image editing, and multi-image input.
+A fast, high quality model for everyday image generation.
 
-**GPT Image 1.5**
+**GPT Image 2**
 
-The latest GPT Image model. Supports text-to-image, image-to-image editing, and multi-image input.
+The previous generation GPT Image model.
 
-**DALL-E 2**
+All GPT Image models support text-to-image, image-to-image editing, and multi-image input. They do not support size
+selection; the image size follows the aspect ratio.
 
-OpenAI's older image generation model. Only supports text-to-image generation. Does not support aspect ratio selection.
-
-**DALL-E 3**
-
-An improved version of DALL-E. Only supports text-to-image generation (no image editing). Does not support size
-selection.
+> [!NOTE]
+> OpenAI shut down DALL-E 2, DALL-E 3, and GPT Image 1 in 2026, and removes GPT Image 1 Mini and GPT Image 1.5 on
+> December 1st, 2026. Updating to AITiny 2.2.0 or later switches sites using any of them to GPT Image 2.5 Sunburst.
 
 ## Capabilities
 
-* Text to Image: Yes (all models)
-* Image to Image (editing): Yes (GPT Image models only)
-* Multi-Image input: Yes (GPT Image models only)
+* Text to Image: Yes
+* Image to Image (editing): Yes
+* Multi-Image input: Yes
 * Reference Image: No
 
 ## Setup
@@ -49,6 +46,6 @@ selection.
 1. Go to the **Image generation** tab.
 1. Under **Image Service** select `OpenAI`.
 1. Enter your API key.
-1. Select your preferred **Model**. We recommend GPT Image 1 Mini for cost-effectiveness, or GPT Image 1.5 for highest
-   quality.
+1. Select your preferred **Model**. We recommend GPT Image 2.5 Flare for everyday use, or GPT Image 2.5 Sunburst for
+   highest quality.
 1. Click on **Save & Close**.

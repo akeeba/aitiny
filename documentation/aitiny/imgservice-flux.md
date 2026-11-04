@@ -6,10 +6,18 @@ prompt adherence.
 Good to know:
 
 * **Company**: [Black Forest Labs](https://blackforestlabs.ai)
-* **Model Families**: FLUX.2, FLUX.1, FLUX Kontext
+* **Model Families**: FLUX 3, FLUX.2, FLUX.1, FLUX Kontext
 * **Free Tier**: No
 
 ## Available models
+
+**FLUX 3 Image**
+
+Black Forest Labs' latest image generation and editing model, and the default.
+
+**FLUX 3 Image Klein**
+
+A smaller, faster, and more cost-effective FLUX 3 model.
 
 **FLUX.2 \[max\]**
 
@@ -35,9 +43,13 @@ Models specialised for context-aware image editing and generation. Do not suppor
 
 Previous generation models. The Ultra variant does not support size selection.
 
-**FLUX.1 \[Pro\] / FLUX.1 \[Dev\]**
+**FLUX.1 \[Dev\]**
 
-First generation Flux models.
+First generation Flux model.
+
+> [!NOTE]
+> Black Forest Labs retired FLUX.1 \[Pro\] in October 2025. Updating to AITiny 2.2.0 or later switches sites using it to
+> FLUX1.1 \[Pro\].
 
 ## Capabilities
 

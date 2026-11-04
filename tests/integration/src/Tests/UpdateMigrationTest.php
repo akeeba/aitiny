@@ -67,21 +67,47 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 		}
 	}
 
-	/** Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5, which is not OpenAI's model ID (gh-41). */
-	public function testUpdateReplacesPre220GptImage15ModelId(): void
+	/**
+	 * Retired image models are replaced with their successors (gh-46). Up to 2.1.0 GPT Image 1.5 was saved as
+	 * gpt-image-1-5, which is not OpenAI's model ID (gh-41).
+	 */
+	public function testUpdateReplacesRetiredImageModel(): void
 	{
-		$snapshot = $this->params(['image_model']);
+		$snapshot = $this->params(['image_service', 'image_model']);
 
 		try
 		{
-			$this->writeParams(['image_model' => 'gpt-image-1-5']);
+			$this->writeParams(['image_service' => 'OpenAI', 'image_model' => 'gpt-image-1-5']);
 
 			$this->reinstallPackage();
 
 			$this->assertSame(
-				['image_model' => 'gpt-image-1.5'],
-				$this->params(['image_model']),
-				'The pre-2.2.0 GPT Image 1.5 model ID was not replaced'
+				['image_service' => 'OpenAI', 'image_model' => 'gpt-image-2.5-sunburst'],
+				$this->params(['image_service', 'image_model']),
+				'The retired GPT Image 1.5 model was not replaced'
+			);
+		}
+		finally
+		{
+			$this->writeParams($snapshot);
+		}
+	}
+
+	/** Google shut down every Imagen model; the Imagen service is replaced with Gemini (gh-46). */
+	public function testUpdateReplacesImagenWithGemini(): void
+	{
+		$snapshot = $this->params(['image_service', 'image_model']);
+
+		try
+		{
+			$this->writeParams(['image_service' => 'Imagen', 'image_model' => 'imagen-4.0-generate-001']);
+
+			$this->reinstallPackage();
+
+			$this->assertSame(
+				['image_service' => 'Gemini', 'image_model' => 'gemini-nano-banana-2.1'],
+				$this->params(['image_service', 'image_model']),
+				'The Imagen service was not replaced with Gemini'
 			);
 		}
 		finally

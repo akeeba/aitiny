@@ -75,29 +75,77 @@ final class InstallerScriptTest extends TestCase
 		$this->assertSame($once, $this->migrate($once));
 	}
 
-	public function testOldGptImage15ModelIdIsReplaced(): void
-	{
-		$migrated = $this->migrate(['image_service' => 'OpenAI', 'image_model' => 'gpt-image-1-5']);
-
-		$this->assertSame(['image_service' => 'OpenAI', 'image_model' => 'gpt-image-1.5'], $migrated);
-	}
-
-	public static function untouchedImageModels(): array
+	/**
+	 * Image models the providers retired, as saved model => the model it is replaced with (gh-46). Up to 2.1.0 GPT
+	 * Image 1.5 was saved as gpt-image-1-5 (gh-41).
+	 */
+	public static function retiredImageModels(): array
 	{
 		return [
-			'GPT Image 1.5'    => ['gpt-image-1.5'],
-			'GPT Image 1'      => ['gpt-image-1'],
-			'GPT Image 1 Mini' => ['gpt-image-1-mini'],
-			'Dall-E 3'         => ['dall-e-3'],
-			'Gemini'           => ['gemini-2.5-flash-image'],
-			'empty'            => [''],
+			'GPT Image 1.5, pre-2.2.0 key' => ['OpenAI', 'gpt-image-1-5', 'gpt-image-2.5-sunburst'],
+			'GPT Image 1.5'                => ['OpenAI', 'gpt-image-1.5', 'gpt-image-2.5-sunburst'],
+			'GPT Image 1'                  => ['OpenAI', 'gpt-image-1', 'gpt-image-2.5-sunburst'],
+			'GPT Image 1 Mini'             => ['OpenAI', 'gpt-image-1-mini', 'gpt-image-2.5-sunburst'],
+			'Dall-E 2'                     => ['OpenAI', 'dall-e-2', 'gpt-image-2.5-sunburst'],
+			'Dall-E 3'                     => ['OpenAI', 'dall-e-3', 'gpt-image-2.5-sunburst'],
+			'Gemini 3 Pro Image Preview'   => ['Gemini', 'gemini-3-pro-image-preview', 'gemini-3-pro-image'],
+			'Gemini 2.5 Flash Image'       => ['Gemini', 'gemini-2.5-flash-image', 'gemini-nano-banana-2.1'],
+			'Gemini 3.1 Flash Image'       => ['Gemini', 'gemini-3.1-flash-image', 'gemini-nano-banana-2.1'],
+			'FLUX.1 [pro]'                 => ['Flux', 'flux-pro', 'flux-pro-1.1'],
 		];
 	}
 
-	#[DataProvider('untouchedImageModels')]
-	public function testOtherImageModelsAreKept(string $model): void
+	#[DataProvider('retiredImageModels')]
+	public function testRetiredImageModelIsReplaced(string $service, string $old, string $new): void
 	{
-		$params = ['image_service' => 'OpenAI', 'image_model' => $model];
+		$migrated = $this->migrate(['image_service' => $service, 'image_model' => $old]);
+
+		$this->assertSame(['image_service' => $service, 'image_model' => $new], $migrated);
+	}
+
+	public static function imagenModels(): array
+	{
+		return [
+			'Imagen 4'       => ['imagen-4.0-generate-001'],
+			'Imagen 4 Ultra' => ['imagen-4.0-ultra-generate-001'],
+			'Imagen 4 Fast'  => ['imagen-4.0-fast-generate-001'],
+			'Imagen 3'       => ['imagen-3.0-generate-002'],
+			'default'        => [''],
+		];
+	}
+
+	/**
+	 * Google shut down every Imagen model; the Imagen service is replaced by Gemini, which takes the same API key.
+	 */
+	#[DataProvider('imagenModels')]
+	public function testImagenIsReplacedWithGemini(string $model): void
+	{
+		$migrated = $this->migrate(['image_service' => 'Imagen', 'image_model' => $model, 'image_apikey' => 'k']);
+
+		$this->assertSame(
+			['image_service' => 'Gemini', 'image_model' => $model === '' ? '' : 'gemini-nano-banana-2.1', 'image_apikey' => 'k'],
+			$migrated
+		);
+	}
+
+	public static function currentImageModels(): array
+	{
+		return [
+			'GPT Image 2.5 Sunburst' => ['OpenAI', 'gpt-image-2.5-sunburst'],
+			'GPT Image 2'            => ['OpenAI', 'gpt-image-2'],
+			'Nano Banana 2.1'        => ['Gemini', 'gemini-nano-banana-2.1'],
+			'Nano Banana Pro'        => ['Gemini', 'gemini-3-pro-image'],
+			'FLUX 3 Image'           => ['Flux', 'flux-3-image'],
+			'FLUX1.1 [pro]'          => ['Flux', 'flux-pro-1.1'],
+			'Image-01'               => ['Minimax', 'image-01'],
+			'empty'                  => ['OpenAI', ''],
+		];
+	}
+
+	#[DataProvider('currentImageModels')]
+	public function testCurrentImageModelsAreKept(string $service, string $model): void
+	{
+		$params = ['image_service' => $service, 'image_model' => $model];
 
 		$this->assertSame($params, $this->migrate($params));
 	}
@@ -113,7 +161,7 @@ final class InstallerScriptTest extends TestCase
 	{
 		$once = $this->migrate(['image_model' => 'gpt-image-1-5', 'friendly_completion_tokens' => '512']);
 
-		$this->assertSame(['image_model' => 'gpt-image-1.5', 'friendly_max_completion_tokens' => '512'], $once);
+		$this->assertSame(['image_model' => 'gpt-image-2.5-sunburst', 'friendly_max_completion_tokens' => '512'], $once);
 		$this->assertSame($once, $this->migrate($once));
 	}
 

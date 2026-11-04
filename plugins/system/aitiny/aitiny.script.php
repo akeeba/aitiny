@@ -77,13 +77,35 @@ class PlgSystemAitinyInstallerScript
 	/**
 	 * Plugin option values replaced since an earlier version, as option name => [old value => new value].
 	 *
-	 * Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5, which is not OpenAI's model ID (gh-41).
+	 * Image models and services the providers retired are replaced with their successors (gh-46): Google shut down every
+	 * Imagen model, so the Imagen service is replaced with Gemini, which takes the same API key. Up to 2.1.0 GPT Image 1.5
+	 * was saved as gpt-image-1-5, which is not OpenAI's model ID (gh-41).
 	 *
 	 * @var   array<string, array<string, string>>
 	 * @since 2.2.0
 	 */
 	private const RENAMED_VALUES = [
-		'image_model' => ['gpt-image-1-5' => 'gpt-image-1.5'],
+		'image_service' => ['Imagen' => 'Gemini'],
+		'image_model'   => [
+			// OpenAI
+			'gpt-image-1-5'                 => 'gpt-image-2.5-sunburst',
+			'gpt-image-1.5'                 => 'gpt-image-2.5-sunburst',
+			'gpt-image-1'                   => 'gpt-image-2.5-sunburst',
+			'gpt-image-1-mini'              => 'gpt-image-2.5-sunburst',
+			'dall-e-2'                      => 'gpt-image-2.5-sunburst',
+			'dall-e-3'                      => 'gpt-image-2.5-sunburst',
+			// Google Gemini
+			'gemini-3-pro-image-preview'    => 'gemini-3-pro-image',
+			'gemini-2.5-flash-image'        => 'gemini-nano-banana-2.1',
+			'gemini-3.1-flash-image'        => 'gemini-nano-banana-2.1',
+			// Google Imagen
+			'imagen-4.0-generate-001'       => 'gemini-nano-banana-2.1',
+			'imagen-4.0-ultra-generate-001' => 'gemini-nano-banana-2.1',
+			'imagen-4.0-fast-generate-001'  => 'gemini-nano-banana-2.1',
+			'imagen-3.0-generate-002'       => 'gemini-nano-banana-2.1',
+			// Black Forest Labs Flux
+			'flux-pro'                      => 'flux-pro-1.1',
+		],
 	];
 
 	/**

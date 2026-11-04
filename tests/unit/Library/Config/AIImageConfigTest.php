@@ -24,7 +24,7 @@ final class AIImageConfigTest extends TestCase
 			$params + [
 				'image_service'   => 'OpenAI',
 				'image_apikey'    => 'k',
-				'image_model'     => 'gpt-image-1',
+				'image_model'     => 'gpt-image-2',
 				'image_aspect'    => '1:1',
 				'image_size'      => 'small',
 				'image_sampler'   => 'Euler',

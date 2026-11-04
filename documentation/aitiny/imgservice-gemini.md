@@ -11,13 +11,24 @@ Good to know:
 
 ## Available models
 
-**Gemini 3 Pro Image (Preview)**
+**Nano Banana 2.1**
 
-The latest Gemini model with image generation capabilities. This is a preview model and may change.
+Google's latest image generation model, and the default.
 
-**Gemini 2.5 Flash Image**
+**Nano Banana Pro (Gemini 3 Pro Image)**
 
-A faster, more cost-effective Gemini model with image generation. Does not support size selection.
+Google's highest quality image generation model, at a higher cost.
+
+**Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)**
+
+The fastest and most cost-effective Nano Banana model. It is not optimised for editing with multiple images.
+
+> [!NOTE]
+> Gemini models do not support size selection.
+>
+> Google shut down its Imagen models in August 2026. AITiny 2.2.0 and later no longer offer the Google Imagen image
+> service; updating AITiny switches sites using it to Gemini with the Nano Banana 2.1 model. Your Google API key
+> works with both.
 
 ## Capabilities
 
