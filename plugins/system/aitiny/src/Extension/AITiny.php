@@ -361,7 +361,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 		$this->loadLanguage();
 
-		if (!class_exists($ajaxHandler) || !class_implements($ajaxHandler, AjaxHandlerInterface::class))
+		if (
+			!class_exists($ajaxHandler)
+			|| !is_subclass_of($ajaxHandler, AjaxHandlerInterface::class)
+			|| !(new \ReflectionClass($ajaxHandler))->isInstantiable()
+		)
 		{
 			throw new BadMethodCallException(Text::sprintf('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_AKTASK', $akTask), 500);
 		}

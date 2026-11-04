@@ -29,6 +29,7 @@ AITiny 2.2.0
 # [LOW] PHP deprecation notices from AITiny with every Joomla CLI command, including its image commands, on Joomla 6.2
 # [LOW] PHP deprecation notice with Anthropic when no API key is set
 # [LOW] Image editing failed, or sent an empty image, when one of the selected images could not be converted
+# [LOW] Requesting a non-existent AITiny AJAX task could cause a PHP error instead of an error message
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

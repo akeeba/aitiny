@@ -58,6 +58,17 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 		self::assertRefused($reply, self::REFUSED_NO_TOKEN, 'A models request from a Registered user');
 	}
 
+	/**
+	 * A task naming a class which is not a usable handler (here the abstract base class) is refused with AITiny's
+	 * "invalid task" error, not a PHP fatal error from trying to instantiate it (gh-45).
+	 */
+	public function testNonHandlerTaskIsRefused(): void
+	{
+		$reply = self::ajax(self::adminBrowser(), 'abstractHandler', [], true);
+
+		self::assertRefused($reply, 'Invalid AITiny task requested: “abstractHandler”', 'The abstractHandler task');
+	}
+
 	public static function controlTasks(): array
 	{
 		$tasks = self::tasks();
