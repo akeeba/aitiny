@@ -27,6 +27,7 @@ AITiny 2.2.0
 # [MEDIUM] Alt text and meta generation failed with "Syntax error" when the AI wrapped its JSON in a code block
 # [MEDIUM] The Friendly action always failed with Anthropic, which rejects temperatures above 1
 # [MEDIUM] Right-clicking an image in JCE showed no context menu, so Alt Text and AI Edit were unreachable
+# [MEDIUM] AI Edit on an image field, such as the article's intro image, failed for any image
 # [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2

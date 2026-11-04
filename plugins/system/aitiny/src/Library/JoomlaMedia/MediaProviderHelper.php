@@ -184,7 +184,7 @@ final class MediaProviderHelper
 
 		return [
 			'adapter' => $adapterName,
-			'path'    => implode('/', $parts),
+			'path'    => '/' . ltrim(implode('/', $parts), '/'),
 		];
 	}
 
@@ -305,7 +305,7 @@ final class MediaProviderHelper
 
 			if (count($parts) === 2)
 			{
-				return $parts[0] . ':' . $parts[1];
+				return $parts[0] . ':/' . ltrim($parts[1], '/');
 			}
 		}
 
@@ -316,6 +316,12 @@ final class MediaProviderHelper
 		if (!str_starts_with($path, 'http://') && !str_starts_with($path, 'https://'))
 		{
 			$path = explode('?', $path)[0];
+		}
+
+		// Absolute URLs are returned as they are.
+		if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
+		{
+			return $path;
 		}
 
 		$path = ltrim($path, '/');
@@ -336,7 +342,8 @@ final class MediaProviderHelper
 			}
 		}
 
-		return $path;
+		// Media URI paths always start with a slash, e.g. local-images:/some/thing.jpg
+		return '/' . $path;
 	}
 
 	/**

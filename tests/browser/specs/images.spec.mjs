@@ -20,7 +20,6 @@ import {
 test.setTimeout(300_000);
 
 const KNOWN_BUGS = {
-	edit:   'New bug: AI Edit on an image field builds the reference image URL without the slash after images/ (mediaFieldUriToMediaUri drops the leading slash), so the image cannot be fetched',
 };
 
 const knownBug = key => (!process.env.AITINY_RUN_KNOWN_BUGS && KNOWN_BUGS[key]) || null;
@@ -135,7 +134,6 @@ for (const provider of PROVIDERS.filter(hasImages))
 
 		test(`${provider} / tinymce / edit image from image field`, async ({page}) =>
 		{
-			test.fixme(!!knownBug('edit'), knownBug('edit'));
 
 			sql(`UPDATE #__content SET images = JSON_SET(IF(JSON_VALID(images), images, '{}'),
 				'$.image_intro', '${SAMPLE_IMAGE}#joomlaImage://local-images/${SAMPLE_IMAGE.replace(/^images\//, '')}?width=256&height=256')

@@ -104,7 +104,7 @@ abstract class ImageOperations
 			return;
 		}
 
-		$pathParts = explode('/', $uriInfo['path']);
+		$pathParts = explode('/', trim($uriInfo['path'], '/'));
 		$curDir    = '';
 
 		while (!empty($pathParts))
