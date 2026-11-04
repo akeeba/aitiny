@@ -32,6 +32,7 @@ foreach (
 		\Joomla\CMS\Factory::class         => 'Factory.php',
 		\Joomla\CMS\Uri\Uri::class         => 'Uri.php',
 		\Joomla\CMS\Plugin\PluginHelper::class => 'PluginHelper.php',
+		\Joomla\CMS\Cache\Controller\CallbackController::class => 'CallbackController.php',
 	] as $class => $file
 )
 {

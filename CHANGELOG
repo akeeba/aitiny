@@ -40,6 +40,7 @@ AITiny 2.2.0
 # [LOW] Anthropic meta generation sent garbled JSON format instructions and raised a PHP warning
 # [LOW] OpenAI image editing left an empty temporary file behind for every reference image
 # [LOW] A silenced PHP notice was logged with every streamed AI reply
+# [LOW] PHP warnings when refreshing the list of AI models
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

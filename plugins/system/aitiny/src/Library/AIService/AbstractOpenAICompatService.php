@@ -136,7 +136,8 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		$cache = $this->getCacheController();
 
-		if ($forceReload)
+		// Only remove what exists: Joomla's file storage warns when unlinking a cache file which is not there.
+		if ($forceReload && $cache->contains($cacheId))
 		{
 			$cache->remove($cacheId);
 		}
