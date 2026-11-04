@@ -101,7 +101,6 @@ Rules that apply to both:
 - Never assert exact AI wording; never put a request or reply body in an assertion message (it may carry an API key).
 
 ## Configuration Files
-## Configuration Files
 
 - `plugins/system/aitiny/aitiny.xml` - Plugin manifest and admin form fields
 - `plugins/system/aitiny/src/defaults.json` - System prompts and preset actions (gen, proofread, friendly, professional, concise, alt)
