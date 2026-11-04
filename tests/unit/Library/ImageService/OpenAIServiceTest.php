@@ -217,13 +217,11 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 			$this->assertSame('HTTP code 400', $e->getMessage());
 		}
 
-		$this->assertSame([], preg_grep('/\.png$/', $this->tempFiles()));
+		$this->assertSame([], $this->tempFiles());
 	}
 
 	public function testEditingLeavesNoTemporaryFiles(): void
 	{
-		$this->newBug('OpenAI image editing leaves an empty atn_* file in the temp folder per reference image (tempnam() file never deleted)');
-
 		$service = $this->makeImageService('OpenAI', ['model' => 'gpt-image-2']);
 		$service->multipartQueue[] = self::reply();
 

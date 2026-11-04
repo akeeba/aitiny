@@ -211,7 +211,23 @@ class Service extends AbstractService
 		// Create temporary files for the reference images
 		$referenceImages = array_map(
 			function (string $referenceImage) {
-				$tempFile = tempnam($this->getTemporaryDirectory(), 'atn_') . '.png';
+				// tempnam() creates the file; rename it to keep the .png name OpenAI sees, leaving nothing behind.
+				$baseFile = tempnam($this->getTemporaryDirectory(), 'atn_');
+
+				if ($baseFile === false)
+				{
+					throw new \RuntimeException('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED');
+				}
+
+				$tempFile = $baseFile . '.png';
+
+				if (!@rename($baseFile, $tempFile))
+				{
+					@unlink($baseFile);
+
+					throw new \RuntimeException('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED');
+				}
+
 				file_put_contents($tempFile, $referenceImage);
 
 				return $tempFile;
