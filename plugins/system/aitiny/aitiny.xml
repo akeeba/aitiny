@@ -1154,8 +1154,8 @@
                 >
                     <option value="api.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_GLOBAL</option>
                     <option value="api.eu.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_EU</option>
-                    <option value="api.us.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_EU1</option>
-                    <option value="api.eu1.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_US</option>
+                    <option value="api.eu1.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_EU1</option>
+                    <option value="api.us.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_US</option>
                     <option value="api.us1.bfl.ai">PLG_SYSTEM_AITINY_IMAGE_FLUX_ENDPOINT_OPT_US1</option>
                 </field>
 
