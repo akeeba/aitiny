@@ -11,7 +11,7 @@ defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Form\Field\ListField;
-use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\HTML\Helpers\Select;
 
 /**
  * Joomla list field to select a media filesystem adapter.
@@ -39,8 +39,9 @@ class MediaAdaptersField extends ListField
 
 			foreach ($adapters as $adapter)
 			{
-				$options[] = HTMLHelper::_(
-					'select.option',  $provider->getID() . '-' . $adapter->getAdapterName(), $displayName . ' – ' . $adapter->getAdapterName()
+				// Not HTMLHelper::_(), which raises deprecation notices on Joomla 6.2 (see tmpl/modal.php)
+				$options[] = Select::option(
+					$provider->getID() . '-' . $adapter->getAdapterName(), $displayName . ' – ' . $adapter->getAdapterName()
 				);
 			}
 		}

@@ -13,6 +13,7 @@ AITiny 2.2.0
 # [MEDIUM] The default image style was ignored by the CLI image commands and by "Use Default" in the image dialog
 # [LOW] The image size option was shown for GPT Image 1 Mini, which ignores it
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
+# [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

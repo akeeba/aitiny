@@ -8,7 +8,7 @@
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
-use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\HTML\Helpers\Select;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\Registry\Registry;
@@ -103,8 +103,8 @@ $showSize        = !in_array(
 					<label for="plg_system_aitiny_imagemodal_style" class="plg_system_aitiny_form_label">
 						<?= Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_STYLE') ?>
 					</label>
-					<?= HTMLHelper::_(
-							'select.genericlist',
+					<?php // Not HTMLHelper::_(), which raises deprecation notices on Joomla 6.2 (see tmpl/modal.php) ?>
+					<?= Select::genericlist(
 							array_merge(
 									['' => Text::_('PLG_SYSTEM_AITINY_CONFIG_IMAGE_STYLE_OPT_INHERIT')],
 									ImageStyle::getStyleLabels()

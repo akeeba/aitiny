@@ -7,11 +7,16 @@
 
 defined('_JEXEC') || die;
 
-use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\HTML\Helpers\Bootstrap;
+use Joomla\CMS\HTML\Helpers\Select;
 
 $l = $this->getApplication()->getLanguage();
 
-HTMLHelper::_('bootstrap.toast', '.toast');
+/**
+ * Joomla's helper classes are called directly, not through HTMLHelper::_(): on the first call of a key in a
+ * request, HTMLHelper::_() calls its own deprecated register(), raising two deprecation notices (Joomla 6.2).
+ */
+Bootstrap::toast('.toast');
 
 ?>
 <div id="plg_system_aitiny_modal" class="plg_system_aitiny_modal" style="display: none">
@@ -79,8 +84,7 @@ HTMLHelper::_('bootstrap.toast', '.toast');
 
 		<div id="plg_system_aitiny_card_tone" class="plg_system_aitiny_card" style="display: none">
 			<label for="plg_system_aitiny_tone"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_TONE') ?></label>
-			<?= HTMLHelper::_(
-				'select.genericlist',
+			<?= Select::genericlist(
 				array_merge(
 						['' => \Joomla\CMS\Language\Text::_('PLG_SYSTEM_AITINY_CONFIG_TONE_OPT_INHERIT')],
 					\Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice::getVoicesOptions()
