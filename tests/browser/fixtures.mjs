@@ -84,8 +84,13 @@ export function useProvider(provider)
 	setParams(params);
 }
 
+/** The providers whose image features are tested (they have image settings in .env; see run.sh). */
+export const IMAGE_PROVIDERS = ['openai', 'google'];
+
 /**
- * Whether the provider offers images in this suite (it has image settings in .env).
+ * Whether the provider offers images in this suite. A provider which should have image settings but does not (the
+ * environment run.sh prepares is missing, e.g. Playwright was started directly) is an error: silently dropping it
+ * would make its image tests vanish from a green run.
  */
 export function hasImages(provider)
 {
@@ -146,7 +151,7 @@ export const test = base.extend({
 		});
 
 		// Playwright dismisses dialogs on its own; an AITiny alert() is a failure report, so record it.
-		page.on('dialog', dialog => dialogs.push(`${dialog.type()}: ${dialog.message()}`));
+		page.on('dialog', dialog => dialogs.push(`${dialog.type()}: ${redact(dialog.message())}`));
 
 		await use(problems);
 
@@ -221,14 +226,26 @@ export async function untilDoneOrFailed(page, done)
 {
 	const isFailure = text => text.includes('Error executing the AI command');
 	const consoleFailure = page.waitForEvent('console', {predicate: m => m.type() === 'error' && isFailure(m.text()), timeout: 0})
-		.then(m => Promise.reject(new Error(`AITiny reported an error: ${m.text()}`)));
+		.then(m => Promise.reject(new Error(`AITiny reported an error: ${redact(m.text())}`)));
 	const dialogFailure  = page.waitForEvent('dialog', {predicate: d => isFailure(d.message()), timeout: 0})
-		.then(d => Promise.reject(new Error(`AITiny reported an error: ${d.message()}`)));
+		.then(d => Promise.reject(new Error(`AITiny reported an error: ${redact(d.message())}`)));
 
 	consoleFailure.catch(() => {});
 	dialogFailure.catch(() => {});
 
 	await Promise.race([done, consoleFailure, dialogFailure]);
+}
+
+/**
+ * Makes text from the page safe to put in a failure message: a provider's error text can echo an API key, and
+ * Playwright prints (and keeps) failure messages. Anything shaped like a key or a long token is masked, then the
+ * text is cut to 120 characters.
+ */
+export function redact(text)
+{
+	return String(text ?? '')
+		.replace(/sk-[A-Za-z0-9_-]{4,}|AIza[A-Za-z0-9_-]{4,}|[A-Za-z0-9+/_=-]{20,}/g, '[redacted]')
+		.slice(0, 120);
 }
 
 /**
