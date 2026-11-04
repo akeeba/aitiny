@@ -28,3 +28,34 @@ for (const editor of ['tinymce', 'jce'])
 		await expect(page.locator('.aitinybtn-metagen')).toBeVisible();
 	});
 }
+
+/**
+ * The image dialog offers an image size only for models which take one, as the plugin options do. The dialog is part
+ * of the article form (hidden until opened), so no AI call is needed.
+ */
+const sizeControl = [
+	{service: 'Flux', model: 'flux-pro', shown: true},
+	{service: 'Flux', model: 'flux-kontext-pro', shown: false},
+	{service: 'Flux', model: 'flux-kontext-max', shown: false},
+	{service: 'OpenAI', model: 'dall-e-2', shown: true},
+	{service: 'OpenAI', model: 'gpt-image-1-mini', shown: false},
+	{service: 'OpenAI', model: 'gpt-image-1.5', shown: false},
+];
+
+test.describe.serial('smoke / image dialog size', () =>
+{
+	test.afterAll(() => setParams({image_service: 'Gemini', image_model: ''}));
+
+	for (const {service, model, shown} of sizeControl)
+	{
+		test(`smoke / image dialog / ${model} ${shown ? 'offers' : 'does not offer'} an image size`, async ({page}) =>
+		{
+			setParams({image_show: 1, image_service: service, image_model: model});
+
+			await openArticle(page, 'tinymce');
+
+			await expect(page.locator('#plg_system_aitiny_imagemodal')).toHaveCount(1);
+			await expect(page.locator('#plg_system_aitiny_imagemodal_size')).toHaveCount(shown ? 1 : 0);
+		});
+	}
+});

@@ -29,8 +29,9 @@ $showAspectRatio = !in_array($imageModel, ['dall-e-2']);
 $showSize        = !in_array(
 		$imageModel,
 		[
-				'gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'image-01', 'flux-kontext-pro', '
-				flux-kontext-max', 'flux-pro-1.1-ultra', 'gpt-image-1-mini', 'gpt-image-1', 'gpt-image-1.5', 'gpt-image-1-5', 'dall-e-3'
+				'gemini-3-pro-image-preview', 'gemini-2.5-flash-image', 'image-01', 'flux-kontext-pro',
+				'flux-kontext-max', 'flux-pro-1.1-ultra', 'gpt-image-1-mini', 'gpt-image-1', 'gpt-image-1.5', 'gpt-image-1-5',
+				'dall-e-3',
 		]
 );
 
