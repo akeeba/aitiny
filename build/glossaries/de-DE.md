@@ -274,3 +274,4 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Remove Attachment | Anhang entfernen |
 | File attachments | Dateianhänge |
 | Custom action follow-ups | Benutzerdefinierte Folgeaktionen |
+| Effort level (Perplexity) | Aufwandsstufe |

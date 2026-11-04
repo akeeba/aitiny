@@ -272,3 +272,4 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Remove Attachment | Remover Anexo |
 | File attachments | Anexos |
 | Custom action follow-ups | Seguimentos de ações personalizadas |
+| Effort level (Perplexity) | Nível de esforço |

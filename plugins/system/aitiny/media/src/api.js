@@ -408,9 +408,12 @@ export class AITinyAPI
             case "mistral":
             case "openai":
             case "openrouter":
-            case "perplexity":
             case "scaleway":
                 parseDataLine = message => this.#parseOpenAICompatDataLine(message);
+                break;
+
+            case "perplexity":
+                parseDataLine = message => this.#parsePerplexityAgentDataLine(message);
                 break;
 
             default:
@@ -584,6 +587,76 @@ export class AITinyAPI
         }
 
         return json.delta.text;
+    }
+
+    /**
+     * Parses the payload of a Perplexity Agent API streaming response `data:` line.
+     *
+     * The text arrives in `response.output_text.delta` events. Search, tool and reasoning events carry no text.
+     *
+     * @param   {string} message  The payload, i.e. everything after the `data:` prefix.
+     * @returns {string|null} The text delta, empty string if there is none, NULL when the response is complete.
+     * @throws  {Error} When the AI service reports an error.
+     * @since   2.2.0
+     * @link    https://docs.perplexity.ai/api-reference/agent-post
+     */
+    #parsePerplexityAgentDataLine(message)
+    {
+        if (message === "[DONE]")
+        {
+            console.debug("Streaming AI response done ([DONE] message received)");
+
+            return null;
+        }
+
+        let json;
+
+        try
+        {
+            json = JSON.parse(message);
+        }
+        catch (e)
+        {
+            console.error("Streaming AI response is not valid JSON", e);
+
+            return "";
+        }
+
+        const type = json?.type ?? "";
+
+        if (type === "response.failed" || type === "error")
+        {
+            const errorMessage = json?.response?.error?.message ?? json?.error?.message ?? json?.message ?? null;
+
+            console.error("Error in streaming response: ", errorMessage ?? json);
+
+            // “The AI failed to respond.”
+            throw new Error(errorMessage ?? Joomla.Text._("PLG_SYSTEM_AITINY_FE_ERR_RESPONSE_FAILURE"));
+        }
+
+        if (type === "response.completed")
+        {
+            console.debug("Streaming AI response done (response.completed received)");
+
+            return null;
+        }
+
+        // Some services report errors in the middle of the stream.
+        const errorMessage = this.#decodeServiceError(json);
+
+        if (errorMessage)
+        {
+            throw new Error(errorMessage);
+        }
+
+        if (type !== "response.output_text.delta" || typeof json.delta !== "string")
+        {
+            console.debug("Ignoring message type: ", type);
+
+            return "";
+        }
+
+        return json.delta;
     }
 
     /**

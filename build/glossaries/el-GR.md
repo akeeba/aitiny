@@ -275,3 +275,4 @@ It must be applied consistently across all translation passes.
 | Remove Attachment | Αφαίρεση συνημμένου |
 | File attachments | Συνημμένα αρχεία |
 | Custom action follow-ups | Συνέχειες προσαρμοσμένων ενεργειών |
+| Effort level (Perplexity) | Επίπεδο προσπάθειας |

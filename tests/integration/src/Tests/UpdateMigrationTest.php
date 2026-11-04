@@ -117,6 +117,32 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 	}
 
 	/**
+	 * Perplexity's Sonar models are replaced with the Agent API effort levels (gh-46). Uses the Generate action's model
+	 * option, so the provider settings the suite runs with (service, model) are only touched for the service name.
+	 */
+	public function testUpdateReplacesPerplexitySonarModels(): void
+	{
+		$snapshot = $this->params(['service', 'gen_model']);
+
+		try
+		{
+			$this->writeParams(['service' => 'Perplexity', 'gen_model' => 'sonar-reasoning-pro']);
+
+			$this->reinstallPackage();
+
+			$this->assertSame(
+				['service' => 'Perplexity', 'gen_model' => 'low'],
+				$this->params(['service', 'gen_model']),
+				'The Sonar model was not replaced with its Agent API effort level'
+			);
+		}
+		finally
+		{
+			$this->writeParams($snapshot);
+		}
+	}
+
+	/**
 	 * The given saved options, as option name => value (MISSING when not saved).
 	 *
 	 * @param   string[]  $names

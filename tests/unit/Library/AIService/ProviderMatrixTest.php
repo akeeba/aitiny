@@ -31,7 +31,7 @@ final class ProviderMatrixTest extends ServiceTestCase
 			'Mistral'    => ['Mistral', 'https://api.mistral.ai/v1/', '/chat/completions', '/models', self::BEARER, null],
 			'OpenAI'     => ['OpenAI', 'https://api.openai.com/v1/', '/chat/completions', '/models', self::BEARER, null],
 			'OpenRouter' => ['OpenRouter', 'https://openrouter.ai/api/v1/', '/chat/completions', '/models', self::BEARER, null],
-			'Perplexity' => ['Perplexity', 'https://api.perplexity.ai/', '/chat/completions', null, self::BEARER, null],
+			'Perplexity' => ['Perplexity', 'https://api.perplexity.ai/v1/', '/agent', null, self::BEARER, ['status' => 'completed', 'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => 'HELLO']]]]]],
 			'Scaleway'   => ['Scaleway', 'https://api.scaleway.ai/v1/', '/chat/completions', '/models', self::BEARER, null],
 		];
 	}

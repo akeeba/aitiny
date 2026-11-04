@@ -167,7 +167,7 @@ final class ProviderSpecificTest extends ServiceTestCase
 	{
 		[$service, $fake] = $this->makeService('Perplexity');
 
-		$this->assertContains('sonar', $service->getModels());
+		$this->assertContains('fast', $service->getModels());
 		$this->assertSame([], $fake->calls);
 	}
 

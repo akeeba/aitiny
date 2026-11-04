@@ -7,7 +7,9 @@
 
 namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\AIService;
 
+use Akeeba\Plugin\System\AITiny\Library\AIService\DeepSeek\Service as DeepSeekService;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ToneOfVoice;
@@ -90,7 +92,14 @@ final class ChatPayloadTest extends ServiceTestCase
 
 	public function testJsonSchemaOnProviderWithoutResponseFormatThrows(): void
 	{
-		[$service] = $this->makeService('Perplexity');
+		// No connector rejects response_format since Perplexity moved to its Agent API; this stands in for one.
+		$service = new class(new AIServiceConfiguration(['apiKey' => 'k', 'model' => 'm', 'systemPrompt' => 'x'])) extends DeepSeekService
+		{
+			public function supportsParameter(string $parameterName): bool
+			{
+				return $parameterName !== 'response_format';
+			}
+		};
 
 		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_LIB_ERR_JSON_SCHEMA_NOT_SUPPORTED');
 
@@ -99,13 +108,13 @@ final class ChatPayloadTest extends ServiceTestCase
 
 	public static function providersWithoutMaxCompletionTokens(): array
 	{
-		return ['Cohere' => ['Cohere'], 'GitHub' => ['GitHub'], 'Mistral' => ['Mistral'], 'Perplexity' => ['Perplexity']];
+		return ['Cohere' => ['Cohere'], 'GitHub' => ['GitHub'], 'Mistral' => ['Mistral']];
 	}
 
 	#[DataProvider('providersWithoutMaxCompletionTokens')]
 	public function testTokenLimitIsSentAsMaxTokens(string $connector): void
 	{
-		$this->newBug('token limit silently dropped on providers that only accept max_tokens (Cohere, GitHub, Mistral, Perplexity)');
+		$this->newBug('token limit silently dropped on providers that only accept max_tokens (Cohere, GitHub, Mistral)');
 
 		[$service] = $this->makeService($connector);
 		$payload = $this->call($service, 'prepareChatCompletionPayload', $this->useCase(['gen_max_completion_tokens' => 256]), 'Hi', null);

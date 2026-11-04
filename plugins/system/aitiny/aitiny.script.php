@@ -109,6 +109,36 @@ class PlgSystemAitinyInstallerScript
 	];
 
 	/**
+	 * Perplexity's Sonar models, as Sonar model => the Agent API effort level which replaces it (gh-46).
+	 *
+	 * Perplexity ended Sonar Chat Completions on 2026-09-27; its Agent API takes an effort level instead. sonar-reasoning,
+	 * removed on 2025-12-15, gets the effort level of its replacement, sonar-reasoning-pro. Applied to the model options
+	 * only when the text service is Perplexity.
+	 *
+	 * @var   array<string, string>
+	 * @since 2.2.0
+	 * @link  https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview
+	 */
+	private const PERPLEXITY_MODELS = [
+		'sonar'               => 'fast',
+		'sonar-pro'           => 'fast',
+		'sonar-reasoning'     => 'low',
+		'sonar-reasoning-pro' => 'low',
+		'sonar-deep-research' => 'high',
+	];
+
+	/**
+	 * The text model options: the global one, then each action's. Custom actions keep theirs in the customactions rows.
+	 *
+	 * @var   string[]
+	 * @since 2.2.0
+	 */
+	private const MODEL_PARAMS = [
+		'model', 'gen_model', 'proofread_model', 'friendly_model', 'professional_model', 'concise_model', 'custom_model',
+		'alt_model', 'metagen_model',
+	];
+
+	/**
 	 * Runs before installation, update, or uninstallation of the plugin.
 	 *
 	 * @param   string            $type    Installation type: install, update, discover_install, or uninstall.
@@ -209,7 +239,7 @@ class PlgSystemAitinyInstallerScript
 		catch (Throwable $e)
 		{
 			$this->enqueueMessage(
-				'AITiny could not update its saved options. Please review the Maximum completion tokens of each action and the Image model in the plugin options, and save them.',
+				'AITiny could not update its saved options. Please review the Model and Maximum completion tokens of each action, and the Image service and model, in the plugin options, and save them.',
 				'warning'
 			);
 		}
@@ -275,7 +305,8 @@ class PlgSystemAitinyInstallerScript
 	}
 
 	/**
-	 * Renames the options listed in RENAMED_PARAMS, and replaces the option values listed in RENAMED_VALUES.
+	 * Renames the options listed in RENAMED_PARAMS, and replaces the option values listed in RENAMED_VALUES and, for
+	 * Perplexity, PERPLEXITY_MODELS.
 	 *
 	 * A value already saved under the new name wins over the old one. Running it again changes nothing.
 	 *
@@ -308,6 +339,42 @@ class PlgSystemAitinyInstallerScript
 			if (is_string($value) && isset($replacements[$value]))
 			{
 				$params[$name] = $replacements[$value];
+			}
+		}
+
+		if (($params['service'] ?? null) === 'Perplexity')
+		{
+			$params = $this->migratePerplexityModels($params);
+		}
+
+		return $params;
+	}
+
+	/**
+	 * Replaces the Perplexity Sonar models in every text model option with their Agent API effort levels.
+	 *
+	 * @param   array  $params  The plugin options, as decoded from the database.
+	 *
+	 * @return  array
+	 * @since   2.2.0
+	 */
+	private function migratePerplexityModels(array $params): array
+	{
+		$replace = fn($value) => is_string($value) ? (self::PERPLEXITY_MODELS[$value] ?? $value) : $value;
+
+		foreach (self::MODEL_PARAMS as $name)
+		{
+			if (array_key_exists($name, $params))
+			{
+				$params[$name] = $replace($params[$name]);
+			}
+		}
+
+		foreach (is_array($params['customactions'] ?? null) ? $params['customactions'] : [] as $key => $action)
+		{
+			if (is_array($action) && array_key_exists('model', $action))
+			{
+				$params['customactions'][$key]['model'] = $replace($action['model']);
 			}
 		}
 

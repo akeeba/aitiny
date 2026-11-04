@@ -277,3 +277,4 @@ This glossary ensures consistency across all French (France) translation passes 
 | Remove Attachment | Supprimer la pièce jointe |
 | File attachments | Pièces jointes |
 | Custom action follow-ups | Suites d'action personnalisée |
+| Effort level (Perplexity) | Niveau d'effort |

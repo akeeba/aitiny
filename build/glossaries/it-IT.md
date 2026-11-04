@@ -296,3 +296,4 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Remove Attachment | Rimuovi allegato |
 | File attachments | Allegati |
 | Custom action follow-ups | Seguiti delle azioni personalizzate |
+| Effort level (Perplexity) | Livello di impegno |

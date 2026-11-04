@@ -150,6 +150,57 @@ final class InstallerScriptTest extends TestCase
 		$this->assertSame($params, $this->migrate($params));
 	}
 
+	/**
+	 * Perplexity replaced its Sonar models with the Agent API's effort levels (gh-46). Every model option is migrated:
+	 * the global one, each action's, and each custom action's.
+	 */
+	public function testPerplexitySonarModelsBecomeEffortLevels(): void
+	{
+		$migrated = $this->migrate(
+			[
+				'service'           => 'Perplexity',
+				'model'             => 'sonar-pro',
+				'gen_model'         => 'sonar',
+				'proofread_model'   => 'sonar-reasoning',
+				'friendly_model'    => 'sonar-reasoning-pro',
+				'metagen_model'     => 'sonar-deep-research',
+				'alt_model'         => '',
+				'customactions'     => [
+					'customactions0' => ['title' => 'Fix', 'model' => 'sonar-reasoning-pro'],
+					'customactions1' => ['title' => 'Inherit', 'model' => ''],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				'service'           => 'Perplexity',
+				'model'             => 'fast',
+				'gen_model'         => 'fast',
+				'proofread_model'   => 'low',
+				'friendly_model'    => 'low',
+				'metagen_model'     => 'high',
+				'alt_model'         => '',
+				'customactions'     => [
+					'customactions0' => ['title' => 'Fix', 'model' => 'low'],
+					'customactions1' => ['title' => 'Inherit', 'model' => ''],
+				],
+			],
+			$migrated
+		);
+		$this->assertSame($migrated, $this->migrate($migrated));
+	}
+
+	/**
+	 * Another service's model which happens to be called like a Sonar model is not touched.
+	 */
+	public function testSonarModelOfAnotherServiceIsKept(): void
+	{
+		$params = ['service' => 'Custom', 'model' => 'sonar', 'customactions' => ['customactions0' => ['model' => 'sonar-pro']]];
+
+		$this->assertSame($params, $this->migrate($params));
+	}
+
 	public function testOldValueInAnotherOptionIsKept(): void
 	{
 		$params = ['model' => 'gpt-image-1-5', 'custom_system_prompt' => 'gpt-image-1-5'];
