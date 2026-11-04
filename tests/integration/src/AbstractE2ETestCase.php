@@ -86,6 +86,19 @@ abstract class AbstractE2ETestCase extends TestCase
 	}
 
 	/**
+	 * A short, redacted summary of a reply's message, safe for an assertion message: a provider's error text can echo
+	 * an API key. Anything shaped like a key or a long token is masked first, then the text is cut to 80 characters.
+	 */
+	protected static function redactedMessage(array $reply): string
+	{
+		$message = (string) ($reply['message'] ?? '');
+		$pattern = '/(sk-[A-Za-z0-9_-]{4,}|AIza[A-Za-z0-9_-]{4,}|[A-Za-z0-9+\/_=-]{20,})/';
+		$message = preg_replace($pattern, '[redacted]', $message) ?? '';
+
+		return mb_substr($message, 0, 80);
+	}
+
+	/**
 	 * Asserts a com_ajax reply is the given refusal. The refusal message is checked exactly, so a request which
 	 * failed for another reason (a provider error, a missing parameter) does not pass as "refused".
 	 */

@@ -57,7 +57,7 @@ final class ImagePromptTest extends AbstractE2ETestCase
 
 		$reply = self::ajax(self::adminBrowser(), 'imageprompt', ['title' => $title, 'article' => $article], true);
 
-		$this->assertTrue($reply['success'] ?? null, 'The imageprompt request failed: ' . ($reply['message'] ?? ''));
+		$this->assertTrue($reply['success'] ?? null, 'The imageprompt request failed: ' . self::redactedMessage($reply));
 
 		$sent = $reply['data'][0] ?? null;
 

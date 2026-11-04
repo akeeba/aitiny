@@ -73,7 +73,7 @@ final class UntouchedInstallTest extends AbstractE2ETestCase
 
 		$reply = self::ajax(self::adminBrowser(), 'generate', ['useCase' => 'gen', 'prompt' => 'Reply with the single word OK.'], true);
 
-		$this->assertTrue($reply['success'] ?? null, 'A generate request failed: ' . ($reply['message'] ?? ''));
+		$this->assertTrue($reply['success'] ?? null, 'A generate request failed: ' . self::redactedMessage($reply));
 		$this->assertNotEmpty($reply['data'] ?? null);
 	}
 
