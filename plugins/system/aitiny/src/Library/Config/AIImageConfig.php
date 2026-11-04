@@ -131,7 +131,7 @@ class AIImageConfig implements AIImageConfigurationInterface
 				'endpoint'    => $endpoint,
 				'apiKey'      => $registry->get('image_apikey', ''),
 				'model'       => $registry->get('image_model', ''),
-				'style'       => $registry->get('style', ''),
+				'style'       => $registry->get('image_style', ''),
 				'aspectRatio' => $registry->get('image_aspect', ''),
 				'size'        => $registry->get('image_size', null),
 				'sampler'     => $registry->get('image_sampler', null),

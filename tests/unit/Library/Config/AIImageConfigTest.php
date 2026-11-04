@@ -117,9 +117,12 @@ final class AIImageConfigTest extends TestCase
 
 	public function testDefaultStyleIsRead(): void
 	{
-		$this->knownBug(40, 'default image style setting has no effect server-side');
+		$config = AIImageConfig::fromPlugin(self::registry(['image_style' => 'watercolor']));
 
-		$this->assertSame('watercolor', AIImageConfig::fromPlugin(self::registry(['image_style' => 'watercolor']))->style);
+		$this->assertSame('watercolor', $config->style);
+		// An empty or missing per-request style (CLI option omitted, "Use Default" in the dialog) keeps the default
+		$this->assertSame('watercolor', $config->withStyle(null)->style);
+		$this->assertSame('hiphop', $config->withStyle('hiphop')->style);
 	}
 
 	public function testMissingSamplerStepsCfgUseDefaults(): void

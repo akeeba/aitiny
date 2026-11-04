@@ -8,6 +8,7 @@ AITiny 2.2.0
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
 # [MEDIUM] Per-action maximum completion tokens was ignored for all actions except Generate and Proofread
 # [MEDIUM] The image size chosen in the image dialog or the CLI commands was ignored; the default size was always used
+# [MEDIUM] The default image style was ignored by the CLI image commands and by "Use Default" in the image dialog
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------
