@@ -120,6 +120,18 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 	}
 
 	/**
+	 * Control: a Super User gets past the access checks of the models task. The invalid API key makes OpenAI refuse
+	 * it (or return an empty list), which is not one of AITiny's refusals, and costs nothing.
+	 */
+	public function testModelsAdminPassesAccessCheck(): void
+	{
+		$reply = self::ajax(self::adminBrowser(), 'models', ['service' => 'OpenAI', 'apikey' => 'invalid-key-for-the-control-test'], true);
+
+		$this->assertNotSame(self::REFUSED_NO_TOKEN, $reply['message'] ?? null, 'A Super User was refused the models task');
+		$this->assertNotSame(self::REFUSED_NO_ACCESS, $reply['message'] ?? null, 'A Super User was refused the models task');
+	}
+
+	/**
 	 * A task naming a class which is not a usable handler (here the abstract base class) is refused with AITiny's
 	 * "invalid task" error, not a PHP fatal error from trying to instantiate it (gh-45).
 	 */
