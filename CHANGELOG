@@ -39,6 +39,7 @@ AITiny 2.2.0
 # [LOW] The maximum completion tokens setting had no effect with Cohere, GitHub Models and Mistral
 # [LOW] Anthropic meta generation sent garbled JSON format instructions and raised a PHP warning
 # [LOW] OpenAI image editing left an empty temporary file behind for every reference image
+# [LOW] A silenced PHP notice was logged with every streamed AI reply
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

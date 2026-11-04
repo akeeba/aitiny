@@ -94,4 +94,25 @@ final class OpenAIRequestTest extends TestCase
 		$this->assertSame('https://b.example.com/y', $this->sent[1]['url']);
 		$this->assertContains('X-Test: 1', $this->sent[1]['options']['headers']);
 	}
+
+	public function testClearOutputBuffersRaisesNoNotice(): void
+	{
+		$base = ob_get_level();
+		ob_start();
+		ob_start();
+		$this->assertSame($base + 2, ob_get_level());
+
+		set_error_handler(fn() => $this->fail('A PHP notice was raised'), E_ALL);
+
+		try
+		{
+			(new \ReflectionMethod(OpenAIRequest::class, 'clearOutputBuffers'))->invoke(null, $base);
+		}
+		finally
+		{
+			restore_error_handler();
+		}
+
+		$this->assertSame($base, ob_get_level());
+	}
 }

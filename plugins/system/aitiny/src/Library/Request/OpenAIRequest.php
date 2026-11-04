@@ -148,13 +148,7 @@ class OpenAIRequest extends AbstractRequest
 		}
 
 		// Disable output buffering.
-		$junk = 0;
-
-		while (@ob_end_clean())
-		{
-			// Useless junk for static analysers...
-			$junk++;
-		}
+		self::clearOutputBuffers();
 
 		// Try enabling implicit flush another way, just in case.
 		if (function_exists('ob_implicit_flush'))
@@ -292,6 +286,27 @@ class OpenAIRequest extends AbstractRequest
 				sprintf('cURL error #%d: %s', $errno, $error),
 				500
 			);
+		}
+	}
+
+	/**
+	 * Discards all active output buffers, down to the given nesting level.
+	 *
+	 * Stops early if a buffer cannot be removed, so it can never loop forever.
+	 *
+	 * @param   int  $targetLevel  The output buffer nesting level to leave in place.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	protected static function clearOutputBuffers(int $targetLevel = 0): void
+	{
+		while (ob_get_level() > $targetLevel)
+		{
+			if (!@ob_end_clean())
+			{
+				break;
+			}
 		}
 	}
 }
