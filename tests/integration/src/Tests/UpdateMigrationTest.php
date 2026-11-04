@@ -99,21 +99,15 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 	 */
 	private function params(array $names): array
 	{
-		/**
-		 * Each value is bracketed: Docker::sql() trims its output and drops empty lines, so an empty value would
-		 * otherwise lose its column, or the whole row when it is the only column.
-		 */
 		$columns = array_map(
-			fn(string $name) => sprintf(
-				"CONCAT('[', COALESCE(JSON_UNQUOTE(JSON_EXTRACT(params, '$.%s')), '%s'), ']')", $name, self::MISSING
-			),
+			fn(string $name) => sprintf("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(params, '$.%s')), '%s')", $name, self::MISSING),
 			$names
 		);
 		$rows    = self::docker()->sql('SELECT ' . implode(', ', $columns) . ' FROM #__extensions WHERE ' . self::WHERE);
 
 		$this->assertCount(1, $rows, 'AITiny is not installed');
 
-		return array_combine($names, array_map(fn(string $value) => substr($value, 1, -1), $rows[0]));
+		return array_combine($names, $rows[0]);
 	}
 
 	/**

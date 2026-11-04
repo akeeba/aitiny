@@ -27,7 +27,17 @@ final class Docker
 			str_replace('#__', $this->prefix, $sql)
 		);
 
-		return array_map(fn($line) => explode("\t", $line), array_filter(explode("\n", trim($output)), 'strlen'));
+		/**
+		 * `mysql -N` prints each row on its own line, values tab-separated (tabs and newlines inside a value are
+		 * escaped). An empty value is nothing between two tabs, and a row of one empty value is an empty line, so only
+		 * the newline ending the last row may be dropped. No output at all means no rows.
+		 */
+		if ($output === '')
+		{
+			return [];
+		}
+
+		return array_map(fn($line) => explode("\t", $line), explode("\n", str_ends_with($output, "\n") ? substr($output, 0, -1) : $output));
 	}
 
 	/**

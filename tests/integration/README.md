@@ -71,8 +71,10 @@ tests/integration/docker/run.sh --down
 | `PluginInstalledTest` | AITiny and JCE installed; AITiny's editor integration loads on the article form in both editors |
 | `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token and from users below the access level; a control request gets through |
 | `ImageAccessTest` | The image task honours the image feature's visibility and access level (guests, Registered users, feature off) |
+| `DockerSqlTest` | The suite's SQL helper returns every row and column, empty values included |
 | `ModelsTest` | Each provider's model list loads and still offers the test model |
 | `UpdateMigrationTest` | Installing the package over a 2.1.0-style install (an update) renames the saved per-action token options, keeping a value already saved under the new name, and replaces the pre-2.2.0 GPT Image 1.5 model ID |
+| `fixtures.spec` | The browser fixtures' `sql()` returns every row and column, empty values included (no browser, no AI calls) |
 | `smoke.spec` | The article form carries AITiny's editor, image field and meta controls in both editors; the image dialog offers an image size only for models which take one |
 | `text-features.spec` | Generate, Proofread, Friendly, Professional, Concise and the "Translate To Greek" custom tool, in TinyMCE and JCE, per provider; plus streaming |
 | `altgen-metagen.spec` | Alt text from the editor and from an image field; meta description and keywords |

@@ -49,7 +49,9 @@ export function sql(statement)
 		statement.replaceAll('#__', prefix)
 	);
 
-	return output.split('\n').filter(line => line.length).map(line => line.split('\t'));
+	// `mysql -N` prints each row on its own line, values tab-separated (tabs and newlines inside a value are escaped).
+	// A row of one empty value is an empty line, so only the newline ending the last row may be dropped.
+	return output === '' ? [] : output.replace(/\n$/, '').split('\n').map(line => line.split('\t'));
 }
 
 /**
