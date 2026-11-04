@@ -15,7 +15,7 @@ use ReflectionMethod;
 require_once __DIR__ . '/../../../plugins/system/aitiny/aitiny.script.php';
 
 /**
- * The parameter migration the installer script runs on update. Only the pure array transformation is tested here; the
+ * The option migration the installer script runs on update. Only the pure array transformation is tested here; the
  * database read and write around it need a Joomla site.
  */
 final class InstallerScriptTest extends TestCase
@@ -72,6 +72,48 @@ final class InstallerScriptTest extends TestCase
 	{
 		$once = $this->migrate(['friendly_completion_tokens' => '512', 'alt_completion_tokens' => '64']);
 
+		$this->assertSame($once, $this->migrate($once));
+	}
+
+	public function testOldGptImage15ModelIdIsReplaced(): void
+	{
+		$migrated = $this->migrate(['image_service' => 'OpenAI', 'image_model' => 'gpt-image-1-5']);
+
+		$this->assertSame(['image_service' => 'OpenAI', 'image_model' => 'gpt-image-1.5'], $migrated);
+	}
+
+	public static function untouchedImageModels(): array
+	{
+		return [
+			'GPT Image 1.5'    => ['gpt-image-1.5'],
+			'GPT Image 1'      => ['gpt-image-1'],
+			'GPT Image 1 Mini' => ['gpt-image-1-mini'],
+			'Dall-E 3'         => ['dall-e-3'],
+			'Gemini'           => ['gemini-2.5-flash-image'],
+			'empty'            => [''],
+		];
+	}
+
+	#[DataProvider('untouchedImageModels')]
+	public function testOtherImageModelsAreKept(string $model): void
+	{
+		$params = ['image_service' => 'OpenAI', 'image_model' => $model];
+
+		$this->assertSame($params, $this->migrate($params));
+	}
+
+	public function testOldValueInAnotherOptionIsKept(): void
+	{
+		$params = ['model' => 'gpt-image-1-5', 'custom_system_prompt' => 'gpt-image-1-5'];
+
+		$this->assertSame($params, $this->migrate($params));
+	}
+
+	public function testSecondRunOfImageModelMigrationChangesNothing(): void
+	{
+		$once = $this->migrate(['image_model' => 'gpt-image-1-5', 'friendly_completion_tokens' => '512']);
+
+		$this->assertSame(['image_model' => 'gpt-image-1.5', 'friendly_max_completion_tokens' => '512'], $once);
 		$this->assertSame($once, $this->migrate($once));
 	}
 

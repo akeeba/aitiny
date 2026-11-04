@@ -20,7 +20,6 @@ import {
 test.setTimeout(300_000);
 
 const KNOWN_BUGS = {
-	openai: 'Bug #41: AITiny sends response_format to the GPT Image models (rejected), and its GPT Image 1.5 model key is not the API\'s name',
 	edit:   'New bug: AI Edit on an image field builds the reference image URL without the slash after images/ (mediaFieldUriToMediaUri drops the leading slash), so the image cannot be fetched',
 };
 

@@ -86,3 +86,14 @@ a vague provider error. Pick models that accept AITiny's default parameters: `cl
 `run.sh` keeps one notices report per Joomla/PHP pair in `tests/integration/reports/`; `notices-report.php` counts
 paths containing `aitiny` as ours. The report heuristic does not catch notices raised inside AITiny's bundled
 JavaScript, only PHP.
+
+## `Docker::sql()` loses empty values
+
+`Engine/Docker.php`'s `sql()` trims the `mysql -N` output and drops empty lines, so an empty value at the start or end
+of a row loses its column, and a one-column row holding `''` disappears. Bracket each selected value in the SQL
+(`CONCAT('[', …, ']')`) and strip the brackets in PHP, as `UpdateMigrationTest::params()` does.
+
+**Why:** a fresh site saves `image_model` as `''`; reading it alone returned no rows, which the test reported as
+"AITiny is not installed". It passed against a kept-up site, where an earlier spec had set a model.
+
+**How to apply:** whenever a test reads an option that may be empty through `Docker::sql()`.

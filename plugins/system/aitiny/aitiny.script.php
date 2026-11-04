@@ -75,6 +75,18 @@ class PlgSystemAitinyInstallerScript
 	];
 
 	/**
+	 * Plugin option values replaced since an earlier version, as option name => [old value => new value].
+	 *
+	 * Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5, which is not OpenAI's model ID (gh-41).
+	 *
+	 * @var   array<string, array<string, string>>
+	 * @since 2.2.0
+	 */
+	private const RENAMED_VALUES = [
+		'image_model' => ['gpt-image-1-5' => 'gpt-image-1.5'],
+	];
+
+	/**
 	 * Runs before installation, update, or uninstallation of the plugin.
 	 *
 	 * @param   string            $type    Installation type: install, update, discover_install, or uninstall.
@@ -165,8 +177,8 @@ class PlgSystemAitinyInstallerScript
 		}
 
 		/**
-		 * A failed migration must not abort the update. The plugin still reads the old option names, so the saved
-		 * values keep working until the options are saved again.
+		 * A failed migration must not abort the update. The plugin still reads the old option names and values, so the
+		 * saved options keep working until they are saved again.
 		 */
 		try
 		{
@@ -175,14 +187,14 @@ class PlgSystemAitinyInstallerScript
 		catch (Throwable $e)
 		{
 			$this->enqueueMessage(
-				'AITiny could not update its saved options. Please review the Maximum completion tokens of each action in the plugin options and save them.',
+				'AITiny could not update its saved options. Please review the Maximum completion tokens of each action and the Image model in the plugin options, and save them.',
 				'warning'
 			);
 		}
 	}
 
 	/**
-	 * Applies the option renames in RENAMED_PARAMS to the plugin's saved options in the database.
+	 * Applies the option renames in RENAMED_PARAMS and RENAMED_VALUES to the plugin's saved options in the database.
 	 *
 	 * @return  void
 	 * @since   2.2.0
@@ -241,7 +253,7 @@ class PlgSystemAitinyInstallerScript
 	}
 
 	/**
-	 * Renames the options listed in RENAMED_PARAMS.
+	 * Renames the options listed in RENAMED_PARAMS, and replaces the option values listed in RENAMED_VALUES.
 	 *
 	 * A value already saved under the new name wins over the old one. Running it again changes nothing.
 	 *
@@ -265,6 +277,16 @@ class PlgSystemAitinyInstallerScript
 			}
 
 			unset($params[$oldName]);
+		}
+
+		foreach (self::RENAMED_VALUES as $name => $replacements)
+		{
+			$value = $params[$name] ?? null;
+
+			if (is_string($value) && isset($replacements[$value]))
+			{
+				$params[$name] = $replacements[$value];
+			}
 		}
 
 		return $params;

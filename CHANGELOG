@@ -6,9 +6,11 @@ AITiny 2.2.0
 ~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
+# [HIGH] OpenAI image generation failed with GPT Image 1 Mini and GPT Image 1.5, and image editing with GPT Image 1.5
 # [MEDIUM] Per-action maximum completion tokens was ignored for all actions except Generate and Proofread
 # [MEDIUM] The image size chosen in the image dialog or the CLI commands was ignored; the default size was always used
 # [MEDIUM] The default image style was ignored by the CLI image commands and by "Use Default" in the image dialog
+# [LOW] The image size option was shown for GPT Image 1 Mini, which ignores it
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

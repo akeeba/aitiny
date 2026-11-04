@@ -27,6 +27,24 @@ defined('_JEXEC') || die;
  */
 class Service extends AbstractService
 {
+	/**
+	 * The GPT Image models. They take no response_format, and use their own sizes and parameters.
+	 *
+	 * @var   string[]
+	 * @since 2.2.0
+	 */
+	private const GPT_IMAGE_MODELS = ['gpt-image-1', 'gpt-image-1-mini', 'gpt-image-1.5'];
+
+	/**
+	 * Model IDs saved by earlier versions which are not OpenAI's names for the model, as saved ID => OpenAI's ID.
+	 *
+	 * Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5 (gh-41). The installer migrates the saved option on update;
+	 * this mapping covers a skipped migration.
+	 *
+	 * @var   array<string, string>
+	 * @since 2.2.0
+	 */
+	private const LEGACY_MODELS = ['gpt-image-1-5' => 'gpt-image-1.5'];
 
 	/**
 	 * @inheritDoc
@@ -48,11 +66,11 @@ class Service extends AbstractService
 	public function getModels(): array
 	{
 		return [
-			'gpt-image-1-mini'   => 'GPT Image 1 Mini',
-			'gpt-image-1'   => 'GPT Image 1',
-			'gpt-image-1-5' => 'GPT Image 1.5',
-			'dall-e-2'      => 'Dall-E 2',
-			'dall-e-3'      => 'Dall-E 3 (no image editing)',
+			'gpt-image-1-mini' => 'GPT Image 1 Mini',
+			'gpt-image-1'      => 'GPT Image 1',
+			'gpt-image-1.5'    => 'GPT Image 1.5',
+			'dall-e-2'         => 'Dall-E 2',
+			'dall-e-3'         => 'Dall-E 3 (no image editing)',
 		];
 	}
 
@@ -61,8 +79,7 @@ class Service extends AbstractService
 	 */
 	protected function imageGeneration(string $prompt, ?string $referenceImage = null): string
 	{
-		$validModels = array_keys($this->getModels());
-		$model       = in_array($this->config->model, $validModels) ? $this->config->model : $validModels[0];
+		$model       = $this->resolveModel();
 		$endpoint    = 'https://api.openai.com/v1/';
 		$path        = '/images/generations';
 		$headers     = [
@@ -86,7 +103,7 @@ class Service extends AbstractService
 			'size'            => $size,
 		];
 
-		if ($model === 'gpt-image-1' || $model === 'gpt-image-mini' || $model === 'gpt-image-1.5')
+		if ($this->isGptImageModel($model))
 		{
 			unset($payload['response_format']);
 
@@ -203,8 +220,7 @@ class Service extends AbstractService
 	 */
 	protected function imageEditing(string $prompt, array $referenceImages): string
 	{
-		$validModels = array_keys($this->getModels());
-		$model       = in_array($this->config->model, $validModels) ? $this->config->model : $validModels[0];
+		$model       = $this->resolveModel();
 		$endpoint    = 'https://api.openai.com/v1/';
 		$path        = 'images/edits';
 
@@ -239,7 +255,7 @@ class Service extends AbstractService
 			$payload['image[' . $index . ']'] = new CURLFile($referenceImage, 'image/png', basename($referenceImage));
 		}
 
-		if ($model === 'gpt-image-1' ||$model === 'gpt-image-1-mini' || $model === 'gpt-image-1.5')
+		if ($this->isGptImageModel($model))
 		{
 			unset($payload['response_format']);
 
@@ -301,9 +317,36 @@ class Service extends AbstractService
 		return $decoded;
 	}
 
+	/**
+	 * Returns the OpenAI model ID to use: the configured model, or the first model if it is not one we know.
+	 *
+	 * @return  string
+	 * @since   2.2.0
+	 */
+	private function resolveModel(): string
+	{
+		$validModels = array_keys($this->getModels());
+		$model       = self::LEGACY_MODELS[$this->config->model ?? ''] ?? $this->config->model;
+
+		return in_array($model, $validModels, true) ? $model : $validModels[0];
+	}
+
+	/**
+	 * Is this one of the GPT Image models?
+	 *
+	 * @param   string  $model  The OpenAI model ID.
+	 *
+	 * @return  bool
+	 * @since   2.2.0
+	 */
+	private function isGptImageModel(string $model): bool
+	{
+		return in_array($model, self::GPT_IMAGE_MODELS, true);
+	}
+
 	private function translateAspectRatio(string $model, AspectRatioEnum $aspectRatio, ImageSizeEnum $size): string
 	{
-		if ($model === 'gpt-image-1' || $model === 'gpt-image-1-mini' || $model === 'gpt-image-1.5')
+		if ($this->isGptImageModel($model))
 		{
 			return match ($aspectRatio)
 			{

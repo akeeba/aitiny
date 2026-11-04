@@ -13,8 +13,8 @@ use Akeeba\Plugin\System\AITiny\Tests\Integration\AbstractE2ETestCase;
  * Updating over an older AITiny migrates its saved options (aitiny.script.php, postflight).
  *
  * The site is made to look like a 2.1.0 install by rewriting the saved options, then the package run.sh installed is
- * installed again over it, which Joomla runs as an update. Only the token keys are read or written: the saved options
- * also hold API keys.
+ * installed again over it, which Joomla runs as an update. Only the options under test are read or written: the saved
+ * options also hold API keys.
  */
 final class UpdateMigrationTest extends AbstractE2ETestCase
 {
@@ -27,7 +27,7 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 
 	public function testUpdateRenamesPre220CompletionTokens(): void
 	{
-		$snapshot = $this->tokenParams();
+		$snapshot = $this->params($this->tokenParamNames());
 
 		try
 		{
@@ -43,11 +43,11 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 			// A value already saved under the new name must survive the update.
 			$new['concise_max_completion_tokens'] = '999';
 
-			$this->writeTokenParams($old + $new);
+			$this->writeParams($old + $new);
 
 			$this->reinstallPackage();
 
-			$after = $this->tokenParams();
+			$after = $this->params($this->tokenParamNames());
 
 			foreach (self::ACTIONS as $i => $action)
 			{
@@ -63,35 +63,66 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 		}
 		finally
 		{
-			$this->writeTokenParams($snapshot);
+			$this->writeParams($snapshot);
+		}
+	}
+
+	/** Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5, which is not OpenAI's model ID (gh-41). */
+	public function testUpdateReplacesPre220GptImage15ModelId(): void
+	{
+		$snapshot = $this->params(['image_model']);
+
+		try
+		{
+			$this->writeParams(['image_model' => 'gpt-image-1-5']);
+
+			$this->reinstallPackage();
+
+			$this->assertSame(
+				['image_model' => 'gpt-image-1.5'],
+				$this->params(['image_model']),
+				'The pre-2.2.0 GPT Image 1.5 model ID was not replaced'
+			);
+		}
+		finally
+		{
+			$this->writeParams($snapshot);
 		}
 	}
 
 	/**
-	 * The old and new token options of every renamed action, as option name => value (MISSING when not saved).
+	 * The given saved options, as option name => value (MISSING when not saved).
+	 *
+	 * @param   string[]  $names
 	 *
 	 * @return  array<string, string>
 	 */
-	private function tokenParams(): array
+	private function params(array $names): array
 	{
-		$names   = $this->tokenParamNames();
+		/**
+		 * Each value is bracketed: Docker::sql() trims its output and drops empty lines, so an empty value would
+		 * otherwise lose its column, or the whole row when it is the only column.
+		 */
 		$columns = array_map(
-			fn(string $name) => sprintf("COALESCE(JSON_UNQUOTE(JSON_EXTRACT(params, '$.%s')), '%s')", $name, self::MISSING),
+			fn(string $name) => sprintf(
+				"CONCAT('[', COALESCE(JSON_UNQUOTE(JSON_EXTRACT(params, '$.%s')), '%s'), ']')", $name, self::MISSING
+			),
 			$names
 		);
 		$rows    = self::docker()->sql('SELECT ' . implode(', ', $columns) . ' FROM #__extensions WHERE ' . self::WHERE);
 
 		$this->assertCount(1, $rows, 'AITiny is not installed');
 
-		return array_combine($names, $rows[0]);
+		return array_combine($names, array_map(fn(string $value) => substr($value, 1, -1), $rows[0]));
 	}
 
 	/**
-	 * Saves token options: MISSING removes the option, anything else sets it. Values are numeric strings only.
+	 * Saves options: MISSING removes the option, anything else sets it. Values are limited to letters, digits, "_", "."
+	 * and "-", since they are written into the SQL as they are.
 	 *
 	 * @param   array<string, string>  $values
 	 */
-	private function writeTokenParams(array $values): void
+	private function writeParams(array $values): void
 	{
 		$remove = [];
 		$set    = [];
@@ -105,7 +136,7 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 				continue;
 			}
 
-			$this->assertMatchesRegularExpression('/^\d*$/', $value, "$name: unexpected value");
+			$this->assertMatchesRegularExpression('/^[\w.\-]*$/', $value, "$name: unexpected value");
 
 			$set[] = "'$.$name', '$value'";
 		}

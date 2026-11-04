@@ -78,24 +78,65 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 		$this->assertSame('1024x1024', $payload['size']);
 	}
 
-	public static function gptImageModelsWithWrongKeys(): array
+	/**
+	 * GPT Image models as saved in the plugin options => the model ID sent to the API.
+	 *
+	 * Up to 2.1.0 GPT Image 1.5 was saved as gpt-image-1-5, which is not an OpenAI model ID (gh-41).
+	 */
+	public static function gptImageModels(): array
 	{
-		return ['GPT Image 1.5' => ['gpt-image-1-5'], 'GPT Image 1 Mini' => ['gpt-image-1-mini']];
+		return [
+			'GPT Image 1'                 => ['gpt-image-1', 'gpt-image-1'],
+			'GPT Image 1 Mini'            => ['gpt-image-1-mini', 'gpt-image-1-mini'],
+			'GPT Image 1.5'               => ['gpt-image-1.5', 'gpt-image-1.5'],
+			'GPT Image 1.5, pre-2.2.0 key' => ['gpt-image-1-5', 'gpt-image-1.5'],
+		];
 	}
 
-	#[DataProvider('gptImageModelsWithWrongKeys')]
-	public function testNewerGptImageModelsGetNoResponseFormat(string $model): void
+	#[DataProvider('gptImageModels')]
+	public function testGptImageModelsGenerationPayload(string $model, string $apiModel): void
 	{
-		$this->knownBug(41, 'GPT Image 1.5 / GPT Image 1 Mini get wrong size and an unsupported parameter');
-
 		$service = $this->makeImageService('OpenAI', ['model' => $model, 'aspectRatio' => AspectRatioEnum::PHOTO_PORTRAIT]);
 		$service->fake->queue(self::reply());
 
 		$service->textToImage('A red dot');
 
 		$payload = $service->fake->lastPayload();
+		$this->assertSame($apiModel, $payload['model']);
 		$this->assertArrayNotHasKey('response_format', $payload);
+		$this->assertSame('png', $payload['output_format']);
+		$this->assertSame('low', $payload['moderation']);
 		$this->assertSame('1024x1536', $payload['size']);
+	}
+
+	#[DataProvider('gptImageModels')]
+	public function testGptImageModelsEditingPayload(string $model, string $apiModel): void
+	{
+		$service = $this->makeImageService('OpenAI', ['model' => $model, 'aspectRatio' => AspectRatioEnum::PHOTO_LANDSCAPE]);
+		$service->multipartQueue[] = self::reply();
+
+		$service->imageToImage('Make it blue', [self::pngBytes()]);
+
+		$fields = $service->multipartCalls[0]['fields'];
+		$this->assertSame($apiModel, $fields['model']);
+		$this->assertArrayNotHasKey('response_format', $fields);
+		$this->assertSame('png', $fields['output_format']);
+		$this->assertSame('high', $fields['input_fidelity']);
+		$this->assertSame('1536x1024', $fields['size']);
+	}
+
+	public function testDallE2EditingKeepsResponseFormat(): void
+	{
+		$service = $this->makeImageService('OpenAI', ['model' => 'dall-e-2', 'size' => ImageSizeEnum::LARGE]);
+		$service->multipartQueue[] = self::reply();
+
+		$service->imageToImage('Make it blue', [self::pngBytes()]);
+
+		$fields = $service->multipartCalls[0]['fields'];
+		$this->assertSame('dall-e-2', $fields['model']);
+		$this->assertSame('b64_json', $fields['response_format']);
+		$this->assertArrayNotHasKey('input_fidelity', $fields);
+		$this->assertSame('1024x1024', $fields['size']);
 	}
 
 	public static function aspectRatios(): array
@@ -103,6 +144,9 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 		return [
 			'gpt-image-1 landscape' => ['gpt-image-1', AspectRatioEnum::PHOTO_LANDSCAPE, ImageSizeEnum::SMALL, '1536x1024'],
 			'gpt-image-1 portrait'  => ['gpt-image-1', AspectRatioEnum::WIDESCREEN_PORTRAIT, ImageSizeEnum::SMALL, '1024x1536'],
+			'gpt-image-1 square'    => ['gpt-image-1', AspectRatioEnum::SQUARE, ImageSizeEnum::SMALL, '1024x1024'],
+			'gpt-image-1-mini wide' => ['gpt-image-1-mini', AspectRatioEnum::CINEMASCOPE, ImageSizeEnum::SMALL, '1536x1024'],
+			'gpt-image-1.5 tall'    => ['gpt-image-1.5', AspectRatioEnum::SCREEN_PORTRAIT, ImageSizeEnum::LARGE, '1024x1536'],
 			'dall-e-2 small'        => ['dall-e-2', AspectRatioEnum::SQUARE, ImageSizeEnum::SMALL, '256x256'],
 			'dall-e-2 medium'       => ['dall-e-2', AspectRatioEnum::SQUARE, ImageSizeEnum::MEDIUM, '512x512'],
 			'dall-e-2 large'        => ['dall-e-2', AspectRatioEnum::SQUARE, ImageSizeEnum::LARGE, '1024x1024'],
