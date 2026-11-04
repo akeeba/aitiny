@@ -20,7 +20,6 @@ const TEXT = '<p>The lighthouse keeper climbed the spiral stairs every evening t
  */
 const KNOWN_BUGS = {
 	'minimax/meta description and keywords': 'New bug: a reasoning model\'s inline <think>…</think> block breaks the JSON reply (MiniMax-M3: "Syntax error")',
-	'jce/alt text in editor': 'New bug: right-clicking an image in JCE throws in AITiny\'s context menu handler (edit.js treats the element argument as the editor), so no context menu appears',
 };
 
 const knownBug = key => (!process.env.AITINY_RUN_KNOWN_BUGS && KNOWN_BUGS[key]) || null;

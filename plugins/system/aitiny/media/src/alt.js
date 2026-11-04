@@ -59,10 +59,18 @@ export const registerImageAltContextMenu = (editor, method) =>
 
                 console.error(errorMessage);
 
-                editor.notificationManager.open({
-                    text: errorMessage,
-                    type: "error"
-                });
+                if (editor.notificationManager)
+                {
+                    editor.notificationManager.open({
+                        text: errorMessage,
+                        type: "error"
+                    });
+                }
+                else
+                {
+                    // TinyMCE 3 (JCE) has no notification manager
+                    Joomla.renderMessages({error: [errorMessage]});
+                }
 
                 if (modal ?? null)
                 {
@@ -96,7 +104,14 @@ export const registerImageAltContextMenu = (editor, method) =>
         return;
     }
 
-    editor.plugins.contextmenu.onContextMenu.add((th, menu, editor) => {
+    editor.plugins.contextmenu.onContextMenu.add((plugin, menu, element) => {
+        element = element ?? editor.selection.getNode();
+
+        if (!element || element.tagName !== "IMG")
+        {
+            return;
+        }
+
         menu.addSeparator();
 
         menu.add({

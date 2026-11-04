@@ -78,10 +78,18 @@ export const registerImageEditContextMenu = (editor, method) =>
 
                               console.error(errorMessage);
 
-                              editor.notificationManager.open({
-                                  text: errorMessage,
-                                  type: "error"
-                              });
+                              if (editor.notificationManager)
+                              {
+                                  editor.notificationManager.open({
+                                      text: errorMessage,
+                                      type: "error"
+                                  });
+                              }
+                              else
+                              {
+                                  // TinyMCE 3 (JCE) has no notification manager
+                                  Joomla.renderMessages({error: [errorMessage]});
+                              }
 
                               if (modal ?? null)
                               {
@@ -113,10 +121,10 @@ export const registerImageEditContextMenu = (editor, method) =>
         return;
     }
 
-    editor.plugins.contextmenu.onContextMenu.add((th, menu, editor) => {
-        const element = editor.selection.getNode();
+    editor.plugins.contextmenu.onContextMenu.add((plugin, menu, element) => {
+        element = element ?? editor.selection.getNode();
 
-        if (element.tagName !== "IMG" && !(element.tagName === "A" && element.querySelector("img")))
+        if (!element || (element.tagName !== "IMG" && !(element.tagName === "A" && element.querySelector("img"))))
         {
             return;
         }
