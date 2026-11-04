@@ -8,14 +8,11 @@
 namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Helper;
 
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
-use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DefaultConfigTest extends TestCase
 {
-	use KnownBug;
-
 	private static function defaults(): array
 	{
 		return json_decode(file_get_contents(__DIR__ . '/../../../../plugins/system/aitiny/src/defaults.json'), true);
@@ -66,10 +63,15 @@ final class DefaultConfigTest extends TestCase
 
 	public function testToneBeforeAnyOtherCall(): void
 	{
-		$this->knownBug(43, 'default tone of voice depends on call order');
-
 		self::forgetLoadedDefaults();
 
 		$this->assertSame(self::defaults()['system']['tone'], DefaultConfig::tone());
+	}
+
+	public function testNullUseCaseReturnsNothing(): void
+	{
+		$this->assertNull(DefaultConfig::icon(null));
+		$this->assertNull(DefaultConfig::jsonSchema(null));
+		$this->assertNull(DefaultConfig::jsonSchemaAsEnglishText(null));
 	}
 }

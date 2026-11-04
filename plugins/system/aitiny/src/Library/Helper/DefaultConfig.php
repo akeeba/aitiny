@@ -80,11 +80,13 @@ abstract class DefaultConfig
 	 *
 	 * @param   string|null  $useCase  The use case.
 	 *
-	 * @return  string|null  The tone of voice. Defaults to 'none' if nto found.
+	 * @return  string  The tone of voice. Defaults to 'none' if not found.
 	 * @since   1.0.0
 	 */
 	public static function tone(?string $useCase = null): string
 	{
+		self::loadDefaults();
+
 		if (empty($useCase))
 		{
 			$system = self::$defaults['system'] ?? [];
@@ -148,13 +150,13 @@ abstract class DefaultConfig
 	/**
 	 * Get an item from the defaults JSON file.
 	 *
-	 * @param   string  $useCase  The use case to retrieve the configuration item for.
-	 * @param   string  $key      The configuration item key to return.
+	 * @param   string|null  $useCase  The use case to retrieve the configuration item for.
+	 * @param   string       $key      The configuration item key to return.
 	 *
 	 * @return  mixed
 	 * @since   1.0.0
 	 */
-	private static function getItem(string $useCase, string $key): mixed
+	private static function getItem(?string $useCase, string $key): mixed
 	{
 		self::loadDefaults();
 
@@ -163,7 +165,7 @@ abstract class DefaultConfig
 			return null;
 		}
 
-		$actions = self::$defaults['actions'];
+		$actions = self::$defaults['actions'] ?? null;
 
 		if (!is_array($actions))
 		{

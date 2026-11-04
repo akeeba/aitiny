@@ -11,6 +11,7 @@ AITiny 2.2.0
 # [MEDIUM] Per-action maximum completion tokens was ignored for all actions except Generate and Proofread
 # [MEDIUM] The image size chosen in the image dialog or the CLI commands was ignored; the default size was always used
 # [MEDIUM] The default image style was ignored by the CLI image commands and by "Use Default" in the image dialog
+# [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
 # [LOW] The image size option was shown for GPT Image 1 Mini, which ignores it
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2
