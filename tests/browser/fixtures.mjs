@@ -94,7 +94,23 @@ export const IMAGE_PROVIDERS = ['openai', 'google'];
  */
 export function hasImages(provider)
 {
-	return !!process.env[`AITINY_${provider.toUpperCase()}_IMAGE_SERVICE`];
+	if (!IMAGE_PROVIDERS.includes(provider))
+	{
+		return false;
+	}
+
+	const prefix  = `AITINY_${provider.toUpperCase()}_IMAGE_`;
+	const missing = ['SERVICE', 'APIKEY', 'MODEL'].map(key => prefix + key).filter(name => !process.env[name]);
+
+	if (missing.length)
+	{
+		throw new Error(
+			`The ${provider} image tests cannot run: ${missing.join(', ')} ${missing.length > 1 ? 'are' : 'is'} not set. ` +
+			'Run the suite through tests/integration/docker/run.sh, which resolves them from .env (see tests/integration/README.md).'
+		);
+	}
+
+	return true;
 }
 
 /**
@@ -219,6 +235,18 @@ export async function waitForReply(page)
 }
 
 /**
+ * Makes text from the page safe to put in a failure message: a provider's error text can echo an API key, and
+ * Playwright prints (and keeps) failure messages. Anything shaped like a key or a long token is masked, then the
+ * text is cut to 120 characters.
+ */
+export function redact(text)
+{
+	return String(text ?? '')
+		.replace(/sk-[A-Za-z0-9_-]{4,}|AIza[A-Za-z0-9_-]{4,}|[A-Za-z0-9+/_=-]{20,}/g, '[redacted]')
+		.slice(0, 120);
+}
+
+/**
  * Waits for `done` (a promise, usually an expect()) unless AITiny reports a failure first. AITiny reports failures
  * as console.error() plus an editor notification, or as an alert() outside the editor (meta, media fields).
  */
@@ -234,18 +262,6 @@ export async function untilDoneOrFailed(page, done)
 	dialogFailure.catch(() => {});
 
 	await Promise.race([done, consoleFailure, dialogFailure]);
-}
-
-/**
- * Makes text from the page safe to put in a failure message: a provider's error text can echo an API key, and
- * Playwright prints (and keeps) failure messages. Anything shaped like a key or a long token is masked, then the
- * text is cut to 120 characters.
- */
-export function redact(text)
-{
-	return String(text ?? '')
-		.replace(/sk-[A-Za-z0-9_-]{4,}|AIza[A-Za-z0-9_-]{4,}|[A-Za-z0-9+/_=-]{20,}/g, '[redacted]')
-		.slice(0, 120);
 }
 
 /**
