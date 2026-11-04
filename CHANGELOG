@@ -36,6 +36,7 @@ AITiny 2.2.0
 # [LOW] PHP deprecation notice with Anthropic when no API key is set
 # [LOW] Image editing failed, or sent an empty image, when one of the selected images could not be converted
 # [LOW] Requesting a non-existent AITiny AJAX task could cause a PHP error instead of an error message
+# [LOW] The maximum completion tokens setting had no effect with Cohere, GitHub Models and Mistral
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

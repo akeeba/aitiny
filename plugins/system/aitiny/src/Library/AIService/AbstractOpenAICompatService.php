@@ -432,6 +432,12 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 		if (!$this->supportsParameter('max_completion_tokens'))
 		{
+			// Providers which only know the older max_tokens parameter get the limit under that name.
+			if (isset($payload['max_completion_tokens']) && $this->supportsParameter('max_tokens'))
+			{
+				$payload['max_tokens'] = $payload['max_completion_tokens'];
+			}
+
 			unset($payload['max_completion_tokens']);
 		}
 

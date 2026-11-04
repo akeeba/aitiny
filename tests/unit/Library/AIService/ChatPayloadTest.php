@@ -80,6 +80,7 @@ final class ChatPayloadTest extends ServiceTestCase
 		$this->assertSame(256, $this->payload(['gen_max_completion_tokens' => 256])['max_completion_tokens']);
 		$this->assertSame(64, $this->payload([], 'Hi', null, ['max_completion_tokens' => 64])['max_completion_tokens']);
 		$this->assertArrayNotHasKey('max_completion_tokens', $this->payload());
+		$this->assertArrayNotHasKey('max_tokens', $this->payload(['gen_max_completion_tokens' => 256]));
 	}
 
 	public function testJsonSchemaBecomesResponseFormat(): void
@@ -114,8 +115,6 @@ final class ChatPayloadTest extends ServiceTestCase
 	#[DataProvider('providersWithoutMaxCompletionTokens')]
 	public function testTokenLimitIsSentAsMaxTokens(string $connector): void
 	{
-		$this->newBug('token limit silently dropped on providers that only accept max_tokens (Cohere, GitHub, Mistral)');
-
 		[$service] = $this->makeService($connector);
 		$payload = $this->call($service, 'prepareChatCompletionPayload', $this->useCase(['gen_max_completion_tokens' => 256]), 'Hi', null);
 
@@ -129,6 +128,7 @@ final class ChatPayloadTest extends ServiceTestCase
 
 		$this->assertArrayNotHasKey('n', $payload);
 		$this->assertArrayNotHasKey('max_completion_tokens', $payload);
+		$this->assertSame(256, $payload['max_tokens']);
 		$this->assertArrayHasKey('temperature', $payload);
 	}
 
