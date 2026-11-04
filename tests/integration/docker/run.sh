@@ -28,8 +28,7 @@
 #                          --keep-containers.
 #       --filter=PATTERN   Only run PHPUnit tests matching PATTERN
 #       --browser-grep=RE  Only run browser tests whose title matches RE (e.g. 'openai / tinymce')
-#       --jce=MAJOR        JCE Core line to install: 2 (default, 2.9.99.x) or 3 (latest; AITiny does not support it
-#                          yet, only the JCE 3 smoke spec runs meaningfully against it)
+#       --jce=MAJOR        JCE Core line to install: 2 (default, latest 2.9.99.x) or 3 (latest 3.x)
 #       --skip-build       Do not run `phing git`; install the newest package already in release/
 #       --keep-containers  Leave the stack running afterwards (re-run tests against it in seconds)
 #       --down             Tear everything down and exit
@@ -503,9 +502,9 @@ extension_count() {
 }
 
 # JCE Core, downloaded once per major version and cached in inbox/ (delete inbox/pkg_jce_<major>.zip to pick up a
-# newer release). The default is the 2.9.99.x line: AITiny integrates with JCE's TinyMCE-based editor, which JCE 3
-# replaced with its own (and its render event was renamed), so AITiny does not support JCE 3 yet. --jce=3 installs
-# the latest JCE 3 for the JCE 3 smoke spec.
+# newer release). The default is the 2.9.99.x line; --jce=3 installs JCE 3. Both lines run the same editor (JCE 3's
+# "Ibis" is JCE 2's TinyMCE 3 fork, renamed, and still answers to window.tinymce), so AITiny's JCE integration is the
+# same for both.
 JCE_SITE='https://www.joomlacontenteditor.net'
 
 jce_download_id() {

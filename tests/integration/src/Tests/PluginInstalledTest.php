@@ -50,7 +50,11 @@ final class PluginInstalledTest extends AbstractE2ETestCase
 			$body   = str_replace('\\/', '/', $page['body']);
 			$bundle = $editor === 'jce' ? 'plg_system_aitiny/js/jce.bundle.js' : 'plg_system_aitiny/js/main.bundle.js';
 
-			$this->assertStringContainsString($editor === 'jce' ? 'media/com_jce' : 'media/vendor/tinymce', $body, "The $editor editor did not load");
+			// The editor's core script: TinyMCE's, JCE 2's TinyMCE fork, or JCE 3's ("Ibis", which moved JCE's media).
+			$core = $editor === 'jce'
+				? '#/media/(com_jce/editor/tinymce/tinymce|plg_editors_jce/ibis/ibis)\.js#'
+				: '#/media/vendor/tinymce/#';
+			$this->assertMatchesRegularExpression($core, $body, "The $editor editor did not load");
 			$this->assertStringContainsString($bundle, $body, "AITiny's $editor integration is not on the article form");
 
 			// Release the checkout, or the next test's edit attempt is refused.

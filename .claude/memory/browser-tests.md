@@ -56,12 +56,14 @@ checking that a feature works end to end.
 
 ## Editors
 
-The suite installs JCE **2.9.99.x** by default (`run.sh --jce=3` for the latest JCE 3). Editor selection sets both
-the Super User's `params.editor` and the global `editor` (`useEditor()`).
+The suite installs JCE **2.9.99.x** by default (`run.sh --jce=3` for the latest JCE 3). Every JCE spec runs unchanged
+on JCE 2 and 3; `jce3.spec` runs only on a JCE 3 site. Editor selection sets both the Super User's `params.editor`
+and the global `editor` (`useEditor()`).
 
-**Why:** AITiny integrates with JCE's TinyMCE 3-based editor. JCE 3 renamed `onBeforeWfEditorRender` and replaced
-TinyMCE with its own editor, so AITiny never appears there (`specs/jce3.spec.mjs`, fixme). A user's own editor
-preference overrides the global one.
+**Why:** JCE 3's editor ("Ibis", `ibis.js`) is JCE 2's TinyMCE 3 fork renamed, and still sets `window.tinymce`; JCE 3
+only renamed the render event to `onWfEditorBeforeRender`, which AITiny subscribes to. A JCE 3 incompatibility was
+once filed (#47) from reading the file names alone, without running the spec. Before declaring a JCE version
+incompatible, run the spec against it. A user's own editor preference overrides the global one.
 
 **How to apply:** TinyMCE's AITiny control is `.tox-tbtn[aria-label="AITiny"]`, its items
 `.tox-collection__item[aria-label="…"]`; JCE's is `#jform_articletext_aitiny_generate_open`, items
