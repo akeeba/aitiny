@@ -24,7 +24,6 @@ const ARTICLE = '<p>The lighthouse keeper climbed the spiral stairs every evenin
 const THINK_BUG = 'New bug: a reasoning model\'s inline <think>…</think> block reaches the article (MiniMax-M3)';
 
 const KNOWN_BUGS = {
-	'anthropic/friendly': 'New bug: Friendly fails with Anthropic; its default temperature (1.3) is outside Anthropic\'s 0..1 range',
 	...Object.fromEntries(['gen', 'proofread', 'friendly', 'professional', 'concise', 'translate-greek', 'streaming gen'].map(f => [`minimax/${f}`, THINK_BUG])),
 };
 

@@ -235,16 +235,17 @@ class Service extends AbstractOpenAICompatService
 
 		// Anthropic does not allow both temperature and top_p in the same request; prefer temperature.
 		// Values lower than 0.001 mean "do not send this parameter".
+		// Anthropic only accepts temperature and top_p in the range 0 to 1, unlike OpenAI-compatible services (0 to 2).
 		$temperature = $configuration->temperature ?? $this->config->temperature;
 		$top_p       = $configuration->top_p ?? $this->config->top_p;
 
 		if ($temperature >= 0.001)
 		{
-			$payload['temperature'] = $temperature;
+			$payload['temperature'] = min(1.0, (float) $temperature);
 		}
 		elseif ($top_p >= 0.001)
 		{
-			$payload['top_p'] = $top_p;
+			$payload['top_p'] = min(1.0, (float) $top_p);
 		}
 
 		return $payload;

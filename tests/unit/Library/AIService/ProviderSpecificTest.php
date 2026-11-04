@@ -70,6 +70,18 @@ final class ProviderSpecificTest extends ServiceTestCase
 		$this->assertSame(0.9, $payload['top_p']);
 	}
 
+	public function testAnthropicTemperatureIsClampedToOne(): void
+	{
+		// Anthropic only accepts temperature and top_p between 0 and 1.
+		$this->assertEquals(1.0, $this->anthropicPayload(['gen_temperature' => 1.3])['temperature']);
+		$this->assertSame(0.7, $this->anthropicPayload(['gen_temperature' => 0.7])['temperature']);
+		$this->assertArrayNotHasKey('temperature', $this->anthropicPayload(['gen_temperature' => 0]));
+
+		$payload = $this->anthropicPayload(['gen_temperature' => 0, 'gen_top_p' => 1.5]);
+		$this->assertArrayNotHasKey('temperature', $payload);
+		$this->assertEquals(1.0, $payload['top_p']);
+	}
+
 	public function testAnthropicPdfBecomesDocumentBlock(): void
 	{
 		$payload = $this->anthropicPayload([], ['Summarise', new EmbeddedAttachment('a.pdf', 'application/pdf', 'data:application/pdf;base64,JVBE')]);
