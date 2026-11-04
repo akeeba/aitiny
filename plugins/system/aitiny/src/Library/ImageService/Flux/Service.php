@@ -279,8 +279,8 @@ class Service extends AbstractService
 	private function pollAndDownload(RequestInterface $request, mixed $result): string
 	{
 		/**
-		 * Flux sends us a polling URL. We need to check on it every 0.5 seconds until its status is Ready, Error, or
-		 * Failed.
+		 * Flux sends us a polling URL. We need to check on it every 0.5 seconds until its status is Ready, or a final
+		 * failure.
 		 */
 		if (
 			empty($result['id'] ?? '')
@@ -300,9 +300,15 @@ class Service extends AbstractService
 		while (true)
 		{
 			$pollingResult = $request->request($pollingUrl, 'GET');
-			$pollingStatus = strtolower($pollingResult['status']);
+			$pollingStatus = strtolower((string) ($pollingResult['status'] ?? ''));
 
-			if ($pollingStatus === 'error' || $pollingStatus === 'failed')
+			/**
+			 * Final failures: an error, a prompt or image refused by moderation, or a task Flux does not know (e.g. it
+			 * expired). Polling on would never end.
+			 *
+			 * @link https://docs.bfl.ai/api-reference/utility/get-result
+			 */
+			if (in_array($pollingStatus, ['error', 'failed', 'request moderated', 'content moderated', 'task not found'], true))
 			{
 				Logger::error('Flux image generation failed. Polling result: ' . json_encode($pollingResult));
 

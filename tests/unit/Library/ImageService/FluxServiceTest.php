@@ -59,6 +59,48 @@ final class FluxServiceTest extends ImageServiceTestCase
 		$service->textToImage('A red dot');
 	}
 
+	/**
+	 * BFL reports a refused prompt or image, and an unknown task, as a final status: polling on would never end.
+	 *
+	 * @link https://docs.bfl.ai/api-reference/utility/get-result
+	 */
+	public static function finalFailureStatuses(): array
+	{
+		return [
+			'Request Moderated' => ['Request Moderated'],
+			'Content Moderated' => ['Content Moderated'],
+			'Task not found'    => ['Task not found'],
+			'Error'             => ['Error'],
+			'Failed'            => ['Failed'],
+		];
+	}
+
+	#[DataProvider('finalFailureStatuses')]
+	public function testFinalFailureStatusStopsPolling(string $status): void
+	{
+		$service = $this->flux();
+		$service->fake
+			->queue(['id' => 'j', 'polling_url' => 'u'])
+			->queue(['status' => 'Pending'])
+			->queue(['status' => $status])
+			// Never reached: polling must stop at the failure.
+			->queue(['status' => 'Ready', 'result' => ['sample' => 's']]);
+
+		try
+		{
+			$service->textToImage('A red dot');
+			$this->fail('The failure status was not reported');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertStringContainsString('PLG_SYSTEM_AITINY_LIB_ERR_TXT2IMG_FAILED', $e->getMessage());
+			$this->assertStringContainsString($status, $e->getMessage());
+		}
+
+		$this->assertCount(3, $service->fake->calls, 'Flux was polled after the failure status');
+		$this->assertSame([], $service->downloads);
+	}
+
 	public function testDownloadFailureThrows(): void
 	{
 		$service = $this->flux();
