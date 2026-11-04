@@ -27,6 +27,7 @@ AITiny 2.2.0
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2
 # [LOW] PHP deprecation notices from AITiny with every Joomla CLI command, including its image commands, on Joomla 6.2
+# [LOW] PHP deprecation notice with Anthropic when no API key is set
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

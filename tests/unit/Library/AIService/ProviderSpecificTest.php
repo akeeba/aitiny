@@ -87,8 +87,6 @@ final class ProviderSpecificTest extends ServiceTestCase
 
 	public function testAnthropicWithoutKeyRaisesNoDeprecation(): void
 	{
-		$this->knownBug(45, 'Anthropic trim(null) deprecation when no API key is set');
-
 		$handler = set_error_handler(fn() => $this->fail('A PHP notice/deprecation was raised'), E_ALL);
 
 		try
