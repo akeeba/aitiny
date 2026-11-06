@@ -363,6 +363,11 @@ export class AITinyJCEPlugin
                 }
                 : null;
 
+            // Should this action include the extension-specific information on the page? Set in the plugin options.
+
+            const includeExtras = options.useCase?.[useCase]?.includeExtras === true;
+
+
             const sendCallback = async (additionalPrompt, context, tone, files) =>
             {
                 // Save the prompt to browser storage
@@ -389,6 +394,7 @@ export class AITinyJCEPlugin
                         context,
                         tone ?? "",
                         files ?? [],
+                        includeExtras,
                     );
                 }
                 catch (error)
@@ -430,9 +436,15 @@ export class AITinyJCEPlugin
                                           modal.setResponse(insertText, true, true)
                                       },
                 finishedStreaming:    insertText => modal.setResponse(insertText, true, false),
+                notices:              notices =>
+                                      {
+                                          modal.open()
+                                          modal.showResponse()
+                                          modal.setNotices(notices)
+                                      },
             })
 
-            await api.generate(useCase, prompt);
+            await api.generate(useCase, prompt, [], "", [], includeExtras);
         }
         catch (error)
         {
@@ -476,7 +488,7 @@ export class AITinyJCEPlugin
                     mimeTypes: options.attachments.mimeTypes,
                 }
                 : null;
-            const sendCallback  = async (prompt, context, tone, files) =>
+            const sendCallback  = async (prompt, context, tone, files, includeExtras) =>
             {
                 // Save the prompt to browser storage
                 storage.set("plg_system_aitiny.prompt", prompt);
@@ -502,6 +514,7 @@ export class AITinyJCEPlugin
                         context,
                         tone ?? "",
                         files ?? [],
+                        includeExtras === true,
                     );
                 }
                 catch (error)
@@ -518,6 +531,7 @@ export class AITinyJCEPlugin
                 nonStreamingResponse: text => modal.setResponse(text, true, false),
                 streamingResponse:    text => modal.setResponse(text, true, true),
                 finishedStreaming:    text => modal.setResponse(text, true, false),
+                notices:              notices => modal.setNotices(notices),
             })
             modal               = new AITinyModal({
                 showPrompt:       true,
@@ -525,6 +539,7 @@ export class AITinyJCEPlugin
                 content:          selectedContent,
                 showContent:      !!selectedContent,
                 showResponse:     false,
+                showExtrasOption: AITinyAPI.hasExtras(),
                 stopCallback:     () => api.abort(),
                 sendCallback:     sendCallback,
                 responseCallback: insertText => this.#replaceSelectionInEditorWith(insertText),

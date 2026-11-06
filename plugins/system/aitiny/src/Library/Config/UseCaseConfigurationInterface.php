@@ -22,6 +22,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\Config;
  * @property-read float       $temperature           The model temperature (0 to 2).
  * @property-read float       $top_p                 The model top_p (0 to 1).
  * @property-read int|null    $accessLevel           The Joomla access level.
+ * @property-read bool        $includeExtras         Include extension-specific information in the prompt?
  *
  * @since  1.0.0
  */

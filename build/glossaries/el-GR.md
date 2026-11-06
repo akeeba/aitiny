@@ -276,3 +276,5 @@ It must be applied consistently across all translation passes.
 | File attachments | Συνημμένα αρχεία |
 | Custom action follow-ups | Συνέχειες προσαρμοσμένων ενεργειών |
 | Effort level (Perplexity) | Επίπεδο προσπάθειας |
+| Extension-specific information | Πληροφορίες από επεκτάσεις |
+| Third-party extension | Επέκταση |

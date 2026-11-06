@@ -240,6 +240,17 @@ As per the same-named option under the Plugin tab.
 
 Default: 0.95
 
+**Include extension-specific information (if any)**
+
+Some third-party extensions provide information about what you are editing — product data, reference text, files — for
+the AI to use. When this option is enabled, this feature sends that information, and the files attached to it, to the AI
+service along with your text. When there is no such information on the page, this option does nothing. See [Information
+from other extensions](extras-for-developers.md) for what it does and how extension developers provide it.
+
+This option is not available for the **Custom…** writing tool, which instead asks you with a checkbox every time.
+
+Default: No.
+
 ## <a id="params-writing-tools"></a>Writing Tools
 
 This tab contains a set of options which apply to the writing tools feature shown in the TinyMCE editor. The writing

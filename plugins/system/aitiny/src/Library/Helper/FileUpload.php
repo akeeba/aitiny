@@ -36,7 +36,7 @@ abstract class FileUpload
      *
      * @since 2.2.0
      */
-    private const MAX_FILE_COUNT = 10;
+    public const MAX_FILE_COUNT = 10;
 
     /**
      * Headroom kept below post_max_size for the prompt, context and multipart overhead (1 MiB).
@@ -122,6 +122,123 @@ abstract class FileUpload
             : intdiv($memoryLimit, self::MEMORY_LIMIT_DIVISOR);
 
         return (int) min($postMaxSize, $uploadMaxFilesize, $memoryLimit, self::ABSOLUTE_MAX_BYTES);
+    }
+
+    /**
+     * Resolve the maximum combined size in bytes of the files embedded into a single AI request.
+     *
+     * Unlike resolveMaxUploadBytes(), this ignores the PHP upload limits: it applies to files already on the server,
+     * such as those named by third-party extensions. The memory limit still applies, as does the 32 MiB ceiling.
+     *
+     * @return  int
+     * @since   2.2.0
+     */
+    public static function resolveMaxEmbedBytes(): int
+    {
+        $memoryLimit = self::parseIniBytes((string) \ini_get('memory_limit'));
+
+        $memoryLimit = $memoryLimit <= 0
+            ? PHP_INT_MAX
+            : intdiv($memoryLimit, self::MEMORY_LIMIT_DIVISOR);
+
+        return (int) min($memoryLimit, self::ABSOLUTE_MAX_BYTES);
+    }
+
+    /**
+     * Detect the MIME type of a local file from its contents.
+     *
+     * @param   string  $path  Absolute path to the file.
+     *
+     * @return  string|null  The lower-cased MIME type; NULL if it cannot be detected.
+     * @since   2.2.0
+     */
+    public static function detectFileMimeType(string $path): ?string
+    {
+        if (!\is_file($path) || !\is_readable($path))
+        {
+            return null;
+        }
+
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($path);
+
+        return \is_string($mime) && $mime !== '' ? \strtolower($mime) : null;
+    }
+
+    /**
+     * Validate a file which is already on the server, and return an Attachment for it.
+     *
+     * This is the counterpart of handleUploadedFiles() for files nobody uploaded, such as those named by third-party
+     * extensions. Nothing is moved or copied: the returned Attachment points to the file itself. NEVER pass it to
+     * cleanupTempFiles(), which would delete the file.
+     *
+     * @param   string         $path                Path to the file.
+     * @param   array          $supportedMimeTypes  Non-empty list of allowed MIME types.
+     * @param   int            $maxBytes            Maximum file size in bytes.
+     * @param   callable|null  $isSafeFile          Safety check for a $_FILES-style entry; defaults to
+     *                                              InputFilter::isSafeFile().
+     *
+     * @return  Attachment
+     * @throws  \RuntimeException  When the file is unreadable, unsafe, too big, or of an unsupported type.
+     * @since   2.2.0
+     */
+    public static function attachmentFromLocalFile(
+        string $path, array $supportedMimeTypes, int $maxBytes, ?callable $isSafeFile = null
+    ): Attachment
+    {
+        $name     = \basename($path);
+        $realPath = \realpath($path);
+
+        if ($realPath === false || !\is_file($realPath) || !\is_readable($realPath))
+        {
+            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_READ', $name));
+        }
+
+        $size = \filesize($realPath);
+
+        if ($size === false)
+        {
+            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_READ', $name));
+        }
+
+        if ($size > $maxBytes)
+        {
+            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_SIZE', $name, self::formatBytes(max(0, $maxBytes))));
+        }
+
+        $mime = self::detectFileMimeType($realPath);
+
+        if ($mime === null)
+        {
+            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_READ', $name));
+        }
+
+        $supportedMimeTypes = array_map('strtolower', $supportedMimeTypes);
+
+        if (!\in_array($mime, $supportedMimeTypes, true))
+        {
+            throw new \RuntimeException(Text::sprintf(
+                'PLG_SYSTEM_AITINY_ERR_ATTACHMENT_MIME',
+                $name,
+                $mime,
+                \implode(', ', $supportedMimeTypes)
+            ));
+        }
+
+        $isSafeFile ??= static fn(array $file): bool => InputFilter::isSafeFile($file);
+        $fileEntry  = [
+            'name'     => $name,
+            'type'     => $mime,
+            'tmp_name' => $realPath,
+            'error'    => UPLOAD_ERR_OK,
+            'size'     => $size,
+        ];
+
+        if (!$isSafeFile($fileEntry))
+        {
+            throw new \RuntimeException(Text::sprintf('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_UNSAFE', $name));
+        }
+
+        return new Attachment($realPath, $name, $mime, (int) $size);
     }
 
     /**

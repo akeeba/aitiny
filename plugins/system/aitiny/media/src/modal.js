@@ -150,6 +150,13 @@ export class AITinyModal
     #attachmentsController = null;
 
     /**
+     * Should the "Include extension-specific information" checkbox be shown?
+     *
+     * @type {boolean}
+     */
+    #showExtrasOption = false;
+
+    /**
      * Constructor.
      *
      * Note: This is a separate method solely for my sanity.
@@ -175,6 +182,7 @@ export class AITinyModal
             this.#stopCallback       = config.stopCallback ?? null;
             this.#sendCallback       = config.sendCallback ?? null;
             this.#attachmentsConfig  = config.attachments ?? null;
+            this.#showExtrasOption   = config.showExtrasOption ?? false;
         }
 
         // Make sure the callbacks are functions.
@@ -273,6 +281,14 @@ export class AITinyModal
         btnConverse.style.display        = "none";
 
         this.#resetResponseBox();
+        this.setNotices([]);
+        // -- Extension-specific information area
+        const elExtrasCard    = document.getElementById("plg_system_aitiny_card_extras");
+        const elIncludeExtras = document.getElementById("plg_system_aitiny_include_extras");
+
+        elExtrasCard.style.display = this.#showExtrasOption ? "block" : "none";
+        elIncludeExtras.checked    = false;
+        elIncludeExtras.disabled   = false;
         // -- Attachment area
         this.#attachmentsController.configure({
             enabled:   this.#attachmentsConfig?.enabled ?? false,
@@ -619,13 +635,18 @@ export class AITinyModal
             return;
         }
 
-        const files  = this.#attachmentsController.getFiles();
-        const elTone = document.getElementById("plg_system_aitiny_tone");
-        const prompt = document.getElementById("plg_system_aitiny_prompt").value;
-        const tone   = elTone.disabled ? "" : elTone.value;
+        const files           = this.#attachmentsController.getFiles();
+        const elTone          = document.getElementById("plg_system_aitiny_tone");
+        const elIncludeExtras = document.getElementById("plg_system_aitiny_include_extras");
+        const prompt          = document.getElementById("plg_system_aitiny_prompt").value;
+        const tone            = elTone.disabled ? "" : elTone.value;
+        const includeExtras   = this.#showExtrasOption && elIncludeExtras.checked;
 
-        // Send the prompt, history, tone and current attachments.
-        this.#sendCallback(prompt, this.#history, tone, files);
+        // Notices are about the previous request.
+        this.setNotices([]);
+
+        // Send the prompt, history, tone, current attachments, and whether to include extension-specific information.
+        this.#sendCallback(prompt, this.#history, tone, files, includeExtras);
 
         // Push the user prompt to the history
         this.#history.push({
@@ -643,6 +664,7 @@ export class AITinyModal
         document.getElementById("plg_system_aitiny_converse").style.display = "none";
         document.getElementById("plg_system_aitiny_prompt").disabled        = true;
         elTone.disabled        = true;
+        elIncludeExtras.disabled = true;
 
         // Disable attachment controls during submission.
         this.#attachmentsController.setDisabled(true);
@@ -667,6 +689,7 @@ export class AITinyModal
         elPrompt.focus();
 
         document.getElementById("plg_system_aitiny_tone").disabled        = false;
+        document.getElementById("plg_system_aitiny_include_extras").disabled = false;
 
         // Clear and re-enable attachment controls for a fresh attempt.
         this.#attachmentsController.clear();
@@ -689,6 +712,7 @@ export class AITinyModal
         elPrompt.focus();
 
         document.getElementById("plg_system_aitiny_tone").disabled        = false;
+        document.getElementById("plg_system_aitiny_include_extras").disabled = false;
 
         // Clear and re-enable attachment controls for the next conversation turn.
         this.#attachmentsController.clear();
@@ -715,6 +739,37 @@ export class AITinyModal
     hasSend()
     {
         return this.#sendCallback !== null;
+    }
+
+    /**
+     * Shows the notices about extension-specific information which was not sent to the AI.
+     *
+     * The notices are shown as plain text, never as HTML: they contain file names.
+     *
+     * @param {string[]} notices - The notices. An empty array hides the notices area.
+     * @since 2.2.0
+     */
+    setNotices(notices)
+    {
+        const elNotices = document.getElementById("plg_system_aitiny_notices");
+        const elList    = document.getElementById("plg_system_aitiny_notices_list");
+
+        if (!elNotices || !elList)
+        {
+            return;
+        }
+
+        notices = Array.isArray(notices) ? notices.filter(notice => typeof notice === "string" && notice !== "") : [];
+
+        elList.replaceChildren(...notices.map(notice =>
+        {
+            const elItem       = document.createElement("li");
+            elItem.textContent = notice;
+
+            return elItem;
+        }));
+
+        elNotices.style.display = notices.length ? "block" : "none";
     }
 
     #resetResponseBox()

@@ -278,3 +278,5 @@ This glossary ensures consistency across all French (France) translation passes 
 | File attachments | Pièces jointes |
 | Custom action follow-ups | Suites d'action personnalisée |
 | Effort level (Perplexity) | Niveau d'effort |
+| Extension-specific information | Informations propres aux extensions tierces |
+| Third-party extension | Extension tierce (not "Extension", which means Plugin here) |

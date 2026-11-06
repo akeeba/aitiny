@@ -174,9 +174,11 @@ trait ScriptOptionsTrait
 			$ucConf                      = UseCaseConfiguration::fromPlugin($useCase, $this->params);
 			$show                        = $ucConf->show && $this->isAllowedAccessLevel($ucConf->accessLevel);
 			$config['useCase'][$useCase] = [
-				'show'     => $show,
-				'shortcut' => $ucConf->shortcut,
-				'icon'     => $ucConf->icon ?? match ($useCase)
+				'show'          => $show,
+				'shortcut'      => $ucConf->shortcut,
+				// The Custom… action asks the user instead, with a checkbox in its dialog.
+				'includeExtras' => $useCase !== 'custom' && $ucConf->includeExtras,
+				'icon'          => $ucConf->icon ?? match ($useCase)
 					{
 						'gen' => 'fa-laptop-code',
 						'proofread' => 'fa-check',
@@ -207,8 +209,9 @@ trait ScriptOptionsTrait
 				continue;
 			}
 
-			$customAction['systemPrompt'] = $customAction['system_prompt'] ?? null;
-			$ucConf                       = new UseCaseConfiguration($customAction);
+			$customAction['systemPrompt']  = $customAction['system_prompt'] ?? null;
+			$customAction['includeExtras'] = $customAction['include_extras'] ?? false;
+			$ucConf                        = new UseCaseConfiguration($customAction);
 
 			if (!$ucConf->show)
 			{
@@ -216,10 +219,11 @@ trait ScriptOptionsTrait
 			}
 
 			$config['useCase'][$key] = [
-				'label'    => $customAction['title'] ?? Text::_('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOMACTION_GENERIC'),
-				'show'     => $ucConf->show,
-				'shortcut' => $ucConf->shortcut,
-				'icon'     => $ucConf->icon ?? 'fa-code',
+				'label'         => $customAction['title'] ?? Text::_('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOMACTION_GENERIC'),
+				'show'          => $ucConf->show,
+				'shortcut'      => $ucConf->shortcut,
+				'icon'          => $ucConf->icon ?? 'fa-code',
+				'includeExtras' => $ucConf->includeExtras,
 			];
 		}
 

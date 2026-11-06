@@ -47,6 +47,15 @@ class ImageMessage extends OpenAIImageMessage
 	 */
 	protected function getPayloadData(): string|array
 	{
+		// An image given by URL, which Anthropic fetches itself.
+		if (preg_match('#^https?://#i', $this->imageURL))
+		{
+			return [
+				'type' => 'url',
+				'url'  => $this->imageURL,
+			];
+		}
+
 		// data:image/png;base64,iVBORw0KGgo… Only the payload is copied, once: it can be tens of MiB.
 		$commaPos = strpos($this->imageURL, ',');
 

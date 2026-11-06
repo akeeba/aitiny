@@ -38,6 +38,13 @@ export class AITinyAPI
     #finishedStreaming = null;
 
     /**
+     * Optional function to call with the notices about extension-specific information which was not sent to the AI.
+     *
+     * @type {Function|null}
+     */
+    #notices = null;
+
+    /**
      * The AITiny Joomla plugin configuration options.
      *
      * @type {Object|null}
@@ -68,12 +75,14 @@ export class AITinyAPI
         this.#nonStreamingResponse = callbacks?.nonStreamingResponse ?? null;
         this.#streamingResponse    = callbacks?.streamingResponse ?? null;
         this.#finishedStreaming    = callbacks?.finishedStreaming ?? null;
+        this.#notices              = callbacks?.notices ?? null;
 
         // Normalize the callbacks
         this.#nonStreamingResponse =
             typeof this.#nonStreamingResponse === "function" ? this.#nonStreamingResponse : null;
         this.#streamingResponse    = typeof this.#streamingResponse === "function" ? this.#streamingResponse : null;
         this.#finishedStreaming    = typeof this.#finishedStreaming === "function" ? this.#finishedStreaming : null;
+        this.#notices              = typeof this.#notices === "function" ? this.#notices : null;
 
         this.#controller = new AbortController();
     }
@@ -150,13 +159,16 @@ export class AITinyAPI
      * @param {array} context - The conversation so far
      * @param {string} tone - Tone of Voice
      * @param {File[]} attachments - File attachments to send to the AI service
+     * @param {boolean} includeExtras - Send the extension-specific information on the page, if any
      */
-    async generate(useCase, prompt, context = [], tone = '', attachments = [])
+    async generate(useCase, prompt, context = [], tone = '', attachments = [], includeExtras = false)
     {
         const isStreaming = this.#options.stream;
-        const response    = await this.#fetchFromBackend(useCase, prompt, context, tone, attachments);
+        const response    = await this.#fetchFromBackend(useCase, prompt, context, tone, attachments, includeExtras);
 
         await this.#checkIfResponseIsOkay(response);
+
+        this.#reportNotices(response);
 
         // Non-streaming response; insert results
         if (!isStreaming)
@@ -167,6 +179,80 @@ export class AITinyAPI
         }
 
         await this.#processStreamingResponse(response);
+    }
+
+    /**
+     * Returns the extension-specific information third-party extensions put on the page, if any.
+     *
+     * @returns {Object|null} NULL when there is none.
+     * @since   2.2.0
+     */
+    static getExtras()
+    {
+        const extras = Joomla.getOptions("plg_system_aitiny_extras", null);
+
+        if (typeof extras !== "object" || extras === null || Array.isArray(extras) || !Object.keys(extras).length)
+        {
+            return null;
+        }
+
+        return extras;
+    }
+
+    /**
+     * Is there any extension-specific information on the page?
+     *
+     * @returns {boolean}
+     * @since   2.2.0
+     */
+    static hasExtras()
+    {
+        return AITinyAPI.getExtras() !== null;
+    }
+
+    /**
+     * Passes the server's notices about extension-specific information which was not sent to the AI to the callback.
+     *
+     * The server sends them in the X-AITiny-Notices header, as base64-encoded JSON.
+     *
+     * @param {Response} response - The HTTP response.
+     * @since 2.2.0
+     */
+    #reportNotices(response)
+    {
+        const header = response.headers.get("X-AITiny-Notices");
+
+        if (!header || !this.#notices)
+        {
+            return;
+        }
+
+        let notices = [];
+
+        try
+        {
+            const bytes = Uint8Array.from(atob(header), c => c.charCodeAt(0));
+
+            notices = JSON.parse(new TextDecoder().decode(bytes));
+        }
+        catch (e)
+        {
+            console.error("Cannot decode the AITiny notices", e);
+
+            return;
+        }
+
+        if (!Array.isArray(notices))
+        {
+            return;
+        }
+
+        notices = notices.filter(notice => typeof notice === "string");
+
+        if (notices.length)
+        {
+            this.#notices(notices);
+        }
     }
 
     /**
@@ -238,12 +324,13 @@ export class AITinyAPI
      * @param {array} context - The conversation history
      * @param {string} tone - Tone of voice
      * @param {File[]} attachments - File attachments to send to the AI service
+     * @param {boolean} includeExtras - Send the extension-specific information on the page, if any
      * @returns {Promise<Response>} A promise resolving to the response from the fetch call.
      *
      * @throws {Error} Throws an error if the service type is unknown or unsupported.
      * @since  1.0.0
      */
-    async #fetchFromBackend(useCase, prompt, context, tone, attachments = [])
+    async #fetchFromBackend(useCase, prompt, context, tone, attachments = [], includeExtras = false)
     {
         prompt = Array.isArray(prompt) ? prompt : [prompt];
 
@@ -281,6 +368,14 @@ export class AITinyAPI
                 formData.append("attachments[]", file, file.name);
             }
         });
+
+        const extras = includeExtras ? AITinyAPI.getExtras() : null;
+
+        if (extras !== null)
+        {
+            formData.append("includeExtras", "1");
+            formData.append("extras", JSON.stringify(extras));
+        }
 
         formData.append(Joomla.getOptions("csrf.token"), 1);
 

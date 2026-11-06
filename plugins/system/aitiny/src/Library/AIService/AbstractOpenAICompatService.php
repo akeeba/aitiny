@@ -11,6 +11,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\RemoteAttachment;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
@@ -312,6 +313,31 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	}
 
 	/**
+	 * @inheritDoc
+	 * @since 2.2.0
+	 */
+	public function getSupportedAttachmentUrlMimeTypes(): array
+	{
+		return [];
+	}
+
+	/**
+	 * Creates a provider-specific message from an attachment given by URL.
+	 *
+	 * The default implementation rejects all attachments given by URL.
+	 *
+	 * @param   RemoteAttachment  $attachment  The attachment to convert.
+	 *
+	 * @return  MessageInterface
+	 * @throws  RuntimeException When the provider does not support this attachment type by URL.
+	 * @since   2.2.0
+	 */
+	protected function createRemoteAttachmentMessage(RemoteAttachment $attachment): MessageInterface
+	{
+		throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED'));
+	}
+
+	/**
 	 * Extract the text content from the AI service's response array.
 	 *
 	 * @param   array  $response  The raw response array.
@@ -588,6 +614,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 				{
 					$aUserPrompt instanceof MessageInterface     => $aUserPrompt,
 					$aUserPrompt instanceof EmbeddedAttachment  => $this->createAttachmentMessage($aUserPrompt)->role(RoleEnum::USER),
+					$aUserPrompt instanceof RemoteAttachment    => $this->createRemoteAttachmentMessage($aUserPrompt)->role(RoleEnum::USER),
 					default                                      => $this->mapUserPrompt($aUserPrompt)[0],
 				},
 			$userPrompt

@@ -2,6 +2,7 @@
 AITiny 2.2.0
 --------------------------------------------------------------------------------
 + Attach images (and PDFs with Anthropic) to Custom… prompts and custom-action follow-ups
++ Other extensions can add information and files to AI prompts, sent per action or via a checkbox in Custom…
 + Temperature and Top_p set to 0 are no longer sent to the AI service, for models which reject them
 + Image models GPT Image 2.5 Sunburst, GPT Image 2.5 Flare and GPT Image 2 (OpenAI)
 + Image models Nano Banana 2.1, Nano Banana Pro and Nano Banana 2 Lite (Google Gemini)

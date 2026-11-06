@@ -147,6 +147,24 @@ not attach confidential or sensitive information unless you are satisfied with b
 If you click **Try Again** or **Continue Conversation**, all attachment rows are cleared and you must select the files
 again. Closing the modal also clears them.
 
+## Information from other extensions
+
+Some third-party extensions put information about what you are editing on the page, for AITiny to send to the AI: for
+example, a shop extension could provide the product's specifications and photos while you write its description.
+
+For **AI Generate**, the writing tools, and your custom actions, your site's administrator decides whether each one
+includes this information, with its **Include extension-specific information (if any)** option. It is off by default.
+
+The **Custom…** dialog shows an **Include extension-specific information** checkbox whenever there is such information on
+the page. It is unchecked every time you open the dialog. While it is checked, the information is sent with every
+message, including when you click **Try Again** or **Continue Conversation**.
+
+Files provided by extensions are sent the same way as your own [attachments](#attaching-files-to-requests), except that
+they are already on your site, so nothing is uploaded and nothing is deleted. Text files which your AI service does not
+accept as attachments are added to the prompt as text instead. Links to images (and, with Anthropic, PDFs) are passed to
+the AI service, which downloads them itself. Anything your AI service cannot use is left out, and a notice above the AI
+response tells you which files were left out and why.
+
 ## Your custom actions
 
 If you have defined any custom actions they will appear below the built-in features. If you are wondering what you can
