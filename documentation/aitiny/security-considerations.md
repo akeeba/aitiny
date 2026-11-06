@@ -66,8 +66,9 @@ AITiny stores the following in your site's database, in tables named after AITin
 > or personal / sensitive information.
 
 Images generated in the [Image tab](sidecar-image.md) are kept in a folder named `aitiny_sidecar` inside Joomla's
-temporary directory until the user saves them, and deleted after 24 hours if they don't. Saved images go to the Media
-Manager, like any other image.
+temporary directory until the user saves them. Unsaved images of all users are deleted once they are 24 hours old, and
+a user's unsaved images are deleted right away when the user is deleted or a privacy removal request for them is
+completed. Saved images go to the Media Manager, like any other image, and AITiny never deletes them.
 
 Your AI service receives everything users send in the Ask tab, including attachments, together with their memory file,
 and, unless they turn it off, the Joomla, database and PHP versions of your site. With Dream enabled, it also receives
@@ -97,7 +98,8 @@ When you complete a Privacy **export** request, the export includes the user's A
 * `aitiny_memory`: one item per stored version of the memory file, with its content, date, and how it was made.
 
 When you complete a Privacy **removal** request, AITiny deletes all of the user's conversations and their messages,
-their memory file and its history, and Dream's bookkeeping about them. AITiny never refuses a removal request.
+their memory file and its history, Dream's bookkeeping about them, and the images they generated in the Image tab but
+did not save. AITiny never refuses a removal request.
 
 Export and removal work on whatever data the user has, even if they are no longer allowed to use the AI overlay, or the
 features are now disabled: a user who lost access can still have stored data, and they're entitled to it.
@@ -106,9 +108,10 @@ features are now disabled: a user who lost access can still have stored data, an
 
 * **Users** can delete their own conversations in the Ask and Conversations tabs, and their memory file in their [AI
   Preferences](sidecar-preferences.md). Setting **Save conversations** or **Memory** to No in their AI Preferences
-  deletes all their conversations, or their memory file and its history, when they save their profile.
-* **Deleting a user account** deletes all their conversations, their memory file and its history, and Dream's
-  bookkeeping about them.
+  deletes all their conversations, or their memory file and its history, when they save their profile. Only the users
+  themselves see these preferences; other administrators, Super Users included, can't change them on their behalf.
+* **Deleting a user account** deletes all their conversations, their memory file and its history, Dream's bookkeeping
+  about them, and their unsaved images.
 * **Super Users** can delete everyone's data at once: setting **Save conversations** to No in the plugin options deletes
   all saved conversations; setting **Enable memory** to No deletes all memory files. Both happen as soon as the plugin
   options are saved. Disabling the AI overlay, or Dream, deletes nothing.

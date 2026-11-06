@@ -57,8 +57,9 @@ can describe the changes you want: “make the sky darker”, “remove the pers
 when an image is almost perfect, but not quite. You can edit the result again, as many times as you need.
 
 > [!NOTE]
-> Images you don't save are deleted after 24 hours. Every time you generate an image, AITiny deletes your temporary
-> images which are older than that. The temporary files are kept in a folder named `aitiny_sidecar` inside Joomla's
+> Images you don't save are deleted after 24 hours. AITiny deletes the temporary images of all users once they are older
+> than that. A user's temporary images are also deleted right away when the user is deleted, or when a privacy removal
+> request for them is completed. The temporary files are kept in a folder named `aitiny_sidecar` inside Joomla's
 > temporary directory (the **Path to Temp Folder** in your Global Configuration).
 
 ## Editing an image on the page

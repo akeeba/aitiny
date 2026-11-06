@@ -83,6 +83,11 @@ attached to your message. See [Sending what you have selected on the page](sidec
 The AI's replies are formatted Markdown: headings, lists, tables, code, links and so on. AITiny cleans up the HTML of
 each reply before showing it, so a reply cannot run any code on your page.
 
+Images in a reply are only shown when they are embedded in the reply itself (data URIs), or hosted on your own site.
+Images hosted anywhere else are shown as links instead; click one to open it. This protects you from a kind of prompt
+injection attack: text the AI reads –for example, a web page or a document you pasted– could trick it into writing an
+image whose address contains your data, and simply displaying that image would send your data to someone else's server.
+
 Each reply has a copy button with four options:
 
 * **Plain text**. The reply's text, without any formatting. Images are left out.

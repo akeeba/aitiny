@@ -506,19 +506,19 @@ Default: `CTRL-SHIFT-3`
 
 **New**
 
-Clicks the New button of the active tab.
+Clicks the New button of the active tab. Only works while the keyboard focus is inside the overlay.
 
 Default: `ALT-SHIFT-N`
 
 **Delete**
 
-Clicks the Delete button of the active tab.
+Clicks the Delete button of the active tab. Only works while the keyboard focus is inside the overlay.
 
 Default: `CTRL-SHIFT-BACKSPACE`
 
 **Options**
 
-Clicks the Options button of the active tab.
+Clicks the Options button of the active tab. Only works while the keyboard focus is inside the overlay.
 
 Default: `CTRL-SHIFT-,` (comma)
 

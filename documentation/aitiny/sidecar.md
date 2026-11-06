@@ -94,8 +94,10 @@ Overlay](plugin-params.md#params-sidecar) tab of the plugin options.
 | Delete | `CTRL-SHIFT-BACKSPACE` | Clicks the **Delete** button of the active tab. |
 | Options | `CTRL-SHIFT-,` | Clicks the **Options** button of the active tab. |
 
-All shortcuts except **Open / close the overlay** only work while the overlay is open. The ones which click a button do
-nothing when the active tab has no such button, or when the button is disabled.
+All shortcuts except **Open / close the overlay** only work while the overlay is open. **New**, **Delete** and
+**Options** only work while the keyboard focus is inside the overlay, e.g. while you are typing in the Ask tab's message
+box; this way they never act on the overlay by accident while you are working on the page. They do nothing when the
+active tab has no such button, or when the button is disabled.
 
 The syntax of these shortcuts is explained in [Keyboard shortcuts](shortcuts.md#overlay).
 

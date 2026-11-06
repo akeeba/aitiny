@@ -94,9 +94,9 @@ Overlay](plugin-params.md#params-sidecar) tab of the plugin options:
 | Ask tab | `CTRL-SHIFT-1` | While the overlay is open. |
 | Image tab | `CTRL-SHIFT-2` | While the overlay is open. |
 | Conversations tab | `CTRL-SHIFT-3` | While the overlay is open. |
-| New | `ALT-SHIFT-N` | While the overlay is open; clicks the active tab's New button. |
-| Delete | `CTRL-SHIFT-BACKSPACE` | While the overlay is open; clicks the active tab's Delete button. |
-| Options | `CTRL-SHIFT-,` | While the overlay is open; clicks the active tab's Options button. |
+| New | `ALT-SHIFT-N` | While the keyboard focus is inside the overlay; clicks the active tab's New button. |
+| Delete | `CTRL-SHIFT-BACKSPACE` | While the keyboard focus is inside the overlay; clicks the active tab's Delete button. |
+| Options | `CTRL-SHIFT-,` | While the keyboard focus is inside the overlay; clicks the active tab's Options button. |
 
 Leave a shortcut empty to disable it.
 

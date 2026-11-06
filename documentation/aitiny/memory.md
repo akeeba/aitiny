@@ -90,7 +90,7 @@ The prompts Dream uses are fixed, and can't be changed in the plugin options. Yo
 Every time Dream runs, it does the same _step_, for one user, with one request to the AI service:
 
 1. It takes a lock for that user, so that no other Dream run works on the same user at the same time. If another run
-   holds the lock, it gives up.
+   holds the lock, it gives up. A lock lasts at most 15 minutes, so a run which crashed can't block a user forever.
 2. It picks the user's conversations which have been idle for long enough (see [The idle rule](#idle)), oldest first,
    and their messages which Dream has not read yet: up to 30 messages in total.
 3. It marks those messages as read, **before** asking the AI anything. Messages which arrive while Dream is working are

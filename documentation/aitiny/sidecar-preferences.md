@@ -20,8 +20,11 @@ you are editing your own user and you have a memory file. Each option is only sh
 allowed to use that feature, ignoring their own preferences.
 
 > [!NOTE]
-> Anyone who can edit a user in the backend, e.g. a Super User, can see and change that user's AI Preferences. Only the
-> user themselves can see and change their own memory file; see [My memory file](#memory-file) below.
+> Other administrators, Super Users included, who edit a user in the backend only see that user's **Use the AI overlay**
+> and **Show the AI button** preferences. The privacy-related preferences –**Save conversations**, **Memory**, **Send
+> site details with the memory** and **Dream**– and the memory file are only shown to the user themselves, when they
+> edit their own account. This works the same way as Joomla's Multi-factor Authentication settings: nobody can opt a
+> user in to, or out of, having their data stored on their behalf.
 
 The AI Overlay preferences are:
 
@@ -43,20 +46,21 @@ Default: Use Global.
 
 Save the AI overlay's conversations in the database, unencrypted, so they can be continued later in the
 [Conversations](sidecar-conversations.md) tab. Only shown when saving conversations is enabled in the plugin options and
-allowed for the user's groups.
+allowed for the user's groups. Only shown to the user themselves.
 
-Choosing No deletes all the conversations already saved for this user when you save the form.
+Choosing No deletes all your conversations already saved when you save your profile.
 
 Default: Use Global (which means Yes, since the option is only shown when the plugin saves conversations).
 
 **Memory**
 
 Send a short [memory file](memory.md) (name, language, preferences) to the AI service with every question asked in the
-AI overlay. Only shown when Memory is enabled in the plugin options and allowed for the user's groups.
+AI overlay. Only shown when Memory is enabled in the plugin options and allowed for the user's groups. Only shown to the
+user themselves.
 
-Choosing No deletes the user's memory file and its history when you save the form. This is the only way for a user to
-opt out of the memory file: deleting the memory file alone is not enough, as a new one is created the next time they ask
-the AI a question.
+Choosing No deletes your memory file and its history when you save your profile. This is the only way for a user to opt
+out of the memory file: deleting the memory file alone is not enough, as a new one is created the next time they ask the
+AI a question.
 
 Default: Use Global (which means Yes).
 
@@ -64,7 +68,7 @@ Default: Use Global (which means Yes).
 
 Send the Joomla, database, and PHP versions of the site with the memory file, so the AI's answers fit the site. For
 example: `Joomla! 5.4.2, MySQL 8.0.36, PHP 8.3.6`. These details are worked out every time you send a message, so they
-are never out of date. Only shown when Memory is not set to No.
+are never out of date. Only shown to the user themselves, when Memory is not set to No.
 
 Default: Yes.
 
@@ -72,7 +76,7 @@ Default: Yes.
 
 Let the AI read saved conversations after they have gone quiet, and update the memory file with what it learns. See
 [Dream](memory.md#dream). Only shown when Dream is enabled in the plugin options and allowed for the user's groups, and
-neither Save conversations nor Memory are set to No.
+neither Save conversations nor Memory are set to No. Only shown to the user themselves.
 
 Default: Use Global (which means Yes, since the option is only shown when Dream is enabled).
 
@@ -123,5 +127,6 @@ editor (only if you changed it).
 
 ## <a id="deleted-users"></a>When a user is deleted
 
-When you delete a user, AITiny deletes all their saved conversations, their memory file and its history, and Dream's
-record of when it last ran for them. Nothing is left behind.
+When you delete a user, AITiny deletes all their saved conversations, their memory file and its history, Dream's record
+of when it last ran for them, and any images they generated in the Image tab but have not saved. Nothing is left behind.
+Images they saved to the Media Manager are not deleted; they are part of your site's media, like any other image.
