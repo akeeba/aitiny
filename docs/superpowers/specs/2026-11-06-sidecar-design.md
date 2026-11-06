@@ -105,6 +105,12 @@ under the `params` group, so Joomla saves them with no extra code.
 
 "Use Global" means "follow the plugin option". A master switch that is off hides the preference.
 
+**Owner only (review follow-up):** `aitiny_save`, `aitiny_memory`, `aitiny_siteinfo` and `aitiny_dream` are about the
+user's own data (choosing No deletes it), so they are shown only on the user's own profile, like the memory file
+controls. Another administrator sees `aitiny_overlay` and `aitiny_button` only. Their stored values survive another
+administrator's save with no extra code: `Form::filter()` drops submitted values without a field in the form, and
+`User::bind()` merges the submitted `params` into the stored ones (`Registry::loadArray()`).
+
 Memory file controls (owner only, see §7.2) are **not** in `params`; they use a separate form group
 `aitiny_memory_file` handled in `onUserAfterSave`.
 
@@ -173,7 +179,8 @@ Parser `media/src/sidecar/shortcuts.js`, pure, no imports, tested with `node --t
   the key. Exactly the listed modifiers must be down.
 - An unparseable shortcut is ignored (and logged once with `console.warn`).
 - The toggle shortcut is listened for on `document` in the capture phase at all times; the others only while the
-  overlay is open. Editors (TinyMCE / JCE / CodeMirror iframes and page builders) swallow key events; this is
+  overlay is open and the focus is inside it (the overlay is not modal: a chord typed in the page must not act on
+  it). Editors (TinyMCE / JCE / CodeMirror iframes and page builders) swallow key events; this is
   documented, not worked around.
 - New / Delete / Options click the active tab's button of that name if it exists and is enabled.
 
@@ -241,7 +248,9 @@ exists or `useMemory()`:
 - **Delete my memory file**: checkbox; on save deletes the file and all history.
 
 `onUserAfterSave` applies these only when the saved user id equals the current user id. Order: delete → rollback
-→ content change (saved as `source=user` only if it differs from the current version).
+→ content change (saved as `source=user` only if it differs from the version the form was opened with, carried in a
+hidden `opened_version` field). If a newer version was saved meanwhile (e.g. by Dream), an unedited editor leaves it
+alone; an edit still wins (last saver wins), with a message that the newer version can be restored from the history.
 
 ## 8. Image tab
 
@@ -253,7 +262,8 @@ Agreed with the maintainer: **generate to a temporary file, Save writes to Media
 - `sidecarImage op=generate` calls the image service directly (no hash cache), writes the result to
   `<tmp_path>/aitiny_sidecar/<user_id>/<token>.<ext>` and returns a random 32-hex token plus a data-URI preview.
   Tokens are recorded in the session; every op checks the token belongs to the session and the current user.
-  Files older than 24 hours in the user's temp folder are deleted on every generate.
+  Files older than 24 hours in the user's temp folder are deleted on every generate, and every user's on backend
+  page loads (at most once an hour, see §9).
 - After a result: **Save** (optional filename; writes via `ImageOperations::saveImage()` to the configured image
   folder; shows the Media URI and URL with copy buttons), **Discard** (= New: deletes the temp file, clears the
   prompt), **Retry** (deletes the temp file, keeps the prompt, generates again), **Edit** (keeps the image as the
@@ -267,13 +277,16 @@ Agreed with the maintainer: **generate to a temporary file, Save writes to Media
 - **Emptying disabled features.** On each backend HTML page load (cheap `SELECT 1 … LIMIT 1` per table, only when
   the feature is off): `conversations_save = 0` → truncate conversations and messages; `memory_enabled = 0` →
   truncate memory and dream state. Also run right away in `onExtensionAfterSave` for AITiny.
-- **Per-user opt-out.** On `onUserAfterSave`, `aitiny_save` resolving to No deletes that user's conversations;
-  `aitiny_memory` resolving to No deletes their memory file and history.
+- **Per-user opt-out.** On `onUserAfterSave`, when the saved user is the current user, `aitiny_save` resolving to No
+  deletes that user's conversations; `aitiny_memory` resolving to No deletes their memory file and history.
+- **Temporary images.** On backend HTML page loads, at most once an hour (the modification time of
+  `<tmp_path>/aitiny_sidecar/.gc`), images older than 24 hours are deleted for every user, and emptied user folders
+  removed.
 - **Retention.** After a conversation is created: delete the user's oldest (by `modified`) beyond
   `conversations_max_per_user`, then the site's oldest beyond `conversations_max_total`. Eviction can remove
   conversations Dream has not processed yet; documented.
-- **User deletion.** `onUserAfterDelete` (on success) deletes conversations, messages, memory, history and dream
-  state.
+- **User deletion.** `onUserAfterDelete` (on success) deletes conversations, messages, memory, history, dream
+  state and the user's temporary images folder.
 - **com_privacy** (no `PrivacyPlugin` base class, per #49):
   - `onPrivacyCollectAdminCapabilities`: key `AITiny` (unique); a conversations notice when
     `conversations_save`, a separate memory notice when `memory_enabled` (mentions name and optional site details
@@ -289,8 +302,8 @@ Agreed with the maintainer: **generate to a temporary file, Save writes to Media
 ## 10. Dream (experimental)
 
 - `Library\Dream\DreamProcessor::step(int $userId): DreamResult` — one user, at most one LLM call:
-  1. Acquire the user's lock (`lock_until = now + 5 min`, atomic `UPDATE … WHERE lock_until IS NULL OR
-     lock_until < now`).
+  1. Acquire the user's lock (`lock_until = now + 15 min`, longer than the slowest AI call: 600 s request timeout,
+     610 s PHP limit; atomic `UPDATE … WHERE lock_until IS NULL OR lock_until < now`).
   2. Pick the user's conversations with `modified < now − dream_idle` and messages with `id > dream_watermark`;
      up to a budget of 30 new messages (oldest conversations first).
   3. **Move each conversation's watermark to its newest picked message id before the LLM call.**
@@ -301,8 +314,12 @@ Agreed with the maintainer: **generate to a temporary file, Save writes to Media
      document. Prompt excludes GDPR special-category data and requires `(YYYY-MM)` tags on every line it writes
      or confirms, with this month's tag.
   6. Validate (`MemoryDocument::validateRewrite`, `untaggedLinesPreserved`); on failure keep the old version.
-     Then `pruneExpired` and `enforceCap`; save as `source=dream` if changed.
-  7. Release the lock; set `last_run`.
+     Then `pruneExpired` and `enforceCap`; save as `source=dream` if changed, as a compare-and-swap: only when the
+     user may still use Dream, the picked conversations still exist, and the memory file is still the version read
+     before the call (`MemoryRepository::saveIfCurrent()`). Otherwise the rewrite is discarded (an edit, restore,
+     deletion or erasure during the call wins); the watermarks stay moved.
+  7. Release the lock (only if `lock_until` is still the value this step set) and set `last_run`; an UPDATE only,
+     which never re-creates the row of a user whose data was erased meanwhile.
 - `DreamProcessor::nextUser(): ?int` — a user with dirty, idle conversations for whom `useDream()` holds
   (evaluated with that user's `UserContext`).
 - **Scheduler routines** (`TaskPluginTrait` in the system plugin; forms in `plugins/system/aitiny/forms/`):
