@@ -78,6 +78,20 @@
 		},
 
 		{
+			"name": "plg_system_aitiny.memory_profile",
+			"type": "script",
+			"uri": "plg_system_aitiny/memory_profile.bundle.js",
+			"dependencies": [
+				"core",
+				"editor-api"
+			],
+			"attributes": {
+				"type": "module",
+				"defer": true
+			}
+		},
+
+		{
 			"name": "plg_system_aitiny.modal",
 			"type": "style",
 			"uri": "plg_system_aitiny/modal.css"

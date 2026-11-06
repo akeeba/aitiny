@@ -17,11 +17,13 @@ use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\PrivacyTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\RegisterCLICommandTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarAccessTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\TinyMCETrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\UserProfileTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\WAMDependenciesTrait;
 use Akeeba\Plugin\System\AITiny\Library\CommandFactory\CommandFactoryInterface;
 use BadMethodCallException;
@@ -57,11 +59,13 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	use LanguageTrait;
 	use MediaVersionTrait;
 	use ModalsTrait;
+	use PrivacyTrait;
 	use RegisterCLICommandTrait;
 	use ScriptOptionsTrait;
 	use SidecarAccessTrait;
 	use SidecarTrait;
 	use TinyMCETrait;
+	use UserProfileTrait;
 	use WAMDependenciesTrait;
 	use APIRouteTrait;
 
@@ -105,6 +109,13 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onExtensionAfterSave'            => 'onExtensionAfterSave',
 			'onAfterCleanModuleList'          => 'onAfterCleanModuleList',
 			'onRenderModule'                  => 'onRenderModule',
+			// AI Preferences, memory file, user deletion (UserProfileTrait); com_privacy (PrivacyTrait)
+			'onUserAfterSave'                   => 'onUserAfterSave',
+			'onUserAfterDelete'                 => 'onUserAfterDelete',
+			'onPrivacyCollectAdminCapabilities' => 'onPrivacyCollectAdminCapabilities',
+			'onPrivacyCanRemoveData'            => 'onPrivacyCanRemoveData',
+			'onPrivacyRemoveData'               => 'onPrivacyRemoveData',
+			'onPrivacyExportRequest'            => 'onPrivacyExportRequest',
 		];
 	}
 
@@ -173,6 +184,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onPreprocessForm(Event $event): void
 	{
+		// The AI Preferences tab of the backend user edit form. Never throws.
+		$this->addUserProfileForm($event);
+
 		// The event MUST be a FormEvent (that's how onContentPrepareForm is defined in Joomla 5 and later versions).
 		if (!$event instanceof FormEvent)
 		{

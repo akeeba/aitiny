@@ -62,6 +62,7 @@ Webpack entry points (defined in `webpack.config.js`):
 - `metagen.js` → `metagen.bundle.js` - Meta description and keywords generation
 - `jce.js` → `jce.bundle.js` - JCE editor integration
 - `sidecar.js` → `sidecar.bundle.js` - AI overlay ("sidecar"): shell in `sidecar/overlay.js`, tabs in `sidecar/{ask,image,conversations}.js`
+- `memory_profile.js` → `memory_profile.bundle.js` - Memory file controls (Reset button) on the AI Preferences tab of the user edit page
 
 Key modules: `plugin.js` (core), `modal.js` (dialogs), `api.js` (backend communication), `cleanText.js` (sanitization)
 
