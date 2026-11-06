@@ -276,3 +276,47 @@ It must be applied consistently across all translation passes.
 | File attachments | Συνημμένα αρχεία |
 | Custom action follow-ups | Συνέχειες προσαρμοσμένων ενεργειών |
 | Effort level (Perplexity) | Επίπεδο προσπάθειας |
+
+---
+
+## 11. AI Assistant (sidecar / AI overlay)
+
+| English | Greek (Greece) (Ελληνικά (Ελλάδα)) |
+|---|---|
+| AI overlay (shown in the UI as “AI Assistant”) | Βοηθός AI (one name for both the overlay and the AI Assistant; masculine: ο Βοηθός AI, του Βοηθού AI) |
+| AI Assistant | Βοηθός AI |
+| sidecar | sidecar (kept in English, in quotes) |
+| AI Preferences (user profile tab) | Προτιμήσεις AI |
+| Ask (tab) | Ερώτηση |
+| Conversation | Συνομιλία |
+| Conversations | Συνομιλίες |
+| Save conversations | Αποθήκευση συνομιλιών |
+| Memory | Μνήμη |
+| Memory file | Αρχείο μνήμης |
+| History (of the memory file) | Ιστορικό |
+| Dream | Dream (feature name, never translated; neuter: το Dream) |
+| experimental | πειραματικό / πειραματική |
+| gone quiet / idle (conversation) | έχουν αδρανήσει / αδράνεια |
+| Time budget | Διαθέσιμος χρόνος |
+| date tag (e.g. “(2026-11)” at the end of a memory line) | ετικέτα ημερομηνίας |
+| Scheduled Task / Scheduled Tasks (com_scheduler) | Προγραμματισμένη Εργασία / Προγραμματισμένες Εργασίες |
+| Lazy Scheduler | Lazy Scheduler (kept in English) |
+| web cron | web cron |
+| Run Test (com_scheduler button) | Δοκιμαστική εκτέλεση (Run Test) |
+| command line only | μόνο από γραμμή εντολών |
+| CLI exclusive | αποκλειστική για CLI |
+| Status bar / status module position | Γραμμή κατάστασης / θέση ενθέματος status |
+| backend | διαχειριστικό περιβάλλον |
+| User groups | Ομάδες χρηστών |
+| child groups | θυγατρικές ομάδες |
+| Super Users | Super Users (Joomla's group name, kept as is) |
+| Media Manager | Διαχείριση Πολυμέσων |
+| Use Global (JGLOBAL_USE_GLOBAL) | Χρήση καθολικής ρύθμισης |
+| Media URI | Media URI |
+| Reference image | Εικόνα αναφοράς |
+| Discard | Απόρριψη |
+| Dismiss | Απόρριψη |
+| Page builder | εργαλείο δημιουργίας σελίδων (page builder) |
+| Modifier keys | Πλήκτρα τροποποίησης |
+| Rich text | Μορφοποιημένο κείμενο |
+| Plain text | Απλό κείμενο |
