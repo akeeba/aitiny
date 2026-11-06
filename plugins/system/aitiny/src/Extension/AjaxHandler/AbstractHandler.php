@@ -58,4 +58,15 @@ abstract class AbstractHandler implements AjaxHandlerInterface
 	{
 		return $this->plugin->params;
 	}
+
+	/**
+	 * Returns the plugin instance.
+	 *
+	 * @return  CMSPlugin
+	 * @since   2.2.0
+	 */
+	protected function getPlugin(): CMSPlugin
+	{
+		return $this->plugin;
+	}
 }
