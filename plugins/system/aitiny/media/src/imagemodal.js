@@ -26,6 +26,13 @@ export class AITinyImageModal
     #referenceImage = null;
 
     /**
+     * Whether the image service can edit images (image-to-image). Enables the "Edit" button after a result.
+     *
+     * @type {boolean}
+     */
+    #img2img = false;
+
+    /**
      * Indicates whether to open the modal immediately upon object instantiation.
      *
      * @type {boolean}
@@ -147,6 +154,7 @@ export class AITinyImageModal
         {
             this.#autoOpen              = config.autoOpen ?? true;
             this.#referenceImage        = config.referenceImage ?? null;
+            this.#img2img               = config.img2img === true;
 
             const storagePrefix         = this.#referenceImage ? 'plg_system_aitiny_image_edit_' : 'plg_system_aitiny_image_gen_';
 
@@ -207,6 +215,7 @@ export class AITinyImageModal
         const btnSend            = document.getElementById("plg_system_aitiny_imagemodal_send");
         const btnRetry           = document.getElementById("plg_system_aitiny_imagemodal_retry");
         const btnAccept          = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        const btnEdit            = document.getElementById("plg_system_aitiny_imagemodal_edit");
         // -- Image container
         const elImageContainer   = document.getElementById("plg_system_aitiny_imagemodal_image_container");
         const elImage            = document.getElementById("plg_system_aitiny_imagemodal_image");
@@ -223,6 +232,7 @@ export class AITinyImageModal
         btnRetry.addEventListener("click", this.onRetry.bind(this));
         btnAccept.addEventListener("click", this.onUseResponse.bind(this));
         btnStop.addEventListener("click", this.onStop.bind(this));
+        btnEdit?.addEventListener("click", this.onEdit.bind(this));
         // endregion
 
         // region Modal configuration
@@ -256,6 +266,10 @@ export class AITinyImageModal
         btnGenPrompt.disabled            = false;
         btnRetry.style.display           = "none";
         btnAccept.style.display          = "none";
+        if (btnEdit)
+        {
+            btnEdit.style.display = "none";
+        }
         // -- Loading container
         elLoadingContainer.style.display = "none";
         // -- Image container
@@ -311,6 +325,7 @@ export class AITinyImageModal
         const btnSend          = document.getElementById("plg_system_aitiny_imagemodal_send");
         const btnRetry         = document.getElementById("plg_system_aitiny_imagemodal_retry");
         const btnAccept        = document.getElementById("plg_system_aitiny_imagemodal_accept");
+        const btnEdit          = document.getElementById("plg_system_aitiny_imagemodal_edit");
         // -- Loading container
         const btnStop          = document.getElementById("plg_system_aitiny_imagemodal_stop");
         // endregion
@@ -325,6 +340,11 @@ export class AITinyImageModal
         btnRetry.outerHTML     = btnRetry.outerHTML;
         btnAccept.outerHTML    = btnAccept.outerHTML;
         btnStop.outerHTML      = btnStop.outerHTML;
+
+        if (btnEdit)
+        {
+            btnEdit.outerHTML = btnEdit.outerHTML;
+        }
 
         // Remove the ESC key handler
         if (this.#onKeyDownHandler)
@@ -414,6 +434,7 @@ export class AITinyImageModal
         btnStop.style.display            = "none";
         btnRetry.style.display           = "";
         btnAccept.style.display          = "";
+        this.#showEditButton(this.#canEdit());
     }
 
     /**
@@ -485,7 +506,7 @@ export class AITinyImageModal
         btnStop.style.display            = "none";
         btnRetry.style.display           = "none";
         btnAccept.style.display          = "none";
-
+        this.#showEditButton(false);
     }
 
     /**
@@ -571,6 +592,7 @@ export class AITinyImageModal
         btnSend.disabled                 = false;
         btnRetry.style.display           = "none";
         btnAccept.style.display          = "none";
+        this.#showEditButton(false);
     }
 
     /**
@@ -630,6 +652,7 @@ export class AITinyImageModal
         btnStop.style.display            = "";
         btnRetry.style.display           = "none";
         btnAccept.style.display          = "none";
+        this.#showEditButton(false);
 
         // Send the prompt and history
         this.#sendCallback(prompt, style, size, aspectRatio, this.#referenceImage)
@@ -687,6 +710,7 @@ export class AITinyImageModal
         btnSend.disabled        = true;
         btnRetry.style.display  = "none";
         btnAccept.style.display = "none";
+        this.#showEditButton(false);
 
         // Send the prompt and history
         this.#promptGenSendCallback(article)
@@ -735,6 +759,102 @@ export class AITinyImageModal
         btnSend.disabled           = false;
         btnRetry.style.display     = "none";
         btnAccept.style.display    = "none";
+        this.#showEditButton(false);
+    }
+
+    /**
+     * Event handler for the "Edit" button.
+     *
+     * Keeps the generated image as the reference image of an image-to-image request (sent as its Media field URI,
+     * i.e. as `reference_image_path`), and empties the prompt so the user can describe the changes they want.
+     *
+     * @since  2.2.0
+     */
+    onEdit()
+    {
+        if (!this.#canEdit())
+        {
+            return;
+        }
+
+        const elTitle           = document.getElementById("plg_system_aitiny_imagemodal_title");
+        const elPromptContainer = document.getElementById("plg_system_aitiny_imagemodal_prompt_container");
+        const elPrompt          = document.getElementById("plg_system_aitiny_imagemodal_prompt");
+        const elStyle           = document.getElementById("plg_system_aitiny_imagemodal_style");
+        const elSize            = document.getElementById("plg_system_aitiny_imagemodal_size");
+        const elAspectRatio     = document.getElementById("plg_system_aitiny_imagemodal_aspectratio");
+        const elImageContainer  = document.getElementById("plg_system_aitiny_imagemodal_image_container");
+        const elImage           = document.getElementById("plg_system_aitiny_imagemodal_image");
+        const elImageLink       = document.getElementById("plg_system_aitiny_altmodal_opentab");
+        const btnGenPrompt      = document.getElementById("plg_system_aitiny_imagemodal_makeprompt");
+        const btnSend           = document.getElementById("plg_system_aitiny_imagemodal_send");
+        const btnRetry          = document.getElementById("plg_system_aitiny_imagemodal_retry");
+        const btnAccept         = document.getElementById("plg_system_aitiny_imagemodal_accept");
+
+        // The Media field URI resolves to the saved file; a plain URL works as a fallback.
+        this.#referenceImage = this.#imageMediaFieldUri || this.#imageUrl;
+        this.#prompt         = "";
+
+        if (elTitle)
+        {
+            elTitle.innerText = Joomla.Text._("PLG_SYSTEM_AITINY_IMAGEEDITMODAL_TITLE");
+        }
+
+        // Show the image being edited as the reference image.
+        elImageContainer.style.display   = "block";
+        elImage.src                      = this.#imageUrl;
+        elImageLink.href                 = this.#imageUrl;
+        elPromptContainer.style.flexGrow = 1;
+        elPrompt.disabled                = false;
+        elPrompt.value                   = "";
+        if (elSize)
+        {
+            elSize.disabled = false;
+        }
+        if (elStyle)
+        {
+            elStyle.disabled = false;
+        }
+        if (elAspectRatio)
+        {
+            elAspectRatio.disabled = false;
+        }
+        // A prompt written from the article is not an edit instruction.
+        btnGenPrompt.style.display = "none";
+        btnSend.style.display      = "";
+        btnSend.disabled           = false;
+        btnRetry.style.display     = "none";
+        btnAccept.style.display    = "none";
+        this.#showEditButton(false);
+
+        elPrompt.focus();
+    }
+
+    /**
+     * Can the current result be edited with an image-to-image request?
+     *
+     * @returns {boolean}
+     * @since   2.2.0
+     */
+    #canEdit()
+    {
+        return this.#img2img && this.hasSend() && !!(this.#imageMediaFieldUri || this.#imageUrl);
+    }
+
+    /**
+     * Shows or hides the "Edit" button, if the modal has one.
+     *
+     * @param {boolean} show
+     * @since 2.2.0
+     */
+    #showEditButton(show)
+    {
+        const btnEdit = document.getElementById("plg_system_aitiny_imagemodal_edit");
+
+        if (btnEdit)
+        {
+            btnEdit.style.display = show ? "" : "none";
+        }
     }
 
     /**

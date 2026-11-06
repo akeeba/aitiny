@@ -130,6 +130,11 @@ $showSize        = !in_array(
 						<span class="fa fa-fw fa-check" aria-hidden="true"></span>
 						<?= $l->_('PLG_SYSTEM_AITINY_MODAL_ACCEPT') ?>
 					</button>
+					<button type="button" id="plg_system_aitiny_imagemodal_edit" style="display:none"
+							title="<?= htmlspecialchars($l->_('PLG_SYSTEM_AITINY_SIDECAR_JS_IMAGEMODAL_EDIT_DESC'), ENT_QUOTES, 'UTF-8') ?>">
+						<span class="fa fa-fw fa-pen-to-square" aria-hidden="true"></span>
+						<?= $l->_('PLG_SYSTEM_AITINY_SIDECAR_JS_IMAGEMODAL_EDIT') ?>
+					</button>
 				</div>
 			</div>
 
