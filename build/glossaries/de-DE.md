@@ -275,3 +275,59 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | File attachments | Dateianhänge |
 | Custom action follow-ups | Benutzerdefinierte Folgeaktionen |
 | Effort level (Perplexity) | Aufwandsstufe |
+
+---
+
+## 11. AI Overlay (Sidecar)
+
+| English | German (Germany) (Deutsch (Deutschland)) |
+|---|---|
+| AI overlay (config / admin text) | KI-Overlay |
+| AI Assistant (overlay name shown in the UI) | KI-Assistent |
+| Sidecar (internal name) | Sidecar |
+| Ask (tab) | Fragen |
+| Image (tab) | Bild |
+| Conversation | Konversation |
+| Conversations | Konversationen |
+| Save conversations | Konversationen speichern |
+| Memory | Gedächtnis |
+| Memory file | Gedächtnisdatei |
+| My memory file | Meine Gedächtnisdatei |
+| History (of the memory file) | Verlauf |
+| Dream (feature name, not translated) | Dream |
+| Date tag (e.g. "(2026-11)" at line end) | Datumsangabe |
+| Gone quiet (conversation idle) | zur Ruhe gekommen |
+| Idle time | Ruhezeit |
+| Time budget | Zeitbudget |
+| AI Preferences (user profile tab) | KI-Einstellungen |
+| AI button | KI-Schaltfläche |
+| Header (of backend pages) | Kopfzeile |
+| Status bar | Statusleiste |
+| Status module position | Modulposition „status“ |
+| Reference image | Referenzbild |
+| Media URI | Medien-URI |
+| Rich text | Formatierter Text |
+| Plain text | Reiner Text |
+| Discard | Verwerfen |
+| Dismiss (notice) | Schließen |
+| Modifier keys | Zusatztasten |
+| experimental (badge) | experimentell |
+
+## 12. Joomla! Core Terms (per Joomla!'s German translation)
+
+| English | German (Germany) (Deutsch (Deutschland)) |
+|---|---|
+| Scheduled Task | Geplante Aufgabe |
+| Scheduled Tasks | Geplante Aufgaben |
+| Lazy Scheduler | Lazy Scheduler |
+| Web cron | Web-Cron |
+| Run Test (com_scheduler button) | Test ausführen |
+| CLI exclusive | CLI-exklusiv |
+| Command line | Kommandozeile |
+| User Groups | Benutzergruppen |
+| Super Users | Super Benutzer |
+| Use Global | Globale Einstellung |
+| Global Configuration | Globale Konfiguration |
+| Privacy | Datenschutz |
+| Media Manager | Medienmanager |
+| Backend | Backend |

@@ -273,3 +273,54 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | File attachments | Anexos |
 | Custom action follow-ups | Seguimentos de ações personalizadas |
 | Effort level (Perplexity) | Nível de esforço |
+
+---
+
+## 11. AI Overlay (Sidecar), Memory and Dream
+
+| English | Português (Portugal) |
+|---|---|
+| AI overlay (sidecar) | Painel de IA |
+| AI Assistant (UI name of the AI overlay) | Assistente de IA |
+| AI button | Botão de IA |
+| AI Preferences (user profile tab) | Preferências de IA |
+| Ask (tab) | Perguntar |
+| Conversation / Conversations | Conversa / Conversas |
+| New conversation | Nova conversa |
+| Save conversations | Guardar conversas |
+| Memory | Memória |
+| Memory file | Ficheiro de memória |
+| Dream (feature name) | Dream (não traduzir; “o Dream”) |
+| Date tag | Etiqueta de data |
+| History (memory file versions) | Histórico |
+| Reference image | Imagem de referência |
+| Media URI | URI de Multimédia |
+| Media Manager | Gestor de Multimédia |
+| Time budget | Orçamento de tempo |
+| Idle time / gone quiet | Tempo de inatividade / ficaram inativas |
+| Backend | Área de administração |
+| Status bar | Barra de estado |
+| Status module position | Posição de módulo “status” |
+| Rich text | Texto formatado |
+| Plain text | Texto simples |
+| Dismiss | Dispensar |
+| Delete (conversation, file) | Eliminar |
+| Discard | Descartar |
+
+---
+
+## 12. Joomla Core Terms (follow Joomla's official pt-PT translation)
+
+| English | Português (Portugal) |
+|---|---|
+| Scheduled Task / Scheduled Tasks | Tarefa Agendada / Tarefas Agendadas |
+| Lazy Scheduler | Lazy Scheduler (nome mantido) |
+| Run Test (com_scheduler) | Executar Teste |
+| CLI exclusive | Exclusiva da CLI |
+| Command line | Linha de comandos |
+| User Groups | Grupos de Utilizadores |
+| Super Users | Super Utilizadores |
+| Access | Acesso |
+| Privacy | Privacidade |
+| Global Configuration | Configuração Global |
+| Use Global | Usar Global |

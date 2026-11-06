@@ -327,3 +327,52 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | File attachments | Archivos adjuntos |
 | Custom action follow-ups | Seguimientos de acciones personalizadas |
 | Effort level (Perplexity) | Nivel de esfuerzo |
+
+---
+
+## 15. AI Overlay (Sidecar), Conversations, Memory and Dream
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| AI overlay (sidecar; settings and help texts) | Panel de IA |
+| AI Assistant (overlay title / button in the UI) | Asistente de IA |
+| AI button | Botón de IA |
+| AI Preferences (user profile tab) | Preferencias de IA |
+| Ask (tab) | Preguntar |
+| Image (tab) | Imagen |
+| Conversations (tab) | Conversaciones |
+| Conversation | Conversación |
+| New conversation | Nueva conversación |
+| Save conversations | Guardar conversaciones |
+| Memory | Memoria |
+| Memory file | Archivo de memoria |
+| Dream (feature name) | Dream (no se traduce) |
+| Date tag (e.g. "(2026-11)" at the end of a memory line) | Etiqueta de fecha |
+| Time budget | Tiempo asignado |
+| Step (Dream processing step) | Paso |
+| Idle time / gone quiet | Tiempo de inactividad / llevar un tiempo inactiva |
+| Scheduled Task / Scheduled Tasks (com_scheduler) | Tarea programada / Tareas programadas |
+| Lazy Scheduler | programador diferido (Lazy Scheduler) |
+| Web cron | Web Cron |
+| CLI exclusive | Exclusiva de CLI |
+| Run Test (com_scheduler) | Ejecutar prueba |
+| Command line | Línea de comandos |
+| Status bar | Barra de estado |
+| Status module position | Posición de módulo «status» |
+| User groups / Allowed / Denied | Grupos de usuarios / permitidos / denegados |
+| Child groups | Grupos hijos |
+| Super Users | Superusuarios |
+| Use Global | Usar global |
+| Media Manager | Gestor multimedia |
+| Media URI | URI de medios |
+| Privacy | Privacidad |
+| Backend (pages / users) | Administración (páginas / usuarios de administración) |
+| Unencrypted | Sin cifrar |
+| Rich text / Plain text | Texto enriquecido / Texto sin formato |
+| Dismiss | Descartar |
+| Discard | Descartar |
+| Start over | Empezar de nuevo |
+| Reset | Restablecer |
+| History (memory file versions) | Historial |
+| Keyboard shortcut modifier keys | Teclas modificadoras |
+| Enter / Shift+Enter (prose, not shortcut config) | Intro / Mayús+Intro |
