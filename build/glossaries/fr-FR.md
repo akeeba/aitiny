@@ -278,3 +278,50 @@ This glossary ensures consistency across all French (France) translation passes 
 | File attachments | Pièces jointes |
 | Custom action follow-ups | Suites d'action personnalisée |
 | Effort level (Perplexity) | Niveau d'effort |
+
+---
+
+## 11. AI Overlay (Sidecar), Memory and Dream
+
+| English | French (France) (Français (France)) |
+|---|---|
+| AI overlay (sidecar) | Panneau IA |
+| AI Assistant (overlay name shown in the UI) | Assistant IA |
+| AI Preferences (user profile tab) | Préférences IA |
+| Ask (tab) | Demander |
+| Conversation / Conversations | Conversation / Conversations |
+| Save conversations | Enregistrer les conversations |
+| Memory | Mémoire |
+| Memory file | Fichier mémoire |
+| Dream (feature name — never translated) | Dream |
+| Date tag (e.g. `(2026-11)` at the end of a memory line) | Marqueur de date |
+| Idle (conversation gone quiet) | Inactive / devenue inactive |
+| Time budget | Budget de temps |
+| Unencrypted | Sans chiffrement |
+| Backend | Administration |
+| Header (of backend pages) | En-tête |
+| Status bar | Barre d'état |
+| Status module position | Position de module « status » |
+| Allowed / Denied user groups | Groupes d'utilisateurs autorisés / refusés |
+| Child groups | Groupes enfants |
+| Media URI | URI du média |
+| Rich text | Texte enrichi |
+| Plain text | Texte brut |
+| Discard | Abandonner |
+
+### Joomla! core terms (official fr-FR translation)
+
+| English | French (France) (Français (France)) |
+|---|---|
+| Scheduled Task / Scheduled Tasks | Tâche planifiée / Tâches planifiées |
+| Lazy Scheduler | Planification lente |
+| Web Cron | Web Cron |
+| Run Test (scheduler button) | Exécuter la tâche |
+| Use Global | Paramètres généraux |
+| User Groups | Groupes d'utilisateurs |
+| Super Users | Super Utilisateurs |
+| Access | Accès |
+| Privacy | Confidentialité |
+| Global Configuration | Configuration globale |
+| Media Manager | Gestionnaire de médias |
+| Command line (CLI) | Ligne de commande (CLI) |
