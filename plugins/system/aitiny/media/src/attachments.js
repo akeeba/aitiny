@@ -91,19 +91,45 @@ export class AITinyAttachments
     #isDisabled = false;
 
     /**
+     * Prefix of the IDs of the generated rows and file inputs.
+     *
+     * @type {string}
+     */
+    #idPrefix = "plg_system_aitiny_attachment";
+
+    /**
      * Constructor.
      *
      * Binds to the modal template elements without activating event handlers.
      *
+     * Another UI (e.g. the AI overlay) can reuse the controller with its own markup by passing its elements, each as
+     * an element or an element ID. The default is the editor modal's elements.
+     *
+     * @param {Object}             [elements]
+     * @param {HTMLElement|string} [elements.card]           Shown only when attachments are possible.
+     * @param {HTMLElement|string} [elements.rowsContainer]  Where the attachment rows go.
+     * @param {HTMLElement|string} [elements.addButton]      The Add Attachment button.
+     * @param {HTMLElement|string} [elements.validation]     The aria-live validation message.
+     * @param {string}             [elements.idPrefix]       Prefix of the IDs of the generated rows and file inputs.
+     *
      * @since 2.2.0
      */
-    constructor()
+    constructor(elements = {})
     {
-        this.#card              = document.getElementById("plg_system_aitiny_card_attachments");
-        this.#rowsContainer     = document.getElementById("plg_system_aitiny_attachment_rows");
-        this.#addButton         = document.getElementById("plg_system_aitiny_add_attachment");
-        this.#validationElement = document.getElementById("plg_system_aitiny_attachment_validation");
+        const find = (value, defaultId) => value instanceof HTMLElement
+            ? value
+            : document.getElementById(typeof value === "string" && value !== "" ? value : defaultId);
+
+        this.#card              = find(elements?.card, "plg_system_aitiny_card_attachments");
+        this.#rowsContainer     = find(elements?.rowsContainer, "plg_system_aitiny_attachment_rows");
+        this.#addButton         = find(elements?.addButton, "plg_system_aitiny_add_attachment");
+        this.#validationElement = find(elements?.validation, "plg_system_aitiny_attachment_validation");
         this.#onAddClickHandler = this.#onAddClick.bind(this);
+
+        if (typeof elements?.idPrefix === "string" && elements.idPrefix !== "")
+        {
+            this.#idPrefix = elements.idPrefix;
+        }
     }
 
     /**
@@ -339,8 +365,8 @@ export class AITinyAttachments
     {
         this.#rowCounter++;
 
-        const rowId   = `plg_system_aitiny_attachment_row_${this.#rowCounter}`;
-        const inputId = `plg_system_aitiny_attachment_file_${this.#rowCounter}`;
+        const rowId   = `${this.#idPrefix}_row_${this.#rowCounter}`;
+        const inputId = `${this.#idPrefix}_file_${this.#rowCounter}`;
 
         const row = document.createElement("div");
         row.className = "plg_system_aitiny_attachment_row";

@@ -53,6 +53,13 @@ export class AITinyAPI
      */
     #controller
 
+    /**
+     * @param {Object|null} options    The configuration. Default: the `plg_system_aitiny` script options. Keys used:
+     *                                 `endpoint` (the URL generate() posts to), `service`, `stream`, and the optional
+     *                                 `extraFields` (additional form fields generate() sends: arrays are sent as
+     *                                 `name[]`, booleans as 1 / 0; null and undefined values are left out).
+     * @param {Object|null} callbacks  `nonStreamingResponse`, `streamingResponse`, `finishedStreaming`.
+     */
     constructor(options = null, callbacks = null)
     {
         // Set the options. If none are provided, use the default options.
@@ -282,6 +289,8 @@ export class AITinyAPI
             }
         });
 
+        this.#appendExtraFields(formData);
+
         formData.append(Joomla.getOptions("csrf.token"), 1);
 
         return await fetch(
@@ -293,6 +302,44 @@ export class AITinyAPI
                 signal: this.#controller.signal,
             }
         )
+    }
+
+    /**
+     * Appends the optional `extraFields` of the options to a request's form data.
+     *
+     * @param   {FormData} formData
+     * @returns {void}
+     * @since   2.2.0
+     */
+    #appendExtraFields(formData)
+    {
+        const extraFields = this.#options?.extraFields;
+
+        if (!extraFields || typeof extraFields !== "object")
+        {
+            return;
+        }
+
+        const toString = value => typeof value === "boolean" ? (value ? "1" : "0") : String(value);
+
+        for (const [name, value] of Object.entries(extraFields))
+        {
+            if (value === null || value === undefined)
+            {
+                continue;
+            }
+
+            if (Array.isArray(value))
+            {
+                value
+                    .filter(item => item !== null && item !== undefined)
+                    .forEach(item => formData.append(name + "[]", toString(item)));
+
+                continue;
+            }
+
+            formData.append(name, toString(value));
+        }
     }
 
     async #fetchAltGenFromBackend(prompt)
