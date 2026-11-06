@@ -21,7 +21,9 @@ The frontend assets are located in `plugins/system/aitiny/media/src`. We use Web
 
 - **Install dependencies**: `npm install`
 - **Development build**: `npm run dev` (bundles in development mode)
-- **Production build**: `npm run build` (bundles and minifies)
+- **Production build**: `npm run build` (bundles and minifies, then runs `npm run build:css`)
+- **AI overlay CSS**: `npm run build:css` compiles `media/scss/sidecar.scss` → `media/css/sidecar.css` (Dart Sass)
+- **JavaScript tests**: `npm run test:js` (`node --test`, files in `tests/js/`)
 
 The output is generated into `plugins/system/aitiny/media/js`.
 
@@ -59,6 +61,7 @@ Webpack entry points (defined in `webpack.config.js`):
 - `fields/model_field.js` → `model_field.bundle.js` - Model selection form field
 - `metagen.js` → `metagen.bundle.js` - Meta description and keywords generation
 - `jce.js` → `jce.bundle.js` - JCE editor integration
+- `sidecar.js` → `sidecar.bundle.js` - AI overlay ("sidecar"): shell in `sidecar/overlay.js`, tabs in `sidecar/{ask,image,conversations}.js`
 
 Key modules: `plugin.js` (core), `modal.js` (dialogs), `api.js` (backend communication), `cleanText.js` (sanitization)
 

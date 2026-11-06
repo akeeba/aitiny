@@ -81,6 +81,24 @@
 			"name": "plg_system_aitiny.modal",
 			"type": "style",
 			"uri": "plg_system_aitiny/modal.css"
+		},
+
+		{
+			"name": "plg_system_aitiny.sidecar",
+			"type": "script",
+			"uri": "plg_system_aitiny/sidecar.bundle.js",
+			"dependencies": [
+				"core"
+			],
+			"attributes": {
+				"type": "module",
+				"defer": true
+			}
+		},
+		{
+			"name": "plg_system_aitiny.sidecar",
+			"type": "style",
+			"uri": "plg_system_aitiny/sidecar.css"
 		}
 	]
 }

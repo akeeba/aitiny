@@ -20,6 +20,7 @@ use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\RegisterCLICommandTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarAccessTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\TinyMCETrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\WAMDependenciesTrait;
 use Akeeba\Plugin\System\AITiny\Library\CommandFactory\CommandFactoryInterface;
@@ -59,6 +60,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	use RegisterCLICommandTrait;
 	use ScriptOptionsTrait;
 	use SidecarAccessTrait;
+	use SidecarTrait;
 	use TinyMCETrait;
 	use WAMDependenciesTrait;
 	use APIRouteTrait;
@@ -101,6 +103,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onBeforeApiRoute'                => 'onBeforeApiRoute',
 			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument',
 			'onExtensionAfterSave'            => 'onExtensionAfterSave',
+			'onAfterCleanModuleList'          => 'onAfterCleanModuleList',
+			'onRenderModule'                  => 'onRenderModule',
 		];
 	}
 
@@ -119,6 +123,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	{
 		// Empty the tables of disabled AI overlay features. Backend HTML pages only; never throws.
 		$this->runSidecarHousekeeping();
+
+		// Add the AI overlay to backend HTML pages, for users who may use it. Never throws.
+		$this->renderSidecar();
 
 		// Make sure we have TinyMCE (or at least its options) on the page.
 		if (!$this->hasTinyMCEEditorOnPage())
@@ -428,6 +435,34 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 				$this->loadImageGeneratorModal();
 				break;
 		}
+	}
+
+	/**
+	 * Adds the AI overlay's button to the `status` module position.
+	 *
+	 * @param   Event  $event  The onAfterCleanModuleList event.
+	 *
+	 * @return  void
+	 * @since        2.2.0
+	 * @noinspection PhpUnused
+	 */
+	public function onAfterCleanModuleList(Event $event): void
+	{
+		$this->addSidecarButtonModule($event);
+	}
+
+	/**
+	 * Renders the AI overlay's button module.
+	 *
+	 * @param   Event  $event  The onRenderModule event.
+	 *
+	 * @return  void
+	 * @since        2.2.0
+	 * @noinspection PhpUnused
+	 */
+	public function onRenderModule(Event $event): void
+	{
+		$this->renderSidecarButtonModule($event);
 	}
 
 	public function getParams(): ?Registry
