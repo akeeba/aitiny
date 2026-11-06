@@ -30,6 +30,14 @@ final class DreamStateRepository
 	private const TABLE = '#__aitiny_dream_state';
 
 	/**
+	 * The `lock_until` value of each lock this object took and has not released yet: user ID => SQL datetime.
+	 *
+	 * @var   array<int, string>
+	 * @since 2.2.0
+	 */
+	private array $heldLocks = [];
+
+	/**
 	 * Returns the current time as a UTC \DateTimeImmutable.
 	 *
 	 * @var   \Closure
@@ -53,7 +61,8 @@ final class DreamStateRepository
 	/**
 	 * Takes the user's Dream lock, unless someone else holds it and it has not expired.
 	 *
-	 * Atomic: of two processes trying at the same time, only one gets the lock.
+	 * Atomic: of two processes trying at the same time, only one gets the lock. This object remembers the lock it
+	 * took, so that release() frees only that lock, never one another process took after it expired.
 	 *
 	 * @param   int  $userId   The user.
 	 * @param   int  $seconds  How long the lock lasts, unless released earlier.
@@ -82,11 +91,22 @@ final class DreamStateRepository
 
 		$db->setQuery($query)->execute();
 
-		return $db->getAffectedRows() > 0;
+		if ($db->getAffectedRows() <= 0)
+		{
+			return false;
+		}
+
+		$this->heldLocks[$userId] = $untilSql;
+
+		return true;
 	}
 
 	/**
-	 * Releases the user's Dream lock, and records now as the time of the user's last Dream run.
+	 * Releases the user's Dream lock this object took, and records now as the time of the user's last Dream run.
+	 *
+	 * The lock is cleared only when it is still the one acquireLock() took: should it have expired, and another process
+	 * have taken it since, that process keeps its lock. The user's row is only updated, never created: when the user's
+	 * data was deleted meanwhile (privacy removal, user deletion), no Dream state comes back.
 	 *
 	 * @param   int  $userId  The user.
 	 *
@@ -95,17 +115,28 @@ final class DreamStateRepository
 	 */
 	public function release(int $userId): void
 	{
-		$this->ensureRow($userId);
+		$ours = $this->heldLocks[$userId] ?? null;
+
+		unset($this->heldLocks[$userId]);
 
 		$db    = $this->db;
 		$now   = $this->toSql($this->now());
 		$query = $db->createQuery()
 			->update($db->quoteName(self::TABLE))
-			->set($db->quoteName('lock_until') . ' = NULL')
 			->set($db->quoteName('last_run') . ' = :now')
 			->where($db->quoteName('user_id') . ' = :user_id')
 			->bind(':now', $now)
 			->bind(':user_id', $userId, ParameterType::INTEGER);
+
+		if ($ours !== null)
+		{
+			$query
+				->set(
+					$db->quoteName('lock_until') . ' = CASE WHEN ' . $db->quoteName('lock_until')
+					. ' = :ours THEN NULL ELSE ' . $db->quoteName('lock_until') . ' END'
+				)
+				->bind(':ours', $ours);
+		}
 
 		$db->setQuery($query)->execute();
 	}

@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 
 \defined('_JEXEC') || die;
 
+use Akeeba\Plugin\System\AITiny\Library\Dream\DreamProcessor;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageStyle;
 use Akeeba\Plugin\System\AITiny\Library\Sidecar\SidecarAccess;
 use Joomla\CMS\Document\HtmlDocument;
@@ -283,7 +284,8 @@ trait SidecarTrait
 			'currentConversation' => max(0, $current),
 			'shortcuts'           => $access->shortcuts(),
 			'dreamOnOverlay'      => $access->useDream()
-			                         && $this->params->get('dream_trigger', 'overlay') === 'overlay',
+			                         && $this->params->get('dream_trigger', 'overlay') === 'overlay'
+			                         && DreamProcessor::isConfigured($this->params),
 			'image'               => $access->canImage() ? $this->getSidecarImageOptions($imageConfig) : null,
 			'attachments'         => $mainOptions['attachments'] ?? ['maxFiles' => 0, 'maxBytes' => 0, 'mimeTypes' => []],
 			'profileUrl'          => 'index.php?option=com_users&task=user.edit&id=' . $userId,

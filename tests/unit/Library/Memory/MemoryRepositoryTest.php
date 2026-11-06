@@ -103,6 +103,62 @@ final class MemoryRepositoryTest extends SqliteTestCase
 		$this->assertNull($this->repo->version(self::ALICE, $bobs));
 	}
 
+	public function testSaveIfCurrentSavesOnTopOfTheExpectedVersion(): void
+	{
+		$first = $this->repo->save(self::ALICE, 'One', 'seed');
+		$this->repo->save(self::BOB, 'Bob', 'seed');
+
+		$second = $this->repo->saveIfCurrent(self::ALICE, $first, 'Two', 'dream');
+
+		$this->assertNotNull($second);
+		$this->assertSame($second, $this->repo->current(self::ALICE)->id);
+		$this->assertSame('Two', $this->repo->current(self::ALICE)->content);
+		$this->assertSame('dream', $this->repo->current(self::ALICE)->source);
+	}
+
+	public function testSaveIfCurrentRefusesWhenANewerVersionExists(): void
+	{
+		$first = $this->repo->save(self::ALICE, 'One', 'seed');
+		$this->repo->save(self::ALICE, 'Edited', 'user');
+
+		$this->assertNull($this->repo->saveIfCurrent(self::ALICE, $first, 'Two', 'dream'));
+		$this->assertSame('Edited', $this->repo->current(self::ALICE)->content);
+		$this->assertCount(2, $this->repo->history(self::ALICE));
+	}
+
+	public function testSaveIfCurrentRefusesAfterADeletion(): void
+	{
+		$first = $this->repo->save(self::ALICE, 'One', 'seed');
+		$this->repo->deleteForUser(self::ALICE);
+
+		$this->assertNull($this->repo->saveIfCurrent(self::ALICE, $first, 'Two', 'dream'));
+		$this->assertNull($this->repo->current(self::ALICE));
+	}
+
+	public function testSaveIfCurrentWithNoExpectedVersion(): void
+	{
+		$this->repo->save(self::BOB, 'Bob', 'seed');
+
+		$this->assertNotNull($this->repo->saveIfCurrent(self::ALICE, null, 'First', 'dream'));
+		$this->assertNull($this->repo->saveIfCurrent(self::ALICE, null, 'Again', 'dream'), 'A version exists now');
+		$this->assertSame('First', $this->repo->current(self::ALICE)->content);
+	}
+
+	public function testSaveIfCurrentKeepsTheHistoryLimit(): void
+	{
+		$id = 0;
+
+		for ($i = 1; $i <= MemoryRepository::HISTORY; $i++)
+		{
+			$id = $this->repo->save(self::ALICE, "Version $i", 'user');
+		}
+
+		$this->repo->saveIfCurrent(self::ALICE, $id, 'Newest', 'dream');
+
+		$this->assertCount(MemoryRepository::HISTORY, $this->repo->history(self::ALICE, 100));
+		$this->assertSame(MemoryRepository::HISTORY, $this->rowCount('#__aitiny_memory'));
+	}
+
 	public function testDeleteForUser(): void
 	{
 		$this->repo->save(self::ALICE, 'A1', 'seed');

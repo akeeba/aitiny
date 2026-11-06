@@ -33,7 +33,10 @@ use Joomla\Registry\Registry;
  * 5. keep the rewrite only when it passes MemoryDocument's checks (not empty, within the limit, not drastically
  *    shorter, every untagged line of the user kept word for word); otherwise keep the previous version;
  * 6. tag the lines Dream left untagged, drop expired lines (`dream_expiry` months), enforce the size limit, and save
- *    the result as a new version (source `dream`) when it changed;
+ *    the result as a new version (source `dream`) when it changed. The save is a compare-and-swap: it only happens
+ *    when the user may still use Dream, the picked conversations still exist, and the memory file is still the version
+ *    the step read. Otherwise (the user edited, restored or deleted their memory file, or their data was erased, while
+ *    the AI call ran) the rewrite is thrown away;
  * 7. release the lock, which records the time of the run.
  *
  * Nothing is kept between steps: the watermarks are the state.
@@ -59,9 +62,13 @@ final class DreamProcessor
 	/**
 	 * How long a step may hold the user's lock, in seconds, should it never release it.
 	 *
+	 * Longer than the slowest AI call can take: the AI services wait up to 600 seconds for a reply, and allow PHP 610
+	 * (see OpenAIRequest). A lock which expired while its step still runs would let a second step for the same user
+	 * start.
+	 *
 	 * @since 2.2.0
 	 */
-	public const LOCK_SECONDS = 300;
+	public const LOCK_SECONDS = 900;
 
 	/**
 	 * The most characters of one user message sent to the AI.
@@ -191,6 +198,23 @@ final class DreamProcessor
 	}
 
 	/**
+	 * Is Dream's AI service usable?
+	 *
+	 * A Dream service other than "Same as the main AI service" needs its own model (`dream_model`): the main service's
+	 * models mean nothing to it. Without one, Dream does not run for anyone.
+	 *
+	 * @param   Registry  $params  The plugin options.
+	 *
+	 * @return  bool
+	 * @since   2.2.0
+	 */
+	public static function isConfigured(Registry $params): bool
+	{
+		return trim((string) $params->get('dream_service', '')) === ''
+		       || trim((string) $params->get('dream_model', '')) !== '';
+	}
+
+	/**
 	 * Returns the configuration of the AI service Dream uses.
 	 *
 	 * Empty `dream_service`: the main service's configuration and key, with Dream's model. Otherwise `dream_apikey`,
@@ -265,7 +289,7 @@ final class DreamProcessor
 	 */
 	public function step(int $userId): DreamResult
 	{
-		if ($userId <= 0 || !($this->canDream)($userId))
+		if ($userId <= 0 || !self::isConfigured($this->params) || !($this->canDream)($userId))
 		{
 			return new DreamResult(DreamResult::NOT_ALLOWED);
 		}
@@ -298,6 +322,11 @@ final class DreamProcessor
 	 */
 	public function nextUser(array $skip = []): ?int
 	{
+		if (!self::isConfigured($this->params))
+		{
+			return null;
+		}
+
 		$idleBefore = $this->idleBefore($this->now());
 		$rejected   = array_fill_keys(array_map('intval', $skip), true);
 
@@ -357,7 +386,9 @@ final class DreamProcessor
 			$this->conversations->setWatermark($item['conversation']->id, end($item['messages'])->id);
 		}
 
-		$previous = MemoryDocument::normalise((string) ($this->memory->current($userId)?->content ?? ''));
+		// The version the rewrite is based on: it is saved only if this is still the current version (see save()).
+		$original = $this->memory->current($userId);
+		$previous = MemoryDocument::normalise((string) ($original?->content ?? ''));
 		$month    = MemoryDocument::monthTag($now);
 		$prompts  = self::prompts();
 		$options  = $this->configuration->toArray();
@@ -410,9 +441,9 @@ final class DreamProcessor
 
 		$changed = $result !== '' && $result !== $previous;
 
-		if ($changed)
+		if ($changed && !$this->save($userId, $original?->id, $picked, $result))
 		{
-			$this->memory->save($userId, $result, 'dream');
+			return new DreamResult(DreamResult::DISCARDED, $count);
 		}
 
 		if ($reason !== '')
@@ -421,6 +452,43 @@ final class DreamProcessor
 		}
 
 		return new DreamResult($changed ? DreamResult::UPDATED : DreamResult::UNCHANGED, $count);
+	}
+
+	/**
+	 * Saves Dream's new version of the memory file, unless something changed while the AI call ran.
+	 *
+	 * The AI call can take minutes. Meanwhile the user may have edited, restored or deleted their memory file, lost
+	 * access to Dream, or had all their data erased (privacy removal, user deletion). The rewrite is based on the
+	 * version read before the call, so it is saved only when the user may still use Dream, every picked conversation
+	 * still exists (it is gone after an erasure, even for a user who had no memory file), and that version is still the
+	 * current one. The last check is repeated atomically by MemoryRepository::saveIfCurrent().
+	 *
+	 * @param   int                                                                       $userId     The user.
+	 * @param   int|null                                                                  $versionId  The version the
+	 *                                                                                                rewrite is based on;
+	 *                                                                                                NULL for none.
+	 * @param   array<array{conversation: object, context: object[], messages: object[]}>  $picked     From pick().
+	 * @param   string                                                                    $content    The new version.
+	 *
+	 * @return  bool  True when saved.
+	 * @since   2.2.0
+	 */
+	private function save(int $userId, ?int $versionId, array $picked, string $content): bool
+	{
+		if (!($this->canDream)($userId))
+		{
+			return false;
+		}
+
+		foreach ($picked as $item)
+		{
+			if ($this->conversations->get((int) $item['conversation']->id, $userId) === null)
+			{
+				return false;
+			}
+		}
+
+		return $this->memory->saveIfCurrent($userId, $versionId, $content, 'dream') !== null;
 	}
 
 	/**

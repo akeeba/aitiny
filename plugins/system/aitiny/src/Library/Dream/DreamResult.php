@@ -61,6 +61,14 @@ final class DreamResult
 	public const REJECTED = 'rejected';
 
 	/**
+	 * The user's memory file changed, their data was deleted, or they may no longer use Dream, while the AI call ran:
+	 * the rewrite was thrown away. The picked messages stay marked as processed.
+	 *
+	 * @since 2.2.0
+	 */
+	public const DISCARDED = 'discarded';
+
+	/**
 	 * The AI call failed.
 	 *
 	 * @since 2.2.0

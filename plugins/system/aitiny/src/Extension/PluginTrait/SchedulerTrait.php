@@ -263,6 +263,13 @@ trait SchedulerTrait
 			return Status::OK;
 		}
 
+		if (!DreamProcessor::isConfigured($this->params))
+		{
+			$this->logTask(Translate::_('PLG_SYSTEM_AITINY_TASK_DREAM_LOG_NOT_CONFIGURED'), 'warning');
+
+			return Status::OK;
+		}
+
 		$taskParams = new Registry($event->getArgument('params') ?? []);
 		$budget     = min(3600, max(1, (int) $taskParams->get('time_budget', 10)));
 
@@ -308,6 +315,13 @@ trait SchedulerTrait
 		if (!$this->params->get('dream_enabled', 0))
 		{
 			$this->logTask(Translate::_('PLG_SYSTEM_AITINY_TASK_DREAM_LOG_DISABLED'));
+
+			return Status::OK;
+		}
+
+		if (!DreamProcessor::isConfigured($this->params))
+		{
+			$this->logTask(Translate::_('PLG_SYSTEM_AITINY_TASK_DREAM_LOG_NOT_CONFIGURED'), 'warning');
 
 			return Status::OK;
 		}

@@ -14,6 +14,7 @@ use Akeeba\Plugin\System\AITiny\Library\Dream\DreamStateRepository;
 use Akeeba\Plugin\System\AITiny\Library\Memory\MemoryDocument;
 use Akeeba\Plugin\System\AITiny\Library\Memory\MemoryRepository;
 use Akeeba\Plugin\System\AITiny\Library\Sidecar\ConversationRepository;
+use Akeeba\Plugin\System\AITiny\Library\Sidecar\PrivacyData;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\FakeRequest;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\SqliteTestCase;
 use Joomla\Registry\Registry;
@@ -443,6 +444,166 @@ final class DreamProcessorTest extends SqliteTestCase
 	 *
 	 * @return  array{0: int, 1: int[]}  The conversation ID and its message IDs.
 	 */
+	public function testAPrivacyRemovalDuringTheCallIsNotUndone(): void
+	{
+		$this->memory->save(self::ALICE, self::SEED, 'seed');
+		$this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+
+		$this->fake->queue(
+			function (): array {
+				// The user's data is erased (privacy removal, user deletion) while the AI call runs.
+				(new PrivacyData($this->conversations, $this->memory, $this->state))->remove(self::ALICE);
+
+				return self::reply(str_replace('## Decisions', "- Lives in Athens.\n\n## Decisions", self::SEED));
+			}
+		);
+
+		$result = $this->processor()->step(self::ALICE);
+
+		$this->assertSame(DreamResult::DISCARDED, $result->status);
+		$this->assertNull($this->memory->current(self::ALICE), 'The memory file came back');
+		$this->assertSame(0, $this->rowCount('#__aitiny_memory'));
+		$this->assertSame(0, $this->rowCount('#__aitiny_dream_state'), 'The Dream state came back');
+	}
+
+	public function testAnErasureDuringTheCallOfAUserWithoutAMemoryFileCreatesNone(): void
+	{
+		$this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+
+		$this->fake->queue(
+			function (): array {
+				(new PrivacyData($this->conversations, $this->memory, $this->state))->remove(self::ALICE);
+
+				return self::reply(str_replace('## Decisions', "- Lives in Athens.\n\n## Decisions", self::SEED));
+			}
+		);
+
+		$this->assertSame(DreamResult::DISCARDED, $this->processor()->step(self::ALICE)->status);
+		$this->assertSame(0, $this->rowCount('#__aitiny_memory'), 'A memory file was created from erased conversations');
+		$this->assertSame(0, $this->rowCount('#__aitiny_dream_state'));
+	}
+
+	public function testAnEditDuringTheCallWins(): void
+	{
+		$this->memory->save(self::ALICE, self::SEED, 'seed');
+		$this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+
+		$edited = self::SEED . "\n- Edited while Dream ran";
+
+		$this->fake->queue(
+			function () use ($edited): array {
+				$this->memory->save(self::ALICE, $edited, 'user');
+
+				return self::reply(str_replace('## Decisions', "- Lives in Athens.\n\n## Decisions", self::SEED));
+			}
+		);
+
+		$result = $this->processor()->step(self::ALICE);
+
+		$this->assertSame(DreamResult::DISCARDED, $result->status);
+		$this->assertTrue($result->madeProgress(), 'The messages stay marked as processed');
+
+		$current = $this->memory->current(self::ALICE);
+		$this->assertSame('user', $current->source);
+		$this->assertSame($edited, $current->content);
+	}
+
+	public function testADeletionOfTheMemoryFileDuringTheCallIsNotUndone(): void
+	{
+		$this->memory->save(self::ALICE, self::SEED, 'seed');
+		$this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+
+		$this->fake->queue(
+			function (): array {
+				// "Delete my memory file", the Memory opt-out, or switching Memory off.
+				$this->memory->deleteForUser(self::ALICE);
+
+				return self::reply(str_replace('## Decisions', "- Lives in Athens.\n\n## Decisions", self::SEED));
+			}
+		);
+
+		$this->assertSame(DreamResult::DISCARDED, $this->processor()->step(self::ALICE)->status);
+		$this->assertNull($this->memory->current(self::ALICE));
+	}
+
+	public function testLosingAccessDuringTheCallDiscardsTheRewrite(): void
+	{
+		$this->memory->save(self::ALICE, self::SEED, 'seed');
+		$this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+
+		$this->fake->queue(
+			function (): array {
+				$this->denied[self::ALICE] = true;
+
+				return self::reply(str_replace('## Decisions', "- Lives in Athens.\n\n## Decisions", self::SEED));
+			}
+		);
+
+		$this->assertSame(DreamResult::DISCARDED, $this->processor()->step(self::ALICE)->status);
+		$this->assertSame('seed', $this->memory->current(self::ALICE)->source);
+	}
+
+	public function testTheLockOutlastsTheSlowestAICall(): void
+	{
+		// The AI services wait up to 600 seconds for a reply and give PHP 610 (OpenAIRequest).
+		$this->assertGreaterThan(610, DreamProcessor::LOCK_SECONDS);
+	}
+
+	public function testAStepDoesNotReleaseALockTakenAfterItsOwnExpired(): void
+	{
+		$this->memory->save(self::ALICE, self::SEED, 'seed');
+		$this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+
+		$other = new DreamStateRepository($this->db, $this->clock());
+
+		$this->fake->queue(
+			function () use ($other): array {
+				// The call outlives the lock, and another process takes the user's lock.
+				$this->advance(sprintf('+%d seconds', DreamProcessor::LOCK_SECONDS + 1));
+				$this->assertTrue($other->acquireLock(self::ALICE, DreamProcessor::LOCK_SECONDS));
+
+				return self::reply(self::SEED);
+			}
+		);
+
+		$this->processor()->step(self::ALICE);
+
+		$this->assertTrue($this->state->isLocked(self::ALICE), 'The other process’ lock was released');
+	}
+
+	public function testADifferentDreamServiceWithoutAModelIsNotConfigured(): void
+	{
+		$this->memory->save(self::ALICE, self::SEED, 'seed');
+		[$id] = $this->conversation(self::ALICE, ['user' => 'I live in Athens.']);
+		$this->advance('+2 hours');
+		$this->params->set('dream_service', 'Anthropic');
+		$this->params->set('dream_apikey', 'dream-key');
+		$this->params->set('model', 'gpt-main');
+
+		$this->assertFalse(DreamProcessor::isConfigured($this->params));
+		$this->assertNull($this->processor()->nextUser());
+		$this->assertSame(DreamResult::NOT_ALLOWED, $this->processor()->step(self::ALICE)->status);
+		$this->assertSame(0, $this->watermark($id), 'The messages were marked as processed');
+		$this->assertSame([], $this->fake->calls);
+		$this->assertNull($this->state->lastRun(self::ALICE));
+	}
+
+	public function testDreamIsConfiguredWithTheMainServiceOrAModel(): void
+	{
+		$this->assertTrue(DreamProcessor::isConfigured(new Registry(['service' => 'OpenAI'])));
+		$this->assertTrue(DreamProcessor::isConfigured(new Registry(['service' => 'OpenAI', 'dream_service' => ' '])));
+		$this->assertTrue(
+			DreamProcessor::isConfigured(new Registry(['dream_service' => 'Anthropic', 'dream_model' => 'claude-x']))
+		);
+		$this->assertFalse(DreamProcessor::isConfigured(new Registry(['dream_service' => 'OpenAI', 'service' => 'OpenAI'])));
+	}
+
 	private function conversation(int $userId, array $messages): array
 	{
 		$id  = $this->conversations->create($userId, 'Conversation');

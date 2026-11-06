@@ -68,6 +68,36 @@ final class DreamStateRepositoryTest extends SqliteTestCase
 		$this->assertNull($this->repo->lastRun(self::BOB));
 	}
 
+	public function testReleaseKeepsALockTakenAfterOursExpired(): void
+	{
+		$this->assertTrue($this->repo->acquireLock(self::ALICE, 300));
+
+		// Ours expires, and another process takes the lock.
+		$this->advance('+301 seconds');
+		$other = new DreamStateRepository($this->db, $this->clock());
+		$this->assertTrue($other->acquireLock(self::ALICE, 300));
+
+		$this->repo->release(self::ALICE);
+
+		$this->assertTrue($this->repo->isLocked(self::ALICE), 'Another process’ lock was released');
+		$this->assertNotNull($this->repo->lastRun(self::ALICE), 'The run is still recorded');
+
+		$other->release(self::ALICE);
+		$this->assertFalse($this->repo->isLocked(self::ALICE));
+	}
+
+	public function testReleaseNeverCreatesARow(): void
+	{
+		$this->repo->acquireLock(self::ALICE, 300);
+		// The user's data is erased while the step runs.
+		$this->repo->deleteForUser(self::ALICE);
+
+		$this->repo->release(self::ALICE);
+
+		$this->assertFalse($this->repo->hasAny(), 'release() brought the Dream state back');
+		$this->assertNull($this->repo->lastRun(self::ALICE));
+	}
+
 	public function testDeleteForUserAndTruncate(): void
 	{
 		$this->repo->acquireLock(self::ALICE, 300);

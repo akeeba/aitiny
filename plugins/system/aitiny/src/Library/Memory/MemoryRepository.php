@@ -154,28 +154,65 @@ final class MemoryRepository
 	 */
 	public function save(int $userId, string $content, string $source): int
 	{
-		if (!in_array($source, self::SOURCES, true))
+		$id = $this->insertVersion($userId, $content, $source);
+
+		$this->trimHistory($userId);
+
+		return $id;
+	}
+
+	/**
+	 * Saves a new version of the user's memory file only if the current version is still the expected one.
+	 *
+	 * A compare-and-swap for writers which read the memory file, work on it for a while (e.g. an AI call), then save:
+	 * when the user edited, restored or deleted their memory file meanwhile, the new version is not kept. The check
+	 * runs after the insert, against the version right before the new one, so that it holds even when another process
+	 * saves at the same time: the new version is kept only when the version before it is the expected one. Should
+	 * someone save after it, theirs is newer and wins, as with save().
+	 *
+	 * @param   int       $userId             The user.
+	 * @param   int|null  $expectedVersionId  The ID of the version the content is based on; NULL when the user had no
+	 *                                        memory file.
+	 * @param   string    $content            The memory file, in Markdown.
+	 * @param   string    $source             One of SOURCES.
+	 *
+	 * @return  int|null  The new version's ID; NULL when the current version was no longer the expected one, and
+	 *                    nothing was saved.
+	 * @throws  \InvalidArgumentException  When the source is invalid.
+	 * @since   2.2.0
+	 */
+	public function saveIfCurrent(int $userId, ?int $expectedVersionId, string $content, string $source): ?int
+	{
+		if (($this->current($userId)?->id ?? null) !== $expectedVersionId)
 		{
-			throw new \InvalidArgumentException('Invalid memory source.');
+			return null;
 		}
 
-		$db  = $this->db;
-		$now = \DateTimeImmutable::createFromInterface(($this->clock)())
-			->setTimezone(new \DateTimeZone('UTC'))
-			->format('Y-m-d H:i:s');
+		$id = $this->insertVersion($userId, $content, $source);
 
+		$db    = $this->db;
 		$query = $db->createQuery()
-			->insert($db->quoteName(self::TABLE))
-			->columns($db->quoteName(['user_id', 'content', 'source', 'created']))
-			->values(':user_id, :content, :source, :created')
+			->select('MAX(' . $db->quoteName('id') . ')')
+			->from($db->quoteName(self::TABLE))
+			->where($db->quoteName('user_id') . ' = :user_id')
+			->where($db->quoteName('id') . ' < :id')
 			->bind(':user_id', $userId, ParameterType::INTEGER)
-			->bind(':content', $content)
-			->bind(':source', $source)
-			->bind(':created', $now);
+			->bind(':id', $id, ParameterType::INTEGER);
 
-		$db->setQuery($query)->execute();
+		$before = $db->setQuery($query)->loadResult();
+		$before = $before === null ? null : (int) $before;
 
-		$id = (int) $db->insertid();
+		if ($before !== $expectedVersionId)
+		{
+			$query = $db->createQuery()
+				->delete($db->quoteName(self::TABLE))
+				->where($db->quoteName('id') . ' = :id')
+				->bind(':id', $id, ParameterType::INTEGER);
+
+			$db->setQuery($query)->execute();
+
+			return null;
+		}
 
 		$this->trimHistory($userId);
 
@@ -248,6 +285,43 @@ final class MemoryRepository
 			->setLimit(1);
 
 		return (bool) $db->setQuery($query)->loadResult();
+	}
+
+	/**
+	 * Inserts a new version of the user's memory file.
+	 *
+	 * @param   int     $userId   The user.
+	 * @param   string  $content  The memory file, in Markdown.
+	 * @param   string  $source   One of SOURCES.
+	 *
+	 * @return  int  The new version's ID.
+	 * @throws  \InvalidArgumentException  When the source is invalid.
+	 * @since   2.2.0
+	 */
+	private function insertVersion(int $userId, string $content, string $source): int
+	{
+		if (!in_array($source, self::SOURCES, true))
+		{
+			throw new \InvalidArgumentException('Invalid memory source.');
+		}
+
+		$db  = $this->db;
+		$now = \DateTimeImmutable::createFromInterface(($this->clock)())
+			->setTimezone(new \DateTimeZone('UTC'))
+			->format('Y-m-d H:i:s');
+
+		$query = $db->createQuery()
+			->insert($db->quoteName(self::TABLE))
+			->columns($db->quoteName(['user_id', 'content', 'source', 'created']))
+			->values(':user_id, :content, :source, :created')
+			->bind(':user_id', $userId, ParameterType::INTEGER)
+			->bind(':content', $content)
+			->bind(':source', $source)
+			->bind(':created', $now);
+
+		$db->setQuery($query)->execute();
+
+		return (int) $db->insertid();
 	}
 
 	/**
