@@ -690,7 +690,9 @@ export class SidecarOverlay
     /**
      * Handles the keyboard shortcuts.
      *
-     * The toggle shortcut works at all times; the others only while the overlay is open.
+     * The toggle shortcut works at all times. The others (tab switches, New / Delete / Options) only while the focus is
+     * inside the overlay: the overlay is not modal, and a chord typed while editing the page (e.g. Delete, which
+     * deletes the conversation without asking) must not act on it, nor be swallowed.
      *
      * @param   {KeyboardEvent} event
      * @returns {void}
@@ -724,7 +726,7 @@ export class SidecarOverlay
             return;
         }
 
-        if (!this.isOpen())
+        if (!this.isOpen() || !this.#root.contains(document.activeElement))
         {
             return;
         }

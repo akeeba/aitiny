@@ -4,7 +4,8 @@
  * @license   GNU General Public License version 3, or later
  *
  * The AI overlay ("sidecar") shell on a backend page: the status bar button and the ALT-SHIFT-I shortcut open and
- * close it, Escape closes it, and it remembers the last tab across page loads. No AI calls here.
+ * close it, Escape closes it, it remembers the last tab across page loads, and its other shortcuts only act while the
+ * focus is inside it. No AI calls here.
  */
 import {test, expect, SIDECAR_PAGE, setParams, resetSidecar, deleteSidecarData, openSidecar, sidecarToggle} from '../fixtures.mjs';
 
@@ -83,6 +84,28 @@ test.describe.serial('sidecar / overlay', () =>
 		await expect(page.locator('#aitiny-sidecar-tab-image')).toHaveAttribute('aria-selected', 'true');
 		await expect(page.locator('#aitiny-sidecar-panel-image')).toBeVisible();
 		await expect(page.locator('#aitiny-sidecar-image-prompt')).toBeFocused();
+	});
+
+	test('sidecar / overlay / tab and action shortcuts only work with the focus inside it', async ({page}) =>
+	{
+		await page.goto(SIDECAR_PAGE);
+		await openSidecar(page, 'ask');
+
+		// Focus inside the overlay: CTRL-SHIFT-2 shows the Image tab.
+		await page.keyboard.press('Control+Shift+Digit2');
+		await expect(page.locator('#aitiny-sidecar-tab-image')).toHaveAttribute('aria-selected', 'true');
+
+		// Focus in the page, with the overlay still open: the page keeps the key, the overlay ignores it.
+		await page.locator('#filter_search').focus();
+		await page.keyboard.press('Control+Shift+Digit1');
+		// Give a wrongly bound shortcut the time to act.
+		await page.waitForTimeout(500);
+		await expect(page.locator('#aitiny-sidecar')).toBeVisible();
+		await expect(page.locator('#aitiny-sidecar-tab-image')).toHaveAttribute('aria-selected', 'true');
+
+		// The toggle shortcut works from anywhere.
+		await page.keyboard.press('Alt+Shift+KeyI');
+		await expect(page.locator('#aitiny-sidecar')).toBeHidden();
 	});
 
 	test('sidecar / overlay / without the AI button the shortcut still works', async ({page}) =>

@@ -8,8 +8,8 @@
 import {test, describe} from "node:test";
 import assert from "node:assert/strict";
 import {
-    buildMarkdownExport, dataUriMime, historyContext, imageName, MAX_CONTEXT, ORDERINGS, pageList, parseOrdering,
-    slugify, stripMarkdownImages,
+    buildMarkdownExport, dataUriMime, historyContext, imageLink, imageName, isSafeImageSource, MAX_CONTEXT, ORDERINGS,
+    pageList, parseOrdering, slugify, stripMarkdownImages,
 } from "../../plugins/system/aitiny/media/src/sidecar/text.js";
 
 describe("stripMarkdownImages", () =>
@@ -207,5 +207,76 @@ describe("dataUriMime and imageName", () =>
         assert.equal(imageName("data:image/webp;base64,AAAA", 2, "image/webp"), "image-2.webp");
         assert.equal(imageName("https://example.com/render", 3, "image/png"), "image-3.png");
         assert.equal(imageName("", 4), "image-4.png");
+    });
+});
+
+describe("isSafeImageSource", () =>
+{
+    const page = "https://www.example.com/administrator/index.php?option=com_content";
+
+    test("allows data: images and images on the page's origin", () =>
+    {
+        assert.equal(isSafeImageSource("data:image/png;base64,iVBORw0KGgo=", page), true);
+        assert.equal(isSafeImageSource("DATA:image/webp;base64,AAAA", page), true);
+        assert.equal(isSafeImageSource("/images/cat.png", page), true);
+        assert.equal(isSafeImageSource("../images/cat.png", page), true);
+        assert.equal(isSafeImageSource("images/cat.png", page), true);
+        assert.equal(isSafeImageSource("https://www.example.com/images/cat.png", page), true);
+        assert.equal(isSafeImageSource("  /images/cat.png  ", page), true);
+    });
+
+    test("refuses other origins, which could receive data in the URL", () =>
+    {
+        assert.equal(isSafeImageSource("https://evil.example/p.png?d=secret", page), false);
+        assert.equal(isSafeImageSource("//evil.example/p.png", page), false);
+        assert.equal(isSafeImageSource("/\\evil.example/p.png", page), false);
+        assert.equal(isSafeImageSource("http://www.example.com/images/cat.png", page), false, "another scheme");
+        assert.equal(isSafeImageSource("https://www.example.com:8443/cat.png", page), false, "another port");
+        assert.equal(isSafeImageSource("https://example.com/cat.png", page), false, "another host");
+        assert.equal(isSafeImageSource("https://www.example.com.evil.example/cat.png", page), false);
+    });
+
+    test("refuses other schemes and empty or broken values", () =>
+    {
+        assert.equal(isSafeImageSource("data:text/html,<b>x</b>", page), false);
+        assert.equal(isSafeImageSource("javascript:alert(1)", page), false);
+        assert.equal(isSafeImageSource("ftp://www.example.com/cat.png", page), false);
+        assert.equal(isSafeImageSource("", page), false);
+        assert.equal(isSafeImageSource(null, page), false);
+        assert.equal(isSafeImageSource("/cat.png", "not a URL"), false);
+    });
+
+    test("resolves against the base URL, compares with the page's origin", () =>
+    {
+        assert.equal(isSafeImageSource("cat.png", "https://cdn.example.net/", "https://www.example.com"), false);
+        assert.equal(isSafeImageSource("cat.png", "https://www.example.com/sub/", "https://www.example.com"), true);
+    });
+});
+
+describe("imageLink", () =>
+{
+    const page = "https://www.example.com/administrator/";
+
+    test("links to the image, with its alternative text", () =>
+    {
+        assert.deepEqual(
+            imageLink("https://evil.example/p.png?d=1", "A chart", page),
+            {href: "https://evil.example/p.png?d=1", text: "A chart"}
+        );
+    });
+
+    test("uses the URL as the text when there is no alternative text", () =>
+    {
+        assert.deepEqual(
+            imageLink("//cdn.example.net/x.png", "  ", page),
+            {href: "https://cdn.example.net/x.png", text: "https://cdn.example.net/x.png"}
+        );
+    });
+
+    test("has no link for URLs which are not http(s)", () =>
+    {
+        assert.deepEqual(imageLink("ftp://example.net/x.png", "X", page), {href: null, text: "X"});
+        assert.deepEqual(imageLink("", "", page), {href: null, text: ""});
+        assert.deepEqual(imageLink("", "Alt", page), {href: null, text: "Alt"});
     });
 });

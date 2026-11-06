@@ -297,7 +297,8 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\Throwable $e)
 		{
-			Logger::critical('AI overlay chat completion failed: ' . $e->getMessage());
+			// Never the message: the provider's error can quote the request, or part of the API key.
+			Logger::critical(sprintf('AI overlay chat completion failed (%s #%d)', get_class($e), $e->getCode()));
 			Logger::debug($e->getFile() . ':' . $e->getLine());
 
 			throw $e;
@@ -395,7 +396,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\Throwable $e)
 		{
-			Logger::warning('AI overlay title generation failed: ' . $e->getMessage());
+			Logger::warning(sprintf('AI overlay title generation failed (%s #%d)', get_class($e), $e->getCode()));
 
 			$title = '';
 		}
@@ -438,7 +439,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\Throwable $e)
 		{
-			Logger::warning('AI overlay: fetching the models failed: ' . $e->getMessage());
+			Logger::warning(sprintf('AI overlay: fetching the models failed (%s #%d)', get_class($e), $e->getCode()));
 
 			$models = [];
 		}

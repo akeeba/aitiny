@@ -5,7 +5,7 @@
  */
 
 import {renderMarkdown} from "./markdown.js";
-import {stripMarkdownImages} from "./text.js";
+import {isSafeImageSource, stripMarkdownImages} from "./text.js";
 import {el, icon, toast} from "./ui.js";
 
 /**
@@ -68,6 +68,9 @@ function blobToDataUri(blob)
 /**
  * Sanitised HTML of a reply with its images inlined as data URIs, where they can be downloaded.
  *
+ * Only images on this site are downloaded: renderMarkdown() has already turned any other image into a link, and an
+ * image which is not on this site is never fetched here either.
+ *
  * @param   {string} markdown
  * @returns {Promise<string>}
  */
@@ -84,7 +87,7 @@ async function htmlWithInlineImages(markdown)
     {
         const src = image.getAttribute("src") ?? "";
 
-        if (src === "" || src.startsWith("data:"))
+        if (src === "" || src.startsWith("data:") || !isSafeImageSource(src, document.baseURI, window.location.origin))
         {
             return;
         }
@@ -108,7 +111,7 @@ async function htmlWithInlineImages(markdown)
         }
         catch (e)
         {
-            // Cross-origin or unreachable: keep the URL.
+            // Unreachable: keep the URL.
         }
     }));
 
