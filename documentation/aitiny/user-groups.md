@@ -1,17 +1,16 @@
 # How user groups are handled
 
-User Groups in the AITiny configuration are handled STRICTLY.
+AITiny controls who can use each of its features in two different ways:
 
-If a user belongs in any of the User Groups selected, they are allowed access. If the user belongs into none of these
-selected User Groups, they are denied access.
-
-If the user belongs into a sub-group (child group) of a group already selected they will be DENIED access. This is
-intentional. It prevents you from doing something unadvisable, like selecting the root user group Public which would
-give access to all users, even guests.
+* The AI features of the **editor** and of the **article edit page** –Generate, the Writing Tools, custom actions, ALT
+  text generation, image generation and editing, Auto-fill Meta– use Joomla's **Access levels**. See [Editor
+  features](#editor) below.
+* The features of the **[AI overlay](sidecar.md)** –the overlay itself, saved conversations, the memory file and Dream–
+  use **allowed and denied user groups**. See [AI overlay features](#overlay) below.
 
 > [!CAUTION]
-> NEVER SELECT THE Public OR Guest USER GROUPS. Giving non-logged-in users access to AITiny is extremely inadvisable,
-> and can result in exorbitant charges.
+> NEVER SELECT THE Public OR Guest USER GROUPS, OR THE Public OR Guest ACCESS LEVELS, IN THE OPTIONS OF AITINY'S
+> FEATURES. Giving non-logged-in users access to AITiny is extremely inadvisable, and can result in exorbitant charges.
 >
 > Using commercial AI services is expensive. Even if you only intend to use AI for very specific use cases, it is still
 > possible for a malicious user to write content in a way that subverts the AI service integration for generic AI
@@ -19,3 +18,73 @@ give access to all users, even guests.
 > strongly recommended that you only allow use of AITiny to a small number of **trusted** users. We also strongly
 > recommend that you monitor the use of your AI service closely and apply reasonable spending limits to avoid mishaps.
 > An ounce of caution is worth a pound of cure.
+
+## <a id="plugin-access"></a>The plugin's own Access
+
+Like every Joomla plugin, the System - AITiny plugin has an **Access** option, in the sidebar of its options page.
+Joomla only loads the plugin for users who have that Access level. A user who doesn't, can't use any AITiny feature at
+all, whatever the rest of its options say.
+
+Leave it at Public, the default, and control access with the options below. Joomla's Scheduled Tasks, including the
+[Dream tasks](memory.md#triggers), usually run as a guest; with any other Access level, Joomla won't load AITiny for
+them.
+
+## <a id="editor"></a>Editor features
+
+Each AI feature of the editor and the article edit page has an **Access** option in its own tab of the plugin options.
+Only users who have that Access level can use the feature. By default, this is the Super Users Access level.
+
+If you want to give, for example, your site's editors access to the Writing Tools, create an Access level in **Users**,
+**Access Levels** which includes their user group (and the Super Users group), and select it in the **Access** option of
+each writing tool.
+
+## <a id="overlay"></a>AI overlay features
+
+The AI overlay and three of its features each have two user group options in the plugin options:
+
+| Feature | Plugin options tab | What it controls |
+| --- | --- | --- |
+| AI overlay | [AI Overlay](plugin-params.md#params-sidecar) | Who sees the AI overlay at all. |
+| Conversations | [Conversations](plugin-params.md#params-conversations) | Whose conversations are saved. |
+| Memory | [Memory](plugin-params.md#params-memory) | Who has a memory file. |
+| Dream (experimental) | [Dream](plugin-params.md#params-dream) | Whose memory file Dream updates. |
+
+**Allowed user groups**. Members of these groups can use the feature. Default: Super Users.
+
+**Denied user groups**. Members of these groups can NOT use the feature. Default: none.
+
+The rules are:
+
+* A user can use a feature when they belong to **at least one** of its allowed groups, and to **none** of its denied
+  groups.
+* **Deny wins.** A user who is in both an allowed and a denied group can't use the feature.
+* **Child groups are included.** Selecting a group also selects all of its child groups, as everywhere else in Joomla.
+  Selecting Manager allows Administrator too, since Administrator is a child group of Manager in a default Joomla
+  installation. The same goes for denied groups.
+* If you select no allowed group at all, only Super Users are allowed.
+* It's about groups, not permissions. A user who has the Super User permission through a group other than Super Users is
+  not allowed unless you select that group too. Likewise, putting a Super User in a denied group denies them the
+  feature.
+* The features depend on each other. Conversations, Memory and Dream are only available to users who can use the AI
+  overlay. Dream is only available to users who can also save conversations and have a memory file.
+
+On top of that, the overlay is only ever shown to users who can log into the backend, and only if they can use the Ask
+tab (the **Custom…** writing tool's Access) or the Image tab (the **Image generation** tab's Access).
+
+> [!WARNING]
+> Do not select the Public user group in the allowed groups. In a default Joomla installation every other group,
+> including Super Users, is one of its child groups, so this allows everyone who can log into the backend.
+
+### Example: keeping one person away from AI
+
+A site has five administrators. One of them, John, is very much against AI, and does not want to see anything to do with
+it. Instead of showing John the AI overlay and letting him turn it off in his AI Preferences, create a user group, e.g.
+“No AI”, add John to it, and select it in the **Denied user groups** of the AI Overlay tab. John will never see the AI
+overlay, its button, or the AI Preferences tab. Let John live happily in the Stone Age; he's a damn good illustration
+artist.
+
+### Groups and AI Preferences
+
+The user groups decide what each user **may** use. Within that, each user can turn the AI overlay, saved conversations,
+Memory and Dream off for themselves, in their [AI Preferences](sidecar-preferences.md). A user can never turn on a
+feature their groups don't allow.

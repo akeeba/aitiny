@@ -53,3 +53,15 @@ the end of the first row of the editor's toolbar.
 
 AITiny works by injecting configuration options to the currently used JCE profile at runtime. The notes about caching
 made with regards to the TinyMCE editor apply here as well.
+
+## <a id="overlay"></a>The AI Assistant button in the page header
+
+Separately from the editor, AITiny adds an **AI Assistant** button to the header of every page of your site's
+administrator backend, in the `status` module position (top right, next to the user menu, in the Atum administrator
+template). It opens the [AI overlay](sidecar.md), where you can ask the AI questions and create images on any backend
+page, with or without an editor.
+
+The button and the overlay only appear in the backend, to users who are allowed to use the AI overlay. See [Who can see
+the AI overlay?](sidecar.md#who) Users can hide the button for themselves in their [AI
+Preferences](sidecar-preferences.md); the overlay's keyboard shortcut still works. A third-party administrator template
+without a `status` module position won't show the button; the keyboard shortcut still works there too.

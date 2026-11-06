@@ -15,6 +15,9 @@ full text image fields. The button uses the icon configured in the plugin parame
 
 When you click the button, a modal dialog opens where you can enter your prompt and configure the generation options.
 
+You can also create images on any backend page, without a media field, in the [Image tab](sidecar-image.md) of the AI
+overlay.
+
 ## Using the image generation modal
 
 The image generation modal provides the following controls:
@@ -54,6 +57,9 @@ When the image is ready, it will be displayed in the modal. You can then:
 * Click **Accept** to use the generated image. It will be saved to the configured media adapter and subdirectory, and
   the media field will be updated with the new image.
 * Click **Retry** to generate a new image with the same prompt and settings.
+* Click **Edit** to use the generated image as the reference image of an [image edit](image-editing.md): the prompt is
+  cleared, so you can describe the changes you want, e.g. “make the sky darker”. This is useful when the image is almost
+  perfect. The Edit button is only shown when your image service can edit images.
 * Modify your prompt or settings and click **Send** again.
 * Click **Close** (or press `Escape`) to dismiss the modal without using the image.
 

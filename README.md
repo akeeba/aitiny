@@ -21,6 +21,13 @@ LLMs (generative text AI) is a tool. Focused and wise use of it can improve prod
 * Correcting spelling, grammar, and text quality errors.
 * Machine translation.
 * AI-assisted image editing (image-to-image transformation).
+* Asking the AI questions, and creating images, on any backend page – no editor needed – with the AI overlay.
+
+### The AI overlay
+
+An **AI Assistant** button in the header of the Joomla backend, and a keyboard shortcut, open a panel on the right of any backend page. It has three tabs: **Ask**, to have a conversation with the AI; **Image**, to create or edit an image and save it to the Media Manager; and **Conversations**, to find, continue, and delete past conversations.
+
+Each user can have a short **memory file** –their name, language, and preferences– which is sent with every conversation, so the AI's answers fit them better. The experimental **Dream** feature can keep it up-to-date by reading the user's past conversations. Site owners decide which user groups can use each feature, and each user can opt out of them in their **AI Preferences**.
 
 ### AI Image Editing
 

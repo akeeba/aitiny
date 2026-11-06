@@ -440,3 +440,226 @@ to the User Groups restriction in the Plugin tab.
 The maximum number of characters from the article content to send to the AI. The default of 10,000 characters is
 sufficient for most articles. If you have very long articles, you can increase this value, but keep in mind that longer
 text consumes more tokens and costs more. The text is truncated at a word boundary.
+
+## <a id="params-sidecar"></a>AI Overlay
+
+This tab configures the [AI overlay](sidecar.md), a panel on the right of every backend page where you can ask the AI
+questions and create images, without an editor. Its Ask tab uses the settings of the **Custom…** writing tool (see
+[Writing Tools](#params-writing-tools)), and its Image tab the settings of the [Image generation](#params-imagegen) tab.
+
+**Enable the AI overlay**
+
+Master switch for the AI overlay. When disabled, nobody sees the overlay, its button, or its keyboard shortcuts. The
+overlay also needs the **Custom…** action or the **AI Image** action to be enabled and available to the user.
+
+Turning this off does not delete any saved conversations or memory files; the options of the Conversations and Memory
+tabs do that.
+
+Default: Yes.
+
+**Show the AI button**
+
+Show a button opening the AI overlay in the header of backend pages. Each user can change this in their [AI
+Preferences](sidecar-preferences.md). The keyboard shortcut works either way.
+
+Default: Yes.
+
+**Allowed user groups**
+
+Members of these user groups can use the AI overlay. Selecting a group also allows its child groups. If you select no
+group at all, only Super Users are allowed. See [How user groups are handled](user-groups.md#overlay).
+
+Default: Super Users.
+
+**Denied user groups**
+
+Members of these user groups can NOT use the AI overlay, even if they also belong to an allowed group. Selecting a group
+also denies its child groups.
+
+Default: (none).
+
+### Keyboard shortcuts
+
+The following options set the [keyboard shortcuts](shortcuts.md#overlay) of the AI overlay. Each one is a list of
+modifier keys and a key, separated by dashes, e.g. `CTRL-SHIFT-1` or `ALT-SHIFT-I`. Leave an option empty to disable
+that shortcut.
+
+> [!NOTE]
+> Keyboard shortcuts do not work while the cursor is inside an editor such as TinyMCE or JCE, or a page builder, because
+> the editor receives the key presses instead of the page. Use the AI button in the page header instead.
+
+**Open / close the overlay**
+
+Default: `ALT-SHIFT-I`
+
+**Ask tab**
+
+Default: `CTRL-SHIFT-1`
+
+**Image tab**
+
+Default: `CTRL-SHIFT-2`
+
+**Conversations tab**
+
+Default: `CTRL-SHIFT-3`
+
+**New**
+
+Clicks the New button of the active tab.
+
+Default: `ALT-SHIFT-N`
+
+**Delete**
+
+Clicks the Delete button of the active tab.
+
+Default: `CTRL-SHIFT-BACKSPACE`
+
+**Options**
+
+Clicks the Options button of the active tab.
+
+Default: `CTRL-SHIFT-,` (comma)
+
+## <a id="params-conversations"></a>Conversations
+
+This tab controls whether the conversations of the AI overlay's Ask tab are saved, so users can continue them later in
+the [Conversations](sidecar-conversations.md) tab.
+
+**Save conversations**
+
+Save the AI overlay's conversations in the database, unencrypted. When disabled, conversations only last until the page
+is reloaded, the Conversations tab is hidden, and **all conversations already saved are deleted**, for all users, as
+soon as you save the plugin options.
+
+Default: Yes.
+
+**Allowed user groups** / **Denied user groups**
+
+Which user groups may have their conversations saved. They work like the same-named options of the [AI
+Overlay](#params-sidecar) tab. Members of other groups can still use the AI overlay, but their conversations are not
+saved.
+
+Default: Super Users / (none).
+
+**Maximum conversations per user**
+
+When a user starts a new conversation and has more than this many, their oldest conversations (the ones whose last
+message is the oldest) are deleted. 0 means no limit.
+
+Default: 100.
+
+**Maximum conversations in total**
+
+When a new conversation is started and the site has more than this many, the oldest conversations of any user are
+deleted. 0 means no limit.
+
+Default: 0.
+
+## <a id="params-memory"></a>Memory
+
+A short [memory file](memory.md) per user, sent to the AI service with every question asked in the AI overlay, so the
+AI knows the user's name, language, and preferences.
+
+**Enable memory**
+
+Send each user's memory file to the AI service with their questions. When disabled, **all memory files and their history
+are deleted**, for all users, as soon as you save the plugin options.
+
+Default: Yes.
+
+**Allowed user groups** / **Denied user groups**
+
+Which user groups get a memory file. They work like the same-named options of the [AI Overlay](#params-sidecar) tab.
+
+Default: Super Users / (none).
+
+## <a id="params-dream"></a>Dream (experimental)
+
+[Dream](memory.md#dream) is an **experimental** feature. It reads users' saved conversations after they have gone
+quiet, and updates their memory file with what it learns about them. It needs **Save conversations** and **Enable
+memory** to be enabled, and it uses your AI service, which costs money. See [What does it cost?](memory.md#cost)
+
+**Enable Dream**
+
+Experimental. Update users' memory files from their saved conversations. Turning this off stops Dream; it does not
+delete the memory files.
+
+Default: No.
+
+**Allowed user groups** / **Denied user groups**
+
+Which user groups Dream works for. They work like the same-named options of the [AI Overlay](#params-sidecar) tab. A
+user must also be allowed to save conversations and to have a memory file.
+
+Default: Super Users / (none).
+
+**Run Dream**
+
+When Dream runs. See [When does Dream run?](memory.md#triggers) for the pros and cons of each choice.
+
+* _When the AI overlay opens_. Dream processes the user's own conversations in the background when they open the
+  overlay or start a new conversation, at most once every **Minutes between runs**.
+* _With Scheduled Tasks only_. Dream only runs from a Scheduled Task of the type “AITiny - Dream (experimental)” or
+  “AITiny - Dream, command line only (experimental)”.
+
+Scheduled Tasks of these types run with either choice.
+
+Default: When the AI overlay opens.
+
+**Minutes between runs**
+
+Only shown when **Run Dream** is set to _When the AI overlay opens_. The minimum time, in minutes, between two runs of
+Dream for the same user when it runs from the AI overlay.
+
+Default: 15.
+
+**Idle time**
+
+How many minutes a conversation must have had no new messages before Dream reads it. See [The idle
+rule](memory.md#idle).
+
+Default: 60.
+
+**Forget after (months)**
+
+Dream removes from the memory file anything it wrote, or last confirmed, more than this many months ago. Lines without a
+date tag, i.e. the ones written by the user, are never removed. See [Date tags and how memories
+expire](memory.md#tags).
+
+Default: 12.
+
+### Dream AI service
+
+Dream can use a different, cheaper, AI service or model than the rest of AITiny. Cheap models work fine for Dream; see
+[Which AI model should Dream use?](memory.md#models)
+
+**AI Service**
+
+The AI service Dream uses. “- Same as the main AI service -” uses the **AI Service**, **Endpoint URL** and **API Key /
+Token** of the [Plugin](#params-plugin) tab. A different service needs its own API key.
+
+Default: - Same as the main AI service -
+
+**Endpoint URL**
+
+Only shown when the Dream **AI Service** is `Custom`. As per the same-named option of the Plugin tab.
+
+**API Key / Token**
+
+Only shown when the Dream **AI Service** is not “Same as the main AI service”. The API key for the AI service Dream
+uses.
+
+**Model**
+
+The ID of the AI model Dream uses, e.g. `gpt-5-mini`. There is no drop-down list; type the model's ID exactly as your AI
+service names it.
+
+When the Dream **AI Service** is “Same as the main AI service”, leave this empty to use the model of the main AI
+service. When you have chosen a different service, you MUST enter a model; Dream does not use the main service's model
+with a different service.
+
+Default: (empty)
+
+Dream uses the **Temperature** and **Top_p** of the [Plugin](#params-plugin) tab.
