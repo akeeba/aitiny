@@ -6,6 +6,19 @@
   -->
 <form>
     <fields name="params">
-        <fieldset name="task_params"/>
+        <fieldset name="task_params">
+            <field name="time_budget"
+                   type="number"
+                   label="PLG_SYSTEM_AITINY_TASK_DREAM_TIME_BUDGET"
+                   description="PLG_SYSTEM_AITINY_TASK_DREAM_TIME_BUDGET_DESC"
+                   default="10"
+                   min="1"
+                   max="3600"
+                   step="1"
+                   required="true"
+                   validate="number"
+                   filter="int"
+            />
+        </fieldset>
     </fields>
 </form>

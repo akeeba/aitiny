@@ -13,18 +13,21 @@ use PHPUnit\Framework\Assert;
 
 /**
  * Records every request a service makes and answers from a FIFO queue of canned responses or exceptions.
+ *
+ * A queued \Closure is called with the request's path, method and post data, at the time of the request, and returns
+ * the response (or throws); use it to assert on state while the request is being made.
  */
 final class FakeRequest implements RequestInterface
 {
 	/** @var array<int, array{path: string, method: string, postData: string|array|null, timeout: int}> */
 	public array $calls = [];
 
-	/** @var array<int, array|\Throwable> */
+	/** @var array<int, array|\Throwable|\Closure> */
 	private array $queue = [];
 
 	public function __construct(public string $endpoint = '', public array $headers = []) {}
 
-	public function queue(array|\Throwable $response): static
+	public function queue(array|\Throwable|\Closure $response): static
 	{
 		$this->queue[] = $response;
 
@@ -41,6 +44,11 @@ final class FakeRequest implements RequestInterface
 		}
 
 		$next = array_shift($this->queue);
+
+		if ($next instanceof \Closure)
+		{
+			$next = $next($path, $method, $postData);
+		}
 
 		if ($next instanceof \Throwable)
 		{

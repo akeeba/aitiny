@@ -19,6 +19,7 @@ use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\PrivacyTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\RegisterCLICommandTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SchedulerTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarAccessTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarTrait;
@@ -61,6 +62,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	use ModalsTrait;
 	use PrivacyTrait;
 	use RegisterCLICommandTrait;
+	use SchedulerTrait;
 	use ScriptOptionsTrait;
 	use SidecarAccessTrait;
 	use SidecarTrait;
@@ -72,6 +74,41 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	private const AITINY_BUTTONS = 'aitiny';
 
 	private const USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise', 'custom'];
+
+	/**
+	 * The routine ID of Dream's resumable Scheduled Task.
+	 *
+	 * @since 2.2.0
+	 */
+	private const DREAM_ROUTINE = 'aitiny.dream';
+
+	/**
+	 * The routine ID of Dream's CLI-only Scheduled Task.
+	 *
+	 * @since 2.2.0
+	 */
+	private const DREAM_CLI_ROUTINE = 'aitiny.dream.cli';
+
+	/**
+	 * Dream's Scheduled Task routines, read by Joomla's TaskPluginTrait (through SchedulerTrait).
+	 *
+	 * Titles and descriptions are the language strings `<langConstPrefix>_TITLE` and `<langConstPrefix>_DESC`; the
+	 * forms are `forms/<form>.xml`.
+	 *
+	 * @since 2.2.0
+	 */
+	protected const TASKS_MAP = [
+		self::DREAM_ROUTINE     => [
+			'langConstPrefix' => 'PLG_SYSTEM_AITINY_TASK_DREAM',
+			'form'            => 'dream',
+			'method'          => 'dreamRoutine',
+		],
+		self::DREAM_CLI_ROUTINE => [
+			'langConstPrefix' => 'PLG_SYSTEM_AITINY_TASK_DREAM_CLI',
+			'form'            => 'dream_cli',
+			'method'          => 'dreamCliRoutine',
+		],
+	];
 
 	/**
 	 * Constructor.
@@ -116,6 +153,11 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onPrivacyCanRemoveData'            => 'onPrivacyCanRemoveData',
 			'onPrivacyRemoveData'               => 'onPrivacyRemoveData',
 			'onPrivacyExportRequest'            => 'onPrivacyExportRequest',
+			// Dream's Scheduled Tasks (SchedulerTrait)
+			'onTaskOptionsList'                 => 'onTaskOptionsList',
+			'onExecuteTask'                     => 'onExecuteTask',
+			'onContentBeforeSave'               => 'onContentBeforeSave',
+			'onContentAfterSave'                => 'onContentAfterSave',
 		];
 	}
 
@@ -186,6 +228,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	{
 		// The AI Preferences tab of the backend user edit form. Never throws.
 		$this->addUserProfileForm($event);
+
+		// The fields of Dream's Scheduled Task routines. Never throws.
+		$this->addSchedulerTaskForm($event);
 
 		// The event MUST be a FormEvent (that's how onContentPrepareForm is defined in Joomla 5 and later versions).
 		if (!$event instanceof FormEvent)

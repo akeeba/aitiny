@@ -24,11 +24,11 @@ final class MemoryFileControls
 	/**
 	 * The most characters a memory file may have. A line break counts as one character.
 	 *
-	 * The same limit as MemoryDocument::CAP, which Dream uses.
+	 * The same limit as Dream's, MemoryDocument::CAP.
 	 *
 	 * @since 2.2.0
 	 */
-	public const CAP = 4000;
+	public const CAP = MemoryDocument::CAP;
 
 	/**
 	 * The modifiers of formValidationRegex().

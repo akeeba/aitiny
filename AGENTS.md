@@ -46,7 +46,8 @@ The project uses Phing for creating distribution packages.
 - **Image Services**: `plugins/system/aitiny/src/Library/ImageService/` - DALL-E, Gemini, Flux, A1111, etc.
 - **AJAX Handlers**: `plugins/system/aitiny/src/Extension/AjaxHandler/` - Proxy, Generate, Image, ImagePrompt, Models, Altgen, Metagen
 - **CLI Commands**: `plugins/system/aitiny/src/Extension/CliCommand/` - ImageGenerate, ImageEdit, ImageStyles
-- **Configuration**: JSON files in `plugins/system/aitiny/src/` (defaults.json, voices.json, styles.json)
+- **Configuration**: JSON files in `plugins/system/aitiny/src/` (defaults.json, voices.json, styles.json, dream.json)
+- **Scheduled Tasks**: `Extension/PluginTrait/SchedulerTrait.php` (Joomla's `TaskPluginTrait` in the system plugin; `TASKS_MAP` is a constant of `AITiny`, forms in `plugins/system/aitiny/forms/`) - Dream's routines `aitiny.dream` and `aitiny.dream.cli`
 
 Namespace: `Akeeba\Plugin\System\AITiny\`
 
@@ -110,6 +111,7 @@ Rules that apply to both:
 - `plugins/system/aitiny/src/defaults.json` - System prompts and preset actions (gen, proofread, friendly, professional, concise, alt)
 - `plugins/system/aitiny/src/voices.json` - 20+ tone of voice presets
 - `plugins/system/aitiny/src/styles.json` - Image generation style presets
+- `plugins/system/aitiny/src/dream.json` - Dream's fixed prompts (not editable by site owners); the rules they state are enforced in PHP by `Library/Memory/MemoryDocument.php`
 - `plugins/system/aitiny/media/joomla.asset.json` - Joomla Web Asset Manager config
 
 ## Git: commit and tag outside the sandbox
