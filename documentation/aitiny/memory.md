@@ -211,8 +211,9 @@ load to your server. If you choose that and create no Scheduled Task, Dream neve
 
 > [!IMPORTANT]
 > Joomla only loads plugins the current user has access to. Scheduled Tasks running from the command line, web cron or
-> the Lazy Scheduler usually run as a guest. Keep the Access of the System - AITiny plugin (in the plugin's sidebar) at
-> Public, the default, or Joomla won't load AITiny and the Dream tasks can't run.
+> the Lazy Scheduler run as a guest. The Access of the System - AITiny plugin (in the plugin's sidebar) must always be
+> Public; otherwise Joomla won't load AITiny and the Dream tasks can't run. See
+> [The plugin's own Access](user-groups.md#plugin-access).
 
 ## <a id="idle"></a>The idle rule, and conversations Dream never reads
 

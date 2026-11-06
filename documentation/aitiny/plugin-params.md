@@ -7,6 +7,11 @@ click on System - AITiny to edit the plugin's parameters.
 
 The parameters under this section control the overall behaviour of the plugin.
 
+> [!IMPORTANT]
+> The **Access** option in the sidebar of the plugin's options page must always be set to **Public**. Use the Access
+> and user group options of each feature to control who can use AITiny. See
+> [The plugin's own Access](user-groups.md#plugin-access) for the reasons.
+
 > [!NOTE]
 > Some of the following options may be hidden depending on the option selected in a different setting. For example, the
 > **Endpoint URL** is only shown when the **AI Service** selected is `Custom`.

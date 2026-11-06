@@ -21,13 +21,26 @@ AITiny controls who can use each of its features in two different ways:
 
 ## <a id="plugin-access"></a>The plugin's own Access
 
-Like every Joomla plugin, the System - AITiny plugin has an **Access** option, in the sidebar of its options page.
-Joomla only loads the plugin for users who have that Access level. A user who doesn't, can't use any AITiny feature at
-all, whatever the rest of its options say.
+> [!IMPORTANT]
+> The **Access** option of the System - AITiny plugin itself MUST ALWAYS be set to **Public**. This has always been the
+> case. Control who can use AITiny with the feature options described below, never with the plugin's own Access.
 
-Leave it at Public, the default, and control access with the options below. Joomla's Scheduled Tasks, including the
-[Dream tasks](memory.md#triggers), usually run as a guest; with any other Access level, Joomla won't load AITiny for
-them.
+Like every Joomla plugin, the System - AITiny plugin has an **Access** option, in the sidebar of its options page. This is
+not the same as the Access options of AITiny's features, and the caution above about never selecting Public does not
+apply to it.
+
+Joomla only loads a plugin for users who have the plugin's Access level, and AITiny has to be loaded in places where
+there is no logged-in user, or before Joomla knows who the user is:
+
+* Joomla's command line application (`cli/joomla.php`), including AITiny's [image commands](cli-integration.md).
+* Joomla's Scheduled Tasks, including the [Dream tasks](memory.md#triggers), whether they run from the command line, a
+  web cron or the Lazy Scheduler. They run as a guest.
+* The Joomla API application, which AITiny's [Joomla API](joomla-api.md) endpoints use.
+* Deleting users from the command line (`user:delete`), which must also delete their AI conversations and memory file.
+
+With any Access level other than Public, AITiny silently does nothing in these places. Opening AITiny to everyone is not
+what the plugin's Access does: every AITiny feature still checks its own Access level or user groups, and refuses users
+who don't have them.
 
 ## <a id="editor"></a>Editor features
 
