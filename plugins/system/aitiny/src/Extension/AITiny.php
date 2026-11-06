@@ -12,12 +12,14 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\APIRouteTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\HousekeepingTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\RegisterCLICommandTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarAccessTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\TinyMCETrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\WAMDependenciesTrait;
 use Akeeba\Plugin\System\AITiny\Library\CommandFactory\CommandFactoryInterface;
@@ -49,12 +51,14 @@ use Throwable;
 class AITiny extends CMSPlugin implements SubscriberInterface
 {
 	use AccessLevelTrait;
+	use HousekeepingTrait;
 	use JceTrait;
 	use LanguageTrait;
 	use MediaVersionTrait;
 	use ModalsTrait;
 	use RegisterCLICommandTrait;
 	use ScriptOptionsTrait;
+	use SidecarAccessTrait;
 	use TinyMCETrait;
 	use WAMDependenciesTrait;
 	use APIRouteTrait;
@@ -95,7 +99,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onContentPrepareForm'            => ['onPreprocessForm', Priority::LOW],
 			ApplicationEvents::BEFORE_EXECUTE => 'registerCLICommands',
 			'onBeforeApiRoute'                => 'onBeforeApiRoute',
-			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument'
+			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument',
+			'onExtensionAfterSave'            => 'onExtensionAfterSave',
 		];
 	}
 
@@ -112,6 +117,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onBeforeRender(BeforeRenderEvent $event): void
 	{
+		// Empty the tables of disabled AI overlay features. Backend HTML pages only; never throws.
+		$this->runSidecarHousekeeping();
+
 		// Make sure we have TinyMCE (or at least its options) on the page.
 		if (!$this->hasTinyMCEEditorOnPage())
 		{
@@ -425,6 +433,31 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	public function getParams(): ?Registry
 	{
 		return $this->params;
+	}
+
+	/**
+	 * Runs the AI overlay housekeeping on backend HTML pages.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	private function runSidecarHousekeeping(): void
+	{
+		try
+		{
+			$app = $this->getApplication();
+
+			if (!$app->isClient('administrator') || !$app->getDocument() instanceof HtmlDocument)
+			{
+				return;
+			}
+
+			$this->purgeDisabledFeatures();
+		}
+		catch (Throwable)
+		{
+			// Housekeeping must never break a page.
+		}
 	}
 
 	/**
