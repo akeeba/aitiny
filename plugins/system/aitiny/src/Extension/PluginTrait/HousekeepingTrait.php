@@ -10,13 +10,14 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
+use Akeeba\Plugin\System\AITiny\Library\Sidecar\TempImageStore;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\Event\Event;
 use Joomla\Registry\Registry;
 use Throwable;
 
 /**
- * Deletes the stored data of AI overlay features which were switched off.
+ * Deletes the stored data of AI overlay features which were switched off, and expired temporary images.
  *
  * Requires SidecarAccessTrait.
  *
@@ -80,6 +81,34 @@ trait HousekeepingTrait
 	}
 
 	/**
+	 * Deletes the Image tab's temporary images older than 24 hours, of every user; at most once an hour.
+	 *
+	 * The images of a user who never generates again, or never comes back, expire too. Never throws.
+	 *
+	 * @param   string|null  $temporaryDirectory  The base directory of the temporary images; NULL for the site's
+	 *                                            temporary directory.
+	 *
+	 * @return  void
+	 * @since   2.2.0
+	 */
+	public function purgeExpiredTemporaryImages(?string $temporaryDirectory = null): void
+	{
+		try
+		{
+			$deleted = TempImageStore::purgeExpired($temporaryDirectory ?? $this->getSidecarTemporaryDirectory());
+
+			if ($deleted > 0)
+			{
+				Logger::info(sprintf('Sidecar housekeeping: deleted %d expired temporary image(s)', $deleted));
+			}
+		}
+		catch (Throwable $e)
+		{
+			Logger::warning('Sidecar housekeeping: cannot delete the expired temporary images: ' . get_class($e));
+		}
+	}
+
+	/**
 	 * Runs the housekeeping right away when AITiny's options are saved.
 	 *
 	 * @param   Event  $event  The onExtensionAfterSave event.
@@ -125,5 +154,16 @@ trait HousekeepingTrait
 		{
 			Logger::warning('Sidecar housekeeping after saving the plugin options failed: ' . get_class($e));
 		}
+	}
+
+	/**
+	 * Returns the base directory of the Image tab's temporary images: the site's temporary directory.
+	 *
+	 * @return  string
+	 * @since   2.2.0
+	 */
+	private function getSidecarTemporaryDirectory(): string
+	{
+		return (string) ($this->getApplication()->get('tmp_path') ?: (JPATH_ROOT . '/tmp'));
 	}
 }

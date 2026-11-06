@@ -11,13 +11,14 @@ use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\HousekeepingTrait;
 use Akeeba\Plugin\System\AITiny\Library\Dream\DreamStateRepository;
 use Akeeba\Plugin\System\AITiny\Library\Memory\MemoryRepository;
 use Akeeba\Plugin\System\AITiny\Library\Sidecar\ConversationRepository;
+use Akeeba\Plugin\System\AITiny\Library\Sidecar\TempImageStore;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\SqliteTestCase;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Event\Event;
 use Joomla\Registry\Registry;
 
 /**
- * Switching a feature off deletes its stored data (spec §9).
+ * Switching a feature off deletes its stored data (spec §9); expired temporary images are deleted.
  */
 final class HousekeepingTraitTest extends SqliteTestCase
 {
@@ -58,6 +59,42 @@ final class HousekeepingTraitTest extends SqliteTestCase
 		$conversations->addMessage($id, 1, 'user', 'Hi');
 		(new MemoryRepository($this->db))->save(1, 'Memory', 'seed');
 		(new DreamStateRepository($this->db))->acquireLock(1, 60);
+	}
+
+	public function testExpiredTemporaryImagesOfEveryUserAreDeleted(): void
+	{
+		$baseDir = sys_get_temp_dir() . '/aitiny_housekeeping_' . bin2hex(random_bytes(6));
+
+		try
+		{
+			$store = new TempImageStore($baseDir, 7);
+			$token = $store->put('x', 'png');
+			touch($store->path($token), time() - 2 * 86400);
+
+			$this->plugin->purgeExpiredTemporaryImages($baseDir);
+
+			$this->assertNull($store->path($token));
+			$this->assertDirectoryDoesNotExist($baseDir . '/aitiny_sidecar/7', 'The emptied user folder was kept');
+		}
+		finally
+		{
+			TempImageStore::deleteUserFolder($baseDir, 7);
+
+			foreach (['/aitiny_sidecar/.gc', '/aitiny_sidecar/index.html'] as $file)
+			{
+				@unlink($baseDir . $file);
+			}
+
+			@rmdir($baseDir . '/aitiny_sidecar');
+			@rmdir($baseDir);
+		}
+	}
+
+	public function testTemporaryImagesHousekeepingNeverThrows(): void
+	{
+		$this->plugin->purgeExpiredTemporaryImages(sys_get_temp_dir() . '/aitiny_does_not_exist_' . bin2hex(random_bytes(6)));
+
+		$this->addToAssertionCount(1);
 	}
 
 	public function testNothingIsDeletedWhileTheFeaturesAreOn(): void

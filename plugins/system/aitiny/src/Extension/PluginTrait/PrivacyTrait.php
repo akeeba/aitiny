@@ -27,7 +27,7 @@ use Throwable;
  * Removal\Status objects added with the events' addResult(). Export and removal act on any stored data the user has,
  * whatever their current access; only the capability notices depend on the plugin options.
  *
- * Requires SidecarAccessTrait.
+ * Requires SidecarAccessTrait and HousekeepingTrait (getSidecarTemporaryDirectory()).
  *
  * @since 2.2.0
  */
@@ -206,7 +206,8 @@ trait PrivacyTrait
 		return new PrivacyData(
 			$this->getConversationRepository(),
 			$this->getMemoryRepository(),
-			$this->getDreamStateRepository()
+			$this->getDreamStateRepository(),
+			$this->getSidecarTemporaryDirectory()
 		);
 	}
 

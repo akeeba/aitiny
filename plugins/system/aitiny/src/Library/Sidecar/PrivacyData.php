@@ -40,16 +40,20 @@ final class PrivacyData
 	/**
 	 * Constructor.
 	 *
-	 * @param   ConversationRepository  $conversations  The conversations store.
-	 * @param   MemoryRepository        $memory         The memory file store.
-	 * @param   DreamStateRepository    $dreamState     The Dream state store.
+	 * @param   ConversationRepository  $conversations       The conversations store.
+	 * @param   MemoryRepository        $memory              The memory file store.
+	 * @param   DreamStateRepository    $dreamState          The Dream state store.
+	 * @param   string|null             $temporaryDirectory  The base directory of the Image tab's temporary images
+	 *                                                       (the site's `tmp_path`, see TempImageStore); NULL to
+	 *                                                       leave them alone.
 	 *
 	 * @since   2.2.0
 	 */
 	public function __construct(
 		private ConversationRepository $conversations,
 		private MemoryRepository $memory,
-		private DreamStateRepository $dreamState
+		private DreamStateRepository $dreamState,
+		private ?string $temporaryDirectory = null
 	)
 	{
 	}
@@ -75,7 +79,7 @@ final class PrivacyData
 
 	/**
 	 * Deletes all the stored AI overlay data of a user: conversations, messages, memory file and its history, Dream
-	 * state.
+	 * state, and the temporary images of the Image tab.
 	 *
 	 * @param   int  $userId  The user.
 	 *
@@ -93,6 +97,11 @@ final class PrivacyData
 
 		$this->memory->deleteForUser($userId);
 		$this->dreamState->deleteForUser($userId);
+
+		if ($this->temporaryDirectory !== null)
+		{
+			TempImageStore::deleteUserFolder($this->temporaryDirectory, $userId);
+		}
 
 		return $deleted;
 	}

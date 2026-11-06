@@ -547,6 +547,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			}
 
 			$this->purgeDisabledFeatures();
+			$this->purgeExpiredTemporaryImages();
 		}
 		catch (Throwable)
 		{

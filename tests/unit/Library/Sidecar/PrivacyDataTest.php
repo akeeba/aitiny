@@ -11,6 +11,7 @@ use Akeeba\Plugin\System\AITiny\Library\Dream\DreamStateRepository;
 use Akeeba\Plugin\System\AITiny\Library\Memory\MemoryRepository;
 use Akeeba\Plugin\System\AITiny\Library\Sidecar\ConversationRepository;
 use Akeeba\Plugin\System\AITiny\Library\Sidecar\PrivacyData;
+use Akeeba\Plugin\System\AITiny\Library\Sidecar\TempImageStore;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\SqliteTestCase;
 use Joomla\Registry\Registry;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -136,6 +137,32 @@ final class PrivacyDataTest extends SqliteTestCase
 		$this->assertNotNull($this->memory->current(self::BOB));
 		$this->assertNotNull($this->dreamState->lastRun(self::BOB));
 		$this->assertSame(1, $this->rowCount('#__aitiny_dream_state'));
+	}
+
+	public function testRemoveDeletesTheUsersTemporaryImages(): void
+	{
+		$baseDir = sys_get_temp_dir() . '/aitiny_privacydata_' . bin2hex(random_bytes(6));
+
+		try
+		{
+			$alice = new TempImageStore($baseDir, self::ALICE);
+			$bob   = new TempImageStore($baseDir, self::BOB);
+			$alice->put('x', 'png');
+			$theirs = $bob->put('y', 'png');
+
+			(new PrivacyData($this->conversations, $this->memory, $this->dreamState, $baseDir))->remove(self::ALICE);
+
+			$this->assertDirectoryDoesNotExist($baseDir . '/aitiny_sidecar/' . self::ALICE);
+			$this->assertNotNull($bob->path($theirs), 'Another user\'s images were deleted');
+		}
+		finally
+		{
+			TempImageStore::deleteUserFolder($baseDir, self::ALICE);
+			TempImageStore::deleteUserFolder($baseDir, self::BOB);
+			@unlink($baseDir . '/aitiny_sidecar/index.html');
+			@rmdir($baseDir . '/aitiny_sidecar');
+			@rmdir($baseDir);
+		}
 	}
 
 	public function testRemoveIgnoresInvalidUsers(): void

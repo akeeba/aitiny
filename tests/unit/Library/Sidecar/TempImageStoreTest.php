@@ -217,6 +217,95 @@ final class TempImageStoreTest extends TestCase
 		$this->assertSame(0, $this->store(42)->gc());
 	}
 
+	public function testPurgeExpiredCleansEveryUserAndRemovesEmptyFolders(): void
+	{
+		$alice = $this->store(42);
+		$bob   = $this->store(43);
+		$old   = $alice->put('x', 'png');
+		$fresh = $alice->put('x', 'png');
+		$gone  = $bob->put('x', 'jpg');
+
+		touch($alice->path($old), $this->now->getTimestamp() - 2 * 86400);
+		touch($alice->path($fresh), $this->now->getTimestamp() - 60);
+		touch($bob->path($gone), $this->now->getTimestamp() - 2 * 86400);
+
+		$this->assertSame(2, TempImageStore::purgeExpired($this->baseDir, 86400, 3600, fn() => $this->now));
+		$this->assertNull($alice->path($old));
+		$this->assertNotNull($alice->path($fresh));
+		$this->assertDirectoryDoesNotExist($this->baseDir . '/aitiny_sidecar/43', 'An empty user folder was kept');
+		$this->assertDirectoryExists($this->baseDir . '/aitiny_sidecar/42');
+	}
+
+	public function testPurgeExpiredRunsAtMostOncePerInterval(): void
+	{
+		$store = $this->store(42);
+		$first = $store->put('x', 'png');
+		touch($store->path($first), $this->now->getTimestamp() - 2 * 86400);
+
+		$this->assertSame(1, TempImageStore::purgeExpired($this->baseDir, 86400, 3600, fn() => $this->now));
+
+		$second = $store->put('x', 'png');
+		touch($store->path($second), $this->now->getTimestamp() - 2 * 86400);
+
+		$this->now = $this->now->modify('+59 minutes');
+		$this->assertNull(TempImageStore::purgeExpired($this->baseDir, 86400, 3600, fn() => $this->now), 'Ran too soon');
+		$this->assertNotNull($store->path($second));
+
+		$this->now = $this->now->modify('+2 minutes');
+		$this->assertSame(1, TempImageStore::purgeExpired($this->baseDir, 86400, 3600, fn() => $this->now));
+		$this->assertNull($store->path($second));
+	}
+
+	public function testPurgeExpiredLeavesOtherFoldersAlone(): void
+	{
+		$this->store(42)->put('x', 'png');
+		mkdir($this->baseDir . '/aitiny_sidecar/not-a-user');
+		mkdir($this->baseDir . '/other');
+
+		TempImageStore::purgeExpired($this->baseDir, 86400, 3600, fn() => $this->now);
+
+		$this->assertDirectoryExists($this->baseDir . '/aitiny_sidecar/not-a-user');
+		$this->assertDirectoryExists($this->baseDir . '/other');
+		$this->assertFileExists($this->baseDir . '/aitiny_sidecar/index.html');
+	}
+
+	public function testPurgeExpiredWithoutAFolderDoesNothing(): void
+	{
+		$this->assertNull(TempImageStore::purgeExpired($this->baseDir, 86400, 3600, fn() => $this->now));
+		$this->assertDirectoryDoesNotExist($this->baseDir . '/aitiny_sidecar');
+	}
+
+	public function testPutRecreatesAFolderPurgedMeanwhile(): void
+	{
+		$store = $this->store(42);
+		$store->put('x', 'png');
+		TempImageStore::deleteUserFolder($this->baseDir, 42);
+
+		$token = $store->put('y', 'png');
+
+		$this->assertSame('y', file_get_contents($store->path($token)));
+	}
+
+	public function testDeleteUserFolderDeletesAllTheUsersImagesOnly(): void
+	{
+		$alice = $this->store(42);
+		$bob   = $this->store(43);
+		$alice->put('x', 'png');
+		$alice->put('y', 'webp');
+		$theirs = $bob->put('z', 'jpg');
+
+		TempImageStore::deleteUserFolder($this->baseDir, 42);
+
+		$this->assertDirectoryDoesNotExist($this->baseDir . '/aitiny_sidecar/42');
+		$this->assertNotNull($bob->path($theirs));
+
+		// Nothing to delete, or an invalid user: no error.
+		TempImageStore::deleteUserFolder($this->baseDir, 42);
+		TempImageStore::deleteUserFolder($this->baseDir, 0);
+		TempImageStore::deleteUserFolder('', 43);
+		$this->assertNotNull($bob->path($theirs));
+	}
+
 	public function testAGuestCannotHaveAStore(): void
 	{
 		$this->expectException(\InvalidArgumentException::class);
