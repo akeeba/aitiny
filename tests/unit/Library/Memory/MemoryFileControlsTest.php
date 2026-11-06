@@ -12,7 +12,8 @@ use Akeeba\Plugin\System\AITiny\Library\Memory\MemoryRepository;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\SqliteTestCase;
 
 /**
- * The memory file controls of the user's own profile: delete → restore → edit, and the 4,000 character cap.
+ * The memory file controls of the user's own profile: delete → restore → edit, the 4,000 character cap, and edits
+ * judged against the version the profile was opened with.
  */
 final class MemoryFileControlsTest extends SqliteTestCase
 {
@@ -193,6 +194,62 @@ final class MemoryFileControlsTest extends SqliteTestCase
 		$this->assertSame(PREG_NO_ERROR, preg_last_error());
 	}
 
+	public function testAnUneditedProfileSaveKeepsANewerVersion(): void
+	{
+		$opened = $this->memory->save(self::ALICE, self::SEED, 'seed');
+		// Dream saves an update while the profile is open.
+		$dream = $this->memory->save(self::ALICE, self::SEED . "- Lives in Athens. (2026-01)\n", 'dream');
+
+		// The user saves the profile for another reason: the editor still holds the version it was opened with.
+		$result = $this->controls->apply(self::ALICE, false, 0, self::SEED, true, $opened);
+
+		$this->assertSame($this->outcome(), $result);
+		$this->assertSame($dream, $this->memory->current(self::ALICE)->id, 'An unedited profile save undid Dream');
+		$this->assertStringContainsString('Athens', $this->memory->current(self::ALICE)->content);
+	}
+
+	public function testAnEditOverwritesANewerVersionAndSaysSo(): void
+	{
+		$opened = $this->memory->save(self::ALICE, self::SEED, 'seed');
+		$this->memory->save(self::ALICE, self::SEED . "- Lives in Athens. (2026-01)\n", 'dream');
+
+		$result = $this->controls->apply(self::ALICE, false, 0, self::SEED . "- Likes cats\n", true, $opened);
+
+		$this->assertSame($this->outcome(saved: true, overwroteNewer: true), $result);
+		$current = $this->memory->current(self::ALICE);
+		$this->assertSame('user', $current->source);
+		$this->assertSame(self::SEED . '- Likes cats', $current->content);
+		$this->assertCount(3, $this->memory->history(self::ALICE), 'The newer version stays in the history');
+	}
+
+	public function testAnEditOfTheCurrentVersionOverwritesNothing(): void
+	{
+		$opened = $this->memory->save(self::ALICE, self::SEED, 'seed');
+
+		$result = $this->controls->apply(self::ALICE, false, 0, self::SEED . "- Likes cats\n", true, $opened);
+
+		$this->assertSame($this->outcome(saved: true), $result);
+	}
+
+	public function testAFileCreatedWhileTheProfileWasOpenIsKeptWhenTheEditorIsUntouched(): void
+	{
+		// Opened with no memory file (version 0); a seed is created meanwhile (a question in the AI overlay).
+		$seed = $this->memory->save(self::ALICE, self::SEED, 'seed');
+
+		$this->assertSame($this->outcome(), $this->controls->apply(self::ALICE, false, 0, '', true, 0));
+		$this->assertSame($seed, $this->memory->current(self::ALICE)->id);
+	}
+
+	public function testAMemoryFileDeletedWhileTheProfileWasOpenDoesNotComeBack(): void
+	{
+		$opened = $this->memory->save(self::ALICE, self::SEED, 'seed');
+		// A privacy removal, or the Memory opt-out in another tab.
+		$this->memory->deleteForUser(self::ALICE);
+
+		$this->assertSame($this->outcome(), $this->controls->apply(self::ALICE, false, 0, self::SEED, true, $opened));
+		$this->assertFalse($this->memory->hasAny());
+	}
+
 	public function testInvalidUserDoesNothing(): void
 	{
 		$this->assertSame($this->outcome(), $this->controls->apply(0, true, 0, self::SEED));
@@ -200,9 +257,13 @@ final class MemoryFileControlsTest extends SqliteTestCase
 	}
 
 	private function outcome(
-		bool $deleted = false, bool $restored = false, bool $saved = false, bool $tooLong = false
+		bool $deleted = false, bool $restored = false, bool $saved = false, bool $tooLong = false,
+		bool $overwroteNewer = false
 	): array
 	{
-		return ['deleted' => $deleted, 'restored' => $restored, 'saved' => $saved, 'tooLong' => $tooLong];
+		return [
+			'deleted' => $deleted, 'restored' => $restored, 'saved' => $saved, 'tooLong' => $tooLong,
+			'overwroteNewer' => $overwroteNewer,
+		];
 	}
 }

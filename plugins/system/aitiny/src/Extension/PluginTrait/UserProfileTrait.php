@@ -35,6 +35,11 @@ use Throwable;
  * applied in onUserAfterSave() only when the saved user is the current user (the same "only the owner" rule as the
  * Multi-factor Authentication tab).
  *
+ * The same rule applies to the preferences about the user's own data ($ownerPreferences): choosing No deletes that
+ * data, so another administrator neither sees nor changes them. Nothing more is needed to keep their stored values when
+ * another administrator saves the user: Form::filter() drops every submitted value without a field in the form, and
+ * User::bind() merges the submitted `params` into the stored ones (Registry::loadArray()).
+ *
  * Requires SidecarAccessTrait, PrivacyTrait and LanguageTrait.
  *
  * @since 2.2.0
@@ -50,6 +55,14 @@ trait UserProfileTrait
 	private static array $aiPreferences = [
 		'aitiny_overlay', 'aitiny_button', 'aitiny_save', 'aitiny_memory', 'aitiny_siteinfo', 'aitiny_dream',
 	];
+
+	/**
+	 * The preferences only the user can see and change on their own profile: they are about the user's own data.
+	 *
+	 * @var   string[]
+	 * @since 2.2.0
+	 */
+	private static array $ownerPreferences = ['aitiny_save', 'aitiny_memory', 'aitiny_siteinfo', 'aitiny_dream'];
 
 	/**
 	 * Adds the AI Preferences tab to the backend user edit form (com_users.user).
@@ -80,7 +93,7 @@ trait UserProfileTrait
 	}
 
 	/**
-	 * Handles the saving of a user: the per-user opt-outs, and the memory file controls of the user's own profile.
+	 * Handles the saving of a user by themselves: the per-user opt-outs, and the memory file controls of their profile.
 	 *
 	 * @param   Event  $event  The onUserAfterSave event.
 	 *
@@ -107,6 +120,14 @@ trait UserProfileTrait
 			$userId = is_array($userData) ? (int) ($userData['id'] ?? 0) : 0;
 
 			if (!$success || $userId <= 0)
+			{
+				return;
+			}
+
+			// Only the owner sees and changes the preferences about their own data, and the memory file controls.
+			$me = $this->getApplication()->getIdentity();
+
+			if (!$me instanceof User || $me->guest || (int) $me->id !== $userId)
 			{
 				return;
 			}
@@ -216,7 +237,7 @@ trait UserProfileTrait
 		}
 
 		$access  = $this->getSidecarAccess($isOwner ? null : $user);
-		$visible = $this->getVisibleAIPreferences($access);
+		$visible = $this->getVisibleAIPreferences($access, $isOwner);
 
 		// Memory file controls: the owner only, when they have a memory file or may have one.
 		$memory         = $isOwner ? $this->getMemoryRepository()->current($userId) : null;
@@ -279,8 +300,10 @@ trait UserProfileTrait
 			return;
 		}
 
-		// The current memory file goes in the editor. Form data bound later (e.g. after a failed save) wins.
+		// The current memory file goes in the editor, with its version. Form data bound later (e.g. after a failed save)
+		// wins, so the version stays the one the form was first opened with.
 		$form->setValue('content', 'aitiny_memory_file', $memory->content ?? '');
+		$form->setValue('opened_version', 'aitiny_memory_file', (int) ($memory->id ?? 0));
 
 		$document = $app->getDocument();
 
@@ -300,14 +323,16 @@ trait UserProfileTrait
 	 * Which AI Preferences can the user have?
 	 *
 	 * A preference is shown when the user may use its feature, ignoring the user's own preferences (they are what is
-	 * being edited); a master switch which is off hides it.
+	 * being edited); a master switch which is off hides it. The preferences about the user's own data
+	 * ($ownerPreferences) are shown to the user only, never to another administrator editing them.
 	 *
-	 * @param   SidecarAccess  $access  The edited user's access decisions.
+	 * @param   SidecarAccess  $access   The edited user's access decisions.
+	 * @param   bool           $isOwner  Is the edited user the current user?
 	 *
 	 * @return  array<string, bool>  Preference => shown.
 	 * @since   2.2.0
 	 */
-	private function getVisibleAIPreferences(SidecarAccess $access): array
+	private function getVisibleAIPreferences(SidecarAccess $access, bool $isOwner): array
 	{
 		$overlay       = $access->overlayFeatureAllowed();
 		$conversations = $overlay && $access->conversationsFeatureAllowed();
@@ -316,10 +341,20 @@ trait UserProfileTrait
 		                 && (int) $this->params->get('dream_enabled', 0) === 1
 		                 && $access->groupAllowed('dream');
 
-		return array_combine(
+		$visible = array_combine(
 			self::$aiPreferences,
 			[$overlay, $overlay, $conversations, $memory, $memory, $dream]
 		);
+
+		if (!$isOwner)
+		{
+			foreach (self::$ownerPreferences as $name)
+			{
+				$visible[$name] = false;
+			}
+		}
+
+		return $visible;
 	}
 
 	/**
@@ -356,13 +391,15 @@ trait UserProfileTrait
 		$savedUser  = Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId);
 		$maySave    = $this->getSidecarAccess($savedUser)->useMemory() || $repository->current($userId) !== null;
 		$content    = $controls['content'] ?? null;
+		$opened     = $controls['opened_version'] ?? null;
 
 		$result = (new MemoryFileControls($repository))->apply(
 			$userId,
 			!empty($controls['delete']),
 			is_numeric($controls['restore'] ?? null) ? (int) $controls['restore'] : 0,
 			is_string($content) ? $content : null,
-			$maySave
+			$maySave,
+			is_numeric($opened) ? max(0, (int) $opened) : null
 		);
 
 		if ($result['tooLong'])
@@ -372,6 +409,12 @@ trait UserProfileTrait
 				Text::sprintf('PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_ERR_NOT_SAVED', MemoryFileControls::CAP),
 				'error'
 			);
+		}
+
+		if ($result['overwroteNewer'])
+		{
+			$this->loadLanguage();
+			$app->enqueueMessage(Text::_('PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_MSG_OVERWROTE_NEWER'), 'info');
 		}
 
 		if ($result['deleted'] || $result['restored'] || $result['saved'])

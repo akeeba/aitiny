@@ -7,9 +7,11 @@
 <!--
   The AI Preferences tab of the backend user edit form (com_users.user).
 
-  Loaded by UserProfileTrait, which first removes the fields the edited user may not have, and the whole
-  aitiny_memory_file group unless the edited user is the current user. The preferences live in the user's `params`, so
-  Joomla saves them. The memory file controls are applied by UserProfileTrait::onUserAfterSave().
+  Loaded by UserProfileTrait, which first removes the fields the edited user may not have, the preferences about the
+  user's own data (aitiny_save, aitiny_memory, aitiny_siteinfo, aitiny_dream) and the whole aitiny_memory_file group
+  unless the edited user is the current user. The preferences live in the user's `params`, so Joomla saves them; a
+  preference missing from the form keeps its stored value. The memory file controls are applied by
+  UserProfileTrait::onUserAfterSave().
 -->
 <form>
     <fieldset name="aitiny"
@@ -110,6 +112,13 @@
                   validate_regex is set by UserProfileTrait from MemoryFileControls::CAP: at most that many characters,
                   counting a line break (CRLF or LF) as one.
                 -->
+                <!-- The ID of the version shown in the editor; 0 when there was none. Set by UserProfileTrait. -->
+                <field name="opened_version"
+                       type="hidden"
+                       default="0"
+                       filter="integer"
+                />
+
                 <field name="content"
                        type="editor"
                        editor="codemirror|none"

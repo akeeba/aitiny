@@ -33,6 +33,7 @@ foreach (
 		\Joomla\CMS\Uri\Uri::class         => 'Uri.php',
 		\Joomla\CMS\Plugin\PluginHelper::class => 'PluginHelper.php',
 		\Joomla\CMS\Cache\Controller\CallbackController::class => 'CallbackController.php',
+		\Joomla\CMS\User\User::class     => 'User.php',
 	] as $class => $file
 )
 {
