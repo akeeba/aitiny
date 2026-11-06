@@ -297,3 +297,47 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | File attachments | Allegati |
 | Custom action follow-ups | Seguiti delle azioni personalizzate |
 | Effort level (Perplexity) | Livello di impegno |
+
+---
+
+## 11. AI Overlay (Sidecar), Memory and Dream
+
+| English | Italian (Italy) |
+|---|---|
+| AI overlay (sidecar) | Overlay AI (m., “l'overlay AI”) |
+| AI Assistant (UI name of the AI overlay) | Assistente AI |
+| AI Preferences (user profile tab) | Preferenze AI |
+| Ask (tab) | Chiedi |
+| Conversation | Conversazione |
+| Conversations | Conversazioni |
+| New (conversation / image) | Nuova |
+| Save conversations | Salva le conversazioni |
+| Memory | Memoria |
+| Memory file | File di memoria |
+| My memory file | Il mio file di memoria |
+| History (memory file versions) | Cronologia |
+| Dream (feature name, never translated) | Dream |
+| experimental | sperimentale |
+| Date tag (e.g. “(2026-11)” at the end of a memory line) | Etichetta di data |
+| Idle / gone quiet (conversation) | Inattiva / diventata inattiva |
+| Time budget | Tempo a disposizione |
+| Step (of a task run) | Passaggio |
+| Scheduled Task / Scheduled Tasks (com_scheduler) | Operazione pianificata / Operazioni pianificate |
+| Lazy Scheduler | Lazy Scheduler (kept in English) |
+| Run Test (com_scheduler button) | Esegui test |
+| Command line only / CLI exclusive | Solo riga di comando / esclusiva per la CLI |
+| Web cron | Cron web |
+| Backend | Backend |
+| User Groups | Gruppi utenti |
+| Allowed / Denied user groups | Gruppi utenti consentiti / esclusi |
+| Child groups | Gruppi figli |
+| Super Users | Super User |
+| Use Global | Usa globale |
+| Media Manager | Gestione media |
+| Media URI | URI media |
+| Privacy | Privacy |
+| Status bar / status module position | Barra di stato / posizione del modulo “status” |
+| Keyboard shortcuts | Scorciatoie da tastiera |
+| Unencrypted | Senza crittografia |
+| You (chat speaker label) | Utente |
+| Rich text / Plain text | Testo formattato / Testo semplice |
