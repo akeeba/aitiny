@@ -42,6 +42,19 @@ foreach (
 	}
 }
 
+foreach (
+	[
+		\Joomla\Component\Media\Administrator\Adapter\AdapterInterface::class => 'Media/AdapterInterface.php',
+		\Joomla\Component\Media\Administrator\Provider\ProviderManager::class => 'Media/ProviderManager.php',
+	] as $class => $file
+)
+{
+	if (!class_exists($class, false) && !interface_exists($class, false))
+	{
+		require_once __DIR__ . '/Stubs/' . $file;
+	}
+}
+
 /**
  * Translate (code which also runs in the CLI) uses the application's language object. Like the Text stub, return
  * the language key, and "KEY:arg1|arg2" for sprintf(), so tests assert on keys, not translations.

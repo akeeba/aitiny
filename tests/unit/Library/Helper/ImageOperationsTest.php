@@ -9,9 +9,12 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\Helper;
 
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageConversion;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
+use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\KnownBug;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Joomla\Component\Media\Administrator\Adapter\AdapterInterface;
+use Joomla\Component\Media\Administrator\Provider\ProviderManager;
 use PHPUnit\Framework\TestCase;
 
 final class ImageOperationsTest extends TestCase
@@ -104,5 +107,102 @@ final class ImageOperationsTest extends TestCase
 	public function testGdInvalidDataWithThrowFalseReturnsNull(): void
 	{
 		$this->assertNull(ImageConversion::convertToImageFormat('definitely not an image', 'png', false));
+	}
+
+	/**
+	 * Media URIs (local-images:/x.png) must resolve through their adapter, like media field values and URLs do.
+	 */
+	public function testNormaliseToUrlResolvesMediaUriThroughItsAdapter(): void
+	{
+		$this->useFakeMediaAdapter(sys_get_temp_dir());
+
+		$normalise = self::privateStatic(ImageOperations::class, 'normaliseToUrl');
+
+		$this->assertSame('http://localhost/images/aitiny/x.png', $normalise('local-images:/aitiny/x.png'));
+	}
+
+	public function testNormaliseToUrlResolvesMediaFieldUriThroughItsAdapter(): void
+	{
+		$this->useFakeMediaAdapter(sys_get_temp_dir());
+
+		$normalise = self::privateStatic(ImageOperations::class, 'normaliseToUrl');
+
+		$this->assertSame(
+			'http://localhost/images/aitiny/x.png',
+			$normalise('images/aitiny/x.png#joomlaImage://local-images/aitiny/x.png?width=2&height=2')
+		);
+	}
+
+	/**
+	 * The image generation cache looks generated images up by the Media URI makeMediaURI() returns.
+	 */
+	#[RequiresPhpExtension('gd')]
+	public function testReadImageReadsMediaUri(): void
+	{
+		$root = sys_get_temp_dir() . '/aitiny-unit-' . bin2hex(random_bytes(4));
+		mkdir($root . '/aitiny', 0777, true);
+		$png = self::pngBytes();
+		file_put_contents($root . '/aitiny/x.png', $png);
+
+		try
+		{
+			$this->useFakeMediaAdapter($root);
+
+			$this->assertSame($png, ImageOperations::readImage('local-images:/aitiny/x.png'));
+		}
+		finally
+		{
+			@unlink($root . '/aitiny/x.png');
+			@rmdir($root . '/aitiny');
+			@rmdir($root);
+		}
+	}
+
+	/**
+	 * Points ImageOperations at a MediaProviderHelper whose only adapter, local-images, serves files from $root as
+	 * http://localhost/images/…
+	 *
+	 * The typed static property cannot be unset afterwards; no other test reads it, so the fake is left in place.
+	 */
+	private function useFakeMediaAdapter(string $root): void
+	{
+		$adapter = new class($root) implements AdapterInterface {
+			public function __construct(private string $root) {}
+
+			public function getFile(string $path = '/'): \stdClass
+			{
+				if (!is_file($this->root . $path))
+				{
+					throw new \RuntimeException('File not found: ' . $path);
+				}
+
+				return (object) ['path' => $path];
+			}
+
+			public function getResource(string $path)
+			{
+				return fopen($this->root . $path, 'rb');
+			}
+
+			public function getUrl(string $path): string
+			{
+				return 'http://localhost/images' . $path;
+			}
+
+			public function getAdapterName(): string
+			{
+				return 'images';
+			}
+		};
+
+		$manager = new ProviderManager();
+		$manager->addAdapter('local-images', $adapter);
+
+		$reflection = new \ReflectionClass(MediaProviderHelper::class);
+		$helper     = $reflection->newInstanceWithoutConstructor();
+		$reflection->getProperty('defaultAdapterName')->setValue($helper, 'local-images');
+		$reflection->getProperty('providerManager')->setValue($helper, $manager);
+
+		(new \ReflectionProperty(ImageOperations::class, 'mediaProviderHelper'))->setValue(null, $helper);
 	}
 }
