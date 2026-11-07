@@ -27,9 +27,9 @@ use Throwable;
 trait SidecarTrait
 {
 	/**
-	 * Has the overlay been rendered into this page?
+	 * Has the overlay been rendered into this page? Stops renderSidecar() from rendering it twice.
 	 *
-	 * The status bar button only shows when it has, so the button never leads nowhere.
+	 * Not usable by the status bar button: the template renders the button before onBeforeRender renders the overlay.
 	 *
 	 * @var   bool
 	 * @since 2.2.0
@@ -114,9 +114,10 @@ trait SidecarTrait
 	 *
 	 * The module object has `contentRendered = true`, so ModuleHelper::renderRawModule() returns early and never tries
 	 * to boot a `mod_aitiny_sidecar` module (which doesn't exist). Its content is filled in onRenderModule (see
-	 * onRenderModuleSidecar()), which runs while the template renders, i.e. after onBeforeRender has decided whether
-	 * the overlay is on the page. Content left unset makes ModuleHelper::renderModule() return an empty string, which
-	 * Atum skips. The module has id 0 and empty params, like the dummy modules of ModuleHelper::createDummyModule().
+	 * renderSidecarButtonModule()), which runs while the template's index.php executes in HtmlDocument::parse(), i.e.
+	 * BEFORE onBeforeRender renders the overlay. Content left unset makes ModuleHelper::renderModule() return an empty
+	 * string, which Atum skips. The module has id 0 and empty params, like the dummy modules of
+	 * ModuleHelper::createDummyModule().
 	 *
 	 * Checked against Joomla 5.4 and 6.2: ModuleHelper::load(), renderModule(), renderRawModule(), the module list
 	 * events (AfterCleanModuleListEvent::getModules() / updateModules()) and Atum's status layout are the same; 6.2
@@ -203,13 +204,21 @@ trait SidecarTrait
 
 		$module->content = null;
 
-		if (!$this->hasRenderedSidecar)
-		{
-			return;
-		}
-
 		try
 		{
+			/**
+			 * This runs BEFORE onBeforeRender: the template's index.php, which renders the `status` position, runs in
+			 * HtmlDocument::parse(), which CMSApplication::render() calls before dispatching onBeforeRender. So the
+			 * overlay is not on the page yet, and the language is not loaded yet. Apply the same access decision
+			 * renderSidecar() will, and load the language ourselves.
+			 */
+			if (!$this->isSidecarPage() || !$this->getSidecarAccess()->showButton())
+			{
+				return;
+			}
+
+			$this->loadLanguage();
+
 			$module->content = $this->renderSidecarLayout('sidecar_button');
 		}
 		catch (Throwable)

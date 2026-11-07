@@ -23,6 +23,7 @@ final class SidecarOverlayTest extends SidecarTestCase
 
 		$this->assertStringContainsString('id="aitiny-sidecar"', $page, 'The AI overlay is not on the page');
 		$this->assertStringContainsString('data-aitiny-sidecar-toggle', $page, 'The AI button is not on the page');
+		$this->assertStringNotContainsString('PLG_SYSTEM_AITINY_SIDECAR_BUTTON', $page, 'The AI button is not translated');
 		$this->assertStringContainsString('plg_system_aitiny/js/sidecar', str_replace('\\/', '/', $page), 'The overlay script is not loaded');
 
 		foreach (['ask', 'image', 'conversations'] as $tab)
