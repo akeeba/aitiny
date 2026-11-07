@@ -34,6 +34,7 @@ foreach (
 		\Joomla\CMS\Plugin\PluginHelper::class => 'PluginHelper.php',
 		\Joomla\CMS\Cache\Controller\CallbackController::class => 'CallbackController.php',
 		\Joomla\CMS\User\User::class     => 'User.php',
+		\Joomla\CMS\Session\Session::class => 'Session.php',
 	] as $class => $file
 )
 {

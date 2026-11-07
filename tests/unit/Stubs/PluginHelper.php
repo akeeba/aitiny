@@ -8,13 +8,18 @@
 namespace Joomla\CMS\Plugin;
 
 /**
- * Unit-test stand-in for Joomla's PluginHelper: no plugins are installed.
+ * Unit-test stand-in for Joomla's PluginHelper: no plugins are installed, unless a test puts some in $plugins.
  */
 abstract class PluginHelper
 {
+	/**
+	 * Installed plugins, as $plugins[type][name] = (object) ['id' => …, …]. Tests which set it must reset it.
+	 */
+	public static array $plugins = [];
+
 	public static function getPlugin($type, $plugin = null)
 	{
-		return null;
+		return static::$plugins[$type][$plugin] ?? null;
 	}
 
 	public static function importPlugin($type, $plugin = null, $autocreate = true, $dispatcher = null): bool

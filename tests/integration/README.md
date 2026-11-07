@@ -71,6 +71,7 @@ tests/integration/docker/run.sh --down
 |---|---|
 | `PluginInstalledTest` | AITiny and JCE installed; AITiny's editor integration loads on the article form in both editors |
 | `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token and from users below the access level; a control request gets through |
+| `AccessWarningTest` | With AITiny's own plugin Access not Public, backend pages warn the Super User, whose "Set the Access to Public" link (anti-CSRF token required; internal return URLs only) fixes it; the options page shows the warning as a field instead; no warning while the Access is Public, and frontend users never see or trigger anything |
 | `ImageAccessTest` | The image task honours the image feature's visibility and access level (guests, Registered users, feature off) |
 | `ImagePromptTest` | "Generate image prompt from article" sends the article text as written (no AI calls: the Custom service points at the `docker/fixtures/echo-ai.php` stub, which echoes the prompt back) |
 | `DockerSqlTest` | The suite's SQL helper returns every row and column, empty values included |

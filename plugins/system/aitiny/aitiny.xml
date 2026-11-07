@@ -82,6 +82,10 @@
     <config>
         <fields name="params">
             <fieldset name="basic" addfieldprefix="Akeeba\Plugin\System\AITiny\Field">
+                <field name="aiaccesscheck"
+                       type="AIAccessCheck"
+                />
+
                 <field name="aiheader"
                        type="AIHeader"
                 />
@@ -908,7 +912,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_max_completion_tokens"
@@ -919,7 +923,7 @@
                        max="50000"
                        step="1"
                        default="0"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_temperature"
@@ -930,7 +934,7 @@
                        max="2.00"
                        step="0.05"
                        default="0.3"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_top_p"
@@ -941,7 +945,7 @@
                        max="1.00"
                        step="0.05"
                        default="0.95"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_accesslevel"

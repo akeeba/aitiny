@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessCheckTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\APIRouteTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\HousekeepingTrait;
@@ -55,6 +56,7 @@ use Throwable;
  */
 class AITiny extends CMSPlugin implements SubscriberInterface
 {
+	use AccessCheckTrait;
 	use AccessLevelTrait;
 	use HousekeepingTrait;
 	use ExtrasTrait;
@@ -183,6 +185,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 
 		// Add the AI overlay to backend HTML pages, for users who may use it. Never throws.
 		$this->renderSidecar();
+
+		// Warn backend users when AITiny's own Access is not Public. Never throws.
+		$this->warnAboutPluginAccess();
 
 		// Make sure we have TinyMCE (or at least its options) on the page.
 		if (!$this->hasTinyMCEEditorOnPage())

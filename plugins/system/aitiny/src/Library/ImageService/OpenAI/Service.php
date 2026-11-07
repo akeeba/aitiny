@@ -95,7 +95,7 @@ class Service extends AbstractService
 		}
 		catch (\Throwable $e)
 		{
-			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+			Logger::error(sprintf('Error generating image (%s #%d)', get_class($e), $e->getCode()));
 
 			throw $e;
 		}
@@ -266,7 +266,7 @@ class Service extends AbstractService
 		}
 		catch (\Throwable $e)
 		{
-			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+			Logger::error(sprintf('Error generating image (%s #%d)', get_class($e), $e->getCode()));
 
 			throw $e;
 		}

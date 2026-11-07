@@ -84,7 +84,7 @@ class Models extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\Exception $e)
 		{
-			Logger::warning('Fetching models failed: ' . $e->getMessage());
+			Logger::warning(sprintf('Fetching models failed (%s #%d)', get_class($e), $e->getCode()));
 
 			return [];
 		}

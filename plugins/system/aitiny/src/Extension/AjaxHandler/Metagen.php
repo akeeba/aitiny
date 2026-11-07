@@ -125,7 +125,7 @@ class Metagen extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\Throwable $e)
 		{
-			Logger::critical('Chat completion failed: ' . $e->getMessage());
+			Logger::critical(sprintf('Chat completion failed (%s #%d)', get_class($e), $e->getCode()));
 			Logger::debug($e->getFile() . ':' . $e->getLine());
 
 			throw $e;
@@ -142,7 +142,7 @@ class Metagen extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\JsonException $e)
 		{
-			Logger::critical('Could not decode JSON: ' . $e->getMessage());
+			Logger::critical(sprintf('Could not decode JSON (%s #%d)', get_class($e), $e->getCode()));
 
 			throw $e;
 		}
