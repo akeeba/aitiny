@@ -1588,10 +1588,22 @@
                        showon="sidecar_enabled:1"
                 />
             </fieldset>
-            <fieldset name="conversations"
-                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CONVERSATIONS"
-                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_CONVERSATIONS_DESC"
+            <!--
+              Conversations, Memory and Dream share one tab, in three sections. Dream needs both of the others, so its
+              options only show when Save conversations and Enable Memory are both Yes; its heading always shows, since
+              its description says so. Joomla's showon does not cascade: every Dream field repeats both conditions.
+            -->
+            <fieldset name="memory"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY"
+                      addfieldprefix="Akeeba\Plugin\System\AITiny\Field"
             >
+                <field name="conversations_sep"
+                       type="note"
+                       heading="h3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CONVERSATIONS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_CONVERSATIONS_DESC"
+                />
+
                 <field name="conversations_save"
                        type="radio"
                        layout="joomla.form.field.radio.switcher"
@@ -1646,11 +1658,14 @@
                        filter="integer"
                        showon="conversations_save:1"
                 />
-            </fieldset>
-            <fieldset name="memory"
-                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY"
-                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY_DESC"
-            >
+
+                <field name="memory_sep"
+                       type="note"
+                       heading="h3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY_DESC"
+                />
+
                 <field name="memory_enabled"
                        type="radio"
                        layout="joomla.form.field.radio.switcher"
@@ -1681,17 +1696,21 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY_DESC"
                        showon="memory_enabled:1"
                 />
-            </fieldset>
-            <fieldset name="dream"
-                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_DREAM"
-                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_DREAM_DESC"
-            >
+
+                <field name="dream_sep"
+                       type="note"
+                       heading="h3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_DREAM"
+                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_DREAM_DESC"
+                />
+
                 <field name="dream_enabled"
                        type="radio"
                        layout="joomla.form.field.radio.switcher"
                        default="0"
                        label="PLG_SYSTEM_AITINY_CONFIG_DREAM_ENABLED"
                        description="PLG_SYSTEM_AITINY_CONFIG_DREAM_ENABLED_DESC"
+                       showon="conversations_save:1[AND]memory_enabled:1"
                 >
                     <option value="0">JNo</option>
                     <option value="1">JYes</option>
@@ -1704,7 +1723,7 @@
                        default="8"
                        label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW"
                        description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW_DESC"
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 />
 
                 <field name="dream_groups_deny"
@@ -1714,7 +1733,7 @@
                        default=""
                        label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY"
                        description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY_DESC"
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 />
 
                 <field name="dream_trigger"
@@ -1722,7 +1741,7 @@
                        default="overlay"
                        label="PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER"
                        description="PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER_DESC"
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 >
                     <option value="overlay">PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER_OPT_OVERLAY</option>
                     <option value="scheduler">PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER_OPT_SCHEDULER</option>
@@ -1737,7 +1756,7 @@
                        step="1"
                        default="15"
                        filter="integer"
-                       showon="dream_enabled:1[AND]dream_trigger:overlay"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1[AND]dream_trigger:overlay"
                 />
 
                 <field name="dream_idle"
@@ -1749,7 +1768,7 @@
                        step="1"
                        default="60"
                        filter="integer"
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 />
 
                 <field name="dream_expiry"
@@ -1761,7 +1780,7 @@
                        step="1"
                        default="12"
                        filter="integer"
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 />
 
                 <field name="dream_sep_service"
@@ -1769,7 +1788,7 @@
                        heading="h4"
                        label="PLG_SYSTEM_AITINY_CONFIG_DREAM_HEAD_SERVICE"
                        description="PLG_SYSTEM_AITINY_CONFIG_DREAM_HEAD_SERVICE_DESC"
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 />
 
                 <field name="dream_service"
@@ -1777,7 +1796,7 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_DREAM_SERVICE"
                        description="PLG_SYSTEM_AITINY_CONFIG_DREAM_SERVICE_DESC"
                        default=""
-                       showon="dream_enabled:1"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 >
                     <option value="">PLG_SYSTEM_AITINY_CONFIG_DREAM_SERVICE_OPT_SAME</option>
                     <option value="Custom">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_CUSTOM</option>
@@ -1799,7 +1818,7 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT"
                        description="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT_DESC"
                        default=""
-                       showon="dream_enabled:1[AND]dream_service:Custom"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1[AND]dream_service:Custom"
                 />
 
                 <field name="dream_apikey"
@@ -1808,16 +1827,23 @@
                        label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
                        description="PLG_SYSTEM_AITINY_CONFIG_DREAM_APIKEY_DESC"
                        default=""
-                       showon="dream_enabled:1[AND]dream_service!:"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1[AND]dream_service!:"
                 />
 
+                <!--
+                  The models of the Dream service; with "Same as the main AI service" (empty dream_service), those of the
+                  main service. The empty option ("- Use Default -") means the main model, see DreamProcessor.
+                -->
                 <field name="dream_model"
-                       type="text"
+                       type="AIModel"
                        label="PLG_SYSTEM_AITINY_CONFIG_DREAM_MODEL"
                        description="PLG_SYSTEM_AITINY_CONFIG_DREAM_MODEL_DESC"
                        default=""
-                       maxlength="200"
-                       showon="dream_enabled:1"
+                       inherit="true"
+                       servicefield="dream_service"
+                       endpointfield="dream_endpoint"
+                       apikeyfield="dream_apikey"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
                 />
             </fieldset>
         </fields>

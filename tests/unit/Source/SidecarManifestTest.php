@@ -185,6 +185,82 @@ final class SidecarManifestTest extends SqliteTestCase
 	}
 
 	/**
+	 * Conversations, Memory and Dream are the three sections of one Memory tab, in that order.
+	 */
+	public function testConversationsMemoryAndDreamShareOneTab(): void
+	{
+		$manifest = $this->manifest();
+
+		$this->assertSame([], $manifest->xpath('//config//fieldset[@name="conversations" or @name="dream"]'));
+
+		$fieldsets = $manifest->xpath('//config//fieldset[@name="memory"]');
+		$this->assertCount(1, $fieldsets);
+
+		// The tab holds a custom field type (AIModel), which needs the prefix on its own fieldset.
+		$this->assertSame('Akeeba\Plugin\System\AITiny\Field', (string) $fieldsets[0]['addfieldprefix']);
+
+		$names    = array_map(fn($f) => (string) $f['name'], $fieldsets[0]->xpath('field'));
+		$sections = array_values(array_filter($names, fn($n) => in_array($n, ['conversations_sep', 'memory_sep', 'dream_sep'])));
+
+		$this->assertSame(['conversations_sep', 'memory_sep', 'dream_sep'], $sections);
+
+		foreach ($names as $name)
+		{
+			$section = match (true)
+			{
+				str_starts_with($name, 'conversations_') => 'conversations_sep',
+				str_starts_with($name, 'memory_')        => 'memory_sep',
+				str_starts_with($name, 'dream_')         => 'dream_sep',
+			};
+
+			$this->assertGreaterThanOrEqual(array_search($section, $names), array_search($name, $names), $name);
+		}
+	}
+
+	/**
+	 * Every Dream option shows only when Save conversations and Enable Memory are both Yes. Joomla's showon does not
+	 * cascade, so each field states both conditions itself.
+	 */
+	public function testDreamOptionsNeedConversationsAndMemory(): void
+	{
+		$fields = $this->manifest()->xpath('//config//fieldset[@name="memory"]/field[starts-with(@name, "dream_")]');
+
+		$this->assertNotEmpty($fields);
+
+		foreach ($fields as $field)
+		{
+			$name = (string) $field['name'];
+
+			// The section heading always shows: its description says what Dream needs.
+			if ($name === 'dream_sep')
+			{
+				$this->assertSame('', (string) $field['showon']);
+
+				continue;
+			}
+
+			$this->assertStringStartsWith(
+				'conversations_save:1[AND]memory_enabled:1', (string) $field['showon'], $name
+			);
+			$this->assertStringNotContainsString('[OR]', (string) $field['showon'], $name);
+		}
+	}
+
+	/**
+	 * Dream's model is a drop-down of the Dream service's models, with "Use Default" for the main model.
+	 */
+	public function testDreamModelIsAModelDropDownOfTheDreamService(): void
+	{
+		$field = $this->field('dream_model');
+
+		$this->assertSame('AIModel', (string) $field['type']);
+		$this->assertSame('true', (string) $field['inherit']);
+		$this->assertSame('dream_service', (string) $field['servicefield']);
+		$this->assertSame('dream_endpoint', (string) $field['endpointfield']);
+		$this->assertSame('dream_apikey', (string) $field['apikeyfield']);
+	}
+
+	/**
 	 * Every language key the AI overlay's option fieldsets use exists in the en-GB language file.
 	 */
 	public function testEveryOptionLanguageKeyExists(): void
@@ -197,7 +273,7 @@ final class SidecarManifestTest extends SqliteTestCase
 
 		$keys = [];
 
-		foreach (['sidecar', 'conversations', 'memory', 'dream'] as $fieldset)
+		foreach (['sidecar', 'memory'] as $fieldset)
 		{
 			$nodes = $this->manifest()->xpath(
 				sprintf(

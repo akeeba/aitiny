@@ -88,7 +88,10 @@ trait UserProfileTrait
 		}
 		catch (Throwable $e)
 		{
-			Logger::warning('AI Preferences: cannot add the fields to the user edit form: ' . get_class($e));
+			// The message tells why (e.g. a missing table); this code talks only to the database, never to an AI service.
+			Logger::warning(
+				sprintf('AI Preferences: cannot add the fields to the user edit form: %s: %s', get_class($e), $e->getMessage())
+			);
 		}
 	}
 
