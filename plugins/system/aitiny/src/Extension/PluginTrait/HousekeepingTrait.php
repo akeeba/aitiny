@@ -21,7 +21,7 @@ use Throwable;
  *
  * Requires SidecarAccessTrait.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait HousekeepingTrait
 {
@@ -35,7 +35,7 @@ trait HousekeepingTrait
 	 * @param   Registry|null  $params  The plugin options to check; NULL for the plugin's current options.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function purgeDisabledFeatures(?Registry $params = null): void
 	{
@@ -89,7 +89,7 @@ trait HousekeepingTrait
 	 *                                            temporary directory.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function purgeExpiredTemporaryImages(?string $temporaryDirectory = null): void
 	{
@@ -114,7 +114,7 @@ trait HousekeepingTrait
 	 * @param   Event  $event  The onExtensionAfterSave event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -160,7 +160,7 @@ trait HousekeepingTrait
 	 * Returns the base directory of the Image tab's temporary images: the site's temporary directory.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSidecarTemporaryDirectory(): string
 	{

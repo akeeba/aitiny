@@ -16,14 +16,14 @@ use Joomla\Database\DatabaseInterface;
  *
  * Generated per request, so it is always current; never stored in the memory file.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class SiteInfo
 {
 	/**
 	 * Display names of Joomla's database server types.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const SERVER_NAMES = [
 		'mysql'      => 'MySQL',
@@ -42,7 +42,7 @@ final class SiteInfo
 	 * @param   string|null        $phpVersion     The PHP version; NULL for PHP_VERSION.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function describe(
 		DatabaseInterface $db, ?string $joomlaVersion = null, ?string $phpVersion = null
@@ -71,7 +71,7 @@ final class SiteInfo
 	 * @param   DatabaseInterface  $db  The database driver.
 	 *
 	 * @return  string  Empty when the server cannot tell.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function database(DatabaseInterface $db): string
 	{

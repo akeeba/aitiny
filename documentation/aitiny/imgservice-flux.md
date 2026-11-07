@@ -48,7 +48,7 @@ Previous generation models. The Ultra variant does not support size selection.
 First generation Flux model.
 
 > [!NOTE]
-> Black Forest Labs retired FLUX.1 \[Pro\] in October 2025. Updating to AITiny 2.2.0 or later switches sites using it to
+> Black Forest Labs retired FLUX.1 \[Pro\] in October 2025. Updating to AITiny 3.0.0 or later switches sites using it to
 > FLUX1.1 \[Pro\].
 
 ## Capabilities

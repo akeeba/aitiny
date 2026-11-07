@@ -19,21 +19,21 @@ use Joomla\Registry\Registry;
  * Export and removal act on any stored data the user has, whatever their current access: a user who lost access can
  * still have stored data, and they are entitled to it.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class PrivacyData
 {
 	/**
 	 * The export domain of the conversations: one item per message.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const DOMAIN_CONVERSATIONS = 'aitiny_conversations';
 
 	/**
 	 * The export domain of the memory file: one item per stored version.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const DOMAIN_MEMORY = 'aitiny_memory';
 
@@ -47,7 +47,7 @@ final class PrivacyData
 	 *                                                       (the site's `tmp_path`, see TempImageStore); NULL to
 	 *                                                       leave them alone.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(
 		private ConversationRepository $conversations,
@@ -67,7 +67,7 @@ final class PrivacyData
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  array<string, array<array{id: int, fields: array<string, string>}>>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function export(int $userId): array
 	{
@@ -84,7 +84,7 @@ final class PrivacyData
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  int  How many conversations were deleted.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function remove(int $userId): int
 	{
@@ -117,7 +117,7 @@ final class PrivacyData
 	 * @param   Registry  $pluginParams  The plugin options.
 	 *
 	 * @return  array{conversations: bool, memory: bool}  Which data was deleted.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function removeOptedOut(int $userId, Registry $userParams, Registry $pluginParams): array
 	{
@@ -158,7 +158,7 @@ final class PrivacyData
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  array<array{id: int, fields: array<string, string>}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function conversationItems(int $userId): array
 	{
@@ -216,7 +216,7 @@ final class PrivacyData
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  array<array{id: int, fields: array<string, string>}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function memoryItems(int $userId): array
 	{
@@ -244,7 +244,7 @@ final class PrivacyData
 	 * @param   mixed  $value  The value.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function json(mixed $value): string
 	{

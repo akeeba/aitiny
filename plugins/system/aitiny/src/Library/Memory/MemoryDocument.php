@@ -23,35 +23,35 @@ namespace Akeeba\Plugin\System\AITiny\Library\Memory;
  * What a line says, and replacing an older line which a newer one contradicts, is the AI model's job; this class only
  * guards the result.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class MemoryDocument
 {
 	/**
 	 * The most characters a memory file may have, once normalised. A line break counts as one character.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const CAP = 4000;
 
 	/**
 	 * A month date tag at the end of a line; captures the year and the month.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const TAG_PATTERN = '/\s\((\d{4})-(\d{2})\)\s*$/u';
 
 	/**
 	 * A rewrite of a previous version at least this long…
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const SHRINK_MIN_PREVIOUS = 400;
 
 	/**
 	 * …is rejected when it is shorter than this fraction of the previous version.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const SHRINK_RATIO = 0.5;
 
@@ -63,7 +63,7 @@ final class MemoryDocument
 	 * @param   string  $text  The text.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function normalise(string $text): string
 	{
@@ -76,7 +76,7 @@ final class MemoryDocument
 	 * @param   string  $text  The text.
 	 *
 	 * @return  int
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function length(string $text): int
 	{
@@ -89,7 +89,7 @@ final class MemoryDocument
 	 * @param   string  $line  One line.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isStructure(string $line): bool
 	{
@@ -102,7 +102,7 @@ final class MemoryDocument
 	 * @param   string  $line  One line.
 	 *
 	 * @return  int|null  NULL for structure lines, untagged lines, and tags which are not a valid month.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function tagOf(string $line): ?int
 	{
@@ -128,7 +128,7 @@ final class MemoryDocument
 	 * @param   string  $line  One line.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isUntaggedEntry(string $line): bool
 	{
@@ -141,7 +141,7 @@ final class MemoryDocument
 	 * @param   \DateTimeInterface  $now  The point in time.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function monthTag(\DateTimeInterface $now): string
 	{
@@ -159,7 +159,7 @@ final class MemoryDocument
 	 * @param   string  $new       The new version.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function untaggedLinesPreserved(string $previous, string $new): bool
 	{
@@ -188,7 +188,7 @@ final class MemoryDocument
 	 * @param   \DateTimeInterface  $now       The current time.
 	 *
 	 * @return  string  The new version, normalised.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function tagNewUntaggedLines(string $previous, string $new, \DateTimeInterface $now): string
 	{
@@ -227,7 +227,7 @@ final class MemoryDocument
 	 * @param   \DateTimeInterface  $now   The current time.
 	 *
 	 * @return  string  The text, normalised.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function clampFutureTags(string $text, \DateTimeInterface $now): string
 	{
@@ -260,7 +260,7 @@ final class MemoryDocument
 	 *                                       every line.
 	 *
 	 * @return  string  The text, normalised.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function pruneExpired(string $text, \DateTimeInterface $now, int $months): string
 	{
@@ -293,7 +293,7 @@ final class MemoryDocument
 	 * @param   int     $cap   The most characters, once normalised.
 	 *
 	 * @return  string  The text, normalised.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function enforceCap(string $text, int $cap = self::CAP): string
 	{
@@ -346,7 +346,7 @@ final class MemoryDocument
 	 * @param   int     $cap       The most characters, once normalised.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function validateRewrite(string $previous, string $new, int $cap = self::CAP): bool
 	{
@@ -367,7 +367,7 @@ final class MemoryDocument
 	 * @param   string  $text  The text.
 	 *
 	 * @return  string[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function lines(string $text): array
 	{
@@ -382,7 +382,7 @@ final class MemoryDocument
 	 * @param   string  $text  The text.
 	 *
 	 * @return  array<string, int>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function untaggedCounts(string $text): array
 	{
@@ -406,7 +406,7 @@ final class MemoryDocument
 	 * @param   string  $line  One line.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function comparable(string $line): string
 	{
@@ -419,7 +419,7 @@ final class MemoryDocument
 	 * @param   \DateTimeInterface  $now  The point in time.
 	 *
 	 * @return  int
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function monthNumber(\DateTimeInterface $now): int
 	{

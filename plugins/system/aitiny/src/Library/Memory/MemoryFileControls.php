@@ -21,7 +21,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\Memory;
  * alone. An edit still wins, as the last save always does, and the result says a newer version was overwritten: it can
  * be restored from the history.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class MemoryFileControls
 {
@@ -30,14 +30,14 @@ final class MemoryFileControls
 	 *
 	 * The same limit as Dream's, MemoryDocument::CAP.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const CAP = MemoryDocument::CAP;
 
 	/**
 	 * The modifiers of formValidationRegex().
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const FORM_VALIDATION_MODIFIERS = 's';
 
@@ -46,7 +46,7 @@ final class MemoryFileControls
 	 *
 	 * @param   MemoryRepository  $memory  The memory file store.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private MemoryRepository $memory)
 	{
@@ -58,7 +58,7 @@ final class MemoryFileControls
 	 * @param   string  $content  The text.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function normalise(string $content): string
 	{
@@ -71,7 +71,7 @@ final class MemoryFileControls
 	 * @param   string  $content  The text.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isTooLong(string $content): bool
 	{
@@ -87,7 +87,7 @@ final class MemoryFileControls
 	 * expands a bounded repeat of a group, and the compiled pattern becomes too large.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function formValidationRegex(): string
 	{
@@ -107,7 +107,7 @@ final class MemoryFileControls
 	 *                                         memory file then; NULL when unknown (the current version is used).
 	 *
 	 * @return  array{deleted: bool, restored: bool, saved: bool, tooLong: bool, overwroteNewer: bool}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function apply(
 		int $userId, bool $delete, int $restoreId, ?string $content, bool $maySave = true, ?int $openedVersionId = null

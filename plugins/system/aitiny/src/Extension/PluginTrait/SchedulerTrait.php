@@ -45,7 +45,7 @@ use Throwable;
  *
  * Requires SidecarAccessTrait and LanguageTrait.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait SchedulerTrait
 {
@@ -61,7 +61,7 @@ trait SchedulerTrait
 	 * @param   Event  $event  The onTaskOptionsList event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -78,7 +78,7 @@ trait SchedulerTrait
 	 * @param   Event  $event  The onExecuteTask event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -100,7 +100,7 @@ trait SchedulerTrait
 	 * @param   Event  $event  The onContentBeforeSave event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -130,7 +130,7 @@ trait SchedulerTrait
 	 * @param   Event  $event  The onContentAfterSave event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -155,7 +155,7 @@ trait SchedulerTrait
 	 * Returns the Dream processor, with the Dream AI service of the plugin options.
 	 *
 	 * @return  DreamProcessor
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getDreamProcessor(): DreamProcessor
 	{
@@ -181,7 +181,7 @@ trait SchedulerTrait
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function canUserDream(int $userId): bool
 	{
@@ -216,7 +216,7 @@ trait SchedulerTrait
 	 * @param   Event  $event  The onContentPrepareForm event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function addSchedulerTaskForm(Event $event): void
 	{
@@ -248,7 +248,7 @@ trait SchedulerTrait
 	 * @param   ExecuteTaskEvent  $event  The onExecuteTask event.
 	 *
 	 * @return  int  A Status constant.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -288,7 +288,7 @@ trait SchedulerTrait
 	 * @param   ExecuteTaskEvent  $event  The onExecuteTask event.
 	 *
 	 * @return  int  A Status constant.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -341,7 +341,7 @@ trait SchedulerTrait
 	 *                                 one step runs.
 	 *
 	 * @return  bool  Does work remain?
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function runDreamSteps(?float $deadline): bool
 	{
@@ -400,7 +400,7 @@ trait SchedulerTrait
 	 * @param   Event  $event  An onContentBeforeSave / onContentAfterSave event.
 	 *
 	 * @return  object|null  The task's Table object; NULL for anything else.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getDreamCliTaskTable(Event $event): ?object
 	{
@@ -440,7 +440,7 @@ trait SchedulerTrait
 	 * @param   int  $taskId  The task's ID.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function markDreamCliTaskExclusive(int $taskId): void
 	{

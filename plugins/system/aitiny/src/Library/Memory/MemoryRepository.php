@@ -18,28 +18,28 @@ use Joomla\Database\ParameterType;
  * Each save adds a version; the newest version of a user is their current memory file. Only the newest HISTORY
  * versions of each user are kept. Datetimes are stored and returned in UTC, in SQL format (Y-m-d H:i:s).
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class MemoryRepository
 {
 	/**
 	 * How many versions of a user's memory file are kept, the current one included.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const HISTORY = 10;
 
 	/**
 	 * Where a version came from.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const SOURCES = ['seed', 'user', 'dream', 'rollback'];
 
 	/**
 	 * The memory table.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const TABLE = '#__aitiny_memory';
 
@@ -47,7 +47,7 @@ final class MemoryRepository
 	 * Returns the current time as a UTC \DateTimeImmutable.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $clock;
 
@@ -57,7 +57,7 @@ final class MemoryRepository
 	 * @param   DatabaseInterface  $db     The database driver.
 	 * @param   \Closure|null      $clock  Returns the current time as a \DateTimeImmutable; default: now, in UTC.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private DatabaseInterface $db, ?\Closure $clock = null)
 	{
@@ -70,7 +70,7 @@ final class MemoryRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  object|null  {id, content, source, created}; NULL when the user has none.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function current(int $userId): ?object
 	{
@@ -84,7 +84,7 @@ final class MemoryRepository
 	 * @param   int  $limit   The most versions to return.
 	 *
 	 * @return  object[]  Each {id, content, source, created}.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function history(int $userId, int $limit = self::HISTORY): array
 	{
@@ -114,7 +114,7 @@ final class MemoryRepository
 	 * @param   int  $versionId  The version's ID.
 	 *
 	 * @return  object|null  {id, content, source, created}; NULL when missing or not the user's.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function version(int $userId, int $versionId): ?object
 	{
@@ -150,7 +150,7 @@ final class MemoryRepository
 	 *
 	 * @return  int  The new version's ID.
 	 * @throws  \InvalidArgumentException  When the source is invalid.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function save(int $userId, string $content, string $source): int
 	{
@@ -179,7 +179,7 @@ final class MemoryRepository
 	 * @return  int|null  The new version's ID; NULL when the current version was no longer the expected one, and
 	 *                    nothing was saved.
 	 * @throws  \InvalidArgumentException  When the source is invalid.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function saveIfCurrent(int $userId, ?int $expectedVersionId, string $content, string $source): ?int
 	{
@@ -226,7 +226,7 @@ final class MemoryRepository
 	 * @param   int  $versionId  The version to restore.
 	 *
 	 * @return  int|null  The new version's ID; NULL when the version is missing or not the user's.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function rollback(int $userId, int $versionId): ?int
 	{
@@ -246,7 +246,7 @@ final class MemoryRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function deleteForUser(int $userId): void
 	{
@@ -263,7 +263,7 @@ final class MemoryRepository
 	 * Deletes the memory files of all users.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function truncate(): void
 	{
@@ -274,7 +274,7 @@ final class MemoryRepository
 	 * Is any memory file stored?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function hasAny(): bool
 	{
@@ -296,7 +296,7 @@ final class MemoryRepository
 	 *
 	 * @return  int  The new version's ID.
 	 * @throws  \InvalidArgumentException  When the source is invalid.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function insertVersion(int $userId, string $content, string $source): int
 	{
@@ -330,7 +330,7 @@ final class MemoryRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function trimHistory(int $userId): void
 	{

@@ -17,7 +17,7 @@ defined('_JEXEC') || die;
 /**
  * AI Image service integration with Google Gemini (Nano Banana).
  *
- * It also replaces the Imagen service, removed in 2.2.0 after Google shut down every Imagen model.
+ * It also replaces the Imagen service, removed in 3.0.0 after Google shut down every Imagen model.
  *
  * @link   https://ai.google.dev/gemini-api/docs/image-generation
  * @since  2.0.0

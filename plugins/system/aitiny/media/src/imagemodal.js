@@ -768,7 +768,7 @@ export class AITinyImageModal
      * Keeps the generated image as the reference image of an image-to-image request (sent as its Media field URI,
      * i.e. as `reference_image_path`), and empties the prompt so the user can describe the changes they want.
      *
-     * @since  2.2.0
+     * @since  3.0.0
      */
     onEdit()
     {
@@ -834,7 +834,7 @@ export class AITinyImageModal
      * Can the current result be edited with an image-to-image request?
      *
      * @returns {boolean}
-     * @since   2.2.0
+     * @since   3.0.0
      */
     #canEdit()
     {
@@ -845,7 +845,7 @@ export class AITinyImageModal
      * Shows or hides the "Edit" button, if the modal has one.
      *
      * @param {boolean} show
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #showEditButton(show)
     {

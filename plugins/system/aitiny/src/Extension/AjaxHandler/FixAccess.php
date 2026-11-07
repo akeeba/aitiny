@@ -26,13 +26,13 @@ use Throwable;
  * anti-CSRF token is in the URL. Always ends with a redirect and a message, never with JSON: to the `return` URL
  * (base64) when it is internal, otherwise to the backend's home page.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 class FixAccess extends AbstractHandler implements AjaxHandlerInterface
 {
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function handle(): mixed
 	{
@@ -93,7 +93,7 @@ class FixAccess extends AbstractHandler implements AjaxHandlerInterface
 	 * Joomla caches the list of plugins each set of view levels may load in that group (PluginHelper::load()).
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function cleanPluginsCache(): void
 	{
@@ -139,7 +139,7 @@ class FixAccess extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   string  $type     The message type: message, error, …
 	 *
 	 * @return  void  Does not return outside unit tests: the redirect closes the application.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function finish(string $message, string $type): void
 	{

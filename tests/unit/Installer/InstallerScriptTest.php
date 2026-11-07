@@ -82,7 +82,7 @@ final class InstallerScriptTest extends TestCase
 	public static function retiredImageModels(): array
 	{
 		return [
-			'GPT Image 1.5, pre-2.2.0 key' => ['OpenAI', 'gpt-image-1-5', 'gpt-image-2.5-sunburst'],
+			'GPT Image 1.5, pre-3.0.0 key' => ['OpenAI', 'gpt-image-1-5', 'gpt-image-2.5-sunburst'],
 			'GPT Image 1.5'                => ['OpenAI', 'gpt-image-1.5', 'gpt-image-2.5-sunburst'],
 			'GPT Image 1'                  => ['OpenAI', 'gpt-image-1', 'gpt-image-2.5-sunburst'],
 			'GPT Image 1 Mini'             => ['OpenAI', 'gpt-image-1-mini', 'gpt-image-2.5-sunburst'],
@@ -257,7 +257,7 @@ final class InstallerScriptTest extends TestCase
 	}
 
 	/**
-	 * The Imagen service folder, removed in 2.2.0, is deleted on update: Joomla leaves files the new version no longer
+	 * The Imagen service folder, removed in 3.0.0, is deleted on update: Joomla leaves files the new version no longer
 	 * has in place.
 	 */
 	public function testObsoleteFoldersAreRemoved(): void

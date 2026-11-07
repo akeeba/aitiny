@@ -41,21 +41,21 @@ use Joomla\Registry\Registry;
  *
  * Nothing is kept between steps: the watermarks are the state.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class DreamProcessor
 {
 	/**
 	 * The most new messages one step sends to the AI.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MESSAGE_BUDGET = 30;
 
 	/**
 	 * How many earlier messages of each conversation are sent as context.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const CONTEXT_MESSAGES = 2;
 
@@ -66,42 +66,42 @@ final class DreamProcessor
 	 * (see OpenAIRequest). A lock which expired while its step still runs would let a second step for the same user
 	 * start.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const LOCK_SECONDS = 900;
 
 	/**
 	 * The most characters of one user message sent to the AI.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const USER_MESSAGE_CHARS = 4000;
 
 	/**
 	 * The most characters of one assistant reply sent to the AI. Replies are context only, and can be very long.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const ASSISTANT_MESSAGE_CHARS = 1500;
 
 	/**
 	 * The marker which starts a message, or a conversation, in the AI's input.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MARKER = '@@@';
 
 	/**
 	 * How many users with work nextUser() looks at first; it looks at more when they all have to be skipped.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const USER_CANDIDATES = 100;
 
 	/**
 	 * The most users with work nextUser() looks at.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MAX_USER_CANDIDATES = 6400;
 
@@ -109,7 +109,7 @@ final class DreamProcessor
 	 * The prompts of dream.json, once loaded.
 	 *
 	 * @var   array{system: string, user: string}|null
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private static ?array $prompts = null;
 
@@ -117,7 +117,7 @@ final class DreamProcessor
 	 * Returns the current time.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $clock;
 
@@ -125,7 +125,7 @@ final class DreamProcessor
 	 * May Dream process a user's conversations? callable(int $userId): bool
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $canDream;
 
@@ -144,7 +144,7 @@ final class DreamProcessor
 	 * @param   \Closure|null           $clock          Returns the current time as a \DateTimeImmutable; default: now,
 	 *                                                  in UTC.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(
 		private ConversationRepository $conversations,
@@ -167,7 +167,7 @@ final class DreamProcessor
 	 * @param   Registry  $params  The plugin options.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function serviceName(Registry $params): string
 	{
@@ -183,7 +183,7 @@ final class DreamProcessor
 	 * @param   Registry  $params  The plugin options.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function model(Registry $params): string
 	{
@@ -206,7 +206,7 @@ final class DreamProcessor
 	 * @param   Registry  $params  The plugin options.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isConfigured(Registry $params): bool
 	{
@@ -223,7 +223,7 @@ final class DreamProcessor
 	 * @param   Registry  $params  The plugin options.
 	 *
 	 * @return  AIServiceConfiguration
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function serviceConfiguration(Registry $params): AIServiceConfiguration
 	{
@@ -259,7 +259,7 @@ final class DreamProcessor
 	 * @param   Registry  $params  The plugin options.
 	 *
 	 * @return  UseCaseConfiguration
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function useCaseConfiguration(Registry $params): UseCaseConfiguration
 	{
@@ -285,7 +285,7 @@ final class DreamProcessor
 	 *
 	 * @return  DreamResult
 	 * @throws  \RuntimeException  On database errors; the lock is released.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function step(int $userId): DreamResult
 	{
@@ -318,7 +318,7 @@ final class DreamProcessor
 	 * @param   int[]  $skip  Users to pass over, e.g. those for whom a step made no progress.
 	 *
 	 * @return  int|null  NULL when there is no work left.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function nextUser(array $skip = []): ?int
 	{
@@ -364,7 +364,7 @@ final class DreamProcessor
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  DreamResult
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function process(int $userId): DreamResult
 	{
@@ -471,7 +471,7 @@ final class DreamProcessor
 	 * @param   string                                                                    $content    The new version.
 	 *
 	 * @return  bool  True when saved.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function save(int $userId, ?int $versionId, array $picked, string $content): bool
 	{
@@ -498,7 +498,7 @@ final class DreamProcessor
 	 * @param   \DateTimeImmutable  $now     The current time.
 	 *
 	 * @return  array<array{conversation: object, context: object[], messages: object[]}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function pick(int $userId, \DateTimeImmutable $now): array
 	{
@@ -538,7 +538,7 @@ final class DreamProcessor
 	 * @param   array<array{conversation: object, context: object[], messages: object[]}>  $picked  From pick().
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function formatExcerpts(array $picked): string
 	{
@@ -573,7 +573,7 @@ final class DreamProcessor
 	 * @param   bool    $earlier  Is it an earlier, already processed, message sent as context?
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function formatMessage(object $message, bool $earlier): string
 	{
@@ -607,7 +607,7 @@ final class DreamProcessor
 	 * @param   string  $reply  The AI's reply.
 	 *
 	 * @return  string  Normalised.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function unwrap(string $reply): string
 	{
@@ -627,7 +627,7 @@ final class DreamProcessor
 	 * @param   \DateTimeImmutable  $now  The current time.
 	 *
 	 * @return  \DateTimeImmutable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function idleBefore(\DateTimeImmutable $now): \DateTimeImmutable
 	{
@@ -638,7 +638,7 @@ final class DreamProcessor
 	 * Returns after how many months an unconfirmed Dream line expires.
 	 *
 	 * @return  int
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function expiryMonths(): int
 	{
@@ -649,7 +649,7 @@ final class DreamProcessor
 	 * Returns the current time, in UTC.
 	 *
 	 * @return  \DateTimeImmutable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function now(): \DateTimeImmutable
 	{
@@ -661,7 +661,7 @@ final class DreamProcessor
 	 *
 	 * @return  array{system: string, user: string}
 	 * @throws  \RuntimeException  When the file is missing or broken.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function prompts(): array
 	{

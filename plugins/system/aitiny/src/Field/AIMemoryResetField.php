@@ -19,7 +19,7 @@ use Joomla\CMS\Uri\Uri;
  * memory_profile.js wires it: it fetches a fresh seed (`sidecarMemory`, op `seed`) and puts it in the editor named by
  * the `editorfield` attribute (same group). Nothing is saved until the profile is saved.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class AIMemoryResetField extends FormField
 {
@@ -27,13 +27,13 @@ class AIMemoryResetField extends FormField
 	 * The form field type.
 	 *
 	 * @var   string
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected $type = 'AIMemoryReset';
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getInput()
 	{

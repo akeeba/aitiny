@@ -32,7 +32,7 @@ use RuntimeException;
  * Generated images are kept in the site's temporary directory (see TempImageStore) until saved, discarded, or 24 hours
  * old. Their tokens are recorded in the user's session; a token which is not in the session is treated as not found.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 {
@@ -41,35 +41,35 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	/**
 	 * The operations this handler accepts.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const OPERATIONS = ['generate', 'save', 'discard'];
 
 	/**
 	 * The session key holding the tokens of this session's generated images, as `[token => user ID]`.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const SESSION_KEY = 'plg_system_aitiny.sidecar.images';
 
 	/**
 	 * How many tokens the session remembers. The oldest ones are forgotten first.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MAX_SESSION_TOKENS = 50;
 
 	/**
 	 * How long, in seconds, a generated image is kept if it is neither saved nor discarded.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MAX_AGE = 86400;
 
 	/**
 	 * The longest file name (without the extension) we use when saving an image.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MAX_FILENAME_LENGTH = 100;
 
@@ -77,7 +77,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * The temporary image store of the current user, once created.
 	 *
 	 * @var   TempImageStore|null
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private ?TempImageStore $store = null;
 
@@ -86,7 +86,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  mixed
 	 * @throws  \Throwable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function handle(): mixed
 	{
@@ -119,7 +119,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  array{token: string, preview: string}
 	 * @throws  \Throwable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function opGenerate(): array
 	{
@@ -177,7 +177,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  array{media: string, url: string|null, mediaFieldUri: string}
 	 * @throws  \Throwable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function opSave(): array
 	{
@@ -222,7 +222,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * Input: `token`.
 	 *
 	 * @return  object  An empty object.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function opDiscard(): object
 	{
@@ -246,7 +246,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  void
 	 * @throws  RuntimeException  403 when any check fails.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function guard(): void
 	{
@@ -290,7 +290,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * Returns the POST data of the request.
 	 *
 	 * @return  Input
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getInput(): Input
 	{
@@ -304,7 +304,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  string  The raw image data; empty for none.
 	 * @throws  RuntimeException  400 for an invalid reference image, 404 for an unknown token.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getReferenceImage(Input $input): string
 	{
@@ -352,7 +352,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  string
 	 * @throws  RuntimeException  404 when the token is missing or malformed.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getRequestToken(string $key): string
 	{
@@ -373,7 +373,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  string
 	 * @throws  RuntimeException  404 when the token is unknown, not ours, or its file is gone.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getTokenPath(string $token): string
 	{
@@ -391,7 +391,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * Returns the current user's temporary image store, in the site's temporary directory.
 	 *
 	 * @return  TempImageStore
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getStore(): TempImageStore
 	{
@@ -410,7 +410,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * Returns the tokens recorded in the session, as `[token => user ID]`.
 	 *
 	 * @return  array<string, int>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSessionTokens(): array
 	{
@@ -425,7 +425,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   string  $token  The token.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function isKnownToken(string $token): bool
 	{
@@ -441,7 +441,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   string  $token  The token.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function rememberToken(string $token): void
 	{
@@ -458,7 +458,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   string  $token  The token.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function forgetToken(string $token): void
 	{
@@ -475,7 +475,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   string  $fileName  The file name the user typed; may be empty.
 	 *
 	 * @return  string  The safe file name; empty when nothing usable is left.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function makeFileName(string $fileName): string
 	{
@@ -497,7 +497,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 *
 	 * @return  string
 	 * @throws  \Exception
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getFreeMediaUri(string $name, string $extension): string
 	{
@@ -520,7 +520,7 @@ class SidecarImage extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   string  $mediaUri  The Media URI.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function mediaFileExists(string $mediaUri): bool
 	{

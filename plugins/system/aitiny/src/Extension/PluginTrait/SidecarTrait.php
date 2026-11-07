@@ -22,7 +22,7 @@ use Throwable;
 /**
  * The AI overlay ("sidecar") shell: the overlay itself, its status bar button, and its script options.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait SidecarTrait
 {
@@ -32,7 +32,7 @@ trait SidecarTrait
 	 * Not usable by the status bar button: the template renders the button before onBeforeRender renders the overlay.
 	 *
 	 * @var   bool
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private bool $hasRenderedSidecar = false;
 
@@ -42,7 +42,7 @@ trait SidecarTrait
 	 * Called from onBeforeRender. Never throws: a broken overlay must not break the backend.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function renderSidecar(): void
 	{
@@ -127,7 +127,7 @@ trait SidecarTrait
 	 * @param   Event  $event  The onAfterCleanModuleList event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function addSidecarButtonModule(Event $event): void
 	{
@@ -191,7 +191,7 @@ trait SidecarTrait
 	 * @param   Event  $event  The onRenderModule event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function renderSidecarButtonModule(Event $event): void
 	{
@@ -233,7 +233,7 @@ trait SidecarTrait
 	 * Backend, HTML document, not a `tmpl=component` page (modals, iframes), a logged-in user.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function isSidecarPage(): bool
 	{
@@ -260,7 +260,7 @@ trait SidecarTrait
 	 * @param   SidecarAccess  $access  The current user's access decisions.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSidecarScriptOptions(SidecarAccess $access): array
 	{
@@ -310,7 +310,7 @@ trait SidecarTrait
 	 * @param   array  $imageConfig  The `image` key of the main script options.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSidecarImageOptions(array $imageConfig): array
 	{
@@ -364,7 +364,7 @@ trait SidecarTrait
 	 * Does the configured image model take an image size? Mirrors the size field logic of tmpl/imagemodal.php.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function sidecarImageModelTakesSize(): bool
 	{
@@ -396,7 +396,7 @@ trait SidecarTrait
 	 *
 	 * @return  string
 	 * @throws  Throwable  When the layout fails; its partial output is discarded.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function renderSidecarLayout(string $layout, array $vars = []): string
 	{

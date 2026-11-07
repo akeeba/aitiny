@@ -24,7 +24,7 @@ use Throwable;
  *
  * Always returns `{}`: the result is never shown, and errors are logged (without any content) and swallowed.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class SidecarDream extends AbstractHandler implements AjaxHandlerInterface
 {
@@ -33,13 +33,13 @@ class SidecarDream extends AbstractHandler implements AjaxHandlerInterface
 	/**
 	 * The ops of this task.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const OPS = ['step'];
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function handle(): mixed
 	{
@@ -60,7 +60,7 @@ class SidecarDream extends AbstractHandler implements AjaxHandlerInterface
 	 * Runs one Dream step for the current user, when allowed and due.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function step(): void
 	{
@@ -110,7 +110,7 @@ class SidecarDream extends AbstractHandler implements AjaxHandlerInterface
 	 * should anything read it again, Joomla's session restarts.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function detachFromTheBrowser(): void
 	{

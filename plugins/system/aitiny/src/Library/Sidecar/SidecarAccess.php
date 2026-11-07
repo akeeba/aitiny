@@ -20,21 +20,21 @@ use Joomla\Registry\Registry;
  * A user preference is a tri-state: missing or empty means "Use Global" (follow the plugin option), '1' Yes, '0' No.
  * A master switch which is off always wins over the user's preference.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class SidecarAccess
 {
 	/**
 	 * The features with their own allowed / denied user groups.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const FEATURES = ['sidecar', 'conversations', 'memory', 'dream'];
 
 	/**
 	 * The keyboard shortcuts of the overlay, as name => default.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const SHORTCUTS = [
 		'toggle'        => 'ALT-SHIFT-I',
@@ -49,14 +49,14 @@ final class SidecarAccess
 	/**
 	 * The Super Users group, the default allowed group of every feature.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const SUPER_USERS_GROUP = 8;
 
 	/**
 	 * The Super Users view level, used when a feature's access level is empty or invalid (as in AccessLevelTrait).
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const SUPER_USERS_VIEW_LEVEL = 6;
 
@@ -64,7 +64,7 @@ final class SidecarAccess
 	 * Memoised decisions, as method name => result.
 	 *
 	 * @var   array<string, bool>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private array $cache = [];
 
@@ -74,7 +74,7 @@ final class SidecarAccess
 	 * @param   Registry     $pluginParams  The plugin options.
 	 * @param   UserContext  $user          The user to decide for.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private Registry $pluginParams, private UserContext $user)
 	{
@@ -84,7 +84,7 @@ final class SidecarAccess
 	 * Returns the user these decisions are about.
 	 *
 	 * @return  UserContext
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getUser(): UserContext
 	{
@@ -95,7 +95,7 @@ final class SidecarAccess
 	 * Can the user use the Custom action, which the Ask tab uses?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function canAsk(): bool
 	{
@@ -107,7 +107,7 @@ final class SidecarAccess
 	 * Can the user use AI image generation, which the Image tab uses?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function canImage(): bool
 	{
@@ -119,7 +119,7 @@ final class SidecarAccess
 	 * May the user use the overlay, ignoring their own "Use the AI overlay" preference?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function overlayFeatureAllowed(): bool
 	{
@@ -134,7 +134,7 @@ final class SidecarAccess
 	 * Does the user get the overlay?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function canUseOverlay(): bool
 	{
@@ -146,7 +146,7 @@ final class SidecarAccess
 	 * Does the user get the AI button in the header?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function showButton(): bool
 	{
@@ -158,7 +158,7 @@ final class SidecarAccess
 	 * May the user's conversations be saved, ignoring their own "Save conversations" preference?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function conversationsFeatureAllowed(): bool
 	{
@@ -172,7 +172,7 @@ final class SidecarAccess
 	 * Are the user's conversations saved?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function saveConversations(): bool
 	{
@@ -186,7 +186,7 @@ final class SidecarAccess
 	 * May the user have a memory file, ignoring their own "Memory" preference?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function memoryFeatureAllowed(): bool
 	{
@@ -200,7 +200,7 @@ final class SidecarAccess
 	 * Is the user's memory file sent with their questions (and created when missing)?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function useMemory(): bool
 	{
@@ -213,7 +213,7 @@ final class SidecarAccess
 	 * Are the Joomla, database and PHP versions sent with the user's memory file?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function sendSiteInfo(): bool
 	{
@@ -225,7 +225,7 @@ final class SidecarAccess
 	 * May Dream process the user's conversations, ignoring their own "Dream" preference?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function dreamFeatureAllowed(): bool
 	{
@@ -239,7 +239,7 @@ final class SidecarAccess
 	 * Does Dream process the user's conversations?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function useDream(): bool
 	{
@@ -257,7 +257,7 @@ final class SidecarAccess
 	 * @param   string  $feature  One of sidecar, conversations, memory, dream.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function groupAllowed(string $feature): bool
 	{
@@ -282,7 +282,7 @@ final class SidecarAccess
 	 * An empty string means the shortcut is disabled.
 	 *
 	 * @return  array<string, string>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function shortcuts(): array
 	{
@@ -312,7 +312,7 @@ final class SidecarAccess
 	 * @param   bool    $global  What "Use Global" (missing or empty) means.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function preference(string $key, bool $global): bool
 	{
@@ -340,7 +340,7 @@ final class SidecarAccess
 	 * @param   bool    $default  The default when the option was never saved.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function flag(string $key, bool $default): bool
 	{
@@ -357,7 +357,7 @@ final class SidecarAccess
 	 * @param   mixed  $level  The view level option's value.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function viewLevelAllowed(mixed $level): bool
 	{
@@ -374,7 +374,7 @@ final class SidecarAccess
 	 * @param   int[]   $default  The default when the option was never saved.
 	 *
 	 * @return  int[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function groupList(string $key, array $default): array
 	{

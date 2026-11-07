@@ -129,7 +129,7 @@ abstract class AbstractService implements ImageServiceInterface
 	 * @param   array   $headers   HTTP headers to send with every request.
 	 *
 	 * @return  RequestInterface
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function createRequest(string $endpoint, array $headers): RequestInterface
 	{

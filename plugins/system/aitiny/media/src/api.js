@@ -192,7 +192,7 @@ export class AITinyAPI
      * Returns the extension-specific information third-party extensions put on the page, if any.
      *
      * @returns {Object|null} NULL when there is none.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     static getExtras()
     {
@@ -210,7 +210,7 @@ export class AITinyAPI
      * Is there any extension-specific information on the page?
      *
      * @returns {boolean}
-     * @since   2.2.0
+     * @since   3.0.0
      */
     static hasExtras()
     {
@@ -223,7 +223,7 @@ export class AITinyAPI
      * The server sends them in the X-AITiny-Notices header, as base64-encoded JSON.
      *
      * @param {Response} response - The HTTP response.
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #reportNotices(response)
     {
@@ -404,7 +404,7 @@ export class AITinyAPI
      *
      * @param   {FormData} formData
      * @returns {void}
-     * @since   2.2.0
+     * @since   3.0.0
      */
     #appendExtraFields(formData)
     {
@@ -739,7 +739,7 @@ export class AITinyAPI
      * @param   {string} message  The payload, i.e. everything after the `data:` prefix.
      * @returns {string|null} The text delta, empty string if there is none, NULL when the response is complete.
      * @throws  {Error} When the AI service reports an error.
-     * @since   2.2.0
+     * @since   3.0.0
      * @link    https://docs.perplexity.ai/api-reference/agent-post
      */
     #parsePerplexityAgentDataLine(message)

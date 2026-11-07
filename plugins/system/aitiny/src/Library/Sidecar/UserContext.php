@@ -18,7 +18,7 @@ use Joomla\Registry\Registry;
  * A plain value object, so that SidecarAccess can be unit tested without Joomla. Use fromUser() to build one from a
  * Joomla user.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class UserContext
 {
@@ -33,7 +33,7 @@ final class UserContext
 	 * @param   callable  $viewLevelCheck    callable(int $viewLevel): bool. Is the user authorised for the view level?
 	 * @param   string    $language          The user's backend language tag; empty for the site default.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(
 		public int $id,
@@ -60,7 +60,7 @@ final class UserContext
 	 * @param   User  $user  The Joomla user.
 	 *
 	 * @return  self
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function fromUser(User $user): self
 	{
@@ -83,7 +83,7 @@ final class UserContext
 	 * @param   int  $viewLevel  The view level ID.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function hasViewLevel(int $viewLevel): bool
 	{

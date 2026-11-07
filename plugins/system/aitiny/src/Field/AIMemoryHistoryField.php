@@ -23,7 +23,7 @@ use Throwable;
  * with its date, where it came from, and its first line. The user ID comes from the `userid` attribute, which
  * UserProfileTrait sets to the current user's (only the owner sees this field); the save re-checks ownership.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class AIMemoryHistoryField extends RadioField
 {
@@ -31,20 +31,20 @@ class AIMemoryHistoryField extends RadioField
 	 * The form field type.
 	 *
 	 * @var   string
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected $type = 'AIMemoryHistory';
 
 	/**
 	 * The most characters of a version's first line shown.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const FIRST_LINE_LENGTH = 80;
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getOptions()
 	{
@@ -76,7 +76,7 @@ class AIMemoryHistoryField extends RadioField
 	 * Returns the stored versions of the user's memory file, newest (the current one) first.
 	 *
 	 * @return  object[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getVersions(): array
 	{
@@ -105,7 +105,7 @@ class AIMemoryHistoryField extends RadioField
 	 * @param   object  $version  The version {id, content, source, created}.
 	 *
 	 * @return  string  Plain text; not escaped.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function describe(object $version): string
 	{
@@ -136,7 +136,7 @@ class AIMemoryHistoryField extends RadioField
 	 * @param   string  $content  The memory file.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function firstLine(string $content): string
 	{
@@ -163,7 +163,7 @@ class AIMemoryHistoryField extends RadioField
 	 * @param   string  $text  The text.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function escape(string $text): string
 	{

@@ -22,7 +22,7 @@ use Throwable;
  * Reads the stored Access from the database, not from the form: the warning is about what is saved. Renders nothing at
  * all when the Access is Public, or cannot be read. The backend notice of AccessCheckTrait is not shown on this page.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class AIAccessCheckField extends FormField
 {
@@ -30,7 +30,7 @@ class AIAccessCheckField extends FormField
 	 * The form field type.
 	 *
 	 * @var   string
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected $type = 'AIAccessCheck';
 
@@ -38,7 +38,7 @@ class AIAccessCheckField extends FormField
 	 * Hide the label when rendering the form field, like a note.
 	 *
 	 * @var   bool
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected $hiddenLabel = true;
 
@@ -46,7 +46,7 @@ class AIAccessCheckField extends FormField
 	 * Hide the description when rendering the form field.
 	 *
 	 * @var   bool
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected $hiddenDescription = true;
 
@@ -54,13 +54,13 @@ class AIAccessCheckField extends FormField
 	 * AITiny's stored Access, once read; FALSE before it is read.
 	 *
 	 * @var   array|null|false
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private array|null|false $stored = false;
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function renderField($options = [])
 	{
@@ -77,7 +77,7 @@ class AIAccessCheckField extends FormField
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getLabel()
 	{
@@ -86,7 +86,7 @@ class AIAccessCheckField extends FormField
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getInput()
 	{
@@ -113,7 +113,7 @@ HTML;
 	 * Reads AITiny's stored Access, once.
 	 *
 	 * @return  array{level: int, title: string|null}|null  NULL when it cannot be read.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getStoredAccess(): ?array
 	{

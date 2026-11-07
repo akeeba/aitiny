@@ -127,7 +127,7 @@ final class PerplexityServiceTest extends ServiceTestCase
 	}
 
 	/**
-	 * The Sonar models saved before 2.2.0 use the effort level Perplexity maps them to. sonar-reasoning was removed on
+	 * The Sonar models saved before 3.0.0 use the effort level Perplexity maps them to. sonar-reasoning was removed on
 	 * 2025-12-15; Perplexity's replacement for it, sonar-reasoning-pro, maps to low.
 	 */
 	public static function sonarModels(): array

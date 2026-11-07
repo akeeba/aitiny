@@ -31,7 +31,7 @@ use RuntimeException;
  * Ops: `send` (store the user's message), `reply` (the AI's reply; streaming like the `proxy` task, or JSON),
  * `saveReply` (store a streamed reply), `title`, `options`, `setOptions`. See the design spec §11.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 {
@@ -40,7 +40,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	/**
 	 * The ops of this task.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const OPS = ['send', 'reply', 'saveReply', 'title', 'options', 'setOptions'];
 
@@ -48,13 +48,13 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * The current user's access decisions.
 	 *
 	 * @var   SidecarAccess
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private SidecarAccess $access;
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function handle(): mixed
 	{
@@ -85,7 +85,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Stores the user's message, creating the conversation when its ID is 0.
 	 *
 	 * @return  array{conversation_id: int, message_id: int}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function send(): array
 	{
@@ -160,7 +160,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * the conversation is saved.
 	 *
 	 * @return  array{reply: string, message_id: int|null}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function reply(): array
 	{
@@ -322,7 +322,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Stores a streamed reply. The conversation's newest message must be the user's.
 	 *
 	 * @return  array{message_id: int}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function saveReply(): array
 	{
@@ -351,7 +351,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Generates a title: of a saved conversation (which it renames), or of a message.
 	 *
 	 * @return  array{title: string}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function title(): array
 	{
@@ -420,7 +420,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Returns the choices of the Options panel.
 	 *
 	 * @return  array{models: string[], tones: array<string, string>, defaultModel: string, defaultTone: string}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function options(): array
 	{
@@ -460,7 +460,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Saves the model and tone of voice of a saved conversation. Empty values mean the defaults.
 	 *
 	 * @return  object  An empty object.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function setOptions(): object
 	{
@@ -489,7 +489,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Fails with HTTP 403 unless the user's conversations are saved.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function requireSaving(): void
 	{
@@ -503,7 +503,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Returns the main AI service.
 	 *
 	 * @return  AIServiceInterface
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getService(): AIServiceInterface
 	{
@@ -520,7 +520,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   AIServiceInterface  $service  The AI service, which must accept the images' types.
 	 *
 	 * @return  string[]  Data URIs.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getImages(AIServiceInterface $service): array
 	{
@@ -576,7 +576,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * @param   mixed  $tone  The saved value.
 	 *
 	 * @return  string  Empty for none.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function savedTone(mixed $tone): string
 	{
@@ -589,7 +589,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * "Unchanged" is left out: it keeps the tone of a document, and a conversation has none.
 	 *
 	 * @return  array<string, string>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function tones(): array
 	{
@@ -604,7 +604,7 @@ class SidecarAsk extends AbstractHandler implements AjaxHandlerInterface
 	 * Returns the keys of the tones of voice the user can choose.
 	 *
 	 * @return  string[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function toneKeys(): array
 	{

@@ -24,7 +24,7 @@ use Throwable;
  * plugins as a guest: AITiny's CLI commands, Dream, its API endpoints and the clean-up of users deleted from the CLI
  * silently stop working. See PluginAccessLevel.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait AccessCheckTrait
 {
@@ -32,7 +32,7 @@ trait AccessCheckTrait
 	 * Has this request already decided about the notice?
 	 *
 	 * @var   bool
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private bool $hasCheckedPluginAccess = false;
 
@@ -46,7 +46,7 @@ trait AccessCheckTrait
 	 * Called from onBeforeRender. Never throws.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function warnAboutPluginAccess(): void
 	{
@@ -114,7 +114,7 @@ trait AccessCheckTrait
 	 * itself. A feature whose configuration cannot be read counts as unavailable.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function canUseAnyAITinyFeature(): bool
 	{
@@ -159,7 +159,7 @@ trait AccessCheckTrait
 	 * @param   string                                 $notice  PluginAccessLevel::NOTICE_FIX or NOTICE_ASK.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getPluginAccessNotice(array $stored, string $notice): string
 	{

@@ -747,7 +747,7 @@ export class AITinyModal
      * The notices are shown as plain text, never as HTML: they contain file names.
      *
      * @param {string[]} notices - The notices. An empty array hides the notices area.
-     * @since 2.2.0
+     * @since 3.0.0
      */
     setNotices(notices)
     {

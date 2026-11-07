@@ -11,7 +11,7 @@ use Akeeba\Plugin\System\AITiny\Tests\Integration\SidecarTestCase;
 
 /**
  * The AI overlay's four tables exist after installing AITiny, and after updating from a version without them (2.1.0):
- * the update runs sql/updates/mysql/2.2.0.sql. An update over a version which has them keeps their data.
+ * the update runs sql/updates/mysql/3.0.0.sql. An update over a version which has them keeps their data.
  */
 final class SidecarSchemaTest extends SidecarTestCase
 {

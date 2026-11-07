@@ -42,7 +42,7 @@ use Throwable;
  *
  * Requires SidecarAccessTrait, PrivacyTrait and LanguageTrait.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait UserProfileTrait
 {
@@ -50,7 +50,7 @@ trait UserProfileTrait
 	 * The preferences of the AI Preferences tab, in the order shown.
 	 *
 	 * @var   string[]
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private static array $aiPreferences = [
 		'aitiny_overlay', 'aitiny_button', 'aitiny_save', 'aitiny_memory', 'aitiny_siteinfo', 'aitiny_dream',
@@ -60,7 +60,7 @@ trait UserProfileTrait
 	 * The preferences only the user can see and change on their own profile: they are about the user's own data.
 	 *
 	 * @var   string[]
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private static array $ownerPreferences = ['aitiny_save', 'aitiny_memory', 'aitiny_siteinfo', 'aitiny_dream'];
 
@@ -73,7 +73,7 @@ trait UserProfileTrait
 	 * @param   Event  $event  The onContentPrepareForm event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function addUserProfileForm(Event $event): void
 	{
@@ -101,7 +101,7 @@ trait UserProfileTrait
 	 * @param   Event  $event  The onUserAfterSave event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -162,7 +162,7 @@ trait UserProfileTrait
 	 * @param   Event  $event  The onUserAfterDelete event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -205,7 +205,7 @@ trait UserProfileTrait
 	 * @param   object|array  $data  The form data; empty while saving.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function doAddUserProfileForm(Form $form, object|array $data): void
 	{
@@ -333,7 +333,7 @@ trait UserProfileTrait
 	 * @param   bool           $isOwner  Is the edited user the current user?
 	 *
 	 * @return  array<string, bool>  Preference => shown.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getVisibleAIPreferences(SidecarAccess $access, bool $isOwner): array
 	{
@@ -371,7 +371,7 @@ trait UserProfileTrait
 	 * @param   mixed  $controls  The submitted aitiny_memory_file group.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function applyMemoryFileControls(int $userId, mixed $controls): void
 	{
@@ -441,7 +441,7 @@ trait UserProfileTrait
 	 * @param   object|array  $data  The form data.
 	 *
 	 * @return  int  0 for a new user.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getEditedUserId(object|array $data): int
 	{
@@ -462,7 +462,7 @@ trait UserProfileTrait
 	 * @param   string             $xpath  The query.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function removeXmlNodes(\SimpleXMLElement $xml, string $xpath): void
 	{
@@ -480,7 +480,7 @@ trait UserProfileTrait
 	 * @param   mixed  $params  The parameters.
 	 *
 	 * @return  Registry
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function toRegistry(mixed $params): Registry
 	{

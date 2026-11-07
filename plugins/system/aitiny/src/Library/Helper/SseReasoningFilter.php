@@ -20,7 +20,7 @@ use Akeeba\Plugin\System\AITiny\Library\Request\StreamFilterInterface;
  *
  * One filter instance serves one response.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 final class SseReasoningFilter implements StreamFilterInterface
 {
@@ -37,7 +37,7 @@ final class SseReasoningFilter implements StreamFilterInterface
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function write(string $chunk): string
 	{
@@ -56,7 +56,7 @@ final class SseReasoningFilter implements StreamFilterInterface
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function finish(): string
 	{

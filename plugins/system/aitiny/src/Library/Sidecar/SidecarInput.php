@@ -15,56 +15,56 @@ namespace Akeeba\Plugin\System\AITiny\Library\Sidecar;
  * Methods throwing \InvalidArgumentException signal bad input; the AJAX handlers turn it into HTTP 400. Exception
  * messages never contain the input itself.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class SidecarInput
 {
 	/**
 	 * The most entries of a client-side conversation history (`context`).
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_CONTEXT = 100;
 
 	/**
 	 * The most characters of a message.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_MESSAGE_CHARS = 200000;
 
 	/**
 	 * The most characters of a generated title.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_TITLE_CHARS = 60;
 
 	/**
 	 * The most characters of a title the user types.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_USER_TITLE_CHARS = 255;
 
 	/**
 	 * The most characters of a conversation search.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_SEARCH_CHARS = 200;
 
 	/**
 	 * The most images per message.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_IMAGES = 10;
 
 	/**
 	 * Allowed model names.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MODEL_PATTERN = '#^[A-Za-z0-9._:/@-]{1,200}$#';
 
@@ -78,7 +78,7 @@ final class SidecarInput
 	 *
 	 * @return  array<array{role: string, message: string}>
 	 * @throws  \InvalidArgumentException  When the input is malformed, too long, or has an invalid role.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function context(mixed $raw): array
 	{
@@ -144,7 +144,7 @@ final class SidecarInput
 	 *
 	 * @return  string  The message, unchanged.
 	 * @throws  \InvalidArgumentException  When it is not a string, blank, or too long.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function message(mixed $raw): string
 	{
@@ -169,7 +169,7 @@ final class SidecarInput
 	 * @param   mixed  $raw  The raw `prompt` input: a string or a list of strings.
 	 *
 	 * @return  array{0: string, 1: string[]}  The message text and the image data URIs.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function splitPrompt(mixed $raw): array
 	{
@@ -204,7 +204,7 @@ final class SidecarInput
 	 *
 	 * @return  array{0: array<array{role: string, content: string}>, 1: string}
 	 * @throws  \InvalidArgumentException  When there are no messages or the newest is not the user's.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function splitStoredMessages(array $messages): array
 	{
@@ -230,7 +230,7 @@ final class SidecarInput
 	 *
 	 * @return  string  The trimmed model name; empty when none was given.
 	 * @throws  \InvalidArgumentException  When it has characters a model name never has, or is too long.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function model(mixed $raw): string
 	{
@@ -267,7 +267,7 @@ final class SidecarInput
 	 *
 	 * @return  string  The key; empty when none was given.
 	 * @throws  \InvalidArgumentException  When it is not a known tone.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function tone(mixed $raw, array $known): string
 	{
@@ -291,7 +291,7 @@ final class SidecarInput
 	 * @param   string  $raw  The AI's reply.
 	 *
 	 * @return  string  Empty when nothing usable is left.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function generatedTitle(string $raw): string
 	{
@@ -334,7 +334,7 @@ final class SidecarInput
 	 *
 	 * @return  string
 	 * @throws  \InvalidArgumentException  When nothing is left.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function userTitle(mixed $raw): string
 	{
@@ -355,7 +355,7 @@ final class SidecarInput
 	 * @param   mixed  $raw  The raw input.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function search(mixed $raw): string
 	{
@@ -375,7 +375,7 @@ final class SidecarInput
 	 * @param   mixed  $raw  The raw input.
 	 *
 	 * @return  array<array{name: string, mime: string}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function attachmentMetadata(mixed $raw): array
 	{
@@ -418,7 +418,7 @@ final class SidecarInput
 	 * @param   string|null  $sqlDate  The stored datetime.
 	 *
 	 * @return  string|null  NULL for an empty or invalid value.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isoDate(?string $sqlDate): ?string
 	{
@@ -445,7 +445,7 @@ final class SidecarInput
 	 * @param   string  $title  The title.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function stripQuotesAndPunctuation(string $title): string
 	{

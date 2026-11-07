@@ -20,21 +20,21 @@ use Joomla\Filesystem\File;
 /**
  * Helper class that implements the secure attachment upload lifecycle.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 abstract class FileUpload
 {
     /**
      * Hard ceiling applied to every upload limit (32 MiB).
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     private const ABSOLUTE_MAX_BYTES = 32 * 1024 * 1024;
 
     /**
      * Maximum number of files accepted in a single upload batch.
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     public const MAX_FILE_COUNT = 10;
 
@@ -44,7 +44,7 @@ abstract class FileUpload
      * A request larger than post_max_size is discarded by PHP in its entirety, which would make the
      * anti-CSRF check fail instead of reporting an oversized attachment.
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     private const POST_OVERHEAD_BYTES = 1024 * 1024;
 
@@ -54,21 +54,21 @@ abstract class FileUpload
      * Measured peak memory is about 4x the raw file size: the base64 data URI (4/3), a per-provider copy of
      * the base64 payload (4/3), and the JSON-encoded request body (4/3 or more). The rest is left for Joomla.
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     private const MEMORY_LIMIT_DIVISOR = 6;
 
     /**
      * Chunk size for streaming base64 encoding. Must be a multiple of 3 so chunks encode without padding.
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     private const ENCODE_CHUNK_BYTES = 3 * 1024 * 1024;
 
     /**
      * Mapping of supported MIME types to safe file extensions.
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     private static array $mimeToExtension = [
         'image/png'         => 'png',
@@ -100,7 +100,7 @@ abstract class FileUpload
      * - one sixth of `memory_limit`, since embedding and sending the files needs about 4x their size.
      *
      * @return  int
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function resolveMaxUploadBytes(): int
     {
@@ -131,7 +131,7 @@ abstract class FileUpload
      * such as those named by third-party extensions. The memory limit still applies, as does the 32 MiB ceiling.
      *
      * @return  int
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function resolveMaxEmbedBytes(): int
     {
@@ -150,7 +150,7 @@ abstract class FileUpload
      * @param   string  $path  Absolute path to the file.
      *
      * @return  string|null  The lower-cased MIME type; NULL if it cannot be detected.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function detectFileMimeType(string $path): ?string
     {
@@ -179,7 +179,7 @@ abstract class FileUpload
      *
      * @return  Attachment
      * @throws  \RuntimeException  When the file is unreadable, unsafe, too big, or of an unsupported type.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function attachmentFromLocalFile(
         string $path, array $supportedMimeTypes, int $maxBytes, ?callable $isSafeFile = null
@@ -250,7 +250,7 @@ abstract class FileUpload
      *
      * @return  Attachment[]
      * @throws  \RuntimeException  When the supported MIME list is empty, or a file is malformed, unsafe, oversized, or of the wrong type.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function handleUploadedFiles(array $files, array $supportedMimeTypes, ?int $maxBytes = null): array
     {
@@ -393,7 +393,7 @@ abstract class FileUpload
      * @return  EmbeddedAttachment[]
      * @throws  \InvalidArgumentException When a non-Attachment item is supplied.
      * @throws  \RuntimeException         When a file cannot be read.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function embedFilesAsDataUris(array $attachments): array
     {
@@ -441,7 +441,7 @@ abstract class FileUpload
      * @param   Attachment[]  $attachments  Attachment objects whose files should be removed.
      *
      * @return  void
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public static function cleanupTempFiles(array $attachments): void
     {
@@ -467,7 +467,7 @@ abstract class FileUpload
      * @param   array  $files  Raw file input.
      *
      * @return  array
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function normalizeFilesArray(array $files): array
     {
@@ -520,7 +520,7 @@ abstract class FileUpload
      *
      * @return  Attachment
      * @throws  \RuntimeException  When validation or moving fails.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function processSingleFile(array $preflighted, array $supportedMimeTypes): Attachment
     {
@@ -590,7 +590,7 @@ abstract class FileUpload
      * @param   string  $mimeType  MIME type to declare in the data URI.
      *
      * @return  string|null  The data URI; NULL if the file cannot be read.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function fileToDataUri(string $path, string $mimeType): ?string
     {
@@ -643,7 +643,7 @@ abstract class FileUpload
      *
      * @return  string
      * @throws  \RuntimeException  When MIME detection fails.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function detectMimeType(string $path, string $originalName): string
     {
@@ -664,7 +664,7 @@ abstract class FileUpload
      * @param   string  $value  Ini value such as "8M", "2g", or "0".
      *
      * @return  int
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function parseIniBytes(string $value): int
     {
@@ -712,7 +712,7 @@ abstract class FileUpload
      * @param   int  $bytes  Number of bytes.
      *
      * @return  string
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function formatBytes(int $bytes): string
     {
@@ -741,7 +741,7 @@ abstract class FileUpload
      *
      * @return  string
      * @throws  \RuntimeException  When secure randomness is unavailable.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     private static function randomName(string $originalName): string
     {

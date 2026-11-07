@@ -20,7 +20,7 @@ use Akeeba\Plugin\System\AITiny\Library\Sidecar\SidecarInput;
  * Ops: `list`, `load`, `delete`, `deleteAll`, `rename`, `setCurrent`. All but `setCurrent` need saved conversations;
  * `setCurrent` with ID 0 (a new conversation) only needs the overlay. Datetimes are ISO-8601 UTC (…Z).
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class SidecarConversations extends AbstractHandler implements AjaxHandlerInterface
 {
@@ -29,7 +29,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	/**
 	 * The ops of this task.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const OPS = ['list', 'load', 'delete', 'deleteAll', 'rename', 'setCurrent'];
 
@@ -37,13 +37,13 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * The current user's access decisions.
 	 *
 	 * @var   SidecarAccess
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private SidecarAccess $access;
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function handle(): mixed
 	{
@@ -79,7 +79,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Returns a page of the user's conversations.
 	 *
 	 * @return  array{items: array, total: int, page: int, limit: int}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function list(): array
 	{
@@ -114,7 +114,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Returns a conversation of the user with its messages.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function load(): array
 	{
@@ -151,7 +151,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Deletes a conversation of the user. When it was the current one, the current conversation becomes a new one.
 	 *
 	 * @return  array{hadProcessed: bool}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function delete(): array
 	{
@@ -175,7 +175,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Deletes all conversations of the user, and makes the current conversation a new one.
 	 *
 	 * @return  array{deleted: int, hadProcessed: bool}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function deleteAll(): array
 	{
@@ -190,7 +190,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Renames a conversation of the user.
 	 *
 	 * @return  array{title: string}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function rename(): array
 	{
@@ -212,7 +212,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Sets the current conversation; 0 for a new one.
 	 *
 	 * @return  object  An empty object.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function setCurrent(): object
 	{
@@ -240,7 +240,7 @@ class SidecarConversations extends AbstractHandler implements AjaxHandlerInterfa
 	 * Returns the conversation store.
 	 *
 	 * @return  ConversationRepository
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getRepository(): ConversationRepository
 	{

@@ -22,7 +22,7 @@ use RuntimeException;
 /**
  * The request-to-image-service steps shared by the `image` and `sidecarImage` AJAX handlers.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 trait ImageGenerationTrait
 {
@@ -30,7 +30,7 @@ trait ImageGenerationTrait
 	 * Lifts the time limit and silences PHP errors, which would otherwise corrupt the JSON response.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function prepareForImageGeneration(): void
 	{
@@ -62,7 +62,7 @@ trait ImageGenerationTrait
 	 *
 	 * @return  mixed  The raw image data; empty when there is no reference image.
 	 * @throws  RuntimeException  When the reference image is invalid or cannot be read.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function resolveReferenceImage(mixed $referenceImage, mixed $referenceImagePath): mixed
 	{
@@ -95,7 +95,7 @@ trait ImageGenerationTrait
 	 * @param   string|null  $aspectRatio   The aspect ratio; empty for the configured one.
 	 *
 	 * @return  ImageServiceInterface
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function createImageService(
 		Registry $pluginParams, ?string $style, ?string $size, ?string $aspectRatio
@@ -117,7 +117,7 @@ trait ImageGenerationTrait
 	 * @param   Registry  $pluginParams  The plugin's parameters.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getImageFormat(Registry $pluginParams): string
 	{
@@ -135,7 +135,7 @@ trait ImageGenerationTrait
 	 *
 	 * @return  string  The generated image data.
 	 * @throws  RuntimeException  When there is a reference image, but the service cannot edit images.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function generateImageData(ImageServiceInterface $service, mixed $prompt, mixed $referenceImage): string
 	{
@@ -159,7 +159,7 @@ trait ImageGenerationTrait
 	 *
 	 * @return  array{url: string|null, mediaFieldUri: string}
 	 * @throws  \Exception
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getMediaLinks(string $mediaUri): array
 	{

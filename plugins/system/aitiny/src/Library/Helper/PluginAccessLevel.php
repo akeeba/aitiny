@@ -21,35 +21,35 @@ use Joomla\Database\ParameterType;
  * Joomla API load plugins as a guest, so with any Access other than Public AITiny silently does not load there: its
  * CLI commands, Dream's Scheduled Tasks, its API endpoints and the clean-up of a user deleted from the CLI stop working.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class PluginAccessLevel
 {
 	/**
 	 * The Public view level.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const PUBLIC_VIEW_LEVEL = 1;
 
 	/**
 	 * Notice for a user who can fix the Access: it carries the "Set the Access to Public" button.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const NOTICE_FIX = 'fix';
 
 	/**
 	 * Notice for a user who cannot edit plugins: it asks them to contact an administrator.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const NOTICE_ASK = 'ask';
 
 	/**
 	 * The AJAX task which sets the Access to Public.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const FIX_TASK = 'fixAccess';
 
@@ -58,7 +58,7 @@ final class PluginAccessLevel
 	 *
 	 * @param   DatabaseInterface  $db  The site's database driver.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private DatabaseInterface $db)
 	{
@@ -69,7 +69,7 @@ final class PluginAccessLevel
 	 *
 	 * @return  array{level: int, title: string|null}|null  NULL when AITiny's row does not exist. The title is NULL
 	 *                                                     when the view level does not exist (it was deleted).
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function read(): ?array
 	{
@@ -101,7 +101,7 @@ final class PluginAccessLevel
 	 *
 	 * @return  void
 	 * @throws  \RuntimeException  When the database update fails.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function makePublic(): void
 	{
@@ -123,7 +123,7 @@ final class PluginAccessLevel
 	 * @param   int|null  $level  The stored Access; NULL when unknown.
 	 *
 	 * @return  bool  TRUE for Public, and when the Access is unknown (nothing to warn about).
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isPublic(?int $level): bool
 	{
@@ -137,7 +137,7 @@ final class PluginAccessLevel
 	 * @param   bool  $canEditPlugins  Does the user have core.edit on com_plugins?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function canSeeNotice(bool $usesAITiny, bool $canEditPlugins): bool
 	{
@@ -152,7 +152,7 @@ final class PluginAccessLevel
 	 * @param   bool      $canEditPlugins  Does the user have core.edit on com_plugins?
 	 *
 	 * @return  string|null  NOTICE_FIX, NOTICE_ASK, or NULL for no notice.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function noticeFor(?int $level, bool $usesAITiny, bool $canEditPlugins): ?string
 	{
@@ -173,7 +173,7 @@ final class PluginAccessLevel
 	 * @param   int     $pluginId     AITiny's extension ID.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isOwnEditPage(string $option, string $view, int $extensionId, int $pluginId): bool
 	{
@@ -190,7 +190,7 @@ final class PluginAccessLevel
 	 * @param   string  $returnUrl  Where to go afterwards; the handler only follows internal URLs.
 	 *
 	 * @return  string  Not HTML-escaped.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function fixUrl(string $formToken, string $returnUrl): string
 	{
@@ -205,7 +205,7 @@ final class PluginAccessLevel
 	 * @param   string  $encoded  The base64-encoded URL.
 	 *
 	 * @return  string|null  The URL, or NULL when it is missing or not valid base64.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function decodeReturnUrl(string $encoded): ?string
 	{
@@ -225,7 +225,7 @@ final class PluginAccessLevel
 	 * @param   array{level: int, title: string|null}  $stored  What read() returned.
 	 *
 	 * @return  string  Not HTML-escaped.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function levelName(array $stored): string
 	{
@@ -243,7 +243,7 @@ final class PluginAccessLevel
 	 * @param   string         $prefix  The table alias with its dot, or an empty string.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function whereAITiny(DatabaseQuery $query, string $prefix): void
 	{

@@ -19,28 +19,28 @@ use Akeeba\Plugin\System\AITiny\Library\Config\UseCaseConfiguration;
  * accepts: the conversation so far as ['role' => …, 'message' => …] entries, then the new user message (a string),
  * then the images (data URIs), then the embedded attachments.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class ChatPromptBuilder
 {
 	/**
 	 * The heading of the memory file section appended to the system prompt. English: the AI reads it.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MEMORY_HEADING = '## What you know about the user';
 
 	/**
 	 * The heading of the site information section appended to the system prompt. English: the AI reads it.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const SITE_HEADING = '## The user\'s site';
 
 	/**
 	 * The fixed system prompt of the conversation title request.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const TITLE_SYSTEM_PROMPT = 'Reply with a title of at most 6 words for this conversation, in the '
 	                                   . 'conversation\'s language, no quotes or punctuation at the end.';
@@ -48,7 +48,7 @@ final class ChatPromptBuilder
 	/**
 	 * The most characters of each message sent with the title request.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const TITLE_MESSAGE_CHARS = 2000;
 
@@ -66,7 +66,7 @@ final class ChatPromptBuilder
 	 * @param   string|null           $model        The model to use; NULL or empty keeps the configuration's.
 	 *
 	 * @return  array{0: UseCaseConfiguration, 1: array}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function build(
 		UseCaseConfiguration $config, ?string $tonePrompt, ?string $memory, ?string $siteInfo, array $history,
@@ -161,7 +161,7 @@ final class ChatPromptBuilder
 	 *
 	 * @return  array{0: UseCaseConfiguration, 1: string}
 	 * @throws  \InvalidArgumentException  When there is no user message.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function buildTitle(UseCaseConfiguration $config, array $messages, ?string $model = null): array
 	{
@@ -212,7 +212,7 @@ final class ChatPromptBuilder
 	 * @param   string  $text  The text.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function shorten(string $text): string
 	{

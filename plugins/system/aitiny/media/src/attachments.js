@@ -112,7 +112,7 @@ export class AITinyAttachments
      * @param {HTMLElement|string} [elements.validation]     The aria-live validation message.
      * @param {string}             [elements.idPrefix]       Prefix of the IDs of the generated rows and file inputs.
      *
-     * @since 2.2.0
+     * @since 3.0.0
      */
     constructor(elements = {})
     {
@@ -142,7 +142,7 @@ export class AITinyAttachments
      * @param {string[]} config.mimeTypes Allowed MIME types.
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     configure({enabled = false, maxFiles = 10, maxBytes = 0, mimeTypes = []} = {})
     {
@@ -167,7 +167,7 @@ export class AITinyAttachments
      * Remove the Add Attachment click handler when the modal closes.
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     unbind()
     {
@@ -181,7 +181,7 @@ export class AITinyAttachments
      * Remove all rows and clear validation.
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     clear()
     {
@@ -199,7 +199,7 @@ export class AITinyAttachments
      * Return the currently selected non-empty files.
      *
      * @returns {File[]}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     getFiles()
     {
@@ -226,7 +226,7 @@ export class AITinyAttachments
      * Validate the current selection and announce any error.
      *
      * @returns {boolean}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     validate()
     {
@@ -305,7 +305,7 @@ export class AITinyAttachments
      * @param {boolean} disabled
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     setDisabled(disabled)
     {
@@ -333,7 +333,7 @@ export class AITinyAttachments
      * Handle clicks on the Add Attachment button.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #onAddClick()
     {
@@ -359,7 +359,7 @@ export class AITinyAttachments
      * Create a new empty attachment row.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #addRow()
     {
@@ -401,7 +401,7 @@ export class AITinyAttachments
      *
      * @private
      * @param {HTMLElement} row
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #removeRow(row)
     {
@@ -419,7 +419,7 @@ export class AITinyAttachments
      * Handle file selection changes.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #onSelectionChange()
     {
@@ -431,7 +431,7 @@ export class AITinyAttachments
      * Recompute UI state after a selection or removal.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #recompute()
     {
@@ -443,7 +443,7 @@ export class AITinyAttachments
      * Show or hide the attachment card.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #updateVisibility()
     {
@@ -457,7 +457,7 @@ export class AITinyAttachments
      * Enable or disable the Add Attachment button based on the row count.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #updateAddButton()
     {
@@ -478,7 +478,7 @@ export class AITinyAttachments
      *
      * @private
      * @param {string} message
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #setValidation(message)
     {
@@ -495,7 +495,7 @@ export class AITinyAttachments
      * @param {string} key
      * @param {...*}   args
      * @returns {string}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #formatMessage(key, ...args)
     {
@@ -515,7 +515,7 @@ export class AITinyAttachments
      * @private
      * @param {number} bytes
      * @returns {string}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #formatBytes(bytes)
     {

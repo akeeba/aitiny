@@ -18,14 +18,14 @@ use Joomla\Database\ParameterType;
  *
  * Datetimes are stored in UTC, in SQL format (Y-m-d H:i:s).
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class DreamStateRepository
 {
 	/**
 	 * The Dream state table.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const TABLE = '#__aitiny_dream_state';
 
@@ -33,7 +33,7 @@ final class DreamStateRepository
 	 * The `lock_until` value of each lock this object took and has not released yet: user ID => SQL datetime.
 	 *
 	 * @var   array<int, string>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private array $heldLocks = [];
 
@@ -41,7 +41,7 @@ final class DreamStateRepository
 	 * Returns the current time as a UTC \DateTimeImmutable.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $clock;
 
@@ -51,7 +51,7 @@ final class DreamStateRepository
 	 * @param   DatabaseInterface  $db     The database driver.
 	 * @param   \Closure|null      $clock  Returns the current time as a \DateTimeImmutable; default: now, in UTC.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private DatabaseInterface $db, ?\Closure $clock = null)
 	{
@@ -68,7 +68,7 @@ final class DreamStateRepository
 	 * @param   int  $seconds  How long the lock lasts, unless released earlier.
 	 *
 	 * @return  bool  True when the lock was taken.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function acquireLock(int $userId, int $seconds): bool
 	{
@@ -111,7 +111,7 @@ final class DreamStateRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function release(int $userId): void
 	{
@@ -147,7 +147,7 @@ final class DreamStateRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function isLocked(int $userId): bool
 	{
@@ -162,7 +162,7 @@ final class DreamStateRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  \DateTimeImmutable|null  In UTC; NULL when it never ran.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function lastRun(int $userId): ?\DateTimeImmutable
 	{
@@ -175,7 +175,7 @@ final class DreamStateRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function deleteForUser(int $userId): void
 	{
@@ -192,7 +192,7 @@ final class DreamStateRepository
 	 * Deletes the Dream state of all users.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function truncate(): void
 	{
@@ -203,7 +203,7 @@ final class DreamStateRepository
 	 * Is any Dream state stored?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function hasAny(): bool
 	{
@@ -222,7 +222,7 @@ final class DreamStateRepository
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function ensureRow(int $userId): void
 	{
@@ -261,7 +261,7 @@ final class DreamStateRepository
 	 * @param   string  $column  lock_until or last_run.
 	 *
 	 * @return  \DateTimeImmutable|null  In UTC; NULL when missing or empty.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function readDate(int $userId, string $column): ?\DateTimeImmutable
 	{
@@ -293,7 +293,7 @@ final class DreamStateRepository
 	 * Returns the current time, in UTC.
 	 *
 	 * @return  \DateTimeImmutable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function now(): \DateTimeImmutable
 	{
@@ -306,7 +306,7 @@ final class DreamStateRepository
 	 * @param   \DateTimeInterface  $time  The point in time.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function toSql(\DateTimeInterface $time): string
 	{

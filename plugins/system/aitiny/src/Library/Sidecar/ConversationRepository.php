@@ -22,49 +22,49 @@ use Joomla\Database\QueryInterface;
  *
  * Datetimes are stored and returned in UTC, in SQL format (Y-m-d H:i:s).
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class ConversationRepository
 {
 	/**
 	 * The roles a message can have.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const ROLES = ['user', 'assistant'];
 
 	/**
 	 * The columns conversations can be ordered by.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const ORDERINGS = ['modified', 'created', 'title'];
 
 	/**
 	 * The maximum number of conversations in one page of list().
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_LIMIT = 100;
 
 	/**
 	 * The conversations table.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const CONVERSATIONS = '#__aitiny_conversations';
 
 	/**
 	 * The messages table.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MESSAGES = '#__aitiny_messages';
 
 	/**
 	 * The escape character for LIKE patterns. Not the backslash, whose quoting differs between MySQL and others.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const LIKE_ESCAPE = '!';
 
@@ -72,7 +72,7 @@ final class ConversationRepository
 	 * Returns the current time as a UTC \DateTimeImmutable.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $clock;
 
@@ -82,7 +82,7 @@ final class ConversationRepository
 	 * @param   DatabaseInterface  $db     The database driver.
 	 * @param   \Closure|null      $clock  Returns the current time as a \DateTimeImmutable; default: now, in UTC.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private DatabaseInterface $db, ?\Closure $clock = null)
 	{
@@ -97,7 +97,7 @@ final class ConversationRepository
 	 * @param   array   $options  The conversation options (model, tone).
 	 *
 	 * @return  int  The new conversation's ID.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function create(int $userId, string $title, array $options = []): int
 	{
@@ -134,7 +134,7 @@ final class ConversationRepository
 	 * @param   int  $userId  The user who must own it.
 	 *
 	 * @return  object|null  NULL when it does not exist or belongs to someone else.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function get(int $id, int $userId): ?object
 	{
@@ -170,7 +170,7 @@ final class ConversationRepository
 	 * @param   string  $direction  asc or desc; anything else means desc.
 	 *
 	 * @return  array{items: object[], total: int}  Items have id, title, created, modified.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function list(
 		int $userId, int $page, int $limit, string $search = '', string $ordering = 'modified',
@@ -218,7 +218,7 @@ final class ConversationRepository
 	 * @param   string  $title   The new title.
 	 *
 	 * @return  bool  False when the conversation does not exist or belongs to someone else.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function rename(int $id, int $userId, string $title): bool
 	{
@@ -251,7 +251,7 @@ final class ConversationRepository
 	 * @param   array  $options  The new options.
 	 *
 	 * @return  bool  False when the conversation does not exist or belongs to someone else.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function setOptions(int $id, int $userId, array $options): bool
 	{
@@ -290,7 +290,7 @@ final class ConversationRepository
 	 * @return  int  The new message's ID.
 	 * @throws  \InvalidArgumentException  When the role is invalid.
 	 * @throws  \RuntimeException          When the conversation does not exist or belongs to someone else (code 404).
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function addMessage(
 		int $conversationId, int $userId, string $role, string $content, array $attachments = []
@@ -345,7 +345,7 @@ final class ConversationRepository
 	 * @param   int  $userId          The owner.
 	 *
 	 * @return  object[]  Empty when the conversation does not exist or belongs to someone else.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function messages(int $conversationId, int $userId): array
 	{
@@ -372,7 +372,7 @@ final class ConversationRepository
 	 * @param   int  $userId          The owner.
 	 *
 	 * @return  object|null  NULL when there are no messages, or the conversation does not exist or isn't the user's.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function lastMessage(int $conversationId, int $userId): ?object
 	{
@@ -402,7 +402,7 @@ final class ConversationRepository
 	 * @param   int  $userId  The owner.
 	 *
 	 * @return  array{deleted: bool, hadProcessed: bool}  hadProcessed: Dream had read messages of this conversation.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function delete(int $id, int $userId): array
 	{
@@ -424,7 +424,7 @@ final class ConversationRepository
 	 * @param   int  $userId  The owner.
 	 *
 	 * @return  array{deleted: int, hadProcessed: bool}  hadProcessed: Dream had read messages of any of them.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function deleteAllForUser(int $userId): array
 	{
@@ -454,7 +454,7 @@ final class ConversationRepository
 	 * @param   int  $maxTotal    The most conversations the site may have; 0 for no limit.
 	 *
 	 * @return  int  How many conversations were deleted.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function enforceRetention(int $userId, int $maxPerUser, int $maxTotal): int
 	{
@@ -477,7 +477,7 @@ final class ConversationRepository
 	 * Deletes all conversations and messages of all users.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function truncate(): void
 	{
@@ -489,7 +489,7 @@ final class ConversationRepository
 	 * Is there any conversation or message stored?
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function hasAny(): bool
 	{
@@ -505,7 +505,7 @@ final class ConversationRepository
 	 * @param   int  $messageId       The ID of the newest message processed.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function setWatermark(int $conversationId, int $messageId): void
 	{
@@ -532,7 +532,7 @@ final class ConversationRepository
 	 * @param   int                 $limit       The most conversations to return.
 	 *
 	 * @return  object[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function dirtyConversations(int $userId, \DateTimeInterface $idleBefore, int $limit): array
 	{
@@ -559,7 +559,7 @@ final class ConversationRepository
 	 * @param   int                 $limit       The most users to return.
 	 *
 	 * @return  int[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function usersWithDirtyConversations(\DateTimeInterface $idleBefore, int $limit): array
 	{
@@ -585,7 +585,7 @@ final class ConversationRepository
 	 * @param   int  $limit           The most messages to return.
 	 *
 	 * @return  object[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function messagesAfter(int $conversationId, int $afterId, int $limit): array
 	{
@@ -611,7 +611,7 @@ final class ConversationRepository
 	 * @param   int  $limit           The most messages to return; the ones right before $beforeId.
 	 *
 	 * @return  object[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function messagesBefore(int $conversationId, int $beforeId, int $limit): array
 	{
@@ -637,7 +637,7 @@ final class ConversationRepository
 	 * @param   int  $userId  The owner.
 	 *
 	 * @return  object[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function exportForUser(int $userId): array
 	{
@@ -668,7 +668,7 @@ final class ConversationRepository
 	 * @param   string          $search  Text to look for; empty for all.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function applyListFilters(QueryInterface $query, int $userId, string $search): void
 	{
@@ -709,7 +709,7 @@ final class ConversationRepository
 	 * @param   \DateTimeInterface  $idleBefore  The conversation's last message must be older than this.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function applyDirtyFilters(QueryInterface $query, \DateTimeInterface $idleBefore): void
 	{
@@ -734,7 +734,7 @@ final class ConversationRepository
 	 * @param   int|null  $userId  Only this user's conversations; NULL for all.
 	 *
 	 * @return  int  How many were deleted.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function deleteOldestBeyond(int $max, ?int $userId): int
 	{
@@ -782,7 +782,7 @@ final class ConversationRepository
 	 * @param   int[]  $ids  The conversation IDs.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function deleteByIds(array $ids): void
 	{
@@ -808,7 +808,7 @@ final class ConversationRepository
 	 * @param   string  $table  The table.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function tableHasRows(string $table): bool
 	{
@@ -827,7 +827,7 @@ final class ConversationRepository
 	 * @param   object  $row  The database row.
 	 *
 	 * @return  object
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function mapConversation(object $row): object
 	{
@@ -845,7 +845,7 @@ final class ConversationRepository
 	 * @param   object  $row  The database row.
 	 *
 	 * @return  object
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function mapMessage(object $row): object
 	{
@@ -862,7 +862,7 @@ final class ConversationRepository
 	 * @param   array  $attachments  Arrays or objects with name and mime.
 	 *
 	 * @return  array<array{name: string, mime: string}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function attachmentMetadata(array $attachments): array
 	{
@@ -889,7 +889,7 @@ final class ConversationRepository
 	 * @param   string  $term  The search term.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function escapeLike(string $term): string
 	{
@@ -904,7 +904,7 @@ final class ConversationRepository
 	 * @param   string  $title  The title.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function truncateTitle(string $title): string
 	{
@@ -918,7 +918,7 @@ final class ConversationRepository
 	 * @param   string  $fallback  What to store for an empty value.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function encode(array $value, string $fallback): string
 	{
@@ -937,7 +937,7 @@ final class ConversationRepository
 	 * @param   mixed  $json  The JSON text.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function decode(mixed $json): array
 	{
@@ -962,7 +962,7 @@ final class ConversationRepository
 	 * Returns the current time, in UTC, in SQL format.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function now(): string
 	{
@@ -975,7 +975,7 @@ final class ConversationRepository
 	 * @param   \DateTimeInterface  $time  The point in time.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function toSql(\DateTimeInterface $time): string
 	{

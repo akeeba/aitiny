@@ -20,14 +20,14 @@ namespace Akeeba\Plugin\System\AITiny\Library\Sidecar;
  * every user, at most once an hour, from the backend housekeeping. deleteUserFolder() deletes all of a user's images,
  * for privacy removal and user deletion.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class TempImageStore
 {
 	/**
 	 * The file extensions of the images we store, and their MIME types.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const EXTENSIONS = [
 		'png'  => 'image/png',
@@ -38,21 +38,21 @@ final class TempImageStore
 	/**
 	 * The name of the folder, under the base directory, which holds every user's temporary images.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const FOLDER = 'aitiny_sidecar';
 
 	/**
 	 * What a token looks like.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const TOKEN_PATTERN = '/\A[a-f0-9]{32}\z/';
 
 	/**
 	 * The file, in FOLDER, whose modification time records the last site-wide clean-up.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const GC_MARKER = '.gc';
 
@@ -60,7 +60,7 @@ final class TempImageStore
 	 * Returns the current time as a UTC \DateTimeImmutable.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $clock;
 
@@ -72,7 +72,7 @@ final class TempImageStore
 	 * @param   \Closure|null  $clock    Returns the current time as a \DateTimeImmutable; default: now, in UTC.
 	 *
 	 * @throws  \InvalidArgumentException  When the base directory is empty or the user ID is not positive.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private string $baseDir, private int $userId, ?\Closure $clock = null)
 	{
@@ -96,7 +96,7 @@ final class TempImageStore
 	 * @param   string  $token  The token to check.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isValidToken(string $token): bool
 	{
@@ -109,7 +109,7 @@ final class TempImageStore
 	 * @param   string  $path  The image's path, as returned by path().
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function mimeType(string $path): string
 	{
@@ -125,7 +125,7 @@ final class TempImageStore
 	 * @return  string  The token: 32 lowercase hexadecimal characters.
 	 * @throws  \InvalidArgumentException  When the extension is not supported.
 	 * @throws  \RuntimeException  When the image cannot be written.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function put(string $blob, string $ext): string
 	{
@@ -166,7 +166,7 @@ final class TempImageStore
 	 * @param   string  $token  The image's token.
 	 *
 	 * @return  string|null  NULL when the token is malformed or there is no such image.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function path(string $token): ?string
 	{
@@ -194,7 +194,7 @@ final class TempImageStore
 	 * @param   string  $token  The image's token.
 	 *
 	 * @return  bool  True when an image was deleted.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function delete(string $token): bool
 	{
@@ -209,7 +209,7 @@ final class TempImageStore
 	 * @param   int  $maxAgeSeconds  The maximum age of an image, in seconds.
 	 *
 	 * @return  int  The number of images deleted.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function gc(int $maxAgeSeconds = 86400): int
 	{
@@ -252,7 +252,7 @@ final class TempImageStore
 	 * @param   \Closure|null  $clock          Returns the current time as a \DateTimeImmutable; default: now.
 	 *
 	 * @return  int|null  The number of images deleted; NULL when it did not run (too soon, or nothing stored).
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function purgeExpired(
 		string $baseDir, int $maxAgeSeconds = 86400, int $interval = 3600, ?\Closure $clock = null
@@ -306,7 +306,7 @@ final class TempImageStore
 	 * @param   int     $userId   The user.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function deleteUserFolder(string $baseDir, int $userId): void
 	{
@@ -339,7 +339,7 @@ final class TempImageStore
 	 * @param   string  $directory  The folder.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function removeIfEmpty(string $directory): void
 	{
@@ -358,7 +358,7 @@ final class TempImageStore
 	 * Returns the directory which holds this user's images.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function userDirectory(): string
 	{
@@ -370,7 +370,7 @@ final class TempImageStore
 	 *
 	 * @return  void
 	 * @throws  \RuntimeException  When the directory cannot be created.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function ensureDirectory(): void
 	{

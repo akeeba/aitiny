@@ -22,7 +22,7 @@ use Joomla\Database\ParameterType;
  * The preferred language is, in this order: the user's own language setting; the most frequent language of the
  * articles they created, ignoring "All" (*); the site's default language.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class MemorySeeder
 {
@@ -30,7 +30,7 @@ final class MemorySeeder
 	 * Returns the native name of a language tag, or NULL when unknown.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $nativeName;
 
@@ -40,7 +40,7 @@ final class MemorySeeder
 	 * @param   DatabaseInterface  $db          The database driver.
 	 * @param   \Closure|null      $nativeName  fn(string $tag): ?string; default: PHP intl, when available.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(private DatabaseInterface $db, ?\Closure $nativeName = null)
 	{
@@ -56,7 +56,7 @@ final class MemorySeeder
 	 * @param   string  $siteLanguage  The site's default language.
 	 *
 	 * @return  string  Markdown.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function seed(int $userId, string $name, string $userLanguage, string $siteLanguage): string
 	{
@@ -96,7 +96,7 @@ final class MemorySeeder
 	 * @param   string  $siteLanguage  The site's default language.
 	 *
 	 * @return  string  A language tag such as en-GB; empty when none is known.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function preferredLanguage(int $userId, string $userLanguage, string $siteLanguage): string
 	{
@@ -123,7 +123,7 @@ final class MemorySeeder
 	 * @param   int  $userId  The user.
 	 *
 	 * @return  string|null  NULL when the user has no article in a specific language.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function articleLanguage(int $userId): ?string
 	{
@@ -172,7 +172,7 @@ final class MemorySeeder
 	 * @param   string  $tag  The value.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function isTag(string $tag): bool
 	{
@@ -185,7 +185,7 @@ final class MemorySeeder
 	 * @param   string  $tag  The language tag.
 	 *
 	 * @return  string|null  NULL when the intl extension is missing or does not know the language.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function intlNativeName(string $tag): ?string
 	{

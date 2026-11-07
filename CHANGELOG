@@ -1,5 +1,5 @@
 <?php die(); ?>
-AITiny 2.2.0
+AITiny 3.0.0
 --------------------------------------------------------------------------------
 + AI Assistant: a button and keyboard shortcut open a panel on every backend page to ask the AI and create images
 + AI Assistant Ask tab: conversations with the AI, with model and tone options, Markdown export, and four ways to copy replies

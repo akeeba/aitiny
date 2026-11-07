@@ -19,7 +19,7 @@ use Joomla\CMS\Factory;
  * When AITiny made the first Text call of a CLI command, those three deprecation notices (Joomla 6.2) carried AITiny
  * in the stack. The application's language object is the same one: Joomla's language factory caches it.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 final class Translate
 {
@@ -27,7 +27,7 @@ final class Translate
 	 * Replaces the application's language object, for the unit tests: fn(string $key, array $args): string
 	 *
 	 * @var   \Closure|null
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private static ?\Closure $translator = null;
 
@@ -37,7 +37,7 @@ final class Translate
 	 * @param   string  $key  The language key.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function _(string $key): string
 	{
@@ -57,7 +57,7 @@ final class Translate
 	 * @param   mixed   $args  The values for the placeholders.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function sprintf(string $key, mixed ...$args): string
 	{
@@ -78,7 +78,7 @@ final class Translate
 	 * @param   \Closure|null  $translator  fn(string $key, array $args): string
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function setTranslator(?\Closure $translator): void
 	{

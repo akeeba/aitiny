@@ -14,7 +14,7 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\AbstractMessage;
 /**
  * A PDF document message to send to the Anthropic AI API.
  *
- * @since  2.2.0
+ * @since  3.0.0
  * @link   https://docs.anthropic.com/en/api/messages-examples
  */
 class DocumentMessage extends AbstractMessage
@@ -24,7 +24,7 @@ class DocumentMessage extends AbstractMessage
 	 *
 	 * @param   string  $dataUri  The base64-encoded PDF data URI.
 	 *
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(protected string $dataUri)
 	{
@@ -33,7 +33,7 @@ class DocumentMessage extends AbstractMessage
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getPayloadKey(): string
 	{
@@ -42,7 +42,7 @@ class DocumentMessage extends AbstractMessage
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getPayloadData(): string|array
 	{

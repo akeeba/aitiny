@@ -18,7 +18,7 @@ use Akeeba\Plugin\System\AITiny\Library\Sidecar\SidecarAccess;
  * Op `seed`: returns a fresh seed of the current user's memory file, without saving it. Allowed when the user may use
  * the memory file, or already has one (so they can reset it after losing access).
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class SidecarMemory extends AbstractHandler implements AjaxHandlerInterface
 {
@@ -27,13 +27,13 @@ class SidecarMemory extends AbstractHandler implements AjaxHandlerInterface
 	/**
 	 * The ops of this task.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const OPS = ['seed'];
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function handle(): mixed
 	{

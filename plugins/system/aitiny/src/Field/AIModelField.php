@@ -30,7 +30,7 @@ class AIModelField extends ListField
 	 * A field with its own service (e.g. Dream's model: servicefield="dream_service") lists that service's models. When
 	 * its service option is empty ("Same as the main AI service") it uses the main service, endpoint and API key.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const SOURCE_FIELDS = [
 		'servicefield'  => 'service',
@@ -269,7 +269,7 @@ HTML;
 	 *
 	 * @return  array{service: string, endpoint: ?string, apikey: string, own: bool, configured: bool}
 	 *          `own`: the field's own service is used, not the main one; `configured`: it has an API key or endpoint.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getServiceSource(): array
 	{
@@ -305,7 +305,7 @@ HTML;
 	 * @param   string  $attribute  servicefield, endpointfield or apikeyfield.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSourceFieldName(string $attribute): string
 	{
@@ -320,7 +320,7 @@ HTML;
 	 * @param   string  $name  The option name, in the `params` group.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getParamValue(string $name): string
 	{

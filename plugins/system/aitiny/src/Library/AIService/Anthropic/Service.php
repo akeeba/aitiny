@@ -95,7 +95,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function getSupportedAttachmentMimeTypes(): array
 	{
@@ -110,7 +110,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
 	{
@@ -126,7 +126,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 * @link  https://docs.anthropic.com/en/docs/build-with-claude/vision
 	 * @link  https://docs.anthropic.com/en/docs/build-with-claude/pdf-support
 	 */
@@ -137,7 +137,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function createRemoteAttachmentMessage(RemoteAttachment $attachment): MessageInterface
 	{

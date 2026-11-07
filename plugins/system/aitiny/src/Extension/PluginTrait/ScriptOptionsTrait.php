@@ -214,7 +214,7 @@ trait ScriptOptionsTrait
 	 * @return  array<string, array{action: array, config: UseCaseConfiguration}>  Keyed by the custom action's key
 	 *                                                                             (customactionN). `action` is the
 	 *                                                                             saved options of the action.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getUsableCustomActions(): array
 	{

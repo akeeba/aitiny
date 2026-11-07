@@ -29,7 +29,7 @@ use Throwable;
  *
  * Requires SidecarAccessTrait and HousekeepingTrait (getSidecarTemporaryDirectory()).
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait PrivacyTrait
 {
@@ -39,7 +39,7 @@ trait PrivacyTrait
 	 * @param   Event  $event  The onPrivacyCollectAdminCapabilities event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -84,7 +84,7 @@ trait PrivacyTrait
 	 * @param   Event  $event  The onPrivacyCanRemoveData event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -107,7 +107,7 @@ trait PrivacyTrait
 	 * @param   Event  $event  The onPrivacyRemoveData event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -147,7 +147,7 @@ trait PrivacyTrait
 	 * @param   Event  $event  The onPrivacyExportRequest event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
 	 */
@@ -199,7 +199,7 @@ trait PrivacyTrait
 	 * Returns the privacy helper of the AI overlay's stored data.
 	 *
 	 * @return  PrivacyData
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSidecarPrivacyData(): PrivacyData
 	{
@@ -218,7 +218,7 @@ trait PrivacyTrait
 	 * @param   mixed  $result  The result.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function addPrivacyEventResult(Event $event, mixed $result): void
 	{

@@ -26,7 +26,7 @@ The fastest and most cost-effective Nano Banana model. It is not optimised for e
 > [!NOTE]
 > Gemini models do not support size selection.
 >
-> Google shut down its Imagen models in August 2026. AITiny 2.2.0 and later no longer offer the Google Imagen image
+> Google shut down its Imagen models in August 2026. AITiny 3.0.0 and later no longer offer the Google Imagen image
 > service; updating AITiny switches sites using it to Gemini with the Nano Banana 2.1 model. Your Google API key
 > works with both.
 

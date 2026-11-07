@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * quotes), no backslash right before the closing quote, the same keys as en-GB, and the same sprintf placeholders as
  * en-GB. See .claude/memory/joomla-language-files.md.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 class LanguageFilesTest extends TestCase
 {

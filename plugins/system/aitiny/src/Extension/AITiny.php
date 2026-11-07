@@ -82,14 +82,14 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	/**
 	 * The routine ID of Dream's resumable Scheduled Task.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const DREAM_ROUTINE = 'aitiny.dream';
 
 	/**
 	 * The routine ID of Dream's CLI-only Scheduled Task.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const DREAM_CLI_ROUTINE = 'aitiny.dream.cli';
 
@@ -99,7 +99,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 * Titles and descriptions are the language strings `<langConstPrefix>_TITLE` and `<langConstPrefix>_DESC`; the
 	 * forms are `forms/<form>.xml`.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected const TASKS_MAP = [
 		self::DREAM_ROUTINE     => [
@@ -511,7 +511,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 * @param   Event  $event  The onAfterCleanModuleList event.
 	 *
 	 * @return  void
-	 * @since        2.2.0
+	 * @since        3.0.0
 	 * @noinspection PhpUnused
 	 */
 	public function onAfterCleanModuleList(Event $event): void
@@ -525,7 +525,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 * @param   Event  $event  The onRenderModule event.
 	 *
 	 * @return  void
-	 * @since        2.2.0
+	 * @since        3.0.0
 	 * @noinspection PhpUnused
 	 */
 	public function onRenderModule(Event $event): void
@@ -542,7 +542,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 * Runs the AI overlay housekeeping on backend HTML pages.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function runSidecarHousekeeping(): void
 	{

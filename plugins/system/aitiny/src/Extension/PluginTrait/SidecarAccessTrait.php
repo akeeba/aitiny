@@ -23,7 +23,7 @@ use Joomla\Registry\Registry;
 /**
  * Access decisions and data stores of the AI overlay ("sidecar").
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait SidecarAccessTrait
 {
@@ -31,7 +31,7 @@ trait SidecarAccessTrait
 	 * The access decisions for the current user, once computed.
 	 *
 	 * @var   SidecarAccess|null
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private ?SidecarAccess $sidecarAccess = null;
 
@@ -39,7 +39,7 @@ trait SidecarAccessTrait
 	 * The database driver, once fetched.
 	 *
 	 * @var   DatabaseInterface|null
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private ?DatabaseInterface $sidecarDatabase = null;
 
@@ -49,7 +49,7 @@ trait SidecarAccessTrait
 	 * @param   User|null  $user  The user; NULL for the current user (computed once per request).
 	 *
 	 * @return  SidecarAccess
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getSidecarAccess(?User $user = null): SidecarAccess
 	{
@@ -75,7 +75,7 @@ trait SidecarAccessTrait
 	 * Returns the site's database driver.
 	 *
 	 * @return  DatabaseInterface
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getDatabase(): DatabaseInterface
 	{
@@ -86,7 +86,7 @@ trait SidecarAccessTrait
 	 * Returns the store of the AI overlay's conversations.
 	 *
 	 * @return  ConversationRepository
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getConversationRepository(): ConversationRepository
 	{
@@ -97,7 +97,7 @@ trait SidecarAccessTrait
 	 * Returns the store of the users' memory files.
 	 *
 	 * @return  MemoryRepository
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getMemoryRepository(): MemoryRepository
 	{
@@ -108,7 +108,7 @@ trait SidecarAccessTrait
 	 * Returns the store of Dream's per-user state.
 	 *
 	 * @return  DreamStateRepository
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function getDreamStateRepository(): DreamStateRepository
 	{

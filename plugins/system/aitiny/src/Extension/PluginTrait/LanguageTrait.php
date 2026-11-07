@@ -33,7 +33,7 @@ trait LanguageTrait
 	 * Have I already pushed the AI overlay's translation strings to the frontend?
 	 *
 	 * @var   bool
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private bool $hasPushedSidecarTranslations = false;
 
@@ -110,7 +110,7 @@ trait LanguageTrait
 	 * language file, the canonical source; the translations come from the loaded language as usual.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function pushSidecarTranslations(): void
 	{
@@ -131,7 +131,7 @@ trait LanguageTrait
 	 * Returns the language keys starting with PLG_SYSTEM_AITINY_SIDECAR_JS_ in the en-GB language file.
 	 *
 	 * @return  string[]
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getSidecarJavaScriptLanguageKeys(): array
 	{

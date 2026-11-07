@@ -26,7 +26,7 @@ use RuntimeException;
  * Every op is POST only, needs the anti-CSRF token, the administrator application, a logged-in user, and passes the
  * handler's access check; anything else is HTTP 403. An unknown `op` is HTTP 400.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait SidecarHandlerTrait
 {
@@ -38,7 +38,7 @@ trait SidecarHandlerTrait
 	 * @param   SessionInterface  $session  The Joomla session.
 	 *
 	 * @return  int
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function getCurrentConversation(SessionInterface $session): int
 	{
@@ -52,7 +52,7 @@ trait SidecarHandlerTrait
 	 * @param   int               $conversationId  The conversation ID.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function setCurrentConversation(SessionInterface $session, int $conversationId): void
 	{
@@ -66,7 +66,7 @@ trait SidecarHandlerTrait
 	 *
 	 * @return  SidecarAccess  The current user's access decisions.
 	 * @throws  RuntimeException  HTTP 403 when any check fails.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function guard(callable $accessCheck): SidecarAccess
 	{
@@ -110,7 +110,7 @@ trait SidecarHandlerTrait
 	 *
 	 * @return  string
 	 * @throws  RuntimeException  HTTP 400 for an unknown op.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function getOp(array $ops): string
 	{
@@ -128,7 +128,7 @@ trait SidecarHandlerTrait
 	 * Returns the plugin object.
 	 *
 	 * @return  AITiny
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function getSidecarPlugin(): AITiny
 	{
@@ -146,7 +146,7 @@ trait SidecarHandlerTrait
 	 * Returns the current user's ID. Only call after guard().
 	 *
 	 * @return  int
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function getUserId(): int
 	{
@@ -157,7 +157,7 @@ trait SidecarHandlerTrait
 	 * Returns the Joomla session.
 	 *
 	 * @return  SessionInterface
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function getSession(): SessionInterface
 	{
@@ -168,7 +168,7 @@ trait SidecarHandlerTrait
 	 * Returns a fresh seed of the current user's memory file. Only call after guard().
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function makeMemorySeed(): string
 	{
@@ -195,7 +195,7 @@ trait SidecarHandlerTrait
 	 * Throws the HTTP 400 error.
 	 *
 	 * @return  never
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function badRequest(): never
 	{
@@ -206,7 +206,7 @@ trait SidecarHandlerTrait
 	 * Throws the HTTP 403 error.
 	 *
 	 * @return  never
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function forbidden(): never
 	{
@@ -217,7 +217,7 @@ trait SidecarHandlerTrait
 	 * Throws the HTTP 404 error, for a conversation which does not exist or is not the user's.
 	 *
 	 * @return  never
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function notFound(): never
 	{
