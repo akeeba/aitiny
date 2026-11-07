@@ -332,12 +332,11 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 
 ---
 
-## 15. AI Overlay (Sidecar), Conversations, Memory and Dream
+## 15. AI Assistant (Sidecar), Conversations, Memory and Dream
 
 | English | Spanish (Spain) (Español (España)) |
 |---|---|
-| AI overlay (sidecar; settings and help texts) | Panel de IA |
-| AI Assistant (overlay title / button in the UI) | Asistente de IA |
+| AI Assistant (the feature: options, user profile, panel title, button; formerly “AI overlay”) | Asistente de IA (always this term, masculine: «el Asistente de IA»; never «panel de IA») |
 | AI button | Botón de IA |
 | AI Preferences (user profile tab) | Preferencias de IA |
 | Ask (tab) | Preguntar |
@@ -353,19 +352,12 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Time budget | Tiempo asignado |
 | Step (Dream processing step) | Paso |
 | Idle time / gone quiet | Tiempo de inactividad / llevar un tiempo inactiva |
-| Scheduled Task / Scheduled Tasks (com_scheduler) | Tarea programada / Tareas programadas |
-| Lazy Scheduler | programador diferido (Lazy Scheduler) |
-| Web cron | Web Cron |
 | CLI exclusive | Exclusiva de CLI |
-| Run Test (com_scheduler) | Ejecutar prueba |
 | Command line | Línea de comandos |
 | Status bar | Barra de estado |
 | Status module position | Posición de módulo «status» |
-| User groups / Allowed / Denied | Grupos de usuarios / permitidos / denegados |
+| user groups (generic) / Allowed / Denied | grupos de usuarios / permitidos / denegados |
 | Child groups | Grupos hijos |
-| Super Users | Superusuarios |
-| Use Global | Usar global |
-| Media Manager | Gestor multimedia |
 | Media URI | URI de medios |
 | Privacy | Privacidad |
 | Backend (pages / users) | Administración (páginas / usuarios de administración) |
@@ -378,3 +370,41 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | History (memory file versions) | Historial |
 | Keyboard shortcut modifier keys | Teclas modificadoras |
 | Enter / Shift+Enter (prose, not shortcut config) | Intro / Mayús+Intro |
+
+---
+
+## 16. Joomla Core UI Terms (official es-ES translation)
+
+Always quote a Joomla core UI label with the wording of Joomla's official Spanish translation (joomla/core-translations), even where it looks odd: it is what users see on screen.
+
+| English | Spanish (Spain) (Español (España)) |
+|---|---|
+| Scheduled Tasks | Tareas programadas (official Joomla translation, COM_SCHEDULER) |
+| Scheduled Task (singular, prose) | Tarea programada |
+| Run Test | Ejecutar la prueba (official Joomla translation, COM_SCHEDULER_TEST_RUN) |
+| Test Task | Probar tarea (official Joomla translation, COM_SCHEDULER_TEST_TASK) |
+| Lazy Scheduler | Programación vaga (official Joomla translation, COM_SCHEDULER_CONFIG_LAZY_SCHEDULER_ENABLED_LABEL); feminine: «la Programación vaga» |
+| Web Cron | Webcron (official Joomla translation, COM_SCHEDULER_CONFIG_WEBCRON_LABEL) |
+| Task Type | Tipo de tarea (official Joomla translation, COM_SCHEDULER_TASK_TYPE) |
+| Use Global | Usar el valor global (official Joomla translation, JGLOBAL_USE_GLOBAL) |
+| Media (menu item) | Multimedia (official Joomla translation, COM_MEDIA) |
+| Media Manager | Gestor multimedia (official Joomla translation, COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE) |
+| Global Configuration | Configuración global (official Joomla translation, COM_CONFIG_GLOBAL_CONFIGURATION) |
+| User Groups (page title) | Tabla de grupos de usuarios (official Joomla translation, COM_USERS_SUBMENU_GROUPS); generic “user groups” in prose stays «grupos de usuarios» |
+| Access (field label) | Acceso (official Joomla translation, JFIELD_ACCESS_LABEL) |
+| Privacy | Privacidad (official Joomla translation, COM_PRIVACY) |
+| Export Data | Exportar datos (official Joomla translation, COM_PRIVACY_ACTION_EXPORT_DATA) |
+| Delete Data | Borrar fecha (official Joomla translation, COM_PRIVACY_ACTION_DELETE_DATA; a Crowdin mistake for «Borrar datos», but it is what users see) |
+| Plugins | Plugins (official Joomla translation, COM_PLUGINS) |
+| Users | Usuarios (official Joomla translation, COM_USERS) |
+| Options | Opciones (official Joomla translation, JOPTIONS) |
+| Save | Guardar (official Joomla translation, JTOOLBAR_APPLY) |
+| Save & Close | Guardar y cerrar (official Joomla translation, JTOOLBAR_SAVE) |
+| Languages | Idiomas (official Joomla translation, COM_LANGUAGES) |
+| Debug Language | Depurador del idioma (official Joomla translation, COM_CONFIG_FIELD_DEBUG_LANG_LABEL) |
+| Edit Account | Editar cuenta (official Joomla translation, MOD_USER_EDIT_ACCOUNT) |
+| Account Details | Detalles de la cuenta (official Joomla translation, COM_USERS_USER_ACCOUNT_DETAILS) |
+| Meta Description | Metadescripción (official Joomla translation, JFIELD_META_DESCRIPTION_LABEL) |
+| Meta Keywords | Metapalabras clave (official Joomla translation, JFIELD_META_KEYWORDS_LABEL) |
+| System - AITiny (plugin name as listed in Plugins) | Sistema - AITiny (our .sys.ini; core plugins are listed as «Sistema - …») |
+| Super Users, Public, Registered, Special, Guest (names of user groups / access levels) | Keep in English: they are site data, shown in English by Joomla (e.g. «debe ser Public», «solo se permite a los Super Users») |
