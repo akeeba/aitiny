@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  E2E test fixture, never shipped: a stand-in third-party extension which publishes extension-specific information
+  (extras) for AITiny. run.sh installs it on the throwaway site.
+-->
+<extension type="plugin" group="system" method="upgrade">
+    <name>plg_system_aitinye2eextras</name>
+    <author>Akeeba Ltd</author>
+    <creationDate>2026-11-06</creationDate>
+    <copyright>Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd</copyright>
+    <license>GNU General Public License version 3, or later</license>
+    <version>1.0.0</version>
+    <description>AITiny E2E fixture: publishes the extras in JPATH_ROOT/aitiny-e2e-extras.json on backend pages.</description>
+    <namespace path="src">Akeeba\Plugin\System\AITinyE2EExtras</namespace>
+    <files>
+        <folder plugin="aitinye2eextras">services</folder>
+        <folder>src</folder>
+    </files>
+</extension>
