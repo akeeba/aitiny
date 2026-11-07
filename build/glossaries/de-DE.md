@@ -30,7 +30,7 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Additional System Prompt | Zusätzlicher System-Prompt |
 | Override System Prompt | System-Prompt überschreiben |
 | Access Level | Zugriffsebene |
-| Access | Zugriff |
+| Access (field label) | Zugriffsebene (official Joomla translation, JFIELD_ACCESS_LABEL) |
 | Logging | Debug-Protokollierung |
 | Debug Log | Debug-Protokoll |
 | Keyboard Shortcut | Tastenkürzel |
@@ -149,14 +149,14 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Inherit | Erben |
 | Default | Standard |
 | Use Default | Standard verwenden |
-| Use Plugin Access | Plugin-Zugriff verwenden |
+| - Default (Super Users) - (Access field, empty choice) | - Standard (Super Users) - |
 | Keep Unchanged | Unverändert lassen |
 | None | Keine |
 | Custom | Benutzerdefiniert |
 | Small | Klein |
 | Medium | Mittel |
 | Large | Groß |
-| Public | Öffentlich |
+| Public (access level name) | Public (site data, kept in English) |
 
 ---
 
@@ -280,12 +280,11 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 
 ---
 
-## 11. AI Overlay (Sidecar)
+## 11. AI Assistant (Sidecar)
 
 | English | German (Germany) (Deutsch (Deutschland)) |
 |---|---|
-| AI overlay (config / admin text) | KI-Overlay |
-| AI Assistant (overlay name shown in the UI) | KI-Assistent |
+| AI Assistant (the feature everywhere: UI, options, user profile; formerly "AI overlay") | KI-Assistent (der; des/dem/den KI-Assistenten) — never "KI-Overlay" |
 | Sidecar (internal name) | Sidecar |
 | Ask (tab) | Fragen |
 | Image (tab) | Bild |
@@ -315,21 +314,38 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Modifier keys | Zusatztasten |
 | experimental (badge) | experimentell |
 
-## 12. Joomla! Core Terms (per Joomla!'s German translation)
+## 12. Joomla! Core Terms (per Joomla!'s official German translation)
+
+Use these exactly when a string names the Joomla UI item, even where the official wording looks unusual.
 
 | English | German (Germany) (Deutsch (Deutschland)) |
 |---|---|
-| Scheduled Task | Geplante Aufgabe |
-| Scheduled Tasks | Geplante Aufgaben |
-| Lazy Scheduler | Lazy Scheduler |
-| Web cron | Web-Cron |
-| Run Test (com_scheduler button) | Test ausführen |
-| CLI exclusive | CLI-exklusiv |
+| Scheduled Tasks | Geplante Aufgaben (official Joomla translation, COM_SCHEDULER) |
+| Scheduled Task (one task, in prose) | geplante Aufgabe |
+| Run Test (button in Scheduled Tasks) | Ausführen (official Joomla translation, COM_SCHEDULER_TEST_RUN) |
+| Lazy Scheduler | Lazy-Zeitplaner (official Joomla translation, COM_SCHEDULER_CONFIG_LAZY_SCHEDULER_ENABLED_LABEL) |
+| Web Cron | Web-Cron (official Joomla translation, COM_SCHEDULER_CONFIG_WEBCRON_LABEL) |
+| Task Type | Aufgabentyp (official Joomla translation, COM_SCHEDULER_TASK_TYPE) |
+| CLI exclusive (not a core label) | CLI-exklusiv |
 | Command line | Kommandozeile |
-| User Groups | Benutzergruppen |
-| Super Users | Super Benutzer |
-| Use Global | Globale Einstellung |
-| Global Configuration | Globale Konfiguration |
-| Privacy | Datenschutz |
-| Media Manager | Medienmanager |
+| Use Global | Globale Einstellung (official Joomla translation, JGLOBAL_USE_GLOBAL) |
+| Media (menu item / component) | Medien (official Joomla translation, COM_MEDIA) |
+| Media Manager | Medien-Manager (official Joomla translation, COM_MEDIA_TOOLBAR_LABEL; COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE is left untranslated as "Media Manager" in de-DE) |
+| Global Configuration | Konfiguration (official Joomla translation, COM_CONFIG_GLOBAL_CONFIGURATION) |
+| User Groups | Benutzergruppen (official Joomla translation, COM_USERS_SUBMENU_GROUPS) |
+| Access | Zugriffsebene (official Joomla translation, JFIELD_ACCESS_LABEL) |
+| Privacy | Datenschutz (official Joomla translation, COM_PRIVACY) |
+| Export Data | Daten exportieren (official Joomla translation, COM_PRIVACY_ACTION_EXPORT_DATA) |
+| Delete Data | Daten löschen (official Joomla translation, COM_PRIVACY_ACTION_DELETE_DATA) |
+| Plugins | Plugins (official Joomla translation, COM_PLUGINS) |
+| Users | Benutzer (official Joomla translation, COM_USERS) |
+| Options | Optionen (official Joomla translation, JOPTIONS) |
+| Save | Speichern (official Joomla translation, JTOOLBAR_APPLY) |
+| Save & Close | Speichern & Schließen (official Joomla translation, JTOOLBAR_SAVE) |
+| Languages | Sprachen (official Joomla translation, COM_LANGUAGES) |
+| Debug Language | Sprache debuggen (official Joomla translation, COM_CONFIG_FIELD_DEBUG_LANG_LABEL) |
+| Edit Account | Konto bearbeiten (official Joomla translation, MOD_USER_EDIT_ACCOUNT) |
+| Yes / No | Ja / Nein (official Joomla translation, JYES / JNO) |
+| Super Users, Public, Registered, Special, Guest (group / access level names) | kept in English: site data, not language strings |
+| Guest (generic, e.g. "load plugins as a guest") | Gast |
 | Backend | Backend |
