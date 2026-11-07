@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ @package   AITiny
+  ~ @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
+  ~ @license   GNU General Public License version 3, or later
+  -->
+<!--
+  The AI Preferences tab of the backend user edit form (com_users.user).
+
+  Loaded by UserProfileTrait, which first removes the fields the edited user may not have, the preferences about the
+  user's own data (aitiny_save, aitiny_memory, aitiny_siteinfo, aitiny_dream) and the whole aitiny_memory_file group
+  unless the edited user is the current user. The preferences live in the user's `params`, so Joomla saves them; a
+  preference missing from the form keeps its stored value. The memory file controls are applied by
+  UserProfileTrait::onUserAfterSave().
+-->
+<form>
+    <fieldset name="aitiny"
+              label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_TAB"
+    >
+        <fields name="params">
+            <fieldset name="aitiny_preferences"
+                      label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_PREFERENCES"
+                      description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_PREFERENCES_DESC"
+            >
+                <field name="aitiny_overlay"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_OVERLAY"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_OVERLAY_DESC"
+                       filter="integer"
+                       validate="options"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field name="aitiny_button"
+                       type="list"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_BUTTON"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_BUTTON_DESC"
+                       validate="options"
+                       showon="aitiny_overlay:1"
+                >
+                    <option value="">JGLOBAL_USE_GLOBAL</option>
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="aitiny_save"
+                       type="list"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_SAVE"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_SAVE_DESC"
+                       validate="options"
+                       showon="aitiny_overlay:1"
+                >
+                    <option value="">JGLOBAL_USE_GLOBAL</option>
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="aitiny_memory"
+                       type="list"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORY"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORY_DESC"
+                       validate="options"
+                       showon="aitiny_overlay:1"
+                >
+                    <option value="">JGLOBAL_USE_GLOBAL</option>
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+
+                <field name="aitiny_siteinfo"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_SITEINFO"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_SITEINFO_DESC"
+                       filter="integer"
+                       validate="options"
+                       showon="aitiny_overlay:1[AND]aitiny_memory!:0"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field name="aitiny_dream"
+                       type="list"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_DREAM"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_DREAM_DESC"
+                       validate="options"
+                       showon="aitiny_overlay:1[AND]aitiny_save!:0[AND]aitiny_memory!:0"
+                >
+                    <option value="">JGLOBAL_USE_GLOBAL</option>
+                    <option value="1">JYES</option>
+                    <option value="0">JNO</option>
+                </field>
+            </fieldset>
+        </fields>
+
+        <fields name="aitiny_memory_file">
+            <fieldset name="aitiny_memory_file"
+                      label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE"
+                      description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_DESC"
+            >
+                <!--
+                  validate_regex is set by UserProfileTrait from MemoryFileControls::CAP: at most that many characters,
+                  counting a line break (CRLF or LF) as one.
+                -->
+                <!-- The ID of the version shown in the editor; 0 when there was none. Set by UserProfileTrait. -->
+                <field name="opened_version"
+                       type="hidden"
+                       default="0"
+                       filter="integer"
+                />
+
+                <field name="content"
+                       type="editor"
+                       editor="codemirror|none"
+                       syntax="markdown"
+                       buttons="false"
+                       height="300"
+                       filter="raw"
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_CONTENT"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_CONTENT_DESC"
+                       validate="regex"
+                       message="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_ERR_TOO_LONG"
+                />
+
+                <field name="reset"
+                       type="AIMemoryReset"
+                       addfieldprefix="Akeeba\Plugin\System\AITiny\Field"
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_RESET"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_RESET_DESC"
+                       editorfield="content"
+                />
+
+                <field name="restore"
+                       type="AIMemoryHistory"
+                       addfieldprefix="Akeeba\Plugin\System\AITiny\Field"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_HISTORY"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_HISTORY_DESC"
+                       filter="integer"
+                />
+
+                <field name="delete"
+                       type="checkbox"
+                       value="1"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_DELETE"
+                       description="PLG_SYSTEM_AITINY_SIDECAR_PROFILE_MEMORYFILE_DELETE_DESC"
+                       filter="integer"
+                />
+            </fieldset>
+        </fields>
+    </fieldset>
+</form>

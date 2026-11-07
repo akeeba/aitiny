@@ -110,7 +110,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	 * Should extension-specific information (extras) be included in the prompt?
 	 *
 	 * @var   bool
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private bool $includeExtras = false;
 

@@ -67,6 +67,8 @@ module.exports = {
         model_field: path.resolve(__dirname, './plugins/system/aitiny/media/src/fields/model_field.js'),
         metagen: path.resolve(__dirname, './plugins/system/aitiny/media/src/metagen.js'),
         jce: path.resolve(__dirname, './plugins/system/aitiny/media/src/jce.js'),
+        sidecar: path.resolve(__dirname, './plugins/system/aitiny/media/src/sidecar.js'),
+        memory_profile: path.resolve(__dirname, './plugins/system/aitiny/media/src/memory_profile.js'),
     },
     output: {
         filename: '[name].bundle.js',

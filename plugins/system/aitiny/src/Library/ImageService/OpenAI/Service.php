@@ -95,7 +95,7 @@ class Service extends AbstractService
 		}
 		catch (\Throwable $e)
 		{
-			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+			Logger::error(sprintf('Error generating image (%s #%d)', get_class($e), $e->getCode()));
 
 			throw $e;
 		}
@@ -139,7 +139,7 @@ class Service extends AbstractService
 	 *
 	 * @return  array
 	 * @throws  \RuntimeException  On a cURL error or a non-200 HTTP status.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function postMultipart(string $url, array $fields, array $headers): array
 	{
@@ -186,7 +186,7 @@ class Service extends AbstractService
 	 * Returns the directory where temporary reference image files are written.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function getTemporaryDirectory(): string
 	{
@@ -266,7 +266,7 @@ class Service extends AbstractService
 		}
 		catch (\Throwable $e)
 		{
-			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+			Logger::error(sprintf('Error generating image (%s #%d)', get_class($e), $e->getCode()));
 
 			throw $e;
 		}
@@ -312,7 +312,7 @@ class Service extends AbstractService
 	 * Returns the OpenAI model ID to use: the configured model, or the first model if it is not one we know.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function resolveModel(): string
 	{

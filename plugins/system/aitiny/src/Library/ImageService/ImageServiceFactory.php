@@ -27,7 +27,7 @@ class ImageServiceFactory
 	 * model for the Imagen model IDs.
 	 *
 	 * @var   array<string, string>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const REPLACED_SERVICES = ['Imagen' => 'Gemini'];
 

@@ -115,7 +115,7 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 			'GPT Image 1'                  => ['gpt-image-1'],
 			'GPT Image 1 Mini'             => ['gpt-image-1-mini'],
 			'GPT Image 1.5'                => ['gpt-image-1.5'],
-			'GPT Image 1.5, pre-2.2.0 key' => ['gpt-image-1-5'],
+			'GPT Image 1.5, pre-3.0.0 key' => ['gpt-image-1-5'],
 		];
 	}
 

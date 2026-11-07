@@ -131,6 +131,7 @@ const onImageGenButtonClick = async (event) =>
         style:            style,
         size:             size,
         aspectRatio:      aspectRatio,
+        img2img:          options?.image?.img2img === true,
         stopCallback:     () => imageApi.abort(),
         responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) =>
                           {
@@ -156,16 +157,21 @@ const onImageGenButtonClick = async (event) =>
                                   modal.close();
                               }
                           },
-        sendCallback:     async (prompt, style, size, aspectRatio) =>
+        sendCallback:     async (prompt, style, size, aspectRatio, referenceImage) =>
                           {
                               storage.set("plg_system_aitiny.image_style", style)
                               storage.set("plg_system_aitiny.image_size", size)
                               storage.set("plg_system_aitiny.aspectRatio", aspectRatio)
-                              storage.set("plg_system_aitiny.image_prompt", prompt)
+
+                              // An edit instruction is not a prompt worth suggesting next time.
+                              if (!referenceImage)
+                              {
+                                  storage.set("plg_system_aitiny.image_prompt", prompt)
+                              }
 
                               try
                               {
-                                  await imageApi.generateImage(prompt, style, size, aspectRatio)
+                                  await imageApi.generateImage(prompt, style, size, aspectRatio, referenceImage)
                               }
                               catch (error)
                               {

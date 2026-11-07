@@ -574,6 +574,7 @@ export class AITinyJCEPlugin
             modal = new AITinyImageModal({
                 autoOpen:              true,
                 prompt:                prompt,
+                img2img:               options?.image?.img2img === true,
                 stopCallback:          () => imageAPI.abort(),
                 responseCallback:      (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => this.#replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
@@ -582,11 +583,13 @@ export class AITinyJCEPlugin
                               .join("")
                     }>`,
                 ),
-                sendCallback:          async (prompt, style, size, aspectRatio) =>
+                sendCallback:          async (prompt, style, size, aspectRatio, referenceImage) =>
                                        {
                                            try
                                            {
-                                               await imageAPI.generateImage(prompt, style, size, aspectRatio)
+                                               await imageAPI.generateImage(
+                                                   prompt, style, size, aspectRatio, referenceImage
+                                               )
                                            }
                                            catch (error)
                                            {

@@ -12,7 +12,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AITypes;
 /**
  * Immutable value object describing an attachment given by URL, which the AI service fetches itself.
  *
- * @since   2.2.0
+ * @since   3.0.0
  */
 class RemoteAttachment
 {
@@ -23,7 +23,7 @@ class RemoteAttachment
      * @param   string  $name      A display name for the file.
      * @param   string  $mimeType  The MIME type of the file, as guessed from its URL.
      *
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public function __construct(
         private string $url,
@@ -45,7 +45,7 @@ class RemoteAttachment
      * Get the URL of the file.
      *
      * @return  string
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public function getUrl(): string
     {
@@ -56,7 +56,7 @@ class RemoteAttachment
      * Get the display name of the file.
      *
      * @return  string
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public function getName(): string
     {
@@ -67,7 +67,7 @@ class RemoteAttachment
      * Get the MIME type of the file.
      *
      * @return  string
-     * @since   2.2.0
+     * @since   3.0.0
      */
     public function getMimeType(): string
     {

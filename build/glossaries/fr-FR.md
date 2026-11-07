@@ -13,7 +13,7 @@ This glossary ensures consistency across all French (France) translation passes 
 
 | English | French (France) (Français (France)) |
 |---|---|
-| Plugin | Extension |
+| Plugin | Plugin — « le plugin », « ce plugin » (official Joomla translation, COM_PLUGINS_PLUGIN / COM_PLUGINS) |
 | Configuration | Configuration |
 | Service | Service |
 | Endpoint | Point de terminaison |
@@ -27,6 +27,7 @@ This glossary ensures consistency across all French (France) translation passes 
 | Tone of Voice | Ton |
 | System Prompt | Invite système |
 | Access Level | Niveau d'accès |
+| Access (the field) | Accès (official Joomla translation, JFIELD_ACCESS_LABEL) |
 | Logging | Journal de débogage |
 | Debug Log | Journal de débogage |
 | Keyboard Shortcut | Raccourci clavier |
@@ -41,8 +42,10 @@ This glossary ensures consistency across all French (France) translation passes 
 | Disable | Désactiver |
 | Show | Afficher |
 | Hide | Masquer |
-| Save | Enregistrer |
-| Edit Plugin | Modifier l'extension |
+| Save | Enregistrer (official Joomla translation, JTOOLBAR_APPLY) |
+| Save & Close | Enregistrer & Fermer (official Joomla translation, JTOOLBAR_SAVE) |
+| Options (Joomla toolbar / plugin options) | Paramètres (official Joomla translation, JOPTIONS) |
+| Edit Plugin | Modifier le plugin |
 
 ---
 
@@ -158,9 +161,9 @@ This glossary ensures consistency across all French (France) translation passes 
 | — Use Default — | — Utiliser la valeur par défaut — |
 | — Keep Unchanged — | — Conserver inchangé — |
 | — None — | — Aucun — |
-| — Use Plugin Access — | — Utiliser l'accès de l'extension — |
+| - Default (Super Users) - | - Par défaut (Super Users) - |
 | — Select a Model — | — Sélectionner un modèle — |
-| Public | Public |
+| Public (access level name: site data, kept in English) | Public |
 
 ---
 
@@ -279,4 +282,67 @@ This glossary ensures consistency across all French (France) translation passes 
 | Custom action follow-ups | Suites d'action personnalisée |
 | Effort level (Perplexity) | Niveau d'effort |
 | Extension-specific information | Informations propres aux extensions tierces |
-| Third-party extension | Extension tierce (not "Extension", which means Plugin here) |
+| Third-party extension | Extension tierce |
+
+---
+
+## 11. AI Overlay (Sidecar), Memory and Dream
+
+| English | French (France) (Français (France)) |
+|---|---|
+| AI Assistant (the feature, formerly “AI overlay” / sidecar; one term everywhere, never « panneau IA ») | Assistant IA (« l'Assistant IA ») |
+| panel (describing what the AI Assistant looks like) | panneau |
+| AI Preferences (user profile tab) | Préférences IA |
+| Ask (tab) | Demander |
+| Conversation / Conversations | Conversation / Conversations |
+| Save conversations | Enregistrer les conversations |
+| Memory | Mémoire |
+| Memory file | Fichier mémoire |
+| Dream (feature name — never translated) | Dream |
+| Date tag (e.g. `(2026-11)` at the end of a memory line) | Marqueur de date |
+| Idle (conversation gone quiet) | Inactive / devenue inactive |
+| Time budget | Budget de temps |
+| Unencrypted | Sans chiffrement |
+| Backend | Administration |
+| Header (of backend pages) | En-tête |
+| Status bar | Barre d'état |
+| Status module position | Position de module « status » |
+| Allowed / Denied user groups | Groupes d'utilisateurs autorisés / refusés |
+| Child groups | Groupes enfants |
+| Media URI | URI du média |
+| Rich text | Texte enrichi |
+| Plain text | Texte brut |
+| Discard | Abandonner |
+
+### Joomla! core terms (official fr-FR translation)
+
+Use these exact labels whenever a string names a Joomla core UI item. Names of user groups and access levels
+(Super Users, Public, Registered, Special, Guest) are site data shown in English: keep them in English.
+
+| English | French (France) (Français (France)) |
+|---|---|
+| Scheduled Tasks | Tâches planifiées (official Joomla translation, COM_SCHEDULER) — « tâche planifiée » in prose |
+| Task Type | Type de tâche (official Joomla translation, COM_SCHEDULER_TASK_TYPE) |
+| Lazy Scheduler | Planification lente (official Joomla translation, COM_SCHEDULER_CONFIG_LAZY_SCHEDULER_ENABLED_LABEL) |
+| Web Cron | Web Cron (official Joomla translation, COM_SCHEDULER_CONFIG_WEBCRON_LABEL) |
+| Run Test (scheduler button) | Exécuter le test (official Joomla translation, COM_SCHEDULER_TEST_RUN) |
+| Use Global | Paramètres généraux (official Joomla translation, JGLOBAL_USE_GLOBAL) |
+| Media | Média (official Joomla translation, COM_MEDIA) |
+| Media Manager | Gestionnaire de médias (official Joomla translation, COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE) |
+| Global Configuration | Configuration globale (official Joomla translation, COM_CONFIG_GLOBAL_CONFIGURATION) |
+| Users | Utilisateurs (official Joomla translation, COM_USERS) |
+| User Groups | Groupes d'utilisateurs (official Joomla translation, COM_USERS_SUBMENU_GROUPS) |
+| Super Users (group name) | Super Users (site data, kept in English) |
+| Access | Accès (official Joomla translation, JFIELD_ACCESS_LABEL) |
+| Plugins | Plugins (official Joomla translation, COM_PLUGINS) |
+| Plugin (tab of the plugin edit page) | Plugin (official Joomla translation, COM_PLUGINS_PLUGIN) |
+| Options | Paramètres (official Joomla translation, JOPTIONS) |
+| Save | Enregistrer (official Joomla translation, JTOOLBAR_APPLY) |
+| Save & Close | Enregistrer & Fermer (official Joomla translation, JTOOLBAR_SAVE) |
+| Privacy | Confidentialité (official Joomla translation, COM_PRIVACY) |
+| Export Data | Exportation des données (official Joomla translation, COM_PRIVACY_ACTION_EXPORT_DATA) |
+| Delete Data | Effacer les données (official Joomla translation, COM_PRIVACY_ACTION_DELETE_DATA) |
+| Languages | Langues (official Joomla translation, COM_LANGUAGES) |
+| Debug Language | Débogage de langue (official Joomla translation, COM_CONFIG_FIELD_DEBUG_LANG_LABEL) |
+| Edit Account | Modifier le compte (official Joomla translation, MOD_USER_EDIT_ACCOUNT) |
+| Command line (CLI) | Ligne de commande (CLI) |

@@ -21,42 +21,42 @@ namespace Akeeba\Plugin\System\AITiny\Library\Helper;
  * with libsodium's secretbox (XSalsa20-Poly1305) under a key derived from the site's secret. Encryption, not just a
  * signature, keeps the server's file paths out of the page.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 final class ExtrasSigner
 {
 	/**
 	 * Token type: an absolute path to a local file.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const TYPE_FILE = 'file';
 
 	/**
 	 * Token type: an http(s) URL, passed as-is to the AI service.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const TYPE_URL = 'url';
 
 	/**
 	 * How long a token is valid for, in seconds.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const TTL = 86400;
 
 	/**
 	 * Token format version prefix.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const PREFIX = 'v1.';
 
 	/**
 	 * Key derivation label, keeping this key distinct from any other use of the site secret.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const KEY_LABEL = 'AITiny extension-supplied attachment reference, v1';
 
@@ -64,7 +64,7 @@ final class ExtrasSigner
 	 * The encryption key.
 	 *
 	 * @var   string
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private string $key;
 
@@ -72,7 +72,7 @@ final class ExtrasSigner
 	 * Returns the current UNIX timestamp.
 	 *
 	 * @var   \Closure
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private \Closure $clock;
 
@@ -84,7 +84,7 @@ final class ExtrasSigner
 	 * @param   callable|null  $clock   Returns the current UNIX timestamp. Defaults to time().
 	 *
 	 * @throws  \RuntimeException  When the site secret is empty.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function __construct(string $secret, private int $userId, ?callable $clock = null)
 	{
@@ -104,7 +104,7 @@ final class ExtrasSigner
 	 * @param   string  $ref   The absolute file path, or the URL.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function sign(string $type, string $ref): string
 	{
@@ -129,7 +129,7 @@ final class ExtrasSigner
 	 * @param   string  $token  The token sent by the browser.
 	 *
 	 * @return  array{type: string, ref: string}|null  NULL if the token is invalid, expired or issued to another user.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function verify(string $token): ?array
 	{
@@ -192,7 +192,7 @@ final class ExtrasSigner
 	 * @param   string  $data  Binary data.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function base64UrlEncode(string $data): string
 	{
@@ -205,7 +205,7 @@ final class ExtrasSigner
 	 * @param   string  $data  Encoded data.
 	 *
 	 * @return  string|null  NULL if the data is not valid URL-safe base64.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function base64UrlDecode(string $data): ?string
 	{

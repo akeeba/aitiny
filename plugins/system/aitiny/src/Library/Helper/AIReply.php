@@ -12,7 +12,7 @@ defined('_JEXEC') || die;
 /**
  * Helpers for preparing prompts for, and parsing replies from, the AI features which expect JSON back.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 final class AIReply
 {
@@ -23,7 +23,7 @@ final class AIReply
 	 *
 	 * @return  mixed  The decoded JSON; objects are returned as stdClass.
 	 * @throws  \JsonException  If the reply is not valid JSON.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function decodeJson(string $reply): mixed
 	{
@@ -44,7 +44,7 @@ final class AIReply
 	 * @param   int     $limit  Maximum number of characters
 	 *
 	 * @return  string  The truncated text
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function truncateText(string $text, int $limit): string
 	{
@@ -73,7 +73,7 @@ final class AIReply
 	 * @param   bool   $passThroughDataUris  Pass data:image/… strings through without counting them
 	 *
 	 * @return  array   Filtered array of strings
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function limitStrings(array $strings, int $charLimit, bool $passThroughDataUris = false): array
 	{

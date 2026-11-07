@@ -98,7 +98,7 @@ class Service extends AbstractService
 		}
 		catch (\Throwable $e)
 		{
-			Logger::error(sprintf("Error generating image. %s -- %s", $e->getCode(), $e->getMessage()));
+			Logger::error(sprintf('Error generating image (%s #%d)', get_class($e), $e->getCode()));
 
 			throw $e;
 		}
@@ -120,7 +120,7 @@ class Service extends AbstractService
 	 * @return  array
 	 * @link    https://docs.bfl.ml/api-reference/utility/generate-an-image-with-flux-3
 	 * @link    https://docs.bfl.ml/api-reference/utility/generate-an-image-with-flux-3-klein
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function flux3Payload(string $model, string $prompt, ?string $referenceImage): array
 	{
@@ -166,7 +166,7 @@ class Service extends AbstractService
 	 * @param   string|null  $referenceImage  The raw reference image data, if any.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function legacyPayload(string $model, string $prompt, ?string $referenceImage): array
 	{
@@ -274,7 +274,7 @@ class Service extends AbstractService
 	 * @param   mixed             $result   Flux's reply to the generation request.
 	 *
 	 * @return  string  The image data.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function pollAndDownload(RequestInterface $request, mixed $result): string
 	{
@@ -359,7 +359,7 @@ class Service extends AbstractService
 	 * @param   string  $url  The image URL.
 	 *
 	 * @return  string|false  The image data; false on failure.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function downloadImage(string $url): string|false
 	{
@@ -372,7 +372,7 @@ class Service extends AbstractService
 	 * @param   int  $microseconds  How long to wait.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function pause(int $microseconds): void
 	{

@@ -22,7 +22,7 @@ Good to know:
 1. Install and run the Automatic1111 Stable Diffusion Web UI on your machine or server. Make sure its API is enabled
    (start with the `--api` flag).
 1. Edit the **System - AITiny** plugin.
-1. Go to the **Image generation** tab.
+1. Go to the **Images** tab.
 1. Under **Image Service** select `Automatic1111`.
 1. Enter the **Endpoint** URL of your A1111 instance (e.g. `http://localhost:7860`).
 1. Configure the **Sampler**, **Steps**, and **CFG Scale** options as needed.

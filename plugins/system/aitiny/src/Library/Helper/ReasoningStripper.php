@@ -22,7 +22,7 @@ defined('_JEXEC') || die;
  *
  * The stripper is incremental: feed it text as it arrives, then call finish(). It works on bytes; the tags are ASCII.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 final class ReasoningStripper
 {
@@ -50,7 +50,7 @@ final class ReasoningStripper
 	 * @param   string  $reply  The complete reply.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function strip(string $reply): string
 	{
@@ -65,7 +65,7 @@ final class ReasoningStripper
 	 * @param   string  $text  The next piece of the reply.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function feed(string $text): string
 	{
@@ -140,7 +140,7 @@ final class ReasoningStripper
 	 * Flushes anything held back, once the reply is complete.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function finish(): string
 	{

@@ -35,7 +35,7 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Keyboard Shortcut | Scorciatoia da tastiera |
 | Icon | Icona |
 | Icon Class | Classe dell'icona |
-| Access | Accesso |
+| Access (field label) | Accesso (official Joomla translation, JFIELD_ACCESS_LABEL) |
 | Enable | Abilita |
 | Disable | Disabilita |
 | Show | Mostra |
@@ -48,7 +48,7 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | None | Nessuno |
 | Custom | Personalizzato |
 | Advanced | Avanzate |
-| Global Configuration | Configurazione globale |
+| Global Configuration | Configurazione globale (official Joomla translation, COM_CONFIG_GLOBAL_CONFIGURATION) |
 | Edit Plugin | Modifica plugin |
 | Auto-Load Model | Caricamento automatico del modello |
 | Maximum Completion Tokens | Token di completamento massimi |
@@ -299,3 +299,70 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | Effort level (Perplexity) | Livello di impegno |
 | Extension-specific information | Informazioni specifiche delle estensioni |
 | Third-party extension | Estensione |
+
+---
+
+## 11. AI Assistant (Sidecar), Memory and Dream
+
+| English | Italian (Italy) |
+|---|---|
+| AI Assistant (the feature, formerly “AI overlay”; sidecar) | Assistente AI (m., “l'Assistente AI”, always capitalised; never “overlay”) |
+| AI Preferences (user profile tab) | Preferenze AI |
+| Ask (tab) | Chiedi |
+| Conversation | Conversazione |
+| Conversations | Conversazioni |
+| New (conversation / image) | Nuova |
+| Save conversations | Salva le conversazioni |
+| Memory | Memoria |
+| Memory file | File di memoria |
+| My memory file | Il mio file di memoria |
+| History (memory file versions) | Cronologia |
+| Dream (feature name, never translated) | Dream |
+| experimental | sperimentale |
+| Date tag (e.g. “(2026-11)” at the end of a memory line) | Etichetta di data |
+| Idle / gone quiet (conversation) | Inattiva / diventata inattiva |
+| Time budget | Tempo a disposizione |
+| Step (of a task run) | Passaggio |
+| Scheduled Tasks (com_scheduler) | Attività pianificate (official Joomla translation, COM_SCHEDULER / COM_SCHEDULER_MANAGER_TASKS); singular: attività pianificata (f.); a task: attività |
+| Task Type | Tipo di attività (official Joomla translation, COM_SCHEDULER_TASK_TYPE) |
+| Lazy Scheduler | Pianificatore ad attivazione ritardata (official Joomla translation, COM_SCHEDULER_CONFIG_LAZY_SCHEDULER_ENABLED_LABEL) |
+| Run Test (com_scheduler button) | Avvia test (official Joomla translation, COM_SCHEDULER_TEST_RUN) |
+| Command line only / CLI exclusive | Solo riga di comando / esclusiva per la CLI |
+| Web Cron | Cron web (official Joomla translation, COM_SCHEDULER_CONFIG_WEBCRON_LABEL) |
+| Backend | Backend |
+| User Groups | Gruppi utenti (official Joomla translation, COM_USERS_SUBMENU_GROUPS) |
+| Allowed / Denied user groups | Gruppi utenti consentiti / esclusi |
+| Child groups | Gruppi figli |
+| Super Users (user group / access level name) | Super Users (site data, kept in English) |
+| Public, Registered, Special, Guest (access level / group names) | Public, Registered, Special, Guest (site data, kept in English) |
+| Use Global | Usa globali (official Joomla translation, JGLOBAL_USE_GLOBAL) |
+| Media Manager | Gestione media (official Joomla translation, COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE) |
+| Media | Media (official Joomla translation, COM_MEDIA) |
+| Media URI | URI media |
+| Privacy | Privacy (official Joomla translation, COM_PRIVACY) |
+| Export Data / Delete Data | Esporta dati / Elimina dati (official Joomla translation, COM_PRIVACY_ACTION_EXPORT_DATA / COM_PRIVACY_ACTION_DELETE_DATA) |
+| Status bar / status module position | Barra di stato / posizione del modulo “status” |
+| Keyboard shortcuts | Scorciatoie da tastiera |
+| Unencrypted | Senza crittografia |
+| You (chat speaker label) | Utente |
+| Rich text / Plain text | Testo formattato / Testo semplice |
+
+---
+
+## 12. Joomla Core UI Labels
+
+| English | Italian (Italy) |
+|---|---|
+| Plugins | Plugin (official Joomla translation, COM_PLUGINS) |
+| Users | Utenti (official Joomla translation, COM_USERS) |
+| Options | Opzioni (official Joomla translation, JOPTIONS) |
+| Save | Salva (official Joomla translation, JTOOLBAR_APPLY) |
+| Save & Close | Salva e Chiudi (official Joomla translation, JTOOLBAR_SAVE) |
+| Languages | Lingue (official Joomla translation, COM_LANGUAGES) |
+| Debug Language | Debug lingua (official Joomla translation, COM_CONFIG_FIELD_DEBUG_LANG_LABEL) |
+| Edit Account | Modifica profilo (official Joomla translation, MOD_USER_EDIT_ACCOUNT) |
+| Account Details | Dettagli account (official Joomla translation, COM_USERS_USER_ACCOUNT_DETAILS) |
+| Meta Description | Descrizione meta (official Joomla translation, JFIELD_META_DESCRIPTION_LABEL) |
+| Keywords | Parole chiave (official Joomla translation, JFIELD_META_KEYWORDS_LABEL) |
+| Local (filesystem adapter name, e.g. “Local - images”) | Locale (official Joomla translation, PLG_FILESYSTEM_LOCAL_DEFAULT_NAME); the folder name “images” is not translated |
+| System - AITiny (plugin name) | Sistema - AITiny (this plugin's own sys.ini; core system plugins are named “Sistema - …”) |

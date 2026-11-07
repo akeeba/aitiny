@@ -21,7 +21,9 @@ The frontend assets are located in `plugins/system/aitiny/media/src`. We use Web
 
 - **Install dependencies**: `npm install`
 - **Development build**: `npm run dev` (bundles in development mode)
-- **Production build**: `npm run build` (bundles and minifies)
+- **Production build**: `npm run build` (bundles and minifies, then runs `npm run build:css`)
+- **AI overlay CSS**: `npm run build:css` compiles `media/scss/sidecar.scss` → `media/css/sidecar.css` (Dart Sass)
+- **JavaScript tests**: `npm run test:js` (`node --test`, files in `tests/js/`)
 
 The output is generated into `plugins/system/aitiny/media/js`.
 
@@ -44,7 +46,8 @@ The project uses Phing for creating distribution packages.
 - **Image Services**: `plugins/system/aitiny/src/Library/ImageService/` - DALL-E, Gemini, Flux, A1111, etc.
 - **AJAX Handlers**: `plugins/system/aitiny/src/Extension/AjaxHandler/` - Proxy, Generate, Image, ImagePrompt, Models, Altgen, Metagen
 - **CLI Commands**: `plugins/system/aitiny/src/Extension/CliCommand/` - ImageGenerate, ImageEdit, ImageStyles
-- **Configuration**: JSON files in `plugins/system/aitiny/src/` (defaults.json, voices.json, styles.json)
+- **Configuration**: JSON files in `plugins/system/aitiny/src/` (defaults.json, voices.json, styles.json, dream.json)
+- **Scheduled Tasks**: `Extension/PluginTrait/SchedulerTrait.php` (Joomla's `TaskPluginTrait` in the system plugin; `TASKS_MAP` is a constant of `AITiny`, forms in `plugins/system/aitiny/forms/`) - Dream's routines `aitiny.dream` and `aitiny.dream.cli`
 
 Namespace: `Akeeba\Plugin\System\AITiny\`
 
@@ -59,6 +62,8 @@ Webpack entry points (defined in `webpack.config.js`):
 - `fields/model_field.js` → `model_field.bundle.js` - Model selection form field
 - `metagen.js` → `metagen.bundle.js` - Meta description and keywords generation
 - `jce.js` → `jce.bundle.js` - JCE editor integration
+- `sidecar.js` → `sidecar.bundle.js` - AI overlay ("sidecar"): shell in `sidecar/overlay.js`, tabs in `sidecar/{ask,image,conversations}.js`
+- `memory_profile.js` → `memory_profile.bundle.js` - Memory file controls (Reset button) on the AI Preferences tab of the user edit page
 
 Key modules: `plugin.js` (core), `modal.js` (dialogs), `api.js` (backend communication), `cleanText.js` (sanitization)
 
@@ -74,7 +79,7 @@ External dependency: `editor-api` (Joomla's editor module)
 - **PHP**: Joomla Coding Standards - 4 spaces indentation, braces on new lines for classes/methods
 - **JavaScript**: ES6+ with Babel transpilation, bundled via webpack
 - **Guard clause**: `defined('_JEXEC') || die;` at top of PHP files
-- **Frontend Localization**: Any language string used in JavaScript via `Joomla.Text._()` MUST be pushed to the frontend in `plugins/system/aitiny/src/Extension/PluginTrait/LanguageTrait.php` using `Text::script('LANGUAGE_KEY');`. Otherwise, the frontend will display the raw language key instead of the translated text.
+- **Frontend Localization**: Any language string used in JavaScript via `Joomla.Text._()` MUST be pushed to the frontend in `plugins/system/aitiny/src/Extension/PluginTrait/LanguageTrait.php` using `Text::script('LANGUAGE_KEY');`. Otherwise, the frontend will display the raw language key instead of the translated text. Exception: keys named `PLG_SYSTEM_AITINY_SIDECAR_JS_*` are pushed automatically by `LanguageTrait::pushSidecarTranslations()`, which reads the key names from the en-GB language file; use that prefix for every new JavaScript string of the AI overlay (sidecar).
 
 ## Testing
 
@@ -106,6 +111,7 @@ Rules that apply to both:
 - `plugins/system/aitiny/src/defaults.json` - System prompts and preset actions (gen, proofread, friendly, professional, concise, alt)
 - `plugins/system/aitiny/src/voices.json` - 20+ tone of voice presets
 - `plugins/system/aitiny/src/styles.json` - Image generation style presets
+- `plugins/system/aitiny/src/dream.json` - Dream's fixed prompts (not editable by site owners); the rules they state are enforced in PHP by `Library/Memory/MemoryDocument.php`
 - `plugins/system/aitiny/media/joomla.asset.json` - Joomla Web Asset Manager config
 
 ## Git: commit and tag outside the sandbox
@@ -128,6 +134,7 @@ and across agentic harnesses (Claude Code, Codex, Qwen Code, Kimi Code, Junie, �
 | Before you… | Read |
 |---|---|
 | add, change or translate language strings, or add a new language | `.claude/memory/translation-flow.md` |
+| add, change, translate or check language strings (`.ini` files) | `.claude/memory/joomla-language-files.md` — Joomla does not use a plain `parse_ini_file()` |
 | add or change E2E or browser tests, or run the live suite | `.claude/memory/browser-tests.md` |
 
 ### Recording new memories

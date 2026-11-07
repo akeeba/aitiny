@@ -21,9 +21,32 @@
     <files>
         <filename>aitiny.script.php</filename>
         <folder plugin="aitiny">src</folder>
+        <folder>forms</folder>
         <folder>services</folder>
+        <folder>sql</folder>
         <folder>tmpl</folder>
     </files>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install/mysql/install.sql</file>
+            <file driver="postgresql" charset="utf8">sql/install/postgresql/install.sql</file>
+        </sql>
+    </install>
+
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall/mysql/uninstall.sql</file>
+            <file driver="postgresql" charset="utf8">sql/uninstall/postgresql/uninstall.sql</file>
+        </sql>
+    </uninstall>
+
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+            <schemapath type="postgresql">sql/updates/postgresql</schemapath>
+        </schemas>
+    </update>
 
     <media destination="plg_system_aitiny" folder="media">
         <folder>css</folder>
@@ -59,6 +82,10 @@
     <config>
         <fields name="params">
             <fieldset name="basic" addfieldprefix="Akeeba\Plugin\System\AITiny\Field">
+                <field name="aiaccesscheck"
+                       type="AIAccessCheck"
+                />
+
                 <field name="aiheader"
                        type="AIHeader"
                 />
@@ -885,7 +912,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_MODEL_DESC"
                        default=""
                        inherit="true"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_max_completion_tokens"
@@ -896,7 +923,7 @@
                        max="50000"
                        step="1"
                        default="0"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_temperature"
@@ -907,7 +934,7 @@
                        max="2.00"
                        step="0.05"
                        default="0.3"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_top_p"
@@ -918,7 +945,7 @@
                        max="1.00"
                        step="0.05"
                        default="0.95"
-                       showon="custom_show:1"
+                       showon="alt_show:1"
                 />
 
                 <field name="alt_accesslevel"
@@ -1442,6 +1469,382 @@
                 </field>
 
 
+            </fieldset>
+            <fieldset name="sidecar"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_SIDECAR"
+                      description="PLG_SYSTEM_AITINY_CONFIG_HEAD_SIDECAR_DESC"
+            >
+                <field name="sidecar_enabled"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_ENABLED"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_ENABLED_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="sidecar_button"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_BUTTON"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_BUTTON_DESC"
+                       showon="sidecar_enabled:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="sidecar_groups_allow"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default="8"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW_DESC"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_groups_deny"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY_DESC"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_sep_shortcuts"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_HEAD_SHORTCUTS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_HEAD_SHORTCUTS_DESC"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_toggle"
+                       type="text"
+                       default="ALT-SHIFT-I"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_TOGGLE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_ask"
+                       type="text"
+                       default="CTRL-SHIFT-1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_ASK"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_image"
+                       type="text"
+                       default="CTRL-SHIFT-2"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_IMAGE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_conversations"
+                       type="text"
+                       default="CTRL-SHIFT-3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_CONVERSATIONS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_new"
+                       type="text"
+                       default="ALT-SHIFT-N"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_NEW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_delete"
+                       type="text"
+                       default="CTRL-SHIFT-BACKSPACE"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DELETE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+
+                <field name="sidecar_shortcut_options"
+                       type="text"
+                       default="CTRL-SHIFT-,"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_OPTIONS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_SHORTCUT_DESC"
+                       maxlength="64"
+                       showon="sidecar_enabled:1"
+                />
+            </fieldset>
+            <!--
+              Conversations, Memory and Dream share one tab, in three sections. Dream needs both of the others, so its
+              options only show when Save conversations and Enable Memory are both Yes; its heading always shows, since
+              its description says so. Joomla's showon does not cascade: every Dream field repeats both conditions.
+            -->
+            <fieldset name="memory"
+                      label="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY"
+                      addfieldprefix="Akeeba\Plugin\System\AITiny\Field"
+            >
+                <field name="conversations_sep"
+                       type="note"
+                       heading="h3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_CONVERSATIONS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_CONVERSATIONS_DESC"
+                />
+
+                <field name="conversations_save"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_CONVERSATIONS_SAVE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_CONVERSATIONS_SAVE_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="conversations_groups_allow"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default="8"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW_DESC"
+                       showon="conversations_save:1"
+                />
+
+                <field name="conversations_groups_deny"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY_DESC"
+                       showon="conversations_save:1"
+                />
+
+                <field name="conversations_max_per_user"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_CONVERSATIONS_MAX_PER_USER"
+                       description="PLG_SYSTEM_AITINY_CONFIG_CONVERSATIONS_MAX_PER_USER_DESC"
+                       min="0"
+                       max="100000"
+                       step="1"
+                       default="100"
+                       filter="integer"
+                       showon="conversations_save:1"
+                />
+
+                <field name="conversations_max_total"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_CONVERSATIONS_MAX_TOTAL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_CONVERSATIONS_MAX_TOTAL_DESC"
+                       min="0"
+                       max="10000000"
+                       step="1"
+                       default="0"
+                       filter="integer"
+                       showon="conversations_save:1"
+                />
+
+                <field name="memory_sep"
+                       type="note"
+                       heading="h3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_MEMORY_DESC"
+                />
+
+                <field name="memory_enabled"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="1"
+                       label="PLG_SYSTEM_AITINY_CONFIG_MEMORY_ENABLED"
+                       description="PLG_SYSTEM_AITINY_CONFIG_MEMORY_ENABLED_DESC"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="memory_groups_allow"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default="8"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW_DESC"
+                       showon="memory_enabled:1"
+                />
+
+                <field name="memory_groups_deny"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY_DESC"
+                       showon="memory_enabled:1"
+                />
+
+                <field name="dream_sep"
+                       type="note"
+                       heading="h3"
+                       label="PLG_SYSTEM_AITINY_CONFIG_HEAD_DREAM"
+                       description="PLG_SYSTEM_AITINY_CONFIG_HEAD_DREAM_DESC"
+                />
+
+                <field name="dream_enabled"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_ENABLED"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_ENABLED_DESC"
+                       showon="conversations_save:1[AND]memory_enabled:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
+                <field name="dream_groups_allow"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default="8"
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_ALLOW_DESC"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                />
+
+                <field name="dream_groups_deny"
+                       type="usergrouplist"
+                       multiple="true"
+                       layout="joomla.form.field.list-fancy-select"
+                       default=""
+                       label="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_SIDECAR_GROUPS_DENY_DESC"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                />
+
+                <field name="dream_trigger"
+                       type="list"
+                       default="overlay"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER_DESC"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                >
+                    <option value="overlay">PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER_OPT_OVERLAY</option>
+                    <option value="scheduler">PLG_SYSTEM_AITINY_CONFIG_DREAM_TRIGGER_OPT_SCHEDULER</option>
+                </field>
+
+                <field name="dream_cooldown"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_COOLDOWN"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_COOLDOWN_DESC"
+                       min="1"
+                       max="1440"
+                       step="1"
+                       default="15"
+                       filter="integer"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1[AND]dream_trigger:overlay"
+                />
+
+                <field name="dream_idle"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_IDLE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_IDLE_DESC"
+                       min="0"
+                       max="10080"
+                       step="1"
+                       default="60"
+                       filter="integer"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                />
+
+                <field name="dream_expiry"
+                       type="number"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_EXPIRY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_EXPIRY_DESC"
+                       min="1"
+                       max="120"
+                       step="1"
+                       default="12"
+                       filter="integer"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                />
+
+                <field name="dream_sep_service"
+                       type="note"
+                       heading="h4"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_HEAD_SERVICE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_HEAD_SERVICE_DESC"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                />
+
+                <field name="dream_service"
+                       type="list"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_SERVICE"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_SERVICE_DESC"
+                       default=""
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                >
+                    <option value="">PLG_SYSTEM_AITINY_CONFIG_DREAM_SERVICE_OPT_SAME</option>
+                    <option value="Custom">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_CUSTOM</option>
+                    <option value="Anthropic">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_ANTHROPIC</option>
+                    <option value="Cohere">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_COHERE</option>
+                    <option value="DeepSeek">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_DEEPSEEK</option>
+                    <option value="GitHub">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GITHUB</option>
+                    <option value="Google">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GOOGLE</option>
+                    <option value="Groq">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_GROQ</option>
+                    <option value="Mistral">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_MISTRAL</option>
+                    <option value="OpenAI">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENAI</option>
+                    <option value="OpenRouter">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_OPENROUTER</option>
+                    <option value="Perplexity">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_PERPLEXITY</option>
+                    <option value="Scaleway">PLG_SYSTEM_AITINY_CONFIG_SERVICE_OPT_SCALEWAY</option>
+                </field>
+
+                <field name="dream_endpoint"
+                       type="url"
+                       label="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT"
+                       description="PLG_SYSTEM_AITINY_CONFIG_ENDPOINT_DESC"
+                       default=""
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1[AND]dream_service:Custom"
+                />
+
+                <field name="dream_apikey"
+                       type="password"
+                       maxlength="1024"
+                       label="PLG_SYSTEM_AITINY_CONFIG_APIKEY"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_APIKEY_DESC"
+                       default=""
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1[AND]dream_service!:"
+                />
+
+                <!--
+                  The models of the Dream service; with "Same as the main AI service" (empty dream_service), those of the
+                  main service. The empty option ("- Use Default -") means the main model, see DreamProcessor.
+                -->
+                <field name="dream_model"
+                       type="AIModel"
+                       label="PLG_SYSTEM_AITINY_CONFIG_DREAM_MODEL"
+                       description="PLG_SYSTEM_AITINY_CONFIG_DREAM_MODEL_DESC"
+                       default=""
+                       inherit="true"
+                       servicefield="dream_service"
+                       endpointfield="dream_endpoint"
+                       apikeyfield="dream_apikey"
+                       showon="conversations_save:1[AND]memory_enabled:1[AND]dream_enabled:1"
+                />
             </fieldset>
         </fields>
     </config>

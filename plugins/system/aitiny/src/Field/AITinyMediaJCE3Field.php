@@ -29,7 +29,7 @@ class AITinyMediaJCE3Field extends MediajceField
 	 * The form field type.
 	 *
 	 * @var    string
-	 * @since  2.2.0
+	 * @since  3.0.0
 	 */
 	protected $type = 'AITinyMediaJCE3';
 }

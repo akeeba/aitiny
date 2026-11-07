@@ -37,7 +37,7 @@ It must be applied consistently across all translation passes.
 | Icon Class | Κλάση εικονιδίου |
 | Advanced | Προχωρημένες ρυθμίσεις |
 | Generation | Παραγωγή |
-| Access | Πρόσβαση |
+| Access | Πρόσβαση (official Joomla translation, JFIELD_ACCESS_LABEL) |
 
 ---
 
@@ -157,7 +157,7 @@ It must be applied consistently across all translation passes.
 | Yes | Ναι |
 | No | Όχι |
 | Custom | Προσαρμοσμένο |
-| Public | Δημόσιο |
+| Public (access level name) | Public (site data shown in English by Joomla; never translated when it names the access level) |
 | Enabled | Ενεργοποιημένο |
 | Disabled | Απενεργοποιημένο |
 
@@ -278,3 +278,80 @@ It must be applied consistently across all translation passes.
 | Effort level (Perplexity) | Επίπεδο προσπάθειας |
 | Extension-specific information | Πληροφορίες από επεκτάσεις |
 | Third-party extension | Επέκταση |
+
+---
+
+## 11. AI Assistant (sidecar / AI overlay)
+
+| English | Greek (Greece) (Ελληνικά (Ελλάδα)) |
+|---|---|
+| AI Assistant (formerly “AI overlay”; the feature’s single name everywhere) | Βοηθός AI (masculine: ο Βοηθός AI, του Βοηθού AI, τον Βοηθό AI); never a separate word for “overlay” |
+| AI Assistant | Βοηθός AI |
+| sidecar | sidecar (kept in English, in quotes) |
+| AI Preferences (user profile tab) | Προτιμήσεις AI |
+| Ask (tab) | Ερώτηση |
+| Conversation | Συνομιλία |
+| Conversations | Συνομιλίες |
+| Save conversations | Αποθήκευση συνομιλιών |
+| Memory | Μνήμη |
+| Memory file | Αρχείο μνήμης |
+| History (of the memory file) | Ιστορικό |
+| Dream | Dream (feature name, never translated; neuter: το Dream) |
+| experimental | πειραματικό / πειραματική |
+| gone quiet / idle (conversation) | έχουν αδρανήσει / αδράνεια |
+| Time budget | Διαθέσιμος χρόνος |
+| date tag (e.g. “(2026-11)” at the end of a memory line) | ετικέτα ημερομηνίας |
+| command line only | μόνο από γραμμή εντολών |
+| CLI exclusive | αποκλειστική για CLI |
+| Status bar / status module position | Γραμμή κατάστασης / θέση ενθέματος status |
+| backend | διαχειριστικό περιβάλλον |
+| child groups | θυγατρικές ομάδες |
+| Media URI | Media URI |
+| Reference image | Εικόνα αναφοράς |
+| Discard | Απόρριψη |
+| Dismiss | Απόρριψη |
+| Page builder | εργαλείο δημιουργίας σελίδων (page builder) |
+| Modifier keys | Πλήκτρα τροποποίησης |
+| Rich text | Μορφοποιημένο κείμενο |
+| Plain text | Απλό κείμενο |
+
+---
+
+## 12. Official Joomla Core Terms
+
+Wherever a string names a Joomla core UI item, use the wording of Joomla's official Greek translation
+(joomla/core-translations, Joomla 5), even where it reads oddly: it is what users see on screen.
+Names of user groups and access levels (Super Users, Public, Registered, Special, Guest) are site data that Joomla
+shows in English: keep them in English when they name the group or level.
+
+| English | Greek (Greece) (Ελληνικά (Ελλάδα)) |
+|---|---|
+| Scheduled Tasks | Προγραμματισμένες Εργασίες (official Joomla translation, COM_SCHEDULER) |
+| Scheduled Task (singular, in running text) | Προγραμματισμένη Εργασία |
+| Run Test | Εκτέλεση Δοκιμής (official Joomla translation, COM_SCHEDULER_TEST_RUN) |
+| Lazy Scheduler | Χρονοπρογραμματιστής καθυστερημένης ενεργοποίησης (official Joomla translation, COM_SCHEDULER_CONFIG_LAZY_SCHEDULER_ENABLED_LABEL; genitive: του Χρονοπρογραμματιστή καθυστερημένης ενεργοποίησης) |
+| Web Cron / web cron | Web Cron (official Joomla translation, COM_SCHEDULER_CONFIG_WEBCRON_LABEL) |
+| Task Type | Τύπος Εργασίας (official Joomla translation, COM_SCHEDULER_TASK_TYPE) |
+| Use Global | Χρήση Γενικής Ρύθμισης (official Joomla translation, JGLOBAL_USE_GLOBAL) |
+| Media | Πολυμέσα (official Joomla translation, COM_MEDIA) |
+| Media Manager | Διαχειριστής Πολυμέσων (official Joomla translation, COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE; τον/στον Διαχειριστή Πολυμέσων) |
+| Global Configuration | Γενικές Ρυθμίσεις (official Joomla translation, COM_CONFIG_GLOBAL_CONFIGURATION) |
+| User Groups | Ομάδες Χρηστών (official Joomla translation, COM_USERS_SUBMENU_GROUPS); lower case “ομάδες χρηστών” in running text |
+| child groups | θυγατρικές ομάδες |
+| Access (field in the plugin's sidebar) | Πρόσβαση (official Joomla translation, JFIELD_ACCESS_LABEL) |
+| Privacy | Ιδιωτικότητα (official Joomla translation, COM_PRIVACY) |
+| Export Data | Εξαγωγή Δεδομένων (official Joomla translation, COM_PRIVACY_ACTION_EXPORT_DATA) |
+| Delete Data | Διαγραφή Δεδομένων (official Joomla translation, COM_PRIVACY_ACTION_DELETE_DATA) |
+| Plugins | Πρόσθετα (official Joomla translation, COM_PLUGINS) |
+| Users | Χρήστες (official Joomla translation, COM_USERS) |
+| Options | Επιλογές (official Joomla translation, JOPTIONS) |
+| Save (toolbar button) | Εφαρμογή (official Joomla translation, JTOOLBAR_APPLY); “click Save” = κάντε κλικ στο κουμπί “Εφαρμογή” |
+| Save & Close (toolbar button) | Αποθήκευση & Κλείσιμο (official Joomla translation, JTOOLBAR_SAVE) |
+| Cancel | Ακύρωση (official Joomla translation, JCANCEL) |
+| Languages | Γλώσσες (official Joomla translation, COM_LANGUAGES) |
+| Debug Language | Αποσφαλμάτωση Γλώσσας (official Joomla translation, COM_CONFIG_FIELD_DEBUG_LANG_LABEL) |
+| Edit Account | Επεξεργασία Λογαριασμού (official Joomla translation, MOD_USER_EDIT_ACCOUNT) |
+| Account Details | Στοιχεία Λογαριασμού (official Joomla translation, COM_USERS_USER_ACCOUNT_DETAILS) |
+| System - AITiny (plugin name) | Σύστημα - AITiny (this plugin's own name, PLG_SYSTEM_AITINY in the el-GR .sys.ini) |
+| Super Users | Super Users (site data, kept in English) |
+| Public / Registered / Special / Guest (access levels, groups) | Public / Registered / Special / Guest (site data, kept in English) |

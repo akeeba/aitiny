@@ -33,7 +33,7 @@ search, and the number of research steps for it. The higher the effort, the more
 | Extra high | (new; in-depth research)       |
 
 Perplexity retired its Sonar models when it ended Sonar Chat Completions on September 27th, 2026. Updating to AITiny
-2.2.0 or later replaces any Sonar model you had selected with the effort level in the table above.
+3.0.0 or later replaces any Sonar model you had selected with the effort level in the table above.
 
 The list of effort levels is hard-coded into the plugin's code. Perplexity does not provide an API method to list them.
 

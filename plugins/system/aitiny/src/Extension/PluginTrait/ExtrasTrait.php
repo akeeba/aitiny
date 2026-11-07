@@ -20,7 +20,7 @@ use Joomla\Event\Event;
 /**
  * Publishes the extension-specific information (extras) third-party extensions add to the page.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 trait ExtrasTrait
 {
@@ -33,7 +33,7 @@ trait ExtrasTrait
 	 * @param   Event  $event  The event.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnusedParameterInspection
 	 * @noinspection PhpUnused
@@ -81,7 +81,7 @@ trait ExtrasTrait
 	 * Returns a resolver from a Joomla media URI (adapter name and path) to an absolute local path or a URL.
 	 *
 	 * @return  callable
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function getMediaUriResolver(): callable
 	{

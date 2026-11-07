@@ -36,35 +36,35 @@ use Joomla\CMS\Language\Text;
  * - AI request (buildPrompt): the browser sends the extras back; tokens are verified, and the extras are turned into
  *   prompt items: text, embedded files, inlined text files, and URLs for the AI service to fetch itself.
  *
- * @since 2.2.0
+ * @since 3.0.0
  */
 abstract class Extras
 {
 	/**
 	 * The script options key extensions publish their extras under.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const OPTION_KEY = 'plg_system_aitiny_extras';
 
 	/**
 	 * Maximum size of a text file inlined into the prompt (256 KiB, tens of thousands of tokens).
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_INLINE_TEXT_BYTES = 262144;
 
 	/**
 	 * Maximum number of notices reported back to the user.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public const MAX_NOTICES = 10;
 
 	/**
 	 * MIME types, besides text/*, which are inlined into the prompt as text.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const TEXT_MIME_TYPES = [
 		'application/json',
@@ -78,7 +78,7 @@ abstract class Extras
 	/**
 	 * MIME types of attachments given by URL, guessed from the extension of the URL's path.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const URL_EXTENSION_MIME_TYPES = [
 		'jpg'  => 'image/jpeg',
@@ -98,7 +98,7 @@ abstract class Extras
 	 * @param   mixed  $raw  The raw extras.
 	 *
 	 * @return  array<string, array{title: string, content: string, attachments: array}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function normalise(mixed $raw): array
 	{
@@ -166,7 +166,7 @@ abstract class Extras
 	 *                                            media URI to an absolute local path or a URL.
 	 *
 	 * @return  array<string, array{title: string, content: string, attachments: array<array{name: string, token: string}>}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function forPage(
 		array $extras, ExtrasSigner $signer, string $siteRoot, ?callable $mediaUriResolver = null
@@ -224,7 +224,7 @@ abstract class Extras
 	 * @param   callable|null  $mediaUriResolver  See forPage().
 	 *
 	 * @return  array{type: string, ref: string}|null  NULL if it does not resolve to a readable file or a URL.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function resolveReference(string $reference, string $siteRoot, ?callable $mediaUriResolver = null): ?array
 	{
@@ -305,7 +305,7 @@ abstract class Extras
 	 * @param   string  $json  The JSON-encoded extras.
 	 *
 	 * @return  array<string, array{title: string, content: string, attachments: string[]}>
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function fromRequest(string $json): array
 	{
@@ -366,7 +366,7 @@ abstract class Extras
 	 * @param   callable|null  $isSafeFile    Safety check for a $_FILES-style entry; defaults to InputFilter::isSafeFile().
 	 *
 	 * @return  array{items: array<string|EmbeddedAttachment|RemoteAttachment>, notices: string[]}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function buildPrompt(
 		array $extras, ExtrasSigner $signer, array $mimeTypes, array $urlMimeTypes, int $maxBytes, int $maxFiles,
@@ -540,7 +540,7 @@ abstract class Extras
 	 * @param   string  $mime  Lower-cased MIME type.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function isTextMimeType(string $mime): bool
 	{
@@ -553,7 +553,7 @@ abstract class Extras
 	 * @param   string  $url  The URL.
 	 *
 	 * @return  string|null  NULL if the extension is not one we know of.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public static function guessUrlMimeType(string $url): ?string
 	{
@@ -570,7 +570,7 @@ abstract class Extras
 	 * @param   string  $content  The entry's content.
 	 *
 	 * @return  string  Empty if both are empty.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function entryText(string $title, string $content): string
 	{
@@ -592,7 +592,7 @@ abstract class Extras
 	 * @param   string  $ref   The path or URL.
 	 *
 	 * @return  string
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function displayName(string $type, string $ref): string
 	{
@@ -612,7 +612,7 @@ abstract class Extras
 	 * @param   string  $url  The URL.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private static function isHttpUrl(string $url): bool
 	{

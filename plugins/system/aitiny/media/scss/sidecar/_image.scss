@@ -1,0 +1,154 @@
+// The AI overlay's Image tab. Included by ../sidecar.scss.
+//
+// Markup: tmpl/sidecar_image.php. Behaviour: media/src/sidecar/image.js.
+
+.aitiny-sidecar-image {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .form-label {
+    margin-bottom: .25rem;
+    font-weight: 600;
+  }
+}
+
+.aitiny-sidecar-image-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+
+  .btn.active {
+    color: var(--bs-btn-active-color, #fff);
+    background-color: var(--bs-btn-active-bg, var(--bs-secondary, #6c757d));
+  }
+}
+
+.aitiny-sidecar-image-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .5rem .75rem;
+  min-width: 0;
+  padding: .75rem;
+  margin: 0;
+  background-color: var(--bs-tertiary-bg, #f8f9fa);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--bs-border-radius, .375rem);
+
+  .form-label {
+    font-size: .875rem;
+  }
+}
+
+.aitiny-sidecar-image-reference {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .5rem;
+  background-color: var(--bs-info-bg-subtle, #cff4fc);
+  border: 1px solid var(--bs-info-border-subtle, #9eeaf9);
+  border-radius: var(--bs-border-radius, .375rem);
+
+  img {
+    flex: 0 0 auto;
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+    background-color: var(--bs-body-bg, #fff);
+    border-radius: var(--bs-border-radius-sm, .25rem);
+  }
+
+  .aitiny-sidecar-image-reference-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: .125rem;
+    min-width: 0;
+    color: var(--bs-info-text-emphasis, #055160);
+
+    .form-text {
+      margin: 0;
+      color: inherit;
+    }
+  }
+}
+
+.aitiny-sidecar-image-prompt {
+  textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  textarea[readonly] {
+    opacity: .75;
+  }
+}
+
+.aitiny-sidecar-image-buttons,
+.aitiny-sidecar-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.aitiny-sidecar-image-status {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 1.5rem;
+  color: var(--bs-secondary-color, #6c757d);
+
+  &:has([data-image-status]:empty) {
+    min-height: 0;
+  }
+}
+
+.aitiny-sidecar-image-error {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.aitiny-sidecar-image-result {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+
+  &[aria-busy="true"] .aitiny-sidecar-image-preview {
+    opacity: .6;
+  }
+}
+
+.aitiny-sidecar-image-preview {
+  margin: 0;
+  text-align: center;
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 60vh;
+    margin-inline: auto;
+    background-color: var(--bs-tertiary-bg, #f8f9fa);
+    background-image:
+      linear-gradient(45deg, rgba(128, 128, 128, .15) 25%, transparent 25%, transparent 75%, rgba(128, 128, 128, .15) 75%),
+      linear-gradient(45deg, rgba(128, 128, 128, .15) 25%, transparent 25%, transparent 75%, rgba(128, 128, 128, .15) 75%);
+    background-position: 0 0, .5rem .5rem;
+    background-size: 1rem 1rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: var(--bs-border-radius, .375rem);
+  }
+}
+
+.aitiny-sidecar-image-saved {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+
+  input[readonly] {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: .8125rem;
+  }
+}

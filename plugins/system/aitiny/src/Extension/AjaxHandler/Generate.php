@@ -184,7 +184,7 @@ class Generate extends AbstractHandler implements AjaxHandlerInterface
 		}
 		catch (\Throwable $e)
 		{
-			Logger::critical('Chat completion failed: ' . $e->getMessage());
+			Logger::critical(sprintf('Chat completion failed (%s #%d)', get_class($e), $e->getCode()));
 			Logger::debug($e->getFile() . ':' . $e->getLine());
 
 			throw $e;

@@ -5,7 +5,7 @@ Joomla Media Manager and can be used as article images, intro images, or anywher
 
 > [!IMPORTANT]
 > Image generation uses a _separate_ AI service from the text generation features. You configure the image generation
-> service in the [Image generation](plugin-params.md#params-imagegen) tab of the plugin parameters. You need an API key
+> service in the [Images](plugin-params.md#params-imagegen) tab of the plugin parameters. You need an API key
 > for your chosen image generation service, which may be different from the API key used for text generation.
 
 ## Where does the image generation button appear?
@@ -14,6 +14,9 @@ The image generation button appears next to Media fields in Joomla's article edi
 full text image fields. The button uses the icon configured in the plugin parameters (by default, a laptop-code icon).
 
 When you click the button, a modal dialog opens where you can enter your prompt and configure the generation options.
+
+You can also create images on any backend page, without a media field, in the [Image tab](sidecar-image.md) of the AI
+Assistant.
 
 ## Using the image generation modal
 
@@ -54,6 +57,9 @@ When the image is ready, it will be displayed in the modal. You can then:
 * Click **Accept** to use the generated image. It will be saved to the configured media adapter and subdirectory, and
   the media field will be updated with the new image.
 * Click **Retry** to generate a new image with the same prompt and settings.
+* Click **Edit** to use the generated image as the reference image of an [image edit](image-editing.md): the prompt is
+  cleared, so you can describe the changes you want, e.g. “make the sky darker”. This is useful when the image is almost
+  perfect. The Edit button is only shown when your image service can edit images.
 * Modify your prompt or settings and click **Send** again.
 * Click **Close** (or press `Escape`) to dismiss the modal without using the image.
 

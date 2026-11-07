@@ -10,16 +10,23 @@ namespace Akeeba\Plugin\System\AITiny\Extension;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessCheckTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\APIRouteTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\HousekeepingTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ExtrasTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ModalsTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\PrivacyTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\RegisterCLICommandTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SchedulerTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ScriptOptionsTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarAccessTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\SidecarTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\TinyMCETrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\UserProfileTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\WAMDependenciesTrait;
 use Akeeba\Plugin\System\AITiny\Library\CommandFactory\CommandFactoryInterface;
 use BadMethodCallException;
@@ -49,21 +56,63 @@ use Throwable;
  */
 class AITiny extends CMSPlugin implements SubscriberInterface
 {
+	use AccessCheckTrait;
 	use AccessLevelTrait;
+	use HousekeepingTrait;
 	use ExtrasTrait;
 	use JceTrait;
 	use LanguageTrait;
 	use MediaVersionTrait;
 	use ModalsTrait;
+	use PrivacyTrait;
 	use RegisterCLICommandTrait;
+	use SchedulerTrait;
 	use ScriptOptionsTrait;
+	use SidecarAccessTrait;
+	use SidecarTrait;
 	use TinyMCETrait;
+	use UserProfileTrait;
 	use WAMDependenciesTrait;
 	use APIRouteTrait;
 
 	private const AITINY_BUTTONS = 'aitiny';
 
 	private const USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise', 'custom'];
+
+	/**
+	 * The routine ID of Dream's resumable Scheduled Task.
+	 *
+	 * @since 3.0.0
+	 */
+	private const DREAM_ROUTINE = 'aitiny.dream';
+
+	/**
+	 * The routine ID of Dream's CLI-only Scheduled Task.
+	 *
+	 * @since 3.0.0
+	 */
+	private const DREAM_CLI_ROUTINE = 'aitiny.dream.cli';
+
+	/**
+	 * Dream's Scheduled Task routines, read by Joomla's TaskPluginTrait (through SchedulerTrait).
+	 *
+	 * Titles and descriptions are the language strings `<langConstPrefix>_TITLE` and `<langConstPrefix>_DESC`; the
+	 * forms are `forms/<form>.xml`.
+	 *
+	 * @since 3.0.0
+	 */
+	protected const TASKS_MAP = [
+		self::DREAM_ROUTINE     => [
+			'langConstPrefix' => 'PLG_SYSTEM_AITINY_TASK_DREAM',
+			'form'            => 'dream',
+			'method'          => 'dreamRoutine',
+		],
+		self::DREAM_CLI_ROUTINE => [
+			'langConstPrefix' => 'PLG_SYSTEM_AITINY_TASK_DREAM_CLI',
+			'form'            => 'dream_cli',
+			'method'          => 'dreamCliRoutine',
+		],
+	];
 
 	/**
 	 * Constructor.
@@ -99,7 +148,22 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 			'onContentPrepareForm'            => ['onPreprocessForm', Priority::LOW],
 			ApplicationEvents::BEFORE_EXECUTE => 'registerCLICommands',
 			'onBeforeApiRoute'                => 'onBeforeApiRoute',
-			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument'
+			'onAfterInitialiseDocument'       => 'onAfterInitialiseDocument',
+			'onExtensionAfterSave'            => 'onExtensionAfterSave',
+			'onAfterCleanModuleList'          => 'onAfterCleanModuleList',
+			'onRenderModule'                  => 'onRenderModule',
+			// AI Preferences, memory file, user deletion (UserProfileTrait); com_privacy (PrivacyTrait)
+			'onUserAfterSave'                   => 'onUserAfterSave',
+			'onUserAfterDelete'                 => 'onUserAfterDelete',
+			'onPrivacyCollectAdminCapabilities' => 'onPrivacyCollectAdminCapabilities',
+			'onPrivacyCanRemoveData'            => 'onPrivacyCanRemoveData',
+			'onPrivacyRemoveData'               => 'onPrivacyRemoveData',
+			'onPrivacyExportRequest'            => 'onPrivacyExportRequest',
+			// Dream's Scheduled Tasks (SchedulerTrait)
+			'onTaskOptionsList'                 => 'onTaskOptionsList',
+			'onExecuteTask'                     => 'onExecuteTask',
+			'onContentBeforeSave'               => 'onContentBeforeSave',
+			'onContentAfterSave'                => 'onContentAfterSave',
 		];
 	}
 
@@ -116,6 +180,15 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onBeforeRender(BeforeRenderEvent $event): void
 	{
+		// Empty the tables of disabled AI overlay features. Backend HTML pages only; never throws.
+		$this->runSidecarHousekeeping();
+
+		// Add the AI overlay to backend HTML pages, for users who may use it. Never throws.
+		$this->renderSidecar();
+
+		// Warn backend users when AITiny's own Access is not Public. Never throws.
+		$this->warnAboutPluginAccess();
+
 		// Make sure we have TinyMCE (or at least its options) on the page.
 		if (!$this->hasTinyMCEEditorOnPage())
 		{
@@ -162,6 +235,12 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 */
 	public function onPreprocessForm(Event $event): void
 	{
+		// The AI Preferences tab of the backend user edit form. Never throws.
+		$this->addUserProfileForm($event);
+
+		// The fields of Dream's Scheduled Task routines. Never throws.
+		$this->addSchedulerTaskForm($event);
+
 		// The event MUST be a FormEvent (that's how onContentPrepareForm is defined in Joomla 5 and later versions).
 		if (!$event instanceof FormEvent)
 		{
@@ -426,9 +505,63 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		}
 	}
 
+	/**
+	 * Adds the AI overlay's button to the `status` module position.
+	 *
+	 * @param   Event  $event  The onAfterCleanModuleList event.
+	 *
+	 * @return  void
+	 * @since        3.0.0
+	 * @noinspection PhpUnused
+	 */
+	public function onAfterCleanModuleList(Event $event): void
+	{
+		$this->addSidecarButtonModule($event);
+	}
+
+	/**
+	 * Renders the AI overlay's button module.
+	 *
+	 * @param   Event  $event  The onRenderModule event.
+	 *
+	 * @return  void
+	 * @since        3.0.0
+	 * @noinspection PhpUnused
+	 */
+	public function onRenderModule(Event $event): void
+	{
+		$this->renderSidecarButtonModule($event);
+	}
+
 	public function getParams(): ?Registry
 	{
 		return $this->params;
+	}
+
+	/**
+	 * Runs the AI overlay housekeeping on backend HTML pages.
+	 *
+	 * @return  void
+	 * @since   3.0.0
+	 */
+	private function runSidecarHousekeeping(): void
+	{
+		try
+		{
+			$app = $this->getApplication();
+
+			if (!$app->isClient('administrator') || !$app->getDocument() instanceof HtmlDocument)
+			{
+				return;
+			}
+
+			$this->purgeDisabledFeatures();
+			$this->purgeExpiredTemporaryImages();
+		}
+		catch (Throwable)
+		{
+			// Housekeeping must never break a page.
+		}
 	}
 
 	/**

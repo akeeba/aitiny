@@ -1,6 +1,18 @@
 <?php die(); ?>
-AITiny 2.2.0
+AITiny 3.0.0
 --------------------------------------------------------------------------------
++ AI Assistant: a button and keyboard shortcut open a panel on every backend page to ask the AI and create images
++ AI Assistant Ask tab: conversations with the AI, with model and tone options, Markdown export, and four ways to copy replies
++ AI Assistant Image tab: generate or edit images, then save them to the Media Manager or discard, retry, or edit them
++ AI Assistant Conversations tab: search, continue and delete saved conversations, with per-user and site-wide limits
++ Per-user memory file sent with every AI Assistant conversation, which the user can edit, roll back, or delete
++ Dream (experimental): updates users' memory files from their saved conversations, from the AI Assistant or Scheduled Tasks
++ AI Preferences tab in the backend user edit page: each user can opt out of the AI Assistant, saved conversations, memory, and Dream
++ Allowed and denied user groups for the AI Assistant, saved conversations, memory, and Dream
++ Privacy component integration: privacy notices, data export and removal of saved conversations and memory files
++ Deleting a user deletes their saved conversations and memory file
++ Warning when the plugin's own Access is not Public, with a button which sets it to Public
++ Edit button in the image generation dialog, to edit the image just generated
 + Attach images (and PDFs with Anthropic) to Custom… prompts and custom-action follow-ups
 + Other extensions can add information and files to AI prompts, sent per action or via a checkbox in Custom…
 + Temperature and Top_p set to 0 are no longer sent to the AI service, for models which reject them
@@ -11,6 +23,7 @@ AITiny 2.2.0
 ~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
 ~ GPT Image 1 Mini and 1.5 are replaced by GPT Image 2.5 Sunburst; OpenAI removes them on December 1st, 2026
 ~ Perplexity uses its Agent API; Sonar models are replaced by effort levels (Fast, Low, Medium, High, Extra high)
+~ The empty choice of every Access option is now called "- Default (Super Users) -", which is what it always meant
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
 # [HIGH] Fatal error when some plugin options were left empty or had never been saved
@@ -31,6 +44,9 @@ AITiny 2.2.0
 # [MEDIUM] AI Edit on an image field, such as the article's intro image, failed for any image
 # [MEDIUM] Reasoning models' <think> blocks were inserted into the article and broke alt text and meta generation
 # [MEDIUM] With JCE Pro, image fields could lose JCE's file browser and turn into plain Joomla media fields
+# [MEDIUM] Reloading the AI models also filled the Image Model list with text models
+# [MEDIUM] Reloading the AI models removed every "Use Default" choice, so saving set a fixed model on each action
+# [MEDIUM] A saved model the AI service no longer lists was lost when saving the plugin options
 # [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2
@@ -44,6 +60,7 @@ AITiny 2.2.0
 # [LOW] A silenced PHP notice was logged with every streamed AI reply
 # [LOW] PHP warnings when refreshing the list of AI models
 # [LOW] PHP warning when generating an image which was not generated before
+# [LOW] AI service error messages were written to AITiny's log file, where they could quote the request or the API key
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

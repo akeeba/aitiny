@@ -21,7 +21,7 @@
 - Tests for bugs #37–#45 assert the **correct** behaviour and are skipped with `Bug #NN: <summary>` as the reason (PHPUnit `markTestSkipped`, Playwright `test.fixme`).
 - Never assert exact AI wording. The checks are: non-empty, different from the input, Greek characters (`/[Ͱ-Ͽ]/`) for the custom tool, at least one keyword, and a valid image file.
 - Secrets live only in process env and the throwaway DB. Never in a tracked or generated file, an assertion message, a log line, a command line (`sh -c "…key…"`), or a Playwright trace. No browser spec opens the plugin options page or calls the `models` task.
-- New protected methods and classes in shipped code carry `@since 2.2.0`. Joomla coding standard (tabs in PHP, braces on new lines). `defined('_JEXEC') || die;` in shipped PHP.
+- New protected methods and classes in shipped code carry `@since 3.0.0`. Joomla coding standard (tabs in PHP, braces on new lines). `defined('_JEXEC') || die;` in shipped PHP.
 - Refactors are behaviour-preserving and have no CHANGELOG entry. The image access-control fix gets exactly one CHANGELOG line. Test tooling gets none.
 - Every commit runs **outside the sandbox** (`dangerouslyDisableSandbox: true`). Every commit message ends with:
   ```
@@ -188,7 +188,7 @@
 - Test: `tests/unit/Library/Helper/AIReplyTest.php`
 
 **Interfaces:**
-- Produces: `final class AIReply`, `@since 2.2.0`, all static:
+- Produces: `final class AIReply`, `@since 3.0.0`, all static:
   - `decodeJson(string $reply): mixed`: today's exact fence handling. A leading ```` ```json ```` becomes ```` ``` ````, then `trim($reply, '`')` if it starts with a backtick, then `json_decode(…, false, flags: JSON_THROW_ON_ERROR)`.
   - `truncateText(string $text, int $limit): string`
   - `limitStrings(array $strings, int $charLimit, bool $passThroughDataUris = false): array`. When the flag is true, `data:image/…` strings pass through uncounted. That is Altgen's behaviour; Metagen's is `false`.
@@ -212,7 +212,7 @@
 - Test: `tests/unit/Library/ImageService/{A1111,Flux,Gemini,Imagen,Minimax,OpenAI}ServiceTest.php`, `tests/unit/Support/ImageServiceTestCase.php`
 
 **Interfaces:**
-- Produces (`@since 2.2.0`, protected):
+- Produces (`@since 3.0.0`, protected):
   - `AbstractService::createRequest(string $endpoint, array $headers): RequestInterface` returns `new OpenAIRequest(...)`.
   - On OpenAI `Service`:
     - `postMultipart(string $url, array $fields, array $headers): array` holds today's curl block. It throws `RuntimeException` on a curl error or non-200, and returns the decoded JSON.
@@ -241,7 +241,7 @@
 - Test: `tests/unit/Library/Request/OpenAIRequestTest.php`
 
 **Interfaces:**
-- Produces: the `AbstractRequest` constructor gets `protected ?\Symfony\Contracts\HttpClient\HttpClientInterface $httpClient = null` as a third promoted parameter (`@since 2.2.0`). `withEndpoint()` and `withHeaders()` pass it through. `OpenAIRequest::request()` uses `$this->httpClient ?? HttpClient::create([...today's options...])`.
+- Produces: the `AbstractRequest` constructor gets `protected ?\Symfony\Contracts\HttpClient\HttpClientInterface $httpClient = null` as a third promoted parameter (`@since 3.0.0`). `withEndpoint()` and `withHeaders()` pass it through. `OpenAIRequest::request()` uses `$this->httpClient ?? HttpClient::create([...today's options...])`.
 
 - [ ] **Step 1: Write tests using `Symfony\Component\HttpClient\MockHttpClient`.**
   - The method, URL (endpoint + path) and headers are sent.
@@ -367,7 +367,7 @@
 
 **Files:**
 - Modify: `plugins/system/aitiny/src/Extension/AjaxHandler/Image.php` (after the token check at :40)
-- Modify: `CHANGELOG` (2.2.0 section, after the `~` line)
+- Modify: `CHANGELOG` (3.0.0 section, after the `~` line)
 - Test: `tests/integration/src/Tests/ImageAccessTest.php`
 
 - [ ] **Step 1: Write `ImageAccessTest`.**

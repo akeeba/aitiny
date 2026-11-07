@@ -32,7 +32,7 @@ class Service extends AbstractOpenAICompatService
 	 * The Agent API effort levels, which AITiny offers as the Perplexity models.
 	 *
 	 * @var   string[]
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 * @link  https://docs.perplexity.ai/docs/agent-api/effort
 	 */
 	private const EFFORTS = ['fast', 'low', 'medium', 'high', 'xhigh'];
@@ -44,7 +44,7 @@ class Service extends AbstractOpenAICompatService
 	 * removed on 2025-12-15; it gets the effort level of its replacement, sonar-reasoning-pro.
 	 *
 	 * @var   array<string, string>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 * @link  https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview
 	 */
 	private const SONAR_MODELS = [
@@ -113,7 +113,7 @@ class Service extends AbstractOpenAICompatService
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function prepareChatCompletionPayload(
 		UseCaseConfigurationInterface $configuration, string|array $userPrompt, ?array $jsonSchema = null,
@@ -199,7 +199,7 @@ class Service extends AbstractOpenAICompatService
 	 * Returns the text of the message items in the Agent API's typed output.
 	 *
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function extractContentFromResponse(array $response): string
 	{

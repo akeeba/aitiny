@@ -289,7 +289,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function getSupportedAttachmentMimeTypes(): array
 	{
@@ -305,7 +305,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 *
 	 * @return  MessageInterface
 	 * @throws  RuntimeException When the provider does not support this attachment type.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function createAttachmentMessage(EmbeddedAttachment $attachment): MessageInterface
 	{
@@ -314,7 +314,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function getSupportedAttachmentUrlMimeTypes(): array
 	{
@@ -330,7 +330,7 @@ abstract class AbstractOpenAICompatService implements AIServiceInterface
 	 *
 	 * @return  MessageInterface
 	 * @throws  RuntimeException When the provider does not support this attachment type by URL.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function createRemoteAttachmentMessage(RemoteAttachment $attachment): MessageInterface
 	{

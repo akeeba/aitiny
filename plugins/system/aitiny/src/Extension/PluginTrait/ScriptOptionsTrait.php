@@ -191,8 +191,36 @@ trait ScriptOptionsTrait
 		}
 
 		// Add custom actions
+		foreach ($this->getUsableCustomActions() as $key => ['action' => $customAction, 'config' => $ucConf])
+		{
+			$config['useCase'][$key] = [
+				'label'         => $customAction['title'] ?? Text::_('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOMACTION_GENERIC'),
+				'show'          => $ucConf->show,
+				'shortcut'      => $ucConf->shortcut,
+				'icon'          => $ucConf->icon ?? 'fa-code',
+				'includeExtras' => $ucConf->includeExtras,
+			];
+		}
+
+		// Meta generator active flag (set by onPreprocessForm when on an article edit page)
+		$config['metagen'] = false;
+
+		return $config;
+	}
+
+	/**
+	 * Returns the custom actions the current user may use: enabled, and the user has their access level.
+	 *
+	 * @return  array<string, array{action: array, config: UseCaseConfiguration}>  Keyed by the custom action's key
+	 *                                                                             (customactionN). `action` is the
+	 *                                                                             saved options of the action.
+	 * @since   3.0.0
+	 */
+	private function getUsableCustomActions(): array
+	{
 		$customActions = $this->params->get('customactions') ?: [];
 		$customActions = is_object($customActions) ? get_object_vars($customActions) : (array) $customActions;
+		$usable        = [];
 
 		foreach ($customActions as $key => $customAction)
 		{
@@ -218,18 +246,9 @@ trait ScriptOptionsTrait
 				continue;
 			}
 
-			$config['useCase'][$key] = [
-				'label'         => $customAction['title'] ?? Text::_('PLG_SYSTEM_AITINY_FE_BTN_AI_CUSTOMACTION_GENERIC'),
-				'show'          => $ucConf->show,
-				'shortcut'      => $ucConf->shortcut,
-				'icon'          => $ucConf->icon ?? 'fa-code',
-				'includeExtras' => $ucConf->includeExtras,
-			];
+			$usable[$key] = ['action' => $customAction, 'config' => $ucConf];
 		}
 
-		// Meta generator active flag (set by onPreprocessForm when on an article edit page)
-		$config['metagen'] = false;
-
-		return $config;
+		return $usable;
 	}
 }

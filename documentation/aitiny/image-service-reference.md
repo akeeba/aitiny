@@ -29,7 +29,7 @@ selection; the image size follows the aspect ratio.
 
 > [!NOTE]
 > OpenAI shut down DALL-E 2, DALL-E 3, and GPT Image 1 in 2026, and removes GPT Image 1 Mini and GPT Image 1.5 on
-> December 1st, 2026. Updating to AITiny 2.2.0 or later switches sites using any of them to GPT Image 2.5 Sunburst.
+> December 1st, 2026. Updating to AITiny 3.0.0 or later switches sites using any of them to GPT Image 2.5 Sunburst.
 
 ## Capabilities
 
@@ -43,7 +43,7 @@ selection; the image size follows the aspect ratio.
 1. Log into your [OpenAI account](https://platform.openai.com).
 1. Go to the API Keys page and create a new API key.
 1. Edit the **System - AITiny** plugin.
-1. Go to the **Image generation** tab.
+1. Go to the **Images** tab.
 1. Under **Image Service** select `OpenAI`.
 1. Enter your API key.
 1. Select your preferred **Model**. We recommend GPT Image 2.5 Flare for everyday use, or GPT Image 2.5 Sunburst for

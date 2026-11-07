@@ -244,6 +244,7 @@ const AITinyPlugin = (editor) =>
                 style:            style,
                 size:             size,
                 aspectRatio:      aspectRatio,
+                img2img:          options?.image?.img2img === true,
                 stopCallback:     () => imageAPI.abort(),
                 responseCallback: (imageUrl, imageMediaUri, imageAttribs, imageMediaFieldUri) => replaceSelectionInEditorWith(
                     `<img src="${imageUrl}" loading="lazy" data-path="${imageMediaUri}"${
@@ -252,7 +253,7 @@ const AITinyPlugin = (editor) =>
                               .join("")
                     }>`,
                 ),
-                sendCallback:     async (prompt, style, size, aspectRatio) =>
+                sendCallback:     async (prompt, style, size, aspectRatio, referenceImage) =>
                                   {
                                       storage.set("plg_system_aitiny.image_style", style)
                                       storage.set("plg_system_aitiny.image_size", size)
@@ -260,7 +261,7 @@ const AITinyPlugin = (editor) =>
 
                                       try
                                       {
-                                          await imageAPI.generateImage(prompt, style, size, aspectRatio)
+                                          await imageAPI.generateImage(prompt, style, size, aspectRatio, referenceImage)
                                       }
                                       catch (error)
                                       {

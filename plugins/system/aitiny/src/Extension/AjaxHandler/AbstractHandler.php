@@ -67,18 +67,29 @@ abstract class AbstractHandler implements AjaxHandlerInterface
 	}
 
 	/**
+	 * Returns the plugin instance.
+	 *
+	 * @return  CMSPlugin
+	 * @since   3.0.0
+	 */
+	protected function getPlugin(): CMSPlugin
+	{
+		return $this->plugin;
+	}
+
+	/**
 	 * Built-in actions which may include extension-specific information (extras) in their prompt.
 	 *
 	 * Custom actions (customaction*) may, too. Alt text and meta generation never do.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const EXTRAS_USE_CASES = ['gen', 'proofread', 'friendly', 'professional', 'concise', 'custom'];
 
 	/**
 	 * HTTP header carrying the notices about extras which were not sent to the AI service.
 	 *
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const NOTICES_HEADER = 'X-AITiny-Notices';
 
@@ -94,7 +105,7 @@ abstract class AbstractHandler implements AjaxHandlerInterface
 	 * @param   Input                 $input    The request input.
 	 *
 	 * @return  bool
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function shouldIncludeExtras(string $useCase, UseCaseConfiguration $config, Input $input): bool
 	{
@@ -122,7 +133,7 @@ abstract class AbstractHandler implements AjaxHandlerInterface
 	 * @param   int                 $usedFiles  Number of files already uploaded with this request.
 	 *
 	 * @return  array{items: array, notices: string[]}
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function getExtrasPrompt(Input $input, AIServiceInterface $service, int $usedBytes, int $usedFiles): array
 	{
@@ -184,7 +195,7 @@ abstract class AbstractHandler implements AjaxHandlerInterface
 	 * @param   string[]  $notices  The notices.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected function sendNoticesHeader(array $notices): void
 	{

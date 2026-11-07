@@ -52,7 +52,7 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 			foreach (self::ACTIONS as $i => $action)
 			{
 				$this->assertSame(
-					self::MISSING, $after[$action . '_completion_tokens'], "$action: the pre-2.2.0 option was not removed"
+					self::MISSING, $after[$action . '_completion_tokens'], "$action: the pre-3.0.0 option was not removed"
 				);
 				$this->assertSame(
 					$action === 'concise' ? '999' : (string) (501 + $i),
@@ -179,7 +179,7 @@ final class UpdateMigrationTest extends AbstractE2ETestCase
 	}
 
 	/**
-	 * The Imagen service, removed in 2.2.0, is deleted on update; Joomla leaves files a new version no longer has.
+	 * The Imagen service, removed in 3.0.0, is deleted on update; Joomla leaves files a new version no longer has.
 	 */
 	public function testUpdateRemovesImagenServiceFolder(): void
 	{

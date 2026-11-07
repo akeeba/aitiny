@@ -71,20 +71,39 @@ tests/integration/docker/run.sh --down
 |---|---|
 | `PluginInstalledTest` | AITiny and JCE installed; AITiny's editor integration loads on the article form in both editors |
 | `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token and from users below the access level; a control request gets through |
+| `AccessWarningTest` | With AITiny's own plugin Access not Public, backend pages warn the Super User, whose "Set the Access to Public" link (anti-CSRF token required; internal return URLs only) fixes it; the options page shows the warning as a field instead; no warning while the Access is Public, and frontend users never see or trigger anything |
 | `ImageAccessTest` | The image task honours the image feature's visibility and access level (guests, Registered users, feature off) |
 | `ImagePromptTest` | "Generate image prompt from article" sends the article text as written (no AI calls: the Custom service points at the `docker/fixtures/echo-ai.php` stub, which echoes the prompt back) |
 | `DockerSqlTest` | The suite's SQL helper returns every row and column, empty values included |
 | `ModelsTest` | Each provider's model list loads and still offers the test model |
 | `UpdateMigrationTest` | Installing the package over a 2.1.0-style install (an update) renames the saved per-action token options, keeping a value already saved under the new name, and replaces retired image models, and the Imagen service with Gemini |
 | `UntouchedInstallTest` | With the options as the installer stores them (never saved), the article form loads AITiny, and Generate works once only the provider settings are added (one MiniMax request) |
+| `SidecarAccessTest` | Every op of the AI overlay's tasks (`sidecarAsk`, `sidecarConversations`, `sidecarImage`, `sidecarMemory`) refuses guests (backend and site), requests without the token, the site application (even a Super User) and Registered users; unknown ops are bad requests; a control request gets past the checks |
+| `SidecarDreamTest` | Dream's overlay trigger (`sidecarDream`) is silent: guests, requests without the token, the site application and Registered users get an empty success and nothing happens (no Dream state, no memory file, no processed messages); nor while Dream is off or has no model for a different service; a control request runs a step (echo stub) |
+| `SidecarFeatureSwitchTest` | The overlay's tasks honour the options (overlay, saving, images, Custom action, memory), the denied user groups and the user's own AI Preferences, refusing even a Super User, while the features left on keep working |
+| `SidecarConversationsTest` | Saved conversations end to end: send, reply, list, search, rename, options, load, title, current conversation, delete, delete all, retention; another user's conversation is "not found" for every op |
+| `SidecarImageTest` | The Image tab task validates its prompt and reference image, and saves or discards only images this session generated (no image is generated: invalid key) |
+| `SidecarMemoryTest` | The memory file is created by the first question, and Reset offers a fresh one without saving it |
+| `SidecarOverlayTest` | Backend pages carry the overlay, its button and the allowed tabs; none of it when the overlay is off for the user, or on `tmpl=component` pages |
+| `SidecarSchemaTest` | The overlay's four tables exist after installing, after updating from a version without them, and an update keeps their data |
 | `fixtures.spec` | The browser fixtures' `sql()` returns every row and column, empty values included (no browser, no AI calls) |
 | `smoke.spec` | The article form carries AITiny's editor, image field and meta controls in both editors; the image dialog offers an image size only for models which take one |
 | `text-features.spec` | Generate, Proofread, Friendly, Professional, Concise and the "Translate To Greek" custom tool, in TinyMCE and JCE, per provider; plus streaming |
 | `altgen-metagen.spec` | Alt text from the editor and from an image field; meta description and keywords |
 | `images.spec` | Image generation from the editor and an image field, and image editing (Google, OpenAI) |
 | `perplexity.spec` | Streaming with Perplexity's Agent API events, played back (no Perplexity key, no AI calls) |
+| `sidecar-overlay.spec` | The AI overlay opens and closes with its button and with ALT-SHIFT-I, Escape closes it, it remembers the last tab across page loads, and the shortcut works without the button (no AI calls) |
+| `sidecar-ask.spec` | The Ask tab with conversations saved and not saved: warning, reply, AI title, rename, Markdown export, copy menu, reload, delete (no AI calls: the echo stub) |
+| `sidecar-conversations.spec` | The Conversations tab: list, search, open in Ask, delete one, delete all after confirming (no AI calls) |
+| `sidecar-image.spec` | The Image tab generates an image and saves it, showing its Media URI and URL (one live image provider: the first of OpenAI, Google) |
+| `sidecar-profile.spec` | The AI Preferences tab of the user edit page; the memory file only on the user's own profile; Reset, saving, restoring an earlier version and deleting the memory file (no AI calls) |
 | `jce3.spec` | Only with `--jce=3`: the editor is JCE 3's and AITiny's control is on it |
 | `jce-pro.spec` | Only with `--jce-pro`: the article's image fields stay JCE Pro's media fields and carry AITiny's buttons |
+
+The AI overlay ("sidecar") tests point the `Custom` service at `docker/fixtures/echo-ai.php` wherever they need a text
+reply, so only `sidecar-image.spec` spends money. They create a second backend Super User, `aitiny-e2e-other`, on first
+use, to check that nobody sees another user's conversations or memory file. com_ajax answers the overlay's HTTP 403 /
+400 / 404 errors with HTTP 200 and `success: false`, so the PHPUnit tests tell them apart by their exact messages.
 
 Checks are deliberately loose: a reply exists, it is not the input handed back, it carries no `<think>` reasoning,
 the "Translate To Greek" tool replies with Greek, there is at least one keyword, a generated image is a real image

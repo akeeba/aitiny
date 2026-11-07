@@ -91,7 +91,8 @@
 		"joomla/filesystem": "^3.2",
 		"joomla/uri": "^3.0",
 		"symfony/http-client": "^6.4",
-		"composer/ca-bundle": "^1.5"
+		"composer/ca-bundle": "^1.5",
+		"joomla/database": "^3.0"
 	},
 	"autoload-dev": {
 		"psr-4": {

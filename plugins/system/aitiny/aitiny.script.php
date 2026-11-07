@@ -63,7 +63,7 @@ class PlgSystemAitinyInstallerScript
 	 * Up to 2.1.0 these six fields lacked the "max_" the code reads, so their values were ignored (gh-38).
 	 *
 	 * @var   array<string, string>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const RENAMED_PARAMS = [
 		'friendly_completion_tokens'     => 'friendly_max_completion_tokens',
@@ -82,7 +82,7 @@ class PlgSystemAitinyInstallerScript
 	 * was saved as gpt-image-1-5, which is not OpenAI's model ID (gh-41).
 	 *
 	 * @var   array<string, array<string, string>>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const RENAMED_VALUES = [
 		'image_service' => ['Imagen' => 'Gemini'],
@@ -116,7 +116,7 @@ class PlgSystemAitinyInstallerScript
 	 * only when the text service is Perplexity.
 	 *
 	 * @var   array<string, string>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 * @link  https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/overview
 	 */
 	private const PERPLEXITY_MODELS = [
@@ -131,7 +131,7 @@ class PlgSystemAitinyInstallerScript
 	 * The text model options: the global one, then each action's. Custom actions keep theirs in the customactions rows.
 	 *
 	 * @var   string[]
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const MODEL_PARAMS = [
 		'model', 'gen_model', 'proofread_model', 'friendly_model', 'professional_model', 'concise_model', 'custom_model',
@@ -146,7 +146,7 @@ class PlgSystemAitinyInstallerScript
 	 * and update. Its form default is 0: options without it, or with 0, were saved by an affected version.
 	 *
 	 * @var   string
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const FLUX_FIXED_PARAM = 'image_flux_endpoint_fixed';
 
@@ -154,7 +154,7 @@ class PlgSystemAitinyInstallerScript
 	 * The Flux endpoints whose labels were swapped up to 2.1.0, as saved endpoint => the endpoint its label named.
 	 *
 	 * @var   array<string, string>
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const SWAPPED_FLUX_ENDPOINTS = [
 		'api.us.bfl.ai'  => 'api.eu1.bfl.ai',
@@ -164,10 +164,10 @@ class PlgSystemAitinyInstallerScript
 	/**
 	 * Folders of earlier versions which this version no longer has, relative to the plugin's folder.
 	 *
-	 * Joomla does not remove them on update. The Imagen image service was removed in 2.2.0 (gh-46).
+	 * Joomla does not remove them on update. The Imagen image service was removed in 3.0.0 (gh-46).
 	 *
 	 * @var   string[]
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	private const OBSOLETE_FOLDERS = [
 		'src/Library/ImageService/Imagen',
@@ -254,7 +254,7 @@ class PlgSystemAitinyInstallerScript
 	 * @param   InstallerAdapter  $parent  The parent installer adapter.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function postflight(string $type, InstallerAdapter $parent): void
 	{
@@ -296,7 +296,7 @@ class PlgSystemAitinyInstallerScript
 	 * Applies the option migrations (migrateParams, migrateFluxEndpoint) to the plugin's saved options in the database.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function migrateSavedParams(): void
 	{
@@ -360,7 +360,7 @@ class PlgSystemAitinyInstallerScript
 	 * @param   array  $params  The plugin options, as decoded from the database.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function migrateParams(array $params): array
 	{
@@ -405,7 +405,7 @@ class PlgSystemAitinyInstallerScript
 	 * @param   array  $params  The plugin options, as decoded from the database.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function migrateFluxEndpoint(array $params): array
 	{
@@ -432,7 +432,7 @@ class PlgSystemAitinyInstallerScript
 	 * @param   string  $pluginRoot  The plugin's folder.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function removeObsoleteFolders(string $pluginRoot): void
 	{
@@ -465,7 +465,7 @@ class PlgSystemAitinyInstallerScript
 	 * @param   array  $params  The plugin options, as decoded from the database.
 	 *
 	 * @return  array
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	private function migratePerplexityModels(array $params): array
 	{

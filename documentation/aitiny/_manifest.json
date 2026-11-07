@@ -54,6 +54,32 @@
                 {
                     "slug": "image-editing",
                     "title": "Editing images with AI"
+                },
+                {
+                    "slug": "sidecar",
+                    "title": "The AI Assistant",
+                    "children": [
+                        {
+                            "slug": "sidecar-ask",
+                            "title": "The Ask tab"
+                        },
+                        {
+                            "slug": "sidecar-image",
+                            "title": "The Image tab"
+                        },
+                        {
+                            "slug": "sidecar-conversations",
+                            "title": "The Conversations tab"
+                        },
+                        {
+                            "slug": "sidecar-preferences",
+                            "title": "AI Preferences"
+                        },
+                        {
+                            "slug": "memory",
+                            "title": "Memory and Dream"
+                        }
+                    ]
                 }
             ]
         },

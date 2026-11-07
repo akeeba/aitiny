@@ -60,6 +60,13 @@ export class AITinyAPI
      */
     #controller
 
+    /**
+     * @param {Object|null} options    The configuration. Default: the `plg_system_aitiny` script options. Keys used:
+     *                                 `endpoint` (the URL generate() posts to), `service`, `stream`, and the optional
+     *                                 `extraFields` (additional form fields generate() sends: arrays are sent as
+     *                                 `name[]`, booleans as 1 / 0; null and undefined values are left out).
+     * @param {Object|null} callbacks  `nonStreamingResponse`, `streamingResponse`, `finishedStreaming`.
+     */
     constructor(options = null, callbacks = null)
     {
         // Set the options. If none are provided, use the default options.
@@ -185,7 +192,7 @@ export class AITinyAPI
      * Returns the extension-specific information third-party extensions put on the page, if any.
      *
      * @returns {Object|null} NULL when there is none.
-     * @since   2.2.0
+     * @since   3.0.0
      */
     static getExtras()
     {
@@ -203,7 +210,7 @@ export class AITinyAPI
      * Is there any extension-specific information on the page?
      *
      * @returns {boolean}
-     * @since   2.2.0
+     * @since   3.0.0
      */
     static hasExtras()
     {
@@ -216,7 +223,7 @@ export class AITinyAPI
      * The server sends them in the X-AITiny-Notices header, as base64-encoded JSON.
      *
      * @param {Response} response - The HTTP response.
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #reportNotices(response)
     {
@@ -369,6 +376,8 @@ export class AITinyAPI
             }
         });
 
+        this.#appendExtraFields(formData);
+
         const extras = includeExtras ? AITinyAPI.getExtras() : null;
 
         if (extras !== null)
@@ -388,6 +397,44 @@ export class AITinyAPI
                 signal: this.#controller.signal,
             }
         )
+    }
+
+    /**
+     * Appends the optional `extraFields` of the options to a request's form data.
+     *
+     * @param   {FormData} formData
+     * @returns {void}
+     * @since   3.0.0
+     */
+    #appendExtraFields(formData)
+    {
+        const extraFields = this.#options?.extraFields;
+
+        if (!extraFields || typeof extraFields !== "object")
+        {
+            return;
+        }
+
+        const toString = value => typeof value === "boolean" ? (value ? "1" : "0") : String(value);
+
+        for (const [name, value] of Object.entries(extraFields))
+        {
+            if (value === null || value === undefined)
+            {
+                continue;
+            }
+
+            if (Array.isArray(value))
+            {
+                value
+                    .filter(item => item !== null && item !== undefined)
+                    .forEach(item => formData.append(name + "[]", toString(item)));
+
+                continue;
+            }
+
+            formData.append(name, toString(value));
+        }
     }
 
     async #fetchAltGenFromBackend(prompt)
@@ -692,7 +739,7 @@ export class AITinyAPI
      * @param   {string} message  The payload, i.e. everything after the `data:` prefix.
      * @returns {string|null} The text delta, empty string if there is none, NULL when the response is complete.
      * @throws  {Error} When the AI service reports an error.
-     * @since   2.2.0
+     * @since   3.0.0
      * @link    https://docs.perplexity.ai/api-reference/agent-post
      */
     #parsePerplexityAgentDataLine(message)

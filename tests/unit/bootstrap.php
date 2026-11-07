@@ -18,7 +18,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 /**
  * `phing git` runs `composer install --no-dev`, which removes the framework packages these tests need.
  */
-if (!class_exists(\Joomla\Registry\Registry::class))
+if (!class_exists(\Joomla\Registry\Registry::class) || !class_exists(\Joomla\Database\DatabaseDriver::class))
 {
 	fwrite(STDERR, "The unit tests need the Composer dev dependencies. Run `composer install` and try again.\n");
 
@@ -33,6 +33,8 @@ foreach (
 		\Joomla\CMS\Uri\Uri::class         => 'Uri.php',
 		\Joomla\CMS\Plugin\PluginHelper::class => 'PluginHelper.php',
 		\Joomla\CMS\Cache\Controller\CallbackController::class => 'CallbackController.php',
+		\Joomla\CMS\User\User::class     => 'User.php',
+		\Joomla\CMS\Session\Session::class => 'Session.php',
 	] as $class => $file
 )
 {

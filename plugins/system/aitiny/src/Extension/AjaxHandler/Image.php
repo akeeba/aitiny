@@ -10,10 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\AjaxHandler;
 \defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\Helper\Logger;
-use Akeeba\Plugin\System\AITiny\Library\Config\AIImageConfig;
 use Akeeba\Plugin\System\AITiny\Library\Helper\ImageOperations;
-use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceFactory;
-use Akeeba\Plugin\System\AITiny\Library\ImageService\ImageServiceInterface;
 use Akeeba\Plugin\System\AITiny\Library\JoomlaMedia\MediaProviderHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -28,6 +25,8 @@ use RuntimeException;
  */
 class Image extends AbstractHandler implements AjaxHandlerInterface
 {
+	use ImageGenerationTrait;
+
 	private bool $checkToken = true;
 
 	private string $requestSource = 'post';
@@ -66,15 +65,7 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_ACCESS_LEVEL'), 403);
 		}
 
-		if (function_exists('set_time_limit'))
-		{
-			@set_time_limit(0);
-		}
-
-		if (function_exists('error_reporting'))
-		{
-			error_reporting(0);
-		}
+		$this->prepareForImageGeneration();
 
 		// Get the input
 		$input       = $this->getApplication()->getInput()->{$this->requestSource};
@@ -85,48 +76,18 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 		$referenceImage     = $input->getRaw('reference_image', '');
 		$referenceImagePath = $input->getRaw('reference_image_path', '');
 
-		// Validate the reference image submitted as a base64 data URI. This closes the
-		// authenticated-SSRF / parser-bomb vector (issue H2) by ensuring the AI image
-		// service only ever receives a properly typed, size-capped image payload.
-		if (!empty($referenceImage))
-		{
-			if (str_starts_with($referenceImage, 'data:'))
-			{
-				$referenceImage = ImageOperations::validateDataUriImage($referenceImage);
-			}
-			elseif (!ImageOperations::isValidImage($referenceImage))
-			{
-				throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_LIB_ERR_INVALID_REFERENCE_IMAGE'));
-			}
-		}
-
-		// Read the reference image from the supplied path / Media URI / URL.
-		// Uses the safe counterpart of readImage(): URL normalisation, host check,
-		// local-file fast path when the URL is under the site domain, HTTP fetch
-		// otherwise, and an unconditional magic-byte validation on the payload.
-		if (empty($referenceImage) && !empty($referenceImagePath))
-		{
-			$referenceImage = ImageOperations::readReferenceImage($referenceImagePath);
-		}
-
-		// Get plugin parameters
-		$pluginParams  = $this->getPluginParams();
-		$serviceName   = $pluginParams->get('image_service', 'Gemini');
-		$factory       = new ImageServiceFactory();
-		$serviceConfig = AIImageConfig::fromPlugin($pluginParams)
-			->withStyle($style ?: null)
-			->withSize($size ?: null)
-			->withAspectRatio($aspectRatio ?: null);
+		// Validate the reference image (data URI), or read it from the supplied path / Media URI / URL.
+		$referenceImage = $this->resolveReferenceImage($referenceImage, $referenceImagePath);
 
 		// Get the service object
-		$service = $factory->get($serviceName, $serviceConfig);
+		$pluginParams = $this->getPluginParams();
+		$service      = $this->createImageService($pluginParams, $style, $size, $aspectRatio);
 
 		Logger::info('Sending image generation request to the AI service and returning the final results');
 
 		try
 		{
-			$format   = strtolower($pluginParams->get('image_format') ?: 'png');
-			$format   = in_array($format, ['png', 'jpg', 'webp']) ? $format : 'png';
+			$format   = $this->getImageFormat($pluginParams);
 			$cacheKey = hash('sha256', $prompt . $style . $size . $aspectRatio . $referenceImage);
 			$filename = $cacheKey . '.' . $format;
 			$mediaUri = ImageOperations::makeMediaURI($filename);
@@ -139,39 +100,22 @@ class Image extends AbstractHandler implements AjaxHandlerInterface
 			}
 			catch (\Throwable)
 			{
-				if (!empty($referenceImage))
-				{
-					if (!$service->hasCapability(ImageServiceInterface::CAP_IMG2IMG))
-					{
-						throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_FE_ERR_NO_IMG2IMG_CAPABILITY'));
-					}
-
-					$imageData = $service->imageToImage($prompt, [$referenceImage]);
-				}
-				else
-				{
-					$imageData = $service->textToImage($prompt);
-				}
-
+				$imageData       = $this->generateImageData($service, $prompt, $referenceImage);
 				$actualMediaPath = ImageOperations::saveImage($imageData, $mediaUri);
 			}
 			$attribs         = $this->getResponsiveMediaAttributes($imageData, $actualMediaPath);
-			$mph             = new MediaProviderHelper(Factory::getApplication());
-			$pathInfo        = $mph->splitMediaPath($actualMediaPath);
-			$adapter         = $mph->getAdapter($pathInfo['adapter']);
-			$url             = $adapter->getUrl($pathInfo['path']);
-			$mediaFieldUri   = $mph->mediaUriToMediaFieldURI($actualMediaPath);
+			$links           = $this->getMediaLinks($actualMediaPath);
 
 			return [
 				'media'         => $actualMediaPath,
-				'url'           => $url,
+				'url'           => $links['url'],
 				'attribs'       => $attribs,
-				'mediaFieldUri' => $mediaFieldUri,
+				'mediaFieldUri' => $links['mediaFieldUri'],
 			];
 		}
 		catch (\Throwable $e)
 		{
-			Logger::critical('Image generation failed: ' . $e->getMessage());
+			Logger::critical(sprintf('Image generation failed (%s #%d)', get_class($e), $e->getCode()));
 			Logger::debug($e->getFile() . ':' . $e->getLine());
 
 			throw $e;

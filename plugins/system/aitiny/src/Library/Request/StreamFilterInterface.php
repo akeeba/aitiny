@@ -12,7 +12,7 @@ defined('_JEXEC') || die;
 /**
  * A filter for the response body which RequestInterface::proxyRequest() relays to the browser.
  *
- * @since  2.2.0
+ * @since  3.0.0
  */
 interface StreamFilterInterface
 {
@@ -22,7 +22,7 @@ interface StreamFilterInterface
 	 * @param   string  $chunk  The bytes received from the service.
 	 *
 	 * @return  string  The bytes to send to the browser now.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function write(string $chunk): string;
 
@@ -30,7 +30,7 @@ interface StreamFilterInterface
 	 * Called once the response has been received in full.
 	 *
 	 * @return  string  Any remaining bytes to send to the browser.
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	public function finish(): string;
 }

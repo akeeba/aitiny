@@ -100,24 +100,98 @@
         }
     };
 
-    const onModelReloadButtonClick = async (event) =>
+    /**
+     * Returns the value of a plugin option on the plugin configuration page.
+     *
+     * @param   {string}  name  The option name, e.g. "service".
+     * @returns {string}
+     */
+    const getParam = (name) =>
+        document.forms["adminForm"]
+            ?.querySelector(`[name="jform[params][${name}]"]`)
+            ?.value ?? "";
+
+    /**
+     * Returns the AI service a Reload button lists the models of: the options named by its data-servicefield,
+     * data-endpointfield and data-apikeyfield attributes (AIModelField). An empty service of a field with its own
+     * service (e.g. Dream's "Same as the main AI service") means the main service, endpoint and API key.
+     *
+     * @param   {HTMLElement}  button  The Reload button.
+     * @returns {{service: string, endpoint: string, apikey: string}}
+     */
+    const getSource = (button) =>
+    {
+        let fields = {
+            service:  button.dataset.servicefield || "service",
+            endpoint: button.dataset.endpointfield || "endpoint",
+            apikey:   button.dataset.apikeyfield || "apikey",
+        };
+
+        if (fields.service !== "service" && getParam(fields.service).trim() === "")
+        {
+            fields = {service: "service", endpoint: "endpoint", apikey: "apikey"};
+        }
+
+        const service = getParam(fields.service).trim();
+
+        return {
+            service,
+            // Only the Custom service has an endpoint, as in AIModelField.
+            endpoint: service.toLowerCase() === "custom" ? getParam(fields.endpoint) : "",
+            apikey:   getParam(fields.apikey),
+        };
+    };
+
+    const sameSource = (a, b) => a.service === b.service && a.endpoint === b.endpoint && a.apikey === b.apikey;
+
+    /**
+     * Replaces the options of a model SELECT, keeping its empty option ("Use Default" or "Select a Model") and its
+     * selection.
+     *
+     * @param   {HTMLSelectElement}       elSelect  The model drop-down.
+     * @param   {Object<string, string>}  models    Model ID => description.
+     */
+    const replaceOptions = (elSelect, models) =>
+    {
+        const selected = elSelect.value;
+        const empty    = elSelect.querySelector("option[value=\"\"]");
+
+        elSelect.replaceChildren();
+
+        if (empty)
+        {
+            elSelect.appendChild(empty);
+        }
+
+        // Keep a selected model the service does not list: without its option, saving would lose it.
+        const entries = Object.entries(models);
+
+        if (selected !== "" && !Object.prototype.hasOwnProperty.call(models, selected))
+        {
+            entries.push([selected, selected]);
+        }
+
+        entries.forEach(([id, description]) =>
+        {
+            const option       = document.createElement("option");
+            option.value       = id;
+            option.textContent = description;
+            elSelect.appendChild(option);
+        });
+
+        elSelect.value = selected;
+    };
+
+    const onModelReloadButtonClick = async (button) =>
     {
         // Get the necessary AI service connection information from the plugin configuration page
-        const service  = document.forms["adminForm"]
-            ?.querySelector("select[name=\"jform[params][service]\"]")
-            ?.value ?? "";
-        const endpoint = document.forms["adminForm"]
-            ?.querySelector("input[name=\"jform[params][endpoint]\"]")
-            ?.value ?? "";
-        const apikey   = document.forms["adminForm"]
-            ?.querySelector("input[name=\"jform[params][apikey]\"]")
-            ?.value ?? "";
+        const source = getSource(button);
 
         // Construct the POST data
         const formData = new FormData();
-        formData.append("service", service);
-        formData.append("endpoint", endpoint);
-        formData.append("apikey", apikey);
+        formData.append("service", source.service);
+        formData.append("endpoint", source.endpoint);
+        formData.append("apikey", source.apikey);
         formData.append(Joomla.getOptions("csrf.token"), 1);
 
         // Block the interface
@@ -142,30 +216,20 @@
                       throw new Error(Joomla.Text._("PLG_SYSTEM_AITINY_FIELD_MODEL_ERR_NO_RESPONSE"));
                   }
 
-                  let options= '';
+                  const models = incoming.data[0] ?? {};
 
-                  for (var modelKey in incoming.data[0])
-                  {
-                      if (!incoming.data[0].hasOwnProperty(modelKey))
-                      {
-                          continue;
-                      }
+                  // Update the model drop-downs of the same service only: e.g. Dream's model may use another one.
+                  [].slice.call(document.querySelectorAll("button.aitinybtn-modelreload"))
+                    .filter(other => sameSource(getSource(other), source))
+                    .forEach(other =>
+                    {
+                        const elSelect = other.closest(".input-group")?.querySelector("select");
 
-                      const modelDescription = incoming.data[0][modelKey];
-
-                      options = `${options} <option value="${modelKey}">${modelDescription}</option>`;
-                  }
-
-                  // Update all model SELECT elements.
-                  [].slice.call(
-                      document.forms["adminForm"].querySelectorAll("select[name^=\"jform[params]\"][name*=model]")
-                  ).forEach(elSelect =>
-                  {
-                      const selected = elSelect.value;
-
-                      elSelect.innerHTML = options;
-                      elSelect.value = selected;
-                  })
+                        if (elSelect)
+                        {
+                            replaceOptions(elSelect, models);
+                        }
+                    });
               })
               .catch(error =>
               {
@@ -180,7 +244,15 @@
               })
     };
 
-    // Initialise (always run after DOM is loaded since it's loaded deferred)
-    [].slice.call(document.querySelectorAll("button.aitinybtn-modelreload"))
-      .forEach(button => button.addEventListener("click", onModelReloadButtonClick));
+    // Initialise (always run after DOM is loaded since it's loaded deferred). Delegated, so that the buttons of
+    // subform rows added later work too.
+    document.addEventListener("click", (event) =>
+    {
+        const button = event.target.closest?.("button.aitinybtn-modelreload");
+
+        if (button)
+        {
+            onModelReloadButtonClick(button);
+        }
+    });
 })(window, document);

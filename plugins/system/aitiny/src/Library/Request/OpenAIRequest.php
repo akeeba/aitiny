@@ -297,7 +297,7 @@ class OpenAIRequest extends AbstractRequest
 	 * @param   int  $targetLevel  The output buffer nesting level to leave in place.
 	 *
 	 * @return  void
-	 * @since   2.2.0
+	 * @since   3.0.0
 	 */
 	protected static function clearOutputBuffers(int $targetLevel = 0): void
 	{

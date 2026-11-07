@@ -48,7 +48,7 @@ Previous generation models. The Ultra variant does not support size selection.
 First generation Flux model.
 
 > [!NOTE]
-> Black Forest Labs retired FLUX.1 \[Pro\] in October 2025. Updating to AITiny 2.2.0 or later switches sites using it to
+> Black Forest Labs retired FLUX.1 \[Pro\] in October 2025. Updating to AITiny 3.0.0 or later switches sites using it to
 > FLUX1.1 \[Pro\].
 
 ## Capabilities
@@ -62,7 +62,7 @@ First generation Flux model.
 
 1. Create an account at [Black Forest Labs](https://blackforestlabs.ai) and obtain an API key.
 1. Edit the **System - AITiny** plugin.
-1. Go to the **Image generation** tab.
+1. Go to the **Images** tab.
 1. Under **Image Service** select `Flux`.
 1. Select the **Flux Endpoint** closest to your server's location (Global, EU, EU1, US, or US1).
 1. Enter your API key.

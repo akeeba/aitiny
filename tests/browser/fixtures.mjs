@@ -8,7 +8,7 @@
  */
 import {test as base, expect, collectPageProblems, PHP_ERROR_PATTERN} from '../../../buildfiles/playwright/lib/index.mjs';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {copyFileSync, readFileSync, rmSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -112,6 +112,57 @@ export function hasImages(provider)
 	}
 
 	return true;
+}
+
+const ECHO_STUB = 'echo-ai.php';
+
+/**
+ * Points the Custom service at tests/integration/docker/fixtures/echo-ai.php, an OpenAI-compatible endpoint which
+ * replies with the last user message it was sent: replies are known exactly, and nothing is paid for. Not streaming:
+ * the stub answers with JSON only. Undo with removeEchoStub().
+ */
+export function useEchoStub()
+{
+	copyFileSync(join(dockerDir, 'fixtures', ECHO_STUB), join(WWW, ECHO_STUB));
+
+	// The web container serves the site to the php container, which runs AITiny, as http://web/.
+	setParams({service: 'Custom', endpoint: `http://web/${ECHO_STUB}/`, apikey: 'not-a-real-key', model: 'echo', try_start: 0, stream: 0});
+}
+
+/**
+ * Removes the echo stub and puts the suite's baseline provider (MiniMax) back.
+ */
+export function removeEchoStub()
+{
+	rmSync(join(WWW, ECHO_STUB), {force: true});
+	useProvider('minimax');
+}
+
+/**
+ * Runs a Joomla console command in the php container. Arguments are visible in process listings: never a provider
+ * setting or anything else secret.
+ */
+export function joomlaCli(...args)
+{
+	return compose('php', ['php', 'cli/joomla.php', ...args]);
+}
+
+/**
+ * The ID of a backend Super User for the tests, created on first use (tests/integration/src/SidecarTestCase.php
+ * creates the same account). Its password is not a secret: the account only lives on the throwaway site.
+ */
+export function ensureOtherSuperUser()
+{
+	const username = 'aitiny-e2e-other';
+	const find     = () => sql(`SELECT id FROM #__users WHERE username = '${username}'`);
+
+	if (!find().length)
+	{
+		joomlaCli('user:add', `--username=${username}`, '--name=AITiny E2E Other Admin', '--password=Other-Passw0rd-E2E-Admin',
+			'--email=aitiny-e2e-other@example.com', '--usergroup=Super Users');
+	}
+
+	return parseInt(find()[0][0], 10);
 }
 
 /**
@@ -272,3 +323,118 @@ export function plainText(html)
 {
 	return html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 }
+
+// --- AI overlay ("sidecar") ------------------------------------------------------------------------------------------
+
+/** The Super User run.sh creates. */
+export const ADMIN_ID = 1234;
+
+/** A backend page without an editor, where the overlay's keyboard shortcuts reach the page. */
+export const SIDECAR_PAGE = '/administrator/index.php?option=com_content&view=articles';
+
+/**
+ * The overlay options every sidecar spec starts from: everything on, as the installer leaves them, Dream off, not
+ * streaming. Group lists are emptied with '' (merge-params.php cannot shrink a saved list to an empty one).
+ */
+export const SIDECAR_PARAMS = {
+	sidecar_enabled: 1, sidecar_button: 1, sidecar_groups_allow: '', sidecar_groups_deny: '',
+	sidecar_shortcut_toggle: 'ALT-SHIFT-I',
+	conversations_save: 1, conversations_groups_allow: '', conversations_groups_deny: '', conversations_max_per_user: 100,
+	conversations_max_total: 0,
+	memory_enabled: 1, memory_groups_allow: '', memory_groups_deny: '',
+	dream_enabled: 0,
+	custom_show: 1, custom_accesslevel: 6, image_show: 1, image_accesslevel: 6,
+	stream: 0,
+};
+
+const AI_PREFERENCES = ['aitiny_overlay', 'aitiny_button', 'aitiny_save', 'aitiny_memory', 'aitiny_siteinfo', 'aitiny_dream'];
+
+/**
+ * Puts the overlay options and the Super User's AI Preferences ("Use Global") back to the defaults.
+ */
+export function resetSidecar()
+{
+	setParams(SIDECAR_PARAMS);
+	sql(`UPDATE #__users SET params = JSON_REMOVE(IF(JSON_VALID(params), params, '{}'), ${AI_PREFERENCES.map(name => `'$.${name}'`).join(', ')}) WHERE id = ${ADMIN_ID}`);
+}
+
+/**
+ * Deletes a user's saved conversations (with their messages) and memory file.
+ */
+export function deleteSidecarData(userId = ADMIN_ID)
+{
+	sql(`DELETE m FROM #__aitiny_messages m JOIN #__aitiny_conversations c ON c.id = m.conversation_id WHERE c.user_id = ${userId};
+DELETE FROM #__aitiny_conversations WHERE user_id = ${userId};
+DELETE FROM #__aitiny_memory WHERE user_id = ${userId};`);
+}
+
+/**
+ * The overlay's visible toggle button. Atum repeats status bar modules in a "more" dropdown on narrow screens.
+ */
+export const sidecarToggle = page => page.locator('[data-aitiny-sidecar-toggle]:visible').first();
+
+/**
+ * Opens the overlay with its button and, optionally, shows a tab.
+ */
+export async function openSidecar(page, tab = null)
+{
+	await page.waitForFunction(() => !!window.AITinySidecar);
+
+	const overlay = page.locator('#aitiny-sidecar');
+
+	if (!await overlay.isVisible())
+	{
+		await sidecarToggle(page).click();
+		await expect(overlay).toBeVisible();
+	}
+
+	if (tab)
+	{
+		await page.locator(`#aitiny-sidecar-tab-${tab}`).click();
+		await expect(page.locator(`#aitiny-sidecar-tab-${tab}`)).toHaveAttribute('aria-selected', 'true');
+	}
+
+	return overlay;
+}
+
+/**
+ * Waits for the Ask tab's reply number `count` (1 = the first) and returns its text. Fails with the tab's error
+ * message (redacted) instead of timing out when the request fails.
+ */
+export async function waitForAskReply(page, count = 1)
+{
+	const replies = page.locator('#aitiny-sidecar article.aitiny-sidecar-msg-assistant:not(.aitiny-sidecar-msg-pending)');
+	const error   = page.locator('#aitiny-sidecar [data-ask-errors] > *').first();
+
+	await expect(replies.nth(count - 1).or(error)).toBeVisible();
+
+	if (await error.isVisible())
+	{
+		throw new Error(`The Ask tab reported an error: ${redact(await error.innerText())}`);
+	}
+
+	return (await replies.nth(count - 1).locator('.aitiny-sidecar-msg-body').innerText()).trim();
+}
+
+/**
+ * Makes window.confirm() answer `answer` without a dialog, and records the questions asked in
+ * window.__aitinyConfirms. A real dialog would count as unexpected (see the `problems` fixture).
+ */
+export async function answerConfirm(page, answer)
+{
+	await page.evaluate(value =>
+	{
+		window.__aitinyConfirms = window.__aitinyConfirms ?? [];
+		window.confirm          = message =>
+		{
+			window.__aitinyConfirms.push(String(message));
+
+			return value;
+		};
+	}, answer);
+}
+
+/**
+ * The questions window.confirm() was asked since answerConfirm().
+ */
+export const confirmsAsked = page => page.evaluate(() => window.__aitinyConfirms ?? []);

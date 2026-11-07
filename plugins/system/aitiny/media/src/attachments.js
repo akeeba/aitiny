@@ -91,19 +91,45 @@ export class AITinyAttachments
     #isDisabled = false;
 
     /**
+     * Prefix of the IDs of the generated rows and file inputs.
+     *
+     * @type {string}
+     */
+    #idPrefix = "plg_system_aitiny_attachment";
+
+    /**
      * Constructor.
      *
      * Binds to the modal template elements without activating event handlers.
      *
-     * @since 2.2.0
+     * Another UI (e.g. the AI overlay) can reuse the controller with its own markup by passing its elements, each as
+     * an element or an element ID. The default is the editor modal's elements.
+     *
+     * @param {Object}             [elements]
+     * @param {HTMLElement|string} [elements.card]           Shown only when attachments are possible.
+     * @param {HTMLElement|string} [elements.rowsContainer]  Where the attachment rows go.
+     * @param {HTMLElement|string} [elements.addButton]      The Add Attachment button.
+     * @param {HTMLElement|string} [elements.validation]     The aria-live validation message.
+     * @param {string}             [elements.idPrefix]       Prefix of the IDs of the generated rows and file inputs.
+     *
+     * @since 3.0.0
      */
-    constructor()
+    constructor(elements = {})
     {
-        this.#card              = document.getElementById("plg_system_aitiny_card_attachments");
-        this.#rowsContainer     = document.getElementById("plg_system_aitiny_attachment_rows");
-        this.#addButton         = document.getElementById("plg_system_aitiny_add_attachment");
-        this.#validationElement = document.getElementById("plg_system_aitiny_attachment_validation");
+        const find = (value, defaultId) => value instanceof HTMLElement
+            ? value
+            : document.getElementById(typeof value === "string" && value !== "" ? value : defaultId);
+
+        this.#card              = find(elements?.card, "plg_system_aitiny_card_attachments");
+        this.#rowsContainer     = find(elements?.rowsContainer, "plg_system_aitiny_attachment_rows");
+        this.#addButton         = find(elements?.addButton, "plg_system_aitiny_add_attachment");
+        this.#validationElement = find(elements?.validation, "plg_system_aitiny_attachment_validation");
         this.#onAddClickHandler = this.#onAddClick.bind(this);
+
+        if (typeof elements?.idPrefix === "string" && elements.idPrefix !== "")
+        {
+            this.#idPrefix = elements.idPrefix;
+        }
     }
 
     /**
@@ -116,7 +142,7 @@ export class AITinyAttachments
      * @param {string[]} config.mimeTypes Allowed MIME types.
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     configure({enabled = false, maxFiles = 10, maxBytes = 0, mimeTypes = []} = {})
     {
@@ -141,7 +167,7 @@ export class AITinyAttachments
      * Remove the Add Attachment click handler when the modal closes.
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     unbind()
     {
@@ -155,7 +181,7 @@ export class AITinyAttachments
      * Remove all rows and clear validation.
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     clear()
     {
@@ -173,7 +199,7 @@ export class AITinyAttachments
      * Return the currently selected non-empty files.
      *
      * @returns {File[]}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     getFiles()
     {
@@ -200,7 +226,7 @@ export class AITinyAttachments
      * Validate the current selection and announce any error.
      *
      * @returns {boolean}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     validate()
     {
@@ -279,7 +305,7 @@ export class AITinyAttachments
      * @param {boolean} disabled
      *
      * @returns {void}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     setDisabled(disabled)
     {
@@ -307,7 +333,7 @@ export class AITinyAttachments
      * Handle clicks on the Add Attachment button.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #onAddClick()
     {
@@ -333,14 +359,14 @@ export class AITinyAttachments
      * Create a new empty attachment row.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #addRow()
     {
         this.#rowCounter++;
 
-        const rowId   = `plg_system_aitiny_attachment_row_${this.#rowCounter}`;
-        const inputId = `plg_system_aitiny_attachment_file_${this.#rowCounter}`;
+        const rowId   = `${this.#idPrefix}_row_${this.#rowCounter}`;
+        const inputId = `${this.#idPrefix}_file_${this.#rowCounter}`;
 
         const row = document.createElement("div");
         row.className = "plg_system_aitiny_attachment_row";
@@ -375,7 +401,7 @@ export class AITinyAttachments
      *
      * @private
      * @param {HTMLElement} row
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #removeRow(row)
     {
@@ -393,7 +419,7 @@ export class AITinyAttachments
      * Handle file selection changes.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #onSelectionChange()
     {
@@ -405,7 +431,7 @@ export class AITinyAttachments
      * Recompute UI state after a selection or removal.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #recompute()
     {
@@ -417,7 +443,7 @@ export class AITinyAttachments
      * Show or hide the attachment card.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #updateVisibility()
     {
@@ -431,7 +457,7 @@ export class AITinyAttachments
      * Enable or disable the Add Attachment button based on the row count.
      *
      * @private
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #updateAddButton()
     {
@@ -452,7 +478,7 @@ export class AITinyAttachments
      *
      * @private
      * @param {string} message
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #setValidation(message)
     {
@@ -469,7 +495,7 @@ export class AITinyAttachments
      * @param {string} key
      * @param {...*}   args
      * @returns {string}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #formatMessage(key, ...args)
     {
@@ -489,7 +515,7 @@ export class AITinyAttachments
      * @private
      * @param {number} bytes
      * @returns {string}
-     * @since 2.2.0
+     * @since 3.0.0
      */
     #formatBytes(bytes)
     {

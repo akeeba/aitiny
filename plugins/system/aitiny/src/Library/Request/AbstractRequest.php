@@ -21,7 +21,7 @@ abstract class AbstractRequest implements RequestInterface
 	/**
 	 * @param   string                    $endpoint    The service endpoint URL.
 	 * @param   array                     $headers     HTTP headers to send with every request.
-	 * @param   HttpClientInterface|null  $httpClient  The HTTP client to use; NULL creates one per request. (Since 2.2.0)
+	 * @param   HttpClientInterface|null  $httpClient  The HTTP client to use; NULL creates one per request. (Since 3.0.0)
 	 *
 	 * @since   2.0.0
 	 */

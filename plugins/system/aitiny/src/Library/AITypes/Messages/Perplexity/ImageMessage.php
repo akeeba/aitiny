@@ -14,14 +14,14 @@ use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\ImageMessage as 
 /**
  * An image message to send to Perplexity's Agent API, as an input_image content part with a data URI.
  *
- * @since 2.2.0
+ * @since 3.0.0
  * @link  https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/how-to
  */
 class ImageMessage extends OpenAIImageMessage
 {
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	public function __construct(string $imageURL, bool $isFile = false)
 	{
@@ -32,7 +32,7 @@ class ImageMessage extends OpenAIImageMessage
 
 	/**
 	 * @inheritDoc
-	 * @since 2.2.0
+	 * @since 3.0.0
 	 */
 	protected function getPayloadData(): string|array
 	{

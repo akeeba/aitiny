@@ -26,9 +26,13 @@ final class CliCodeUsesAppLanguageTest extends TestCase
 			glob(self::SRC . 'Library/ImageService/*.php'),
 			glob(self::SRC . 'Library/ImageService/*/*.php'),
 			glob(self::SRC . 'Library/Request/*.php'),
+			// Dream's Scheduled Tasks run in the CLI too.
+			glob(self::SRC . 'Library/Dream/*.php'),
+			glob(self::SRC . 'Library/Memory/*.php'),
 			[
 				self::SRC . 'Library/Helper/ImageStyle.php',
 				self::SRC . 'Library/Helper/ImageConversion.php',
+				self::SRC . 'Extension/PluginTrait/SchedulerTrait.php',
 			]
 		);
 
