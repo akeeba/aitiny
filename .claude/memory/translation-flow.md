@@ -27,6 +27,7 @@ en-GB (source), el-GR, fr-FR, de-DE, es-ES, it-IT, pt-PT
 - Translate only the value (text inside outer double quotes).
 - Keep HTML tags, entities, `%s`/`%d` placeholders, and `%command.*%` placeholders unchanged.
 - Unicode typographic quotes `"…"` inside values must remain as-is.
+- Never put a bare ASCII `"` inside a value; use the language's typographic quotes or `\"`. Validate with `phpunit --filter LanguageFilesTest`, never with a plain `parse_ini_file()` — see [joomla-language-files.md](joomla-language-files.md).
 - Brand names stay in English: Joomla!, TinyMCE, AITiny, OpenAI, Anthropic, etc.
 
 **Why:** Issue #33 established this as the standard flow for all future translation runs.

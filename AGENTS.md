@@ -134,6 +134,7 @@ and across agentic harnesses (Claude Code, Codex, Qwen Code, Kimi Code, Junie, �
 | Before you… | Read |
 |---|---|
 | add, change or translate language strings, or add a new language | `.claude/memory/translation-flow.md` |
+| add, change, translate or check language strings (`.ini` files) | `.claude/memory/joomla-language-files.md` — Joomla does not use a plain `parse_ini_file()` |
 | add or change E2E or browser tests, or run the live suite | `.claude/memory/browser-tests.md` |
 
 ### Recording new memories
