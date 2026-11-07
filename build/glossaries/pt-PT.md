@@ -14,7 +14,7 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 
 | English | Português (Portugal) |
 |---|---|
-| Plugin | Extensão |
+| Plugin | plugin (masculine: “o plugin”, “este plugin”; official Joomla translation, COM_PLUGINS_PLUGIN). Never “Extensão”: in Joomla that is Extensions (MOD_MENU_EXTENSIONS_EXTENSIONS) |
 | Configuration | Configuração |
 | Service | Serviço |
 | Endpoint | Endpoint |
@@ -106,7 +106,7 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Generating… | A gerar… |
 | Original Content | Conteúdo Original |
 | Show action | Mostrar ação |
-| Edit Plugin | Editar Extensão |
+| Edit Plugin | Editar Plugin |
 
 ---
 
@@ -153,7 +153,7 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Inherit | Herdar |
 | Default | Predefinição |
 | - Use Default - | - Usar Predefinição - |
-| - Use Plugin Access - | - Usar Acesso da Extensão - |
+| - Default (Super Users) - | - Predefinição (Super Users) - |
 | - Keep Unchanged - | - Manter Inalterado - |
 | - None - | - Nenhum - |
 | - Select a Model - | - Selecionar um Modelo - |
@@ -274,16 +274,15 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Custom action follow-ups | Seguimentos de ações personalizadas |
 | Effort level (Perplexity) | Nível de esforço |
 | Extension-specific information | Informação específica de extensões de terceiros |
-| Third-party extension | Extensão de terceiros (not "Extensão", which means Plugin here) |
+| Third-party extension | Extensão de terceiros |
 
 ---
 
-## 11. AI Overlay (Sidecar), Memory and Dream
+## 11. AI Assistant (Sidecar), Memory and Dream
 
 | English | Português (Portugal) |
 |---|---|
-| AI overlay (sidecar) | Painel de IA |
-| AI Assistant (UI name of the AI overlay) | Assistente de IA |
+| AI Assistant (the feature, formerly “AI overlay” / sidecar; one term everywhere: label, options, user profile, privacy) | Assistente de IA (masculine: “o Assistente de IA”). Never “painel de IA” |
 | AI button | Botão de IA |
 | AI Preferences (user profile tab) | Preferências de IA |
 | Ask (tab) | Perguntar |
@@ -296,8 +295,8 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Date tag | Etiqueta de data |
 | History (memory file versions) | Histórico |
 | Reference image | Imagem de referência |
-| Media URI | URI de Multimédia |
-| Media Manager | Gestor de Multimédia |
+| Media URI | URI de media |
+| Media Manager | Gestor de media (official Joomla translation, COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE) |
 | Time budget | Orçamento de tempo |
 | Idle time / gone quiet | Tempo de inatividade / ficaram inativas |
 | Backend | Área de administração |
@@ -313,16 +312,38 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 
 ## 12. Joomla Core Terms (follow Joomla's official pt-PT translation)
 
+Joomla's official pt-PT files use sentence case; quote a core label exactly as Joomla shows it. Names of user groups and
+access levels (Super Users, Public, Registered, Special, Guest) are site data shown in English: keep them in English
+when they name the group/level (“definido como Public”, “apenas os Super Users”).
+
 | English | Português (Portugal) |
 |---|---|
-| Scheduled Task / Scheduled Tasks | Tarefa Agendada / Tarefas Agendadas |
-| Lazy Scheduler | Lazy Scheduler (nome mantido) |
-| Run Test (com_scheduler) | Executar Teste |
-| CLI exclusive | Exclusiva da CLI |
+| Scheduled Tasks | Tarefas agendadas (official Joomla translation, COM_SCHEDULER); in running text “tarefa agendada / tarefas agendadas” |
+| Task Type | Tipo de tarefa (official Joomla translation, COM_SCHEDULER_TASK_TYPE) |
+| Lazy Scheduler | Agendador diferido (official Joomla translation, COM_SCHEDULER_CONFIG_LAZY_SCHEDULER_ENABLED_LABEL) |
+| Web Cron / web cron | Cron da Web (official Joomla translation, COM_SCHEDULER_CONFIG_WEBCRON_LABEL) |
+| Run Test | Executar teste (official Joomla translation, COM_SCHEDULER_TEST_RUN) |
+| CLI exclusive | Exclusiva da CLI (no core string in Joomla 5) |
 | Command line | Linha de comandos |
-| User Groups | Grupos de Utilizadores |
-| Super Users | Super Utilizadores |
-| Access | Acesso |
-| Privacy | Privacidade |
-| Global Configuration | Configuração Global |
-| Use Global | Usar Global |
+| Use Global | Utilizar global (official Joomla translation, JGLOBAL_USE_GLOBAL) |
+| Media | Media (official Joomla translation, COM_MEDIA) |
+| Media Manager | Gestor de media (official Joomla translation, COM_MEDIA_MEDIA_VIEW_DEFAULT_TITLE) |
+| Global Configuration | Configuração global (official Joomla translation, COM_CONFIG_GLOBAL_CONFIGURATION) |
+| User Groups | Grupos de utilizadores (official Joomla translation, COM_USERS_SUBMENU_GROUPS) |
+| Users | Utilizadores (official Joomla translation, COM_USERS) |
+| Access | Acesso (official Joomla translation, JFIELD_ACCESS_LABEL) |
+| Privacy | Privacidade (official Joomla translation, COM_PRIVACY) |
+| Export Data | Exportar dados (official Joomla translation, COM_PRIVACY_ACTION_EXPORT_DATA) |
+| Delete Data | Eliminar dados (official Joomla translation, COM_PRIVACY_ACTION_DELETE_DATA) |
+| Plugins | Plugins (official Joomla translation, COM_PLUGINS) |
+| Plugin (the plugin edit tab, and the word) | Plugin / plugin (official Joomla translation, COM_PLUGINS_PLUGIN) |
+| Extensions | Extensões (official Joomla translation, MOD_MENU_EXTENSIONS_EXTENSIONS) |
+| Options | Opções (official Joomla translation, JOPTIONS) |
+| Save | Guardar (official Joomla translation, JTOOLBAR_APPLY) |
+| Save & Close | Guardar e fechar (official Joomla translation, JTOOLBAR_SAVE) |
+| Languages | Idiomas (official Joomla translation, COM_LANGUAGES) |
+| Debug Language | Depurar idioma (official Joomla translation, COM_CONFIG_FIELD_DEBUG_LANG_LABEL) |
+| Edit Account | Editar conta (official Joomla translation, MOD_USER_EDIT_ACCOUNT) |
+| Account Details | Detalhes da conta (official Joomla translation, COM_USERS_USER_ACCOUNT_DETAILS) |
+| Guest (generic: “as a guest”) | como convidado (cf. COM_USERS_CONFIG_FIELD_GUEST_USER_GROUP_LABEL “Grupo para convidados”) |
+| Super Users / Public (group / access level names) | Super Users / Public (site data, kept in English) |
