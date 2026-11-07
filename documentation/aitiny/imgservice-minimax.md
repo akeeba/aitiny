@@ -25,7 +25,7 @@ Minimax's image generation model. Does not support size selection.
 
 1. Create an account at Minimax and obtain an API key.
 1. Edit the **System - AITiny** plugin.
-1. Go to the **Image generation** tab.
+1. Go to the **Images** tab.
 1. Under **Image Service** select `Minimax`.
 1. Enter your API key.
 1. Click on **Save & Close**.

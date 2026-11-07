@@ -41,7 +41,8 @@ visitors with disabilities.
 
 ## Key features
 
-You can limit the plugin, or specific features, to certain user groups. By default, only Super Users can use it. You
+You can limit each feature to the users of a Joomla Access level, or to certain user groups. By default, only Super
+Users can use it. You
 connect to the AI service by proxying through your server, meaning that users of the plugin do not see your API keys.
 The plugin fully supports streaming replies (you see the LLMs answer as it is formulated), with the possibility to abort
 the query mid-generation.

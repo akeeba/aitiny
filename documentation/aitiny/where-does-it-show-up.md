@@ -4,12 +4,17 @@ The AITiny button appears in your TinyMCE or JCE editor toolbar. It's the little
 inside it.
 
 The button will only appear if the plugin is enabled and configured, and your user has access to _at least one_ of the
-AITiny features. Please remember that there is a User Groups setting in the plugin. If your user account is not
-_explicitly_ assigned to one of the assigned user groups you will not see the AI button.
+AITiny features. Each feature has its own **Access** option in the plugin options, which is set to Super Users by
+default. If your user account does not have the Access level of any of the editor features, you will not see the AI
+button. See [How user groups are handled](user-groups.md#editor).
 
-Do keep in mind that each feature of the plugin has a toggle switch which can be used to display it. Moreover, custom
-actions also have their own user groups setting. If the combination of your options is such that no AITiny features
-would be displayed, you will not see the AI button at all; there's no point showing you a button that does nothing.
+Do keep in mind that each feature of the plugin has a toggle switch which can be used to display it, and that custom
+actions also have their own toggle switch and Access option. If the combination of your options is such that no AITiny
+features would be displayed, you will not see the AI button at all; there's no point showing you a button that does
+nothing.
+
+The plugin's own **Access** option, in the sidebar of the plugin's options page, must always be set to Public. It does
+not control who can use AITiny; see [The plugin's own Access](user-groups.md#plugin-access).
 
 AITiny only supports Joomla's built-in TinyMCE editor (**Editor - TinyMCE** plugin) and the third-party JCE editor
 (**Editor - JCE** plugin). When it comes to JCE, it supports both the free of charge version, and the for-a-fee
@@ -58,10 +63,10 @@ made with regards to the TinyMCE editor apply here as well.
 
 Separately from the editor, AITiny adds an **AI Assistant** button to the header of every page of your site's
 administrator backend, in the `status` module position (top right, next to the user menu, in the Atum administrator
-template). It opens the [AI overlay](sidecar.md), where you can ask the AI questions and create images on any backend
+template). It opens the [AI Assistant](sidecar.md), where you can ask the AI questions and create images on any backend
 page, with or without an editor.
 
-The button and the overlay only appear in the backend, to users who are allowed to use the AI overlay. See [Who can see
-the AI overlay?](sidecar.md#who) Users can hide the button for themselves in their [AI
-Preferences](sidecar-preferences.md); the overlay's keyboard shortcut still works. A third-party administrator template
-without a `status` module position won't show the button; the keyboard shortcut still works there too.
+The button and the panel only appear in the backend, to users who are allowed to use the AI Assistant. See [Who can see
+the AI Assistant?](sidecar.md#who) Users can hide the button for themselves in their [AI
+Preferences](sidecar-preferences.md); the AI Assistant's keyboard shortcut still works. A third-party administrator
+template without a `status` module position won't show the button; the keyboard shortcut still works there too.

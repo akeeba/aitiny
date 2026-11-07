@@ -39,10 +39,11 @@ a sufficiently motivated attacker with access to AITiny features could still poi
 response happens to be a valid image. The same caveat applies to any Joomla extension that lets editors embed images
 hosted on third party domains, including the Media Manager's filesystem providers and the `media` form field.
 
-## <a id="overlay-privacy"></a>Privacy and the AI overlay
+## <a id="overlay-privacy"></a>Privacy and the AI Assistant
 
-The [AI overlay](sidecar.md) is more personal than the editor features: it can keep users' conversations, and a [memory
-file](memory.md) about each user. This section tells you what is stored, where, and how it can be exported and deleted.
+The [AI Assistant](sidecar.md) is more personal than the editor features: it can keep users' conversations, and a
+[memory file](memory.md) about each user. This section tells you what is stored, where, and how it can be exported and
+deleted.
 
 ### What is stored, and where
 
@@ -83,11 +84,11 @@ AITiny:
 * a notice about saved conversations, when **Save conversations** is enabled;
 * a notice about the memory file, when **Enable memory** is enabled. It says that the user's name, preferred language
   and preferences, and optionally the site's Joomla, database and PHP versions, are sent to the AI service with every
-  question in the AI overlay;
+  question in the AI Assistant;
 * a notice about Dream, when **Enable Dream** is enabled as well. It says that saved conversations are sent to an AI
   service, which may be different from the main one, to update the memory files.
 
-No notices are listed when the AI overlay is disabled. Use these notices to update your site's privacy policy.
+No notices are listed when the AI Assistant is disabled. Use these notices to update your site's privacy policy.
 
 ### Export and removal requests
 
@@ -101,8 +102,8 @@ When you complete a Privacy **removal** request, AITiny deletes all of the user'
 their memory file and its history, Dream's bookkeeping about them, and the images they generated in the Image tab but
 did not save. AITiny never refuses a removal request.
 
-Export and removal work on whatever data the user has, even if they are no longer allowed to use the AI overlay, or the
-features are now disabled: a user who lost access can still have stored data, and they're entitled to it.
+Export and removal work on whatever data the user has, even if they are no longer allowed to use the AI Assistant, or
+the features are now disabled: a user who lost access can still have stored data, and they're entitled to it.
 
 ### Deleting data
 
@@ -114,7 +115,7 @@ features are now disabled: a user who lost access can still have stored data, an
   about them, and their unsaved images.
 * **Super Users** can delete everyone's data at once: setting **Save conversations** to No in the plugin options deletes
   all saved conversations; setting **Enable memory** to No deletes all memory files. Both happen as soon as the plugin
-  options are saved. Disabling the AI overlay, or Dream, deletes nothing.
+  options are saved. Disabling the AI Assistant, or Dream, deletes nothing.
 * **Old conversations** are deleted automatically according to the limits in the
   [Conversations](plugin-params.md#params-conversations) tab of the plugin options.
 

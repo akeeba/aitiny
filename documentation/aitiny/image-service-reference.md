@@ -43,7 +43,7 @@ selection; the image size follows the aspect ratio.
 1. Log into your [OpenAI account](https://platform.openai.com).
 1. Go to the API Keys page and create a new API key.
 1. Edit the **System - AITiny** plugin.
-1. Go to the **Image generation** tab.
+1. Go to the **Images** tab.
 1. Under **Image Service** select `OpenAI`.
 1. Enter your API key.
 1. Select your preferred **Model**. We recommend GPT Image 2.5 Flare for everyday use, or GPT Image 2.5 Sunburst for

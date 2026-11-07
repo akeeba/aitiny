@@ -41,7 +41,7 @@ The fastest and most cost-effective Nano Banana model. It is not optimised for e
 
 1. Go to [Google AI Studio](https://aistudio.google.com) and create an API key.
 1. Edit the **System - AITiny** plugin.
-1. Go to the **Image generation** tab.
+1. Go to the **Images** tab.
 1. Under **Image Service** select `Gemini`.
 1. Enter your API key.
 1. Select your preferred **Model**.

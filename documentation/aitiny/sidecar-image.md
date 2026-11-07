@@ -1,11 +1,11 @@
 # The Image tab
 
-The Image tab of the [AI overlay](sidecar.md) lets you create a new image from a text description, or edit an existing
+The Image tab of the [AI Assistant](sidecar.md) lets you create a new image from a text description, or edit an existing
 image, and save the result to the Media Manager. It works like the [image generation](image-generation.md) and [image
 editing](image-editing.md) features of the editor, but you can use it on any backend page.
 
 The Image tab is only available to users who can use the **AI Image** action: **Show “AI Image“ action** must be set to
-Yes, and the user must have the Access level set in the [Image generation](plugin-params.md#params-imagegen) tab of the
+Yes, and the user must have the Access level set in the [Images](plugin-params.md#params-imagegen) tab of the
 plugin options. The Image tab uses the image service, model and default options of that tab.
 
 ## Creating an image
@@ -64,9 +64,9 @@ when an image is almost perfect, but not quite. You can edit the result again, a
 
 ## Editing an image on the page
 
-If your image service can edit images and you had selected an image on the page when you opened the overlay, the Image
-tab starts in edit mode: the selected image is the reference image, and you describe the changes you want. Click the
-close button next to “Editing an image” to stop editing it and create a new image instead.
+If your image service can edit images and you had selected an image on the page when you opened the AI Assistant, the
+Image tab starts in edit mode: the selected image is the reference image, and you describe the changes you want. Click
+the close button next to “Editing an image” to stop editing it and create a new image instead.
 
 AITiny reads the selected image in your browser. If the browser is not allowed to read it –for example, an image on
 another site which does not allow it– AITiny sends the image's URL instead, and your server fetches it. See [Reference

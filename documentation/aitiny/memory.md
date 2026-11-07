@@ -1,7 +1,7 @@
 # Memory and Dream
 
-The [AI overlay](sidecar.md) can remember a few things about each user, and use them in every conversation. This is done
-by two features:
+The [AI Assistant](sidecar.md) can remember a few things about each user, and use them in every conversation. This is
+done by two features:
 
 * **Memory**. A short, per-user Markdown document –the _memory file_– which is sent to the AI with every message in the
   [Ask](sidecar-ask.md) tab. It is created automatically, and the user can read and edit it.
@@ -51,7 +51,7 @@ one.
 
 Only the user can see and change their own memory file, in the **AI Preferences** tab of their user account. Super Users
 and other administrators can't see it in the user edit page. It is, however, stored unencrypted in the database, and it
-is included in privacy exports; see [Privacy and the AI overlay](security-considerations.md#overlay-privacy). See [My
+is included in privacy exports; see [Privacy and the AI Assistant](security-considerations.md#overlay-privacy). See [My
 memory file](sidecar-preferences.md#memory-file) for the controls: editing, resetting, restoring an earlier version, and
 deleting it.
 
@@ -155,19 +155,19 @@ Expiry and the size cap are applied by AITiny, not by the AI model, so they work
 
 There are three ways to run Dream. They all run the same step described above.
 
-### When the AI overlay opens
+### When the AI Assistant opens
 
-This is the default (**Run Dream**: _When the AI overlay opens_). When a user opens the AI overlay, or clicks **New** in
-the Ask tab, their browser asks the server, in the background, to run one Dream step **for that user's own
+This is the default (**Run Dream**: _When the AI Assistant opens_). When a user opens the AI Assistant, or clicks
+**New** in the Ask tab, their browser asks the server, in the background, to run one Dream step **for that user's own
 conversations**. The server only does so if Dream is enabled for that user, the **Minutes between runs** (15 by default)
 have passed since Dream last ran for them, and no other run is working on them. Nothing is shown to the user, nothing
 waits for it, and any problems are only written to AITiny's log file, when its **Debug Log** option is enabled.
 
 * **Pros.** It needs no setup at all. It works on any site.
-* **Cons.** It adds load to your server at the moment someone opens the overlay or starts a new conversation: a PHP
+* **Cons.** It adds load to your server at the moment someone opens the AI Assistant or starts a new conversation: a PHP
   process stays busy for as long as the AI takes to reply. It only processes the conversations of users who keep using
-  the overlay; the last conversations of someone who stops using it are never read. It processes at most 30 messages per
-  run.
+  the AI Assistant; the last conversations of someone who stops using it are never read. It processes at most 30
+  messages per run.
 * **Overlapping runs.** Opening several backend pages at about the same time –for example, opening a few links in new
   browser tabs– can send several of these requests at once. Only one of them can work on the same user at a time: the
   others find the user locked, and stop right away.
@@ -201,13 +201,13 @@ When you save a task of this type, AITiny makes it “CLI exclusive”, so the L
 refuses to run.
 
 * **Pros.** You decide when the work happens, e.g. at night. It processes the conversations of all users, including the
-  ones who no longer open the overlay. It adds no load when people use the overlay. The command line task can process a
-  backlog of any size in one go, without web server time limits.
+  ones who no longer open the AI Assistant. It adds no load when people use the AI Assistant. The command line task can
+  process a backlog of any size in one go, without web server time limits.
 * **Cons.** You have to set it up. The command line task needs CRON access on your server.
 
-Scheduled Tasks run Dream whatever you choose in **Run Dream**. That option only decides whether opening the overlay
-runs Dream too. Choose _With Scheduled Tasks only_ if you've set up a Scheduled Task and don't want the overlay to add
-load to your server. If you choose that and create no Scheduled Task, Dream never runs.
+Scheduled Tasks run Dream whatever you choose in **Run Dream**. That option only decides whether opening the AI
+Assistant runs Dream too. Choose _With Scheduled Tasks only_ if you've set up a Scheduled Task and don't want the AI
+Assistant to add load to your server. If you choose that and create no Scheduled Task, Dream never runs.
 
 > [!IMPORTANT]
 > Joomla only loads plugins the current user has access to. Scheduled Tasks running from the command line, web cron or
@@ -227,9 +227,9 @@ two reasons for this:
 The limits on how many conversations are kept (**Maximum conversations per user** and **Maximum conversations in
 total**, see [Saved conversations](sidecar-conversations.md#retention)) delete the conversations with the oldest last
 message when a new one is started. Those can be conversations Dream has not read yet, for example if Dream runs only
-when the overlay opens and a user rarely opens it, or if the limits are very low. This is an accepted trade-off: the
-limits are there to keep your database small, and they take precedence. If you want Dream to read every conversation,
-run it from a Scheduled Task, and keep the limits generous.
+when the AI Assistant opens and a user rarely opens it, or if the limits are very low. This is an accepted trade-off:
+the limits are there to keep your database small, and they take precedence. If you want Dream to read every
+conversation, run it from a Scheduled Task, and keep the limits generous.
 
 ## <a id="deleting"></a>Deleting conversations
 
@@ -237,8 +237,8 @@ Deleting a conversation does **not** remove from the memory file what Dream had 
 summaries of preferences, not quotes, and it can't know which conversation a line came from; a line can also have been
 confirmed by several conversations.
 
-When you delete a conversation which Dream had read, at least in part, the overlay tells you so, and gives you a link to
-your memory file so you can review it and remove anything you don't want there.
+When you delete a conversation which Dream had read, at least in part, the AI Assistant tells you so, and gives you a
+link to your memory file so you can review it and remove anything you don't want there.
 
 ## <a id="models"></a>Which AI model should Dream use?
 
@@ -264,7 +264,7 @@ key. AITiny has no per-user budget, so keep an eye on your AI service's usage an
   **every** message in the Ask tab. That is a fixed extra cost per message, whether or not the AI needs them.
 * **Dream**. Every step is one AI request. Its input is Dream's instructions, the memory file, and up to 30 new messages
   with a little context; its output is the whole memory file. That's usually a few thousand tokens, and up to a few tens
-  of thousands when users write long messages. With the overlay trigger there is at most one step per user every
+  of thousands when users write long messages. With the AI Assistant trigger there is at most one step per user every
   **Minutes between runs**; with Scheduled Tasks, as many steps as there are conversations to read.
 * **Titles**. Unrelated to memory, but worth knowing: the Ask tab asks the AI for a title after the first reply of every
   new conversation. That's one more small request per conversation.

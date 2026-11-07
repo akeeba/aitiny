@@ -11,6 +11,10 @@ The parameters under this section control the overall behaviour of the plugin.
 > The **Access** option in the sidebar of the plugin's options page must always be set to **Public**. Use the Access
 > and user group options of each feature to control who can use AITiny. See
 > [The plugin's own Access](user-groups.md#plugin-access) for the reasons.
+>
+> AITiny warns you when it's set to anything else: with a warning at the top of the plugin's options, and with a notice
+> on backend pages for users who can use AITiny or edit plugins. Users who can edit plugins also see a **Set the Access
+> to Public** button in that notice, which fixes it with one click.
 
 > [!NOTE]
 > Some of the following options may be hidden depending on the option selected in a different setting. For example, the
@@ -33,8 +37,9 @@ Please read the "[Using a locally hosted AI service](local-ai.md)" section.
 
 **API Key / Token**
 
-Only shown when using an **AI Service** option _other than_ `Custom`. Enter the API Key or API Token provided by the AI
-service under your user account. This is required to communicate with the AI Service.
+Enter the API Key or API Token provided by the AI service under your user account. Commercial AI services require it to
+communicate with them. Locally hosted AI services used with the `Custom` setting usually don't need one; you can leave
+it empty.
 
 **Model**
 
@@ -45,7 +50,7 @@ service you chose. Then, click on **Save** in the toolbar. When the page reloads
 If it still tells you to save the configuration, please check your settings above.
 
 If you find the list to be out of sync with your AI service close the plugin options page (important!), then go to
-**System**, **Maintenance**, **Clear Cache**. On this page, select the `plg_system_tiny` item and click on the
+**System**, **Maintenance**, **Clear Cache**. On this page, select the `plg_system_aitiny` item and click on the
 **Delete** button in the toolbar. Now go back to the plugin option's page. The list should be reloaded. If this still
 does not work please look at [Problems communicating with AI services](ts-network-issues.md).
 
@@ -75,6 +80,8 @@ it's being received. That's how AI chat on your browsers works.
 
 The downside of streaming replies is that they consume a lot more bandwidth. The overhead of the reply is typically _ten
 to thirty times_ the size of the reply, as opposed to _under ten percent_ when using a non-streaming reply.
+
+Default: No.
 
 **System Prompt**
 
@@ -136,13 +143,15 @@ that the result may contain a lot of hallucinations.
 
 The default value is `0.7`.
 
-If you want to NOT pass this parameter to the model, set it to `-1` (negative one).
+If you want to NOT pass this parameter to the model, set it to `0`.
 
 Service specific notes on temperature:
 
-* When using Anthropic model, the allowed range is `0.0` to `1.0`. You will need to change the temperature in the
-  predefined writing tools, possibly scaling them by half (i.e. when a temperature of `0.7` is there by default, set it
-  to `0.35`). Failure to do so may yield unexpected results, or errors.
+* When using Anthropic models, the allowed range is `0.0` to `1.0`. AITiny sends any higher value as `1.0`, which is
+  the most creative Anthropic allows. You may want to scale the temperature of the predefined writing tools down, e.g.
+  by half (when a temperature of `0.7` is there by default, set it to `0.35`), to keep the same balance between them.
+* Anthropic does not accept a temperature and a Top_p in the same request. AITiny sends the temperature, and only sends
+  the Top_p when the temperature is `0`.
 
 _To better understand the fundamental generative AI concepts please consult the section of this documentation titled [A
 crash course in generative AI](crash-course-in-genai.md)._
@@ -152,26 +161,39 @@ crash course in generative AI](crash-course-in-genai.md)._
 Also known as “nucleus sampling”. This setting affects how many words the model considers. Some AI services may ignore
 this setting; use the **Temperature** setting instead.
 
-Lower values (`0` to `0.9`) give ‘creative’, but likely nonsensical text.
+Lower values (e.g. `0.5`) make the model only consider the most likely words, giving predictable, ‘safe’ text.
 
-Higher values (`0.9`-`1.0`) give repetitive, ‘safe’ text.
+Higher values (`0.9` to `1.0`) let the model consider less likely words too, giving more varied text.
 
 The default value is `0.95`.
 
-If you want to NOT pass this parameter to the model, set it to `-1` (negative one).
+If you want to NOT pass this parameter to the model, set it to `0`.
 
 _To better understand the fundamental generative AI concepts please consult the section of this documentation titled [A
 crash course in generative AI](crash-course-in-genai.md)._
 
-**User Groups**
+**Debug Log**
 
-Only users in the User Groups defined in this setting will be able to use this plugin's features in the TinyMCE / JCE
-editor.
+AITiny always writes errors to the `aitiny.php` log file, in the logs folder of your site (set in Joomla's Global
+Configuration; by default `administrator/logs`). When this option is enabled, it also writes debug information which
+helps troubleshoot problems. Debug information is also written when Debug System is enabled in Joomla's Global
+Configuration.
 
-By default, this only includes the default Super User group (group ID 8).
+Default: No.
+
+### <a id="params-access"></a>Who can use each feature
+
+There is no option in this tab which controls who can use AITiny. Instead, every feature of the editor and of the
+article edit page –AI Generate, each writing tool, each custom action, the ALT generator, image generation and editing,
+and Auto-fill Meta– has its own **Access** option, in its own tab. Only users who have that Joomla Access level can use
+the feature. The [AI Assistant](#params-sidecar) and its features use allowed and denied user groups instead.
+
+Every **Access** option defaults to Super Users. Its empty choice, **- Default (Super Users) -**, also means Super Users
+only. See [How user groups are handled](user-groups.md#editor).
 
 > [!WARNING]
-> It is strongly advised that you only use User Groups which contain users you trust not to abuse the generative AI.
+> It is strongly advised that you only give access to AITiny's features to users you trust not to abuse the generative
+> AI.
 >
 > Since – at least for now – AITiny does not integrate with any third party AI security service to put any guardrails on
 > the input text, it is possible that a malicious user overrides the system prompt, thereby using the generative AI to
@@ -220,9 +242,10 @@ Default: (empty)
 
 **Tone of Voice**
 
-Override the tone of voice set up in the plugin just for this feature.
+Override the tone of voice set up in the plugin just for this feature. “- Use Default -” uses the **Tone of Voice** of
+the Plugin tab.
 
-Default: - Inherit -
+Default: - Use Default -
 
 **Maximum Completion Tokens**
 
@@ -256,12 +279,24 @@ This option is not available for the **Custom…** writing tool, which instead a
 
 Default: No.
 
+**Access**
+
+Only users who have this Joomla Access level can use this feature. See [Who can use each feature](#params-access).
+
+Default: Super Users.
+
 ## <a id="params-writing-tools"></a>Writing Tools
 
 This tab contains a set of options which apply to the writing tools feature shown in the TinyMCE editor. The writing
 tools are the **Proofread**, **Friendly**, **Professional**, **Concise**, and **Custom…** items.
 
-The options for each feature are the same as those under the Generation tab.
+The options for each feature are the same as those under the Generation tab, including its own **Access** option.
+The **Custom…** action has fewer options: it has no **Additional System Prompt**, **Tone of Voice**, or **Include
+extension-specific information (if any)** options, since you type your instructions yourself, and you choose whether to
+include the extension-specific information with a checkbox every time.
+
+The settings of the **Custom…** action (its model, maximum completion tokens, temperature, top_p and Access) are also
+used by the Ask tab of the [AI Assistant](sidecar.md).
 
 > [!TIP]
 > You can find the default settings, including the default system prompt, for each predefined tool in the file
@@ -272,15 +307,7 @@ The options for each feature are the same as those under the Generation tab.
 > (as per the contents of the `defaults.json` file described above), the second save will actually save that default
 > prompt you are seeing into the plugin's configuration.
 
-There is one additional option for your custom writing tools:
-
-**Override System Prompt**
-
-When enabled the Additional System Prompt provided above overrides (replaces) the System Prompt provided in the Plugin
-tab. When disabled (default) the Additional System Prompt is used in addition to the System Prompt provided in the
-Plugin tab. Tip: Enable this option if you want to create a completely different “personality”.
-
-## <a id="params-altgen"></a>ALT generator
+## <a id="params-altgen"></a>ALT Generator
 
 This feature allows you to generate ALT attributes for image elements. This feature is available for both inline images
 in the TinyMCE content editor, as well as any Media field in any Joomla form (e.g. the intro and full text image fields
@@ -294,7 +321,41 @@ in Joomla's article editor).
 > * Anthropic (Claude): the latest version of Haiku available to you
 > * Locally hosted (LM Studio): Gemma 3, Qwen 2.5 VL
 
-## <a id="params-custom-actions"></a>Custom actions
+The options are:
+
+**Show ALT generator**
+
+Show the **Alt Text** item in the editor's right-click menu, when you right-click an image, and the ALT text button of
+Media fields.
+
+Default: Yes.
+
+**Model**, **Maximum Completion Tokens**, **Temperature**, **Top_p**
+
+As per the same-named options under the Generation tab. The default temperature is `0.3`.
+
+**Access**
+
+Only users who have this Joomla Access level can generate ALT attributes. See [Who can use each
+feature](#params-access).
+
+Default: Super Users.
+
+**Truncate article text (characters)**
+
+The ALT generator sends the text of the article, as context, along with the image. This is the maximum number of
+characters of that text sent to the AI. You may have to lower it for models with a small context length.
+
+Default: 10000.
+
+**Maximum image size (pixels)**
+
+Images wider or taller than this are scaled down before they are sent to the AI. Between 512 and 1024 pixels usually
+keeps enough detail for an accurate ALT text, without a slow request costing you too many tokens.
+
+Default: 768.
+
+## <a id="params-custom-actions"></a>Custom Actions
 
 If you find yourself frequently using the same prompt in the **Custom…** feature you can set up a Custom Action.
 
@@ -305,16 +366,21 @@ following:
 
 The title of this feature in the TinyMCE interface.
 
-**User Groups**
+**Override System Prompt**
 
-Only users in the following User Groups will be able to use this custom action in the TinyMCE editor. Leave blank to not
-apply a restriction (the user groups under the Plugin tab will be used).
+When enabled the Additional System Prompt of this custom action overrides (replaces) the System Prompt provided in the
+Plugin tab. When disabled (default) the Additional System Prompt is used in addition to the System Prompt provided in
+the Plugin tab. Tip: Enable this option if you want to create a completely different “personality”.
 
-> [!IMPORTANT]
-> The User Groups you select here must be a subset of the groups you have selected in the User Groups option in the
-> Plugin tab.
+**Access**
 
-## <a id="params-imagegen"></a>Image generation
+Only users who have this Joomla Access level can use this custom action. Like every other **Access** option, it
+defaults to Super Users, and its empty choice, **- Default (Super Users) -**, also means Super Users only; it does not
+fall back to any other option. See [Who can use each feature](#params-access).
+
+Default: Super Users.
+
+## <a id="params-imagegen"></a>Images
 
 This tab configures the AI image generation feature. Image generation uses a separate AI service from the text
 generation features, as image generation requires specialised models.
@@ -409,10 +475,12 @@ the configured image service supports image-to-image editing. Defaults to `fa-im
 
 **Access**
 
-The Joomla viewing access level required to use the image generation feature. This is in addition to the User Groups
-restriction in the Plugin tab.
+The Joomla Access level required to use image generation and editing, in media fields and in the Image tab of the [AI
+Assistant](sidecar-image.md). See [Who can use each feature](#params-access).
 
-## <a id="params-metagen"></a>Auto-fill Meta
+Default: Super Users.
+
+## <a id="params-metagen"></a>Meta Generator
 
 This tab configures the automatic meta description and meta keywords generation feature. When enabled, an **Auto-fill
 Meta** button appears in the Metadata section of the Joomla article editor. Clicking it sends the article's title, body
@@ -425,7 +493,7 @@ Enable or disable the Auto-fill Meta button on article edit forms. When disabled
 
 **Model**
 
-Choose the AI model to use for meta generation. Leave blank to use the default model configured in the Plugin tab.
+Choose the AI model to use for meta generation. “- Use Default -” uses the model selected in the Plugin tab.
 
 **Additional System Prompt**
 
@@ -434,8 +502,8 @@ the AI to focus on specific aspects of your content, or to always include certai
 
 **Maximum Completion Tokens**
 
-The maximum number of tokens to generate. Set to 0 for no limit. Since meta descriptions and keywords are short, the
-default of 0 is usually fine.
+The maximum number of tokens to generate. As with the other features, 0 means “use the Maximum Completion Tokens of
+the Plugin tab”. Since meta descriptions and keywords are short, the default of 0 is usually fine.
 
 **Temperature**
 
@@ -448,8 +516,9 @@ Nucleus sampling parameter. The default of 0.95 works well for most use cases.
 
 **Access**
 
-The Joomla viewing access level required to use the Auto-fill Meta feature. Defaults to `Special`. This is in addition
-to the User Groups restriction in the Plugin tab.
+The Joomla Access level required to use the Auto-fill Meta feature. See [Who can use each feature](#params-access).
+
+Default: Super Users.
 
 **Truncate article text (characters)**
 
@@ -457,16 +526,16 @@ The maximum number of characters from the article content to send to the AI. The
 sufficient for most articles. If you have very long articles, you can increase this value, but keep in mind that longer
 text consumes more tokens and costs more. The text is truncated at a word boundary.
 
-## <a id="params-sidecar"></a>AI Overlay
+## <a id="params-sidecar"></a>AI Assistant
 
-This tab configures the [AI overlay](sidecar.md), a panel on the right of every backend page where you can ask the AI
+This tab configures the [AI Assistant](sidecar.md), a panel on the right of every backend page where you can ask the AI
 questions and create images, without an editor. Its Ask tab uses the settings of the **Custom…** writing tool (see
-[Writing Tools](#params-writing-tools)), and its Image tab the settings of the [Image generation](#params-imagegen) tab.
+[Writing Tools](#params-writing-tools)), and its Image tab the settings of the [Images](#params-imagegen) tab.
 
-**Enable the AI overlay**
+**Enable the AI Assistant**
 
-Master switch for the AI overlay. When disabled, nobody sees the overlay, its button, or its keyboard shortcuts. The
-overlay also needs the **Custom…** action or the **AI Image** action to be enabled and available to the user.
+Master switch for the AI Assistant. When disabled, nobody sees the AI Assistant, its button, or its keyboard shortcuts.
+The AI Assistant also needs the **Custom…** action or the **AI Image** action to be enabled and available to the user.
 
 Turning this off does not delete any saved conversations or memory files; the options of the Conversations and Memory
 tabs do that.
@@ -475,28 +544,28 @@ Default: Yes.
 
 **Show the AI button**
 
-Show a button opening the AI overlay in the header of backend pages. Each user can change this in their [AI
+Show a button opening the AI Assistant in the header of backend pages. Each user can change this in their [AI
 Preferences](sidecar-preferences.md). The keyboard shortcut works either way.
 
 Default: Yes.
 
 **Allowed user groups**
 
-Members of these user groups can use the AI overlay. Selecting a group also allows its child groups. If you select no
+Members of these user groups can use the AI Assistant. Selecting a group also allows its child groups. If you select no
 group at all, only Super Users are allowed. See [How user groups are handled](user-groups.md#overlay).
 
 Default: Super Users.
 
 **Denied user groups**
 
-Members of these user groups can NOT use the AI overlay, even if they also belong to an allowed group. Selecting a group
-also denies its child groups.
+Members of these user groups can NOT use the AI Assistant, even if they also belong to an allowed group. Selecting a
+group also denies its child groups.
 
 Default: (none).
 
 ### Keyboard shortcuts
 
-The following options set the [keyboard shortcuts](shortcuts.md#overlay) of the AI overlay. Each one is a list of
+The following options set the [keyboard shortcuts](shortcuts.md#overlay) of the AI Assistant. Each one is a list of
 modifier keys and a key, separated by dashes, e.g. `CTRL-SHIFT-1` or `ALT-SHIFT-I`. Leave an option empty to disable
 that shortcut.
 
@@ -504,7 +573,7 @@ that shortcut.
 > Keyboard shortcuts do not work while the cursor is inside an editor such as TinyMCE or JCE, or a page builder, because
 > the editor receives the key presses instead of the page. Use the AI button in the page header instead.
 
-**Open / close the overlay**
+**Open / close the AI Assistant**
 
 Default: `ALT-SHIFT-I`
 
@@ -522,39 +591,39 @@ Default: `CTRL-SHIFT-3`
 
 **New**
 
-Clicks the New button of the active tab. Only works while the keyboard focus is inside the overlay.
+Clicks the New button of the active tab. Only works while the keyboard focus is inside the AI Assistant.
 
 Default: `ALT-SHIFT-N`
 
 **Delete**
 
-Clicks the Delete button of the active tab. Only works while the keyboard focus is inside the overlay.
+Clicks the Delete button of the active tab. Only works while the keyboard focus is inside the AI Assistant.
 
 Default: `CTRL-SHIFT-BACKSPACE`
 
 **Options**
 
-Clicks the Options button of the active tab. Only works while the keyboard focus is inside the overlay.
+Clicks the Options button of the active tab. Only works while the keyboard focus is inside the AI Assistant.
 
 Default: `CTRL-SHIFT-,` (comma)
 
 ## <a id="params-conversations"></a>Conversations
 
-This tab controls whether the conversations of the AI overlay's Ask tab are saved, so users can continue them later in
+This tab controls whether the conversations of the AI Assistant's Ask tab are saved, so users can continue them later in
 the [Conversations](sidecar-conversations.md) tab.
 
 **Save conversations**
 
-Save the AI overlay's conversations in the database, unencrypted. When disabled, conversations only last until the page
-is reloaded, the Conversations tab is hidden, and **all conversations already saved are deleted**, for all users, as
-soon as you save the plugin options.
+Save the AI Assistant's conversations in the database, unencrypted. When disabled, conversations only last until the
+page is reloaded, the Conversations tab is hidden, and **all conversations already saved are deleted**, for all users,
+as soon as you save the plugin options.
 
 Default: Yes.
 
 **Allowed user groups** / **Denied user groups**
 
 Which user groups may have their conversations saved. They work like the same-named options of the [AI
-Overlay](#params-sidecar) tab. Members of other groups can still use the AI overlay, but their conversations are not
+Assistant](#params-sidecar) tab. Members of other groups can still use the AI Assistant, but their conversations are not
 saved.
 
 Default: Super Users / (none).
@@ -575,7 +644,7 @@ Default: 0.
 
 ## <a id="params-memory"></a>Memory
 
-A short [memory file](memory.md) per user, sent to the AI service with every question asked in the AI overlay, so the
+A short [memory file](memory.md) per user, sent to the AI service with every question asked in the AI Assistant, so the
 AI knows the user's name, language, and preferences.
 
 **Enable memory**
@@ -587,7 +656,7 @@ Default: Yes.
 
 **Allowed user groups** / **Denied user groups**
 
-Which user groups get a memory file. They work like the same-named options of the [AI Overlay](#params-sidecar) tab.
+Which user groups get a memory file. They work like the same-named options of the [AI Assistant](#params-sidecar) tab.
 
 Default: Super Users / (none).
 
@@ -606,7 +675,7 @@ Default: No.
 
 **Allowed user groups** / **Denied user groups**
 
-Which user groups Dream works for. They work like the same-named options of the [AI Overlay](#params-sidecar) tab. A
+Which user groups Dream works for. They work like the same-named options of the [AI Assistant](#params-sidecar) tab. A
 user must also be allowed to save conversations and to have a memory file.
 
 Default: Super Users / (none).
@@ -615,19 +684,19 @@ Default: Super Users / (none).
 
 When Dream runs. See [When does Dream run?](memory.md#triggers) for the pros and cons of each choice.
 
-* _When the AI overlay opens_. Dream processes the user's own conversations in the background when they open the
-  overlay or start a new conversation, at most once every **Minutes between runs**.
+* _When the AI Assistant opens_. Dream processes the user's own conversations in the background when they open the
+  AI Assistant or start a new conversation, at most once every **Minutes between runs**.
 * _With Scheduled Tasks only_. Dream only runs from a Scheduled Task of the type “AITiny - Dream (experimental)” or
   “AITiny - Dream, command line only (experimental)”.
 
 Scheduled Tasks of these types run with either choice.
 
-Default: When the AI overlay opens.
+Default: When the AI Assistant opens.
 
 **Minutes between runs**
 
-Only shown when **Run Dream** is set to _When the AI overlay opens_. The minimum time, in minutes, between two runs of
-Dream for the same user when it runs from the AI overlay.
+Only shown when **Run Dream** is set to _When the AI Assistant opens_. The minimum time, in minutes, between two runs of
+Dream for the same user when it runs from the AI Assistant.
 
 Default: 15.
 

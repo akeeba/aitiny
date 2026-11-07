@@ -1,13 +1,13 @@
 # The Ask tab
 
-The Ask tab of the [AI overlay](sidecar.md) is where you have a conversation with the AI. It is the default tab of the
-overlay.
+The Ask tab of the [AI Assistant](sidecar.md) is where you have a conversation with the AI. It is the default tab of the
+AI Assistant.
 
 The Ask tab is only available to users who can use the **Custom…** writing tool: **Show “Custom…“ action** must be set
 to Yes, and the user must have the Access level set in the **Custom…** options in the [Writing
 Tools](plugin-params.md#params-writing-tools) tab of the plugin options. The Ask tab also uses that tool's settings: its
-model, maximum completion tokens, temperature, top_p, additional system prompt and tone of voice. The **Streaming**
-option of the [Plugin](plugin-params.md#params-plugin) tab applies too.
+model, maximum completion tokens, temperature and top_p. The **System Prompt**, **Tone of Voice** and **Streaming**
+options of the [Plugin](plugin-params.md#params-plugin) tab apply too.
 
 ## The toolbar
 
@@ -40,8 +40,8 @@ Shows or hides the conversation's options:
 * **AI model**. The AI model used for this conversation. **Default** is the model set up for the **Custom…** writing
   tool. The list shows the models of your AI service; choose **Other…** to type the name of a model which is not in the
   list.
-* **Tone of voice**. The [tone of voice](find-your-voice.md) the AI uses in this conversation. **Default** is the tone
-  of voice set up for the **Custom…** writing tool.
+* **Tone of voice**. The [tone of voice](find-your-voice.md) the AI uses in this conversation. **Default** is the
+  **Tone of Voice** set up in the Plugin tab of the plugin options.
 
 When conversations are saved, these options are saved with the conversation, and used again when you continue it.
 
@@ -63,7 +63,7 @@ Press `Enter` to send your message, or `Shift`+`Enter` to start a new line. Whil
 You can attach files to your message with the paperclip button, as long as your AI service accepts them. All AI services
 which can read images accept images; Anthropic also accepts PDF files. You can attach up to 10 images to a message.
 
-If you had selected text or images on the page when you opened the overlay, they are already in the message box, or
+If you had selected text or images on the page when you opened the AI Assistant, they are already in the message box, or
 attached to your message. See [Sending what you have selected on the page](sidecar.md#selection).
 
 > [!WARNING]
@@ -100,8 +100,8 @@ Each reply has a copy button with four options:
 
 Every time you send a message, AITiny sends your AI service:
 
-* the system prompt of the [Plugin](plugin-params.md#params-plugin) tab, and the additional system prompt and tone of
-  voice of the **Custom…** writing tool, or the tone of voice you chose in the conversation's options;
+* the system prompt and the tone of voice of the [Plugin](plugin-params.md#params-plugin) tab, or the tone of voice you
+  chose in the conversation's options;
 * your [memory file](memory.md), if Memory is enabled for you, and the Joomla, database and PHP versions of your site,
   if you have not turned that off in your [AI Preferences](sidecar-preferences.md);
 * the whole conversation so far, and your new message with its attachments.
@@ -114,7 +114,7 @@ you change the subject.
 
 By default, AITiny saves conversations in your site's database, so you can continue them later, from any backend page,
 and find them in the [Conversations](sidecar-conversations.md) tab. The conversation you are having is remembered in
-your Joomla session: it is still there when you open the overlay on another page.
+your Joomla session: it is still there when you open the AI Assistant on another page.
 
 If saving conversations is turned off –by the site owner, for your user group, or by yourself in your [AI
 Preferences](sidecar-preferences.md)– a conversation only exists on the page you are on. It's gone when you reload the

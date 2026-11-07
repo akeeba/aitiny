@@ -57,7 +57,7 @@
                 },
                 {
                     "slug": "sidecar",
-                    "title": "The AI overlay",
+                    "title": "The AI Assistant",
                     "children": [
                         {
                             "slug": "sidecar-ask",

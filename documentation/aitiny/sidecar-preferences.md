@@ -4,10 +4,10 @@ Not everyone has the same attitude towards AI. Some people love it, some people 
 more than convenience. While most sites using AITiny only have one or two people using the backend, larger sites can
 have many people with very different preferences.
 
-AITiny controls who can use the [AI overlay](sidecar.md) and its features at two levels:
+AITiny controls who can use the [AI Assistant](sidecar.md) and its features at two levels:
 
-* **User groups**. The Super User decides which user groups can use the AI overlay, saved conversations, the memory file
-  and Dream, in the plugin options. See [How user groups are handled](user-groups.md#overlay).
+* **User groups**. The Super User decides which user groups can use the AI Assistant, saved conversations, the memory
+  file and Dream, in the plugin options. See [How user groups are handled](user-groups.md#overlay).
 * **AI Preferences**. Each user can turn these features on or off for themselves, within what the Super User allows.
 
 ## <a id="tab"></a>The AI Preferences tab
@@ -15,36 +15,36 @@ AITiny controls who can use the [AI overlay](sidecar.md) and its features at two
 AITiny adds an **AI Preferences** tab to the backend user edit page. You can find your own by clicking on your user menu
 at the top right of the backend and choosing **Edit Account**, or by editing your user in **Users**, **Manage**.
 
-The tab is only shown when the user being edited is allowed to use at least one of the AI overlay's features, or when
+The tab is only shown when the user being edited is allowed to use at least one of the AI Assistant's features, or when
 you are editing your own user and you have a memory file. Each option is only shown when the user being edited is
 allowed to use that feature, ignoring their own preferences.
 
 > [!NOTE]
-> Other administrators, Super Users included, who edit a user in the backend only see that user's **Use the AI overlay**
-> and **Show the AI button** preferences. The privacy-related preferences –**Save conversations**, **Memory**, **Send
-> site details with the memory** and **Dream**– and the memory file are only shown to the user themselves, when they
-> edit their own account. This works the same way as Joomla's Multi-factor Authentication settings: nobody can opt a
-> user in to, or out of, having their data stored on their behalf.
+> Other administrators, Super Users included, who edit a user in the backend only see that user's **Use the AI
+> Assistant** and **Show the AI button** preferences. The privacy-related preferences –**Save conversations**,
+> **Memory**, **Send site details with the memory** and **Dream**– and the memory file are only shown to the user
+> themselves, when they edit their own account. This works the same way as Joomla's Multi-factor Authentication
+> settings: nobody can opt a user in to, or out of, having their data stored on their behalf.
 
-The AI Overlay preferences are:
+The options in the **AI Assistant** section of the tab are:
 
-**Use the AI overlay**
+**Use the AI Assistant**
 
-Show the AI overlay, its button and its keyboard shortcuts on backend pages. When set to No, none of the settings below
-apply, and the AI overlay is not shown to this user at all.
+Show the AI Assistant, its button and its keyboard shortcuts on backend pages. When set to No, none of the settings
+below apply, and the AI Assistant is not shown to this user at all.
 
 Default: Yes.
 
 **Show the AI button**
 
-Show the **AI Assistant** button which opens the AI overlay in the header of backend pages. The keyboard shortcut works
-either way. **Use Global** follows the **Show the AI button** option of the plugin.
+Show the **AI Assistant** button, which opens the AI Assistant, in the header of backend pages. The keyboard shortcut
+works either way. **Use Global** follows the **Show the AI button** option of the plugin.
 
 Default: Use Global.
 
 **Save conversations**
 
-Save the AI overlay's conversations in the database, unencrypted, so they can be continued later in the
+Save the AI Assistant's conversations in the database, unencrypted, so they can be continued later in the
 [Conversations](sidecar-conversations.md) tab. Only shown when saving conversations is enabled in the plugin options and
 allowed for the user's groups. Only shown to the user themselves.
 
@@ -55,8 +55,8 @@ Default: Use Global (which means Yes, since the option is only shown when the pl
 **Memory**
 
 Send a short [memory file](memory.md) (name, language, preferences) to the AI service with every question asked in the
-AI overlay. Only shown when Memory is enabled in the plugin options and allowed for the user's groups. Only shown to the
-user themselves.
+AI Assistant. Only shown when Memory is enabled in the plugin options and allowed for the user's groups. Only shown to
+the user themselves.
 
 Choosing No deletes your memory file and its history when you save your profile. This is the only way for a user to opt
 out of the memory file: deleting the memory file alone is not enough, as a new one is created the next time they ask the
@@ -116,7 +116,7 @@ newer ones.
 **Delete my memory file**
 
 Deletes your memory file and all its history when you save the form. While Memory is enabled for you, a new memory file
-is created the next time you ask the AI overlay a question. To stop that, set **Memory** to No as well.
+is created the next time you ask the AI Assistant a question. To stop that, set **Memory** to No as well.
 
 When you save the form, AITiny applies these in the following order: delete; restore a version; save the text in the
 editor (only if you changed it).

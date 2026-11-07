@@ -5,7 +5,7 @@ Joomla Media Manager and can be used as article images, intro images, or anywher
 
 > [!IMPORTANT]
 > Image generation uses a _separate_ AI service from the text generation features. You configure the image generation
-> service in the [Image generation](plugin-params.md#params-imagegen) tab of the plugin parameters. You need an API key
+> service in the [Images](plugin-params.md#params-imagegen) tab of the plugin parameters. You need an API key
 > for your chosen image generation service, which may be different from the API key used for text generation.
 
 ## Where does the image generation button appear?
@@ -16,7 +16,7 @@ full text image fields. The button uses the icon configured in the plugin parame
 When you click the button, a modal dialog opens where you can enter your prompt and configure the generation options.
 
 You can also create images on any backend page, without a media field, in the [Image tab](sidecar-image.md) of the AI
-overlay.
+Assistant.
 
 ## Using the image generation modal
 

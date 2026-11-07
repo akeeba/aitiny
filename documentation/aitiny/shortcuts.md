@@ -8,8 +8,8 @@ AITiny has two kinds of keyboard shortcuts, which use a **different syntax**:
 
 * **Editor shortcuts**, for the AI actions in the TinyMCE and JCE editors. These are handled by the editor itself and
   use TinyMCE's syntax, e.g. `Ctrl+Shift+13`. They are described in the first part of this page.
-* **AI overlay shortcuts**, for opening the [AI overlay](sidecar.md) and moving around in it. These are handled by
-  AITiny and use a more flexible syntax, e.g. `CTRL-SHIFT-1`. See [AI overlay shortcuts](#overlay) below.
+* **AI Assistant shortcuts**, for opening the [AI Assistant](sidecar.md) and moving around in it. These are handled by
+  AITiny and use a more flexible syntax, e.g. `CTRL-SHIFT-1`. See [AI Assistant shortcuts](#overlay) below.
 
 > [!WARNING]
 > JCE is based on an older version of TinyMCE. It appears that shortcuts using some special keys –such as ENTER, or the
@@ -83,35 +83,35 @@ Finally, try to bring a balance between ease of use and overcrowding your editor
 features your editors are likely to use the most and assign shortcuts only to them. If AI integration is something that
 is going to be used sporadically you may want to disable shortcuts altogether.
 
-## <a id="overlay"></a>AI overlay shortcuts
+## <a id="overlay"></a>AI Assistant shortcuts
 
-The [AI overlay](sidecar.md) has its own keyboard shortcuts, which you can change in the [AI
-Overlay](plugin-params.md#params-sidecar) tab of the plugin options:
+The [AI Assistant](sidecar.md) has its own keyboard shortcuts, which you can change in the [AI
+Assistant](plugin-params.md#params-sidecar) tab of the plugin options:
 
 | Shortcut | Default | Works |
 | --- | --- | --- |
-| Open / close the overlay | `ALT-SHIFT-I` | On any backend page, whether the overlay is open or not. |
-| Ask tab | `CTRL-SHIFT-1` | While the overlay is open. |
-| Image tab | `CTRL-SHIFT-2` | While the overlay is open. |
-| Conversations tab | `CTRL-SHIFT-3` | While the overlay is open. |
-| New | `ALT-SHIFT-N` | While the keyboard focus is inside the overlay; clicks the active tab's New button. |
-| Delete | `CTRL-SHIFT-BACKSPACE` | While the keyboard focus is inside the overlay; clicks the active tab's Delete button. |
-| Options | `CTRL-SHIFT-,` | While the keyboard focus is inside the overlay; clicks the active tab's Options button. |
+| Open / close the AI Assistant | `ALT-SHIFT-I` | On any backend page, whether the AI Assistant is open or not. |
+| Ask tab | `CTRL-SHIFT-1` | While the AI Assistant is open. |
+| Image tab | `CTRL-SHIFT-2` | While the AI Assistant is open. |
+| Conversations tab | `CTRL-SHIFT-3` | While the AI Assistant is open. |
+| New | `ALT-SHIFT-N` | While the keyboard focus is inside the AI Assistant; clicks the active tab's New button. |
+| Delete | `CTRL-SHIFT-BACKSPACE` | While the keyboard focus is inside the AI Assistant; clicks the active tab's Delete button. |
+| Options | `CTRL-SHIFT-,` | While the keyboard focus is inside the AI Assistant; clicks the active tab's Options button. |
 
 Leave a shortcut empty to disable it.
 
 > [!IMPORTANT]
-> **You cannot use the AI overlay's shortcuts while you are typing in a WYSIWYG editor** such as TinyMCE or JCE. These
+> **You cannot use the AI Assistant's shortcuts while you are typing in a WYSIWYG editor** such as TinyMCE or JCE. These
 > editors run in a frame of their own and receive the key presses themselves, so the page never sees them. This is how
 > these editors work; AITiny can't do anything about it. The same can happen with page builders, code editors and other
 > extensions which handle the keyboard themselves, without letting the key presses reach the page.
 >
 > In these cases, use the **AI Assistant** button in the header of the page (the `status` module position) to open the
-> overlay, or click outside the editor first.
+> panel, or click outside the editor first.
 
 ### Shortcut syntax
 
-An AI overlay shortcut consists of zero or more modifier keys, and exactly one key, in this order. For example,
+An AI Assistant shortcut consists of zero or more modifier keys, and exactly one key, in this order. For example,
 `CTRL-SHIFT-1` means holding down the `Ctrl` (Control) and `Shift` keys, and pressing the `1` key.
 
 **Separators**. You can separate the modifiers and the key with a dash (`-`), a plus sign (`+`), or a space. The

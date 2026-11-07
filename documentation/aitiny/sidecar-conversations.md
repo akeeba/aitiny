@@ -1,8 +1,8 @@
 # The Conversations tab
 
-The Conversations tab of the [AI overlay](sidecar.md) lists the conversations you had in the [Ask](sidecar-ask.md) tab,
-so you can find them, continue them, or delete them. Each user only ever sees their own conversations; not even Super
-Users can see the conversations of other users through the overlay.
+The Conversations tab of the [AI Assistant](sidecar.md) lists the conversations you had in the [Ask](sidecar-ask.md)
+tab, so you can find them, continue them, or delete them. Each user only ever sees their own conversations; not even
+Super Users can see the conversations of other users through the AI Assistant.
 
 The Conversations tab is only shown when your site saves conversations for you. That is, when ALL of the following are
 true:
@@ -59,7 +59,7 @@ Saved conversations are kept until they are deleted. This happens when:
 * the Super User sets **Save conversations** to No in the plugin options: everyone's conversations are deleted;
 * a user starts a new conversation while there are already as many conversations as the limits allow (see below);
 * the user account is deleted, or a com_privacy removal request for the user is completed. See [Privacy and the AI
-  overlay](security-considerations.md#overlay-privacy).
+  Assistant](security-considerations.md#overlay-privacy).
 
 The [Conversations](plugin-params.md#params-conversations) tab of the plugin options has two limits:
 
