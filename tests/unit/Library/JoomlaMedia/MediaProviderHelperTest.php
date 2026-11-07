@@ -47,6 +47,9 @@ final class MediaProviderHelperTest extends TestCase
 			],
 			'relative, images prefix' => ['images/aitiny-e2e/sample.png', 'local-images:/aitiny-e2e/sample.png'],
 			'absolute URL untouched'  => ['https://example.com/images/a.png?x=1', 'https://example.com/images/a.png?x=1'],
+			'media URI untouched'     => ['local-images:/a/b.png', 'local-images:/a/b.png'],
+			'media URI gets a slash'  => ['local-files:x/y.pdf', 'local-files:/x/y.pdf'],
+			'media URI, adapter root' => ['local-images:', 'local-images:/'],
 		];
 	}
 
@@ -91,5 +94,13 @@ final class MediaProviderHelperTest extends TestCase
 		);
 
 		$this->assertSame(['adapter' => 'local-images', 'path' => '/aitiny-e2e/sample.png'], $info);
+	}
+
+	public function testMediaUriRoundTripsThroughSplit(): void
+	{
+		$helper = $this->makeHelper();
+		$info   = $helper->splitMediaPath($helper->mediaFieldUriToMediaUri('local-files:/aitiny-e2e/sample.png'));
+
+		$this->assertSame(['adapter' => 'local-files', 'path' => '/aitiny-e2e/sample.png'], $info);
 	}
 }

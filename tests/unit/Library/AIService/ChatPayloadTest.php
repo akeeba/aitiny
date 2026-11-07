@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\AIService;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\DeepSeek\Service as DeepSeekService;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\RemoteAttachment;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\OpenAI\TextMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
@@ -182,6 +183,32 @@ final class ChatPayloadTest extends ServiceTestCase
 		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED');
 
 		$this->call($service, 'prepareChatCompletionPayload', $this->useCase(), ['x', new EmbeddedAttachment('a.png', 'image/png', 'data:image/png;base64,QUJD')], null);
+	}
+
+	public function testImageUrlBecomesImageUrlMessage(): void
+	{
+		$attachment = new RemoteAttachment('https://example.com/a.png', 'a.png', 'image/png');
+		$messages   = $this->payload([], ['Describe this', $attachment])['messages'];
+
+		$this->assertSame('https://example.com/a.png', $messages[2]['content'][0]['image_url']['url']);
+	}
+
+	public function testPdfUrlThrowsOnOpenAI(): void
+	{
+		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED');
+
+		$this->payload([], ['Read this', new RemoteAttachment('https://example.com/a.pdf', 'a.pdf', 'application/pdf')]);
+	}
+
+	public function testUrlOnProviderWithoutSupportThrows(): void
+	{
+		[$service] = $this->makeService('Google');
+
+		$this->assertSame([], $service->getSupportedAttachmentUrlMimeTypes());
+
+		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED');
+
+		$this->call($service, 'prepareChatCompletionPayload', $this->useCase(), ['x', new RemoteAttachment('https://example.com/a.png', 'a.png', 'image/png')], null);
 	}
 
 	public function testOpenAIWithoutKeyIsNotConfigured(): void

@@ -26,7 +26,7 @@ final class Browser
 	}
 
 	/**
-	 * @return  array{status: int, body: string, url: string}
+	 * @return  array{status: int, body: string, url: string, headers: array<string, string>}
 	 */
 	public function get(string $path): array
 	{
@@ -36,7 +36,7 @@ final class Browser
 	/**
 	 * @param   array  $fields  Form fields; sent as application/x-www-form-urlencoded.
 	 *
-	 * @return  array{status: int, body: string, url: string}
+	 * @return  array{status: int, body: string, url: string, headers: array<string, string>}
 	 */
 	public function post(string $path, array $fields): array
 	{
@@ -91,8 +91,9 @@ final class Browser
 
 	private function request(string $path, ?string $postBody = null): array
 	{
-		$url = str_starts_with($path, 'http') ? $path : $this->baseUrl . ltrim($path, '/');
-		$ch  = curl_init($url);
+		$url     = str_starts_with($path, 'http') ? $path : $this->baseUrl . ltrim($path, '/');
+		$ch      = curl_init($url);
+		$headers = [];
 
 		curl_setopt_array(
 			$ch, [
@@ -102,6 +103,20 @@ final class Browser
 				CURLOPT_COOKIEFILE     => $this->cookieJar,
 				CURLOPT_TIMEOUT        => 180,
 				CURLOPT_USERAGENT      => 'AITiny-E2E',
+				// The final response's headers, lower-cased names. A status line starts a new (redirected) response.
+				CURLOPT_HEADERFUNCTION => function ($ch, string $line) use (&$headers): int {
+					if (str_starts_with($line, 'HTTP/'))
+					{
+						$headers = [];
+					}
+					elseif (str_contains($line, ':'))
+					{
+						[$name, $value] = explode(':', $line, 2);
+						$headers[strtolower(trim($name))] = trim($value);
+					}
+
+					return strlen($line);
+				},
 			]
 		);
 
@@ -121,7 +136,8 @@ final class Browser
 		return [
 			'status' => (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE),
 			'body'   => $body,
-			'url'    => (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL),
+			'url'     => (string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL),
+			'headers' => $headers,
 		];
 	}
 }

@@ -11,10 +11,26 @@
  *
  * Tests copy it into the throwaway site's web root and point the Custom service at http://web/echo-ai.php/ (AITiny
  * appends chat/completions, which arrives as PATH_INFO).
+ *
+ * Two more modes, chosen by the first PATH_INFO segment:
+ * - http://web/echo-ai.php/all/ replies with ALL the user messages, in order, separated by a line of five dashes.
+ * - http://web/echo-ai.php/fail/ fails with HTTP 500, like an AI service having an outage.
  */
 
-$request = json_decode(file_get_contents('php://input') ?: '', true);
-$content = '';
+$mode = explode('/', trim($_SERVER['PATH_INFO'] ?? '', '/'))[0];
+
+if ($mode === 'fail')
+{
+	http_response_code(500);
+	header('Content-Type: application/json');
+
+	echo json_encode(['error' => ['message' => 'Echo stub: simulated outage']]);
+
+	return;
+}
+
+$request  = json_decode(file_get_contents('php://input') ?: '', true);
+$contents = [];
 
 foreach (array_reverse($request['messages'] ?? []) as $message)
 {
@@ -24,12 +40,17 @@ foreach (array_reverse($request['messages'] ?? []) as $message)
 	}
 
 	// A message's content is a string, or an array of parts (text, images).
-	$content = is_array($message['content'])
+	$contents[] = is_array($message['content'])
 		? implode("\n", array_column(array_filter($message['content'], fn($part) => ($part['type'] ?? '') === 'text'), 'text'))
 		: (string) $message['content'];
 
-	break;
+	if ($mode !== 'all')
+	{
+		break;
+	}
 }
+
+$content = implode("\n-----\n", array_reverse($contents));
 
 header('Content-Type: application/json');
 

@@ -282,6 +282,8 @@ final class MediaProviderHelper
 	/**
 	 * Converts a Joomla! Media Manager field URI back to a standard Media URI.
 	 *
+	 * Media URIs are returned as they are, absolute URLs untouched, and other values are treated as site-relative paths.
+	 *
 	 * @param   string  $fieldUri
 	 *
 	 * @return  string
@@ -307,6 +309,13 @@ final class MediaProviderHelper
 			{
 				return $parts[0] . ':/' . ltrim($parts[1], '/');
 			}
+		}
+
+		// Already a Media URI, e.g. local-images:/some/thing.jpg. Only make sure there is a slash after the adapter name.
+		// The hyphen keeps out URL schemes (http:) and drive letters (C:); a slash before the colon means it's a path.
+		if (preg_match('#^([a-z0-9_]+-[a-z0-9_.-]+):(.*)$#i', $fieldUri, $matches))
+		{
+			return $matches[1] . ':/' . ltrim($matches[2], '/');
 		}
 
 		// Fallback: if there's no fragment, it might be a relative path.

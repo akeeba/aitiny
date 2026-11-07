@@ -11,6 +11,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\OpenAI;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\RemoteAttachment;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\MessageInterface;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\RoleEnum;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfigurationInterface;
@@ -71,5 +72,34 @@ class Service extends AbstractOpenAICompatService
 		}
 
 		return new $this->imageMessageClass($attachment->getDataUri());
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.2.0
+	 */
+	public function getSupportedAttachmentUrlMimeTypes(): array
+	{
+		// Chat Completions fetches images given by URL; other file types need the Files API.
+		return [
+			'image/jpeg',
+			'image/png',
+			'image/gif',
+			'image/webp',
+		];
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.2.0
+	 */
+	protected function createRemoteAttachmentMessage(RemoteAttachment $attachment): MessageInterface
+	{
+		if (!in_array($attachment->getMimeType(), $this->getSupportedAttachmentUrlMimeTypes(), true))
+		{
+			throw new RuntimeException(Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED'));
+		}
+
+		return $this->imageMessageClass::fromURL($attachment->getUrl());
 	}
 }

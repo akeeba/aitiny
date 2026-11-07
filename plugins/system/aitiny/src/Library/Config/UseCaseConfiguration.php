@@ -107,6 +107,14 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	private float $top_p = 0.95;
 
 	/**
+	 * Should extension-specific information (extras) be included in the prompt?
+	 *
+	 * @var   bool
+	 * @since 2.2.0
+	 */
+	private bool $includeExtras = false;
+
+	/**
 	 * The Joomla Access Level.
 	 *
 	 * @var   int|null
@@ -191,6 +199,7 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 					$registry->get('top_p', null)
 				),
 				'accessLevel'           => $registry->get($prefix . 'accesslevel', null),
+				'includeExtras'         => (bool) $registry->get($prefix . 'include_extras', false),
 			]
 		);
 	}
@@ -218,6 +227,11 @@ class UseCaseConfiguration implements UseCaseConfigurationInterface
 	protected function setSystemPrompt(?string $systemPrompt): void
 	{
 		$this->systemPrompt = trim($systemPrompt ?? '') ?: null;
+	}
+
+	protected function setIncludeExtras(mixed $value): void
+	{
+		$this->includeExtras = (bool) $value;
 	}
 
 	protected function setOverrideSystem(bool $value): void

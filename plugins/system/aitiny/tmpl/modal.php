@@ -82,6 +82,15 @@ Bootstrap::toast('.toast');
 			<div id="plg_system_aitiny_attachment_validation" class="text-danger" aria-live="polite"></div>
 		</div>
 
+		<div id="plg_system_aitiny_card_extras" class="plg_system_aitiny_card" style="display: none">
+			<div class="form-check">
+				<input type="checkbox" class="form-check-input" id="plg_system_aitiny_include_extras" value="1">
+				<label class="form-check-label" for="plg_system_aitiny_include_extras">
+					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_INCLUDE_EXTRAS') ?>
+				</label>
+			</div>
+		</div>
+
 		<div id="plg_system_aitiny_card_tone" class="plg_system_aitiny_card" style="display: none">
 			<label for="plg_system_aitiny_tone"><?= $l->_('PLG_SYSTEM_AITINY_CONFIG_TONE') ?></label>
 			<?= Select::genericlist(
@@ -129,6 +138,10 @@ Bootstrap::toast('.toast');
 					<span class="fa fa-fw fa-comments" aria-hidden="true"></span>
 					<?= $l->_('PLG_SYSTEM_AITINY_MODAL_CONVERSE') ?>
 				</button>
+			</div>
+			<div id="plg_system_aitiny_notices" class="alert alert-warning" role="status" style="display: none">
+				<p class="mb-1"><?= $l->_('PLG_SYSTEM_AITINY_MODAL_EXTRAS_NOTICES') ?></p>
+				<ul id="plg_system_aitiny_notices_list" class="mb-0"></ul>
 			</div>
 			<iframe id="plg_system_aitiny_response" class="w-100"
 					frameborder="2" allowtransparency="true" title="AI Response Preview"

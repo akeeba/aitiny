@@ -275,6 +275,8 @@ This glossary establishes consistent terminology for translating AITiny from Eng
 | File attachments | Dateianhänge |
 | Custom action follow-ups | Benutzerdefinierte Folgeaktionen |
 | Effort level (Perplexity) | Aufwandsstufe |
+| Extension-specific information | Erweiterungsspezifische Informationen |
+| Third-party extension | Erweiterung |
 
 ---
 

@@ -273,6 +273,8 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | File attachments | Anexos |
 | Custom action follow-ups | Seguimentos de ações personalizadas |
 | Effort level (Perplexity) | Nível de esforço |
+| Extension-specific information | Informação específica de extensões de terceiros |
+| Third-party extension | Extensão de terceiros (not "Extensão", which means Plugin here) |
 
 ---
 

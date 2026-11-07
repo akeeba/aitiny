@@ -13,6 +13,7 @@ use Akeeba\Plugin\System\AITiny\Extension\AjaxHandler\AjaxHandlerInterface;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\AccessLevelTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\APIRouteTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\HousekeepingTrait;
+use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\ExtrasTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\JceTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\LanguageTrait;
 use Akeeba\Plugin\System\AITiny\Extension\PluginTrait\MediaVersionTrait;
@@ -56,6 +57,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 {
 	use AccessLevelTrait;
 	use HousekeepingTrait;
+	use ExtrasTrait;
 	use JceTrait;
 	use LanguageTrait;
 	use MediaVersionTrait;
@@ -133,6 +135,8 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	{
 		return [
 			'onBeforeRender'                  => 'onBeforeRender',
+			// Lowest priority: see the extras other extensions add in their own onBeforeCompileHead handlers.
+			'onBeforeCompileHead'             => ['onBeforeCompileHead', Priority::MIN],
 			'onBeforeWfEditorRender'          => 'onBeforeWfEditorRender', // JCE 2.x
 			'onWfEditorBeforeRender'          => 'onBeforeWfEditorRender', // JCE 3.x
 			'onAjaxAitiny'                    => 'onAjaxAitiny',

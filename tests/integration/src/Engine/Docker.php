@@ -49,6 +49,20 @@ final class Docker
 	}
 
 	/**
+	 * Issues an extension-supplied attachment token for a user, with the AITiny code deployed on the site
+	 * (docker/scripts/sign-extras.php), as AITiny does when it renders a page with extras.
+	 *
+	 * @param   string  $type  'file' (an absolute path inside the php container) or 'url'.
+	 */
+	public function signExtrasAttachment(string $username, string $type, string $ref): string
+	{
+		return trim($this->exec(
+			['php', 'php', '/opt/e2e/sign-extras.php'],
+			json_encode(['username' => $username, 'type' => $type, 'ref' => $ref])
+		));
+	}
+
+	/**
 	 * Runs a Joomla console command in the php container.
 	 */
 	public function joomlaCli(string ...$arguments): string

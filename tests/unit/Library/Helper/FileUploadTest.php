@@ -156,4 +156,81 @@ final class FileUploadTest extends TestCase
 
 		$this->assertFileDoesNotExist($path);
 	}
+
+	public function testResolveMaxEmbedBytesNeverExceeds32MiB(): void
+	{
+		$max = FileUpload::resolveMaxEmbedBytes();
+
+		$this->assertGreaterThan(0, $max);
+		$this->assertLessThanOrEqual(32 * self::MIB, $max);
+		$this->assertGreaterThanOrEqual(FileUpload::resolveMaxUploadBytes(), $max);
+	}
+
+	private function pngFile(): string
+	{
+		$path = $this->tempFile(1);
+		file_put_contents(
+			$path,
+			base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=')
+		);
+
+		return $path;
+	}
+
+	public function testAttachmentFromLocalFileLeavesTheFileInPlace(): void
+	{
+		$path       = $this->pngFile();
+		$attachment = FileUpload::attachmentFromLocalFile($path, ['image/png'], self::MIB, fn() => true);
+
+		$this->assertSame(realpath($path), $attachment->getPath());
+		$this->assertSame('image/png', $attachment->getMimeType());
+		$this->assertSame(basename($path), $attachment->getOriginalName());
+
+		FileUpload::embedFilesAsDataUris([$attachment]);
+
+		$this->assertFileExists($path);
+	}
+
+	public function testAttachmentFromLocalFileChecksTheType(): void
+	{
+		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_MIME');
+
+		FileUpload::attachmentFromLocalFile($this->pngFile(), ['application/pdf'], self::MIB, fn() => true);
+	}
+
+	public function testAttachmentFromLocalFileChecksTheSize(): void
+	{
+		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_SIZE');
+
+		FileUpload::attachmentFromLocalFile($this->pngFile(), ['image/png'], 10, fn() => true);
+	}
+
+	public function testAttachmentFromLocalFileChecksSafety(): void
+	{
+		$seen = null;
+
+		try
+		{
+			FileUpload::attachmentFromLocalFile($this->pngFile(), ['image/png'], self::MIB, function (array $file) use (&$seen) {
+				$seen = $file;
+
+				return false;
+			});
+
+			$this->fail('An unsafe file must be refused');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertStringStartsWith('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_UNSAFE', $e->getMessage());
+		}
+
+		$this->assertSame(['name', 'type', 'tmp_name', 'error', 'size'], array_keys($seen));
+	}
+
+	public function testAttachmentFromLocalFileRefusesMissingFiles(): void
+	{
+		$this->expectExceptionMessage('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_READ');
+
+		FileUpload::attachmentFromLocalFile('/nonexistent/file.png', ['image/png'], self::MIB, fn() => true);
+	}
 }

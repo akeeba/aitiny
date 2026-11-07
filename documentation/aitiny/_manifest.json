@@ -190,6 +190,10 @@
                     "title": "Writing tool examples"
                 },
                 {
+                    "slug": "extras-for-developers",
+                    "title": "Information from other extensions"
+                },
+                {
                     "slug": "cli-integration",
                     "title": "Joomla! CLI application integration",
                     "children": [

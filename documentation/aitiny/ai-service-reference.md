@@ -34,3 +34,15 @@ The following table shows which providers accept attachments and which MIME type
 OpenAI, Google, and Custom send images using the OpenAI-compatible image message format. Anthropic sends images using
 its native image format and PDFs using a native `document` content block. No other providers accept attachments in this
 version.
+
+### Attachments given by URL
+
+Files which [other extensions](extras-for-developers.md) provide as `http://` or `https://` URLs are not downloaded by
+your site. Their URL is passed to the AI service, which downloads the file itself; the file must therefore be publicly
+reachable. Only these providers accept files by URL:
+
+| Provider   | File types accepted by URL                                                 |
+| ---------- | -------------------------------------------------------------------------- |
+| Anthropic  | `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `application/pdf`    |
+| OpenAI     | `image/jpeg`, `image/png`, `image/gif`, `image/webp`                       |
+| All others | none — such files are left out, and the user is told so                    |

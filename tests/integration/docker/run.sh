@@ -17,7 +17,8 @@
 #   4. Bring up the stack on the shared akeeba-e2e/* images; install Joomla with its CLI installer.
 #   5. Normalise the site; create the frontend Registered test user.
 #   6. Install JCE Core or Pro (downloaded once, cached in inbox/) and the AITiny package built with `phing git`.
-#   7. Configure AITiny (baseline settings + the MiniMax provider) and seed an article and an image.
+#   7. Configure AITiny (baseline settings + the MiniMax provider), install the extras fixture plugin, and seed an
+#      article and an image.
 #   8. Run the PHPUnit E2E suite, then the Playwright browser suite; write the PHP notices report.
 #
 # Usage:  ./run.sh [options] [-- <extra phpunit args>]
@@ -642,6 +643,23 @@ install_aitiny() {
 	ok "AITiny installed and enabled"
 }
 
+# A stand-in third-party extension which publishes extras for AITiny (gh-30); see fixtures/plg_system_aitinye2eextras.
+install_extras_fixture() {
+	log "Installing the extras fixture plugin"
+	command -v zip >/dev/null 2>&1 || die "zip is required."
+	rm -f "${WWW_DIR}/e2e-extras-fixture.zip"
+	( cd "${SCRIPT_DIR}/fixtures/plg_system_aitinye2eextras" && zip -qr "${WWW_DIR}/e2e-extras-fixture.zip" . ) \
+		|| die "Could not package the extras fixture plugin."
+	php_cli cli/joomla.php extension:install --path=/var/www/html/e2e-extras-fixture.zip \
+		|| { rm -f "${WWW_DIR}/e2e-extras-fixture.zip"; die "The extras fixture plugin installation failed."; }
+	rm -f "${WWW_DIR}/e2e-extras-fixture.zip"
+
+	local where="type = 'plugin' AND folder = 'system' AND element = 'aitinye2eextras'"
+	[ "$(extension_count "${where}")" = "1" ] || die "The extras fixture plugin was not installed."
+	mysql_cli "${DB_NAME}" -e "UPDATE \`${DB_PREFIX}extensions\` SET enabled = 1 WHERE ${where}"
+	ok "Extras fixture plugin installed and enabled"
+}
+
 # Writes the provider's settings into the plugin. The JSON travels over STDIN only (see scripts/merge-params.php).
 use_provider() {
 	local provider="$1"
@@ -836,6 +854,7 @@ run_one_pair() {
 	install_jce
 	build_aitiny
 	install_aitiny
+	install_extras_fixture
 	configure_aitiny
 	seed_content
 	write_e2e_config

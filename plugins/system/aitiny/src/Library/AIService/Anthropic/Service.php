@@ -11,6 +11,7 @@ namespace Akeeba\Plugin\System\AITiny\Library\AIService\Anthropic;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AbstractOpenAICompatService;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\RemoteAttachment;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\DocumentMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\ImageMessage;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\Messages\Anthropic\TextMessage;
@@ -117,6 +118,33 @@ class Service extends AbstractOpenAICompatService
 		{
 			'image/jpeg', 'image/png', 'image/gif', 'image/webp' => new ImageMessage($attachment->getDataUri()),
 			'application/pdf'                                    => new DocumentMessage($attachment->getDataUri()),
+			default                                              => throw new RuntimeException(
+				Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED')
+			),
+		};
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.2.0
+	 * @link  https://docs.anthropic.com/en/docs/build-with-claude/vision
+	 * @link  https://docs.anthropic.com/en/docs/build-with-claude/pdf-support
+	 */
+	public function getSupportedAttachmentUrlMimeTypes(): array
+	{
+		return $this->getSupportedAttachmentMimeTypes();
+	}
+
+	/**
+	 * @inheritDoc
+	 * @since 2.2.0
+	 */
+	protected function createRemoteAttachmentMessage(RemoteAttachment $attachment): MessageInterface
+	{
+		return match ($attachment->getMimeType())
+		{
+			'image/jpeg', 'image/png', 'image/gif', 'image/webp' => new ImageMessage($attachment->getUrl()),
+			'application/pdf'                                    => new DocumentMessage($attachment->getUrl()),
 			default                                              => throw new RuntimeException(
 				Text::_('PLG_SYSTEM_AITINY_ERR_ATTACHMENT_NOT_SUPPORTED')
 			),

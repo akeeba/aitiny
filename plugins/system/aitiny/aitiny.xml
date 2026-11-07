@@ -302,6 +302,18 @@
                        showon="gen_show:1"
                 />
 
+                <field name="gen_include_extras"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS_DESC"
+                       showon="gen_show:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
                 <field name="gen_accesslevel"
                        type="accesslevel"
                        label="JFIELD_ACCESS_LABEL"
@@ -407,6 +419,18 @@
                        default="0.95"
                        showon="proofread_show:1"
                 />
+
+                <field name="proofread_include_extras"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS_DESC"
+                       showon="proofread_show:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
 
                 <field name="proofread_accesslevel"
                        type="accesslevel"
@@ -514,6 +538,18 @@
                        default="0.80"
                        showon="friendly_show:1"
                 />
+
+                <field name="friendly_include_extras"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS_DESC"
+                       showon="friendly_show:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
 
                 <field name="friendly_accesslevel"
                        type="accesslevel"
@@ -623,6 +659,18 @@
                        showon="professional_show:1"
                 />
 
+                <field name="professional_include_extras"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS_DESC"
+                       showon="professional_show:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
+
                 <field name="professional_accesslevel"
                        type="accesslevel"
                        label="JFIELD_ACCESS_LABEL"
@@ -729,6 +777,18 @@
                        default="0.95"
                        showon="concise_show:1"
                 />
+
+                <field name="concise_include_extras"
+                       type="radio"
+                       layout="joomla.form.field.radio.switcher"
+                       default="0"
+                       label="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS"
+                       description="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS_DESC"
+                       showon="concise_show:1"
+                >
+                    <option value="0">JNo</option>
+                    <option value="1">JYes</option>
+                </field>
 
                 <field name="concise_accesslevel"
                        type="accesslevel"
@@ -1110,6 +1170,17 @@
                                step="0.05"
                                default="0.95"
                         />
+
+                        <field name="include_extras"
+                               type="radio"
+                               layout="joomla.form.field.radio.switcher"
+                               default="0"
+                               label="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS"
+                               description="PLG_SYSTEM_AITINY_CONFIG_INCLUDE_EXTRAS_DESC"
+                        >
+                            <option value="0">JNo</option>
+                            <option value="1">JYes</option>
+                        </field>
 
                         <field name="accesslevel"
                                type="accesslevel"

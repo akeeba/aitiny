@@ -43,6 +43,34 @@ final class UseCaseConfigurationTest extends TestCase
 		$this->assertSame('ctrl+alt+g', $config->shortcut);
 	}
 
+	public function testIncludeExtrasDefaultsToOff(): void
+	{
+		$this->assertFalse(UseCaseConfiguration::fromPlugin('gen', new Registry([]))->includeExtras);
+		$this->assertFalse((new UseCaseConfiguration([]))->includeExtras);
+	}
+
+	public function testIncludeExtrasIsReadForBuiltInActions(): void
+	{
+		$config = UseCaseConfiguration::fromPlugin('proofread', new Registry(['proofread_include_extras' => '1']));
+
+		$this->assertTrue($config->includeExtras);
+	}
+
+	public function testIncludeExtrasIsReadForCustomActions(): void
+	{
+		$registry = new Registry(
+			[
+				'customactions' => [
+					'customactions0' => ['system_prompt' => 'x', 'include_extras' => '1'],
+					'customactions1' => ['system_prompt' => 'y', 'include_extras' => '0'],
+				],
+			]
+		);
+
+		$this->assertTrue(UseCaseConfiguration::fromPlugin('customactions0', $registry)->includeExtras);
+		$this->assertFalse(UseCaseConfiguration::fromPlugin('customactions1', $registry)->includeExtras);
+	}
+
 	public function testModelFallsBackToGlobal(): void
 	{
 		$config = UseCaseConfiguration::fromPlugin(

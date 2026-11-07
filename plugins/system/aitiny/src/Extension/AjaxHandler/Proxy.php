@@ -141,9 +141,14 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 
 		try
 		{
+			$uploadedBytes = 0;
+			$uploadedFiles = 0;
+
 			if (!empty($attachmentsInput))
 			{
 				$attachments           = FileUpload::handleUploadedFiles($attachmentsInput, $supportedMimeTypes);
+				$uploadedBytes         = array_sum(array_map(fn($attachment) => $attachment->getSize(), $attachments));
+				$uploadedFiles         = count($attachments);
 				$embeddedAttachments   = FileUpload::embedFilesAsDataUris($attachments);
 				$prompt                = array_merge($prompt, $embeddedAttachments);
 
@@ -153,6 +158,20 @@ class Proxy extends AbstractHandler implements AjaxHandlerInterface
 				// Temp files are no longer needed once embedded; clean up before the AI invocation.
 				FileUpload::cleanupTempFiles($attachments);
 				$attachments           = [];
+			}
+
+			/**
+			 * Extension-specific information goes first, before the conversation and the user's prompt. Its files
+			 * belong to third-party extensions: they never enter $attachments, so they are never deleted.
+			 */
+			if ($this->shouldIncludeExtras($useCase, $useCaseConfig, $input))
+			{
+				$extras = $this->getExtrasPrompt($input, $service, $uploadedBytes, $uploadedFiles);
+				$prompt = array_merge($extras['items'], $prompt);
+
+				$this->sendNoticesHeader($extras['notices']);
+
+				unset($extras);
 			}
 
 			// This never returns; it will close the application.

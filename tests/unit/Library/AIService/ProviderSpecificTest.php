@@ -9,6 +9,7 @@ namespace Akeeba\Plugin\System\AITiny\Tests\Unit\Library\AIService;
 
 use Akeeba\Plugin\System\AITiny\Library\AIService\AIServiceFactory;
 use Akeeba\Plugin\System\AITiny\Library\AITypes\EmbeddedAttachment;
+use Akeeba\Plugin\System\AITiny\Library\AITypes\RemoteAttachment;
 use Akeeba\Plugin\System\AITiny\Library\Config\AIServiceConfiguration;
 use Akeeba\Plugin\System\AITiny\Library\Helper\DefaultConfig;
 use Akeeba\Plugin\System\AITiny\Tests\Unit\Support\ServiceTestCase;
@@ -102,6 +103,22 @@ final class ProviderSpecificTest extends ServiceTestCase
 		$payload = $this->anthropicPayload([], ['Describe', new EmbeddedAttachment('a.png', 'image/png', 'data:image/png;base64,QUJD')]);
 
 		$this->assertSame(['type' => 'base64', 'media_type' => 'image/png', 'data' => 'QUJD'], $payload['messages'][1]['content'][0]['source']);
+	}
+
+	public function testAnthropicImageUrlBecomesUrlSource(): void
+	{
+		$payload = $this->anthropicPayload([], ['Describe', new RemoteAttachment('https://example.com/a.png', 'a.png', 'image/png')]);
+
+		$this->assertSame('image', $payload['messages'][1]['content'][0]['type']);
+		$this->assertSame(['type' => 'url', 'url' => 'https://example.com/a.png'], $payload['messages'][1]['content'][0]['source']);
+	}
+
+	public function testAnthropicPdfUrlBecomesDocumentUrlSource(): void
+	{
+		$payload = $this->anthropicPayload([], ['Summarise', new RemoteAttachment('https://example.com/a.pdf', 'a.pdf', 'application/pdf')]);
+
+		$this->assertSame('document', $payload['messages'][1]['content'][0]['type']);
+		$this->assertSame(['type' => 'url', 'url' => 'https://example.com/a.pdf'], $payload['messages'][1]['content'][0]['source']);
 	}
 
 	public function testAnthropicWithoutKeyRaisesNoDeprecation(): void

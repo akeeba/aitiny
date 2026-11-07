@@ -46,6 +46,15 @@ class DocumentMessage extends AbstractMessage
 	 */
 	protected function getPayloadData(): string|array
 	{
+		// A PDF given by URL, which Anthropic fetches itself.
+		if (preg_match('#^https?://#i', $this->dataUri))
+		{
+			return [
+				'type' => 'url',
+				'url'  => $this->dataUri,
+			];
+		}
+
 		// data:application/pdf;base64,PAYLOAD. Only the payload is copied, once: it can be tens of MiB.
 		$commaPos = strpos($this->dataUri, ',');
 

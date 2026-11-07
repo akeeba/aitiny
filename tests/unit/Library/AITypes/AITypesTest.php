@@ -64,11 +64,25 @@ final class AITypesTest extends TestCase
 		);
 	}
 
-	public function testAnthropicImageMessageRejectsUrl(): void
+	public function testAnthropicImageMessageAcceptsHttpUrl(): void
+	{
+		$payload = (new AnthropicImageMessage('https://example.com/a.png'))->asPayloadArray();
+
+		$this->assertSame(['type' => 'url', 'url' => 'https://example.com/a.png'], $payload['content'][0]['source']);
+	}
+
+	public function testAnthropicImageMessageRejectsOtherSchemes(): void
 	{
 		$this->expectException(\InvalidArgumentException::class);
 
-		(new AnthropicImageMessage('https://example.com/a.png'))->asPayloadArray();
+		(new AnthropicImageMessage('ftp://example.com/a.png'))->asPayloadArray();
+	}
+
+	public function testAnthropicDocumentMessageAcceptsHttpUrl(): void
+	{
+		$payload = (new DocumentMessage('https://example.com/a.pdf'))->asPayloadArray();
+
+		$this->assertSame(['type' => 'url', 'url' => 'https://example.com/a.pdf'], $payload['content'][0]['source']);
 	}
 
 	public function testAnthropicDocumentMessage(): void
