@@ -16,12 +16,14 @@ AITiny 3.0.0
 + Attach images (and PDFs with Anthropic) to Custom… prompts and custom-action follow-ups
 + Other extensions can add information and files to AI prompts, sent per action or via a checkbox in Custom…
 + Temperature and Top_p set to 0 are no longer sent to the AI service, for models which reject them
-+ Image models GPT Image 2.5 Sunburst, GPT Image 2.5 Flare and GPT Image 2 (OpenAI)
++ Image models GPT Image 2.6 Sunburst, GPT Image 2.6 Flare, GPT Image 2.5 Sunburst, GPT Image 2.5 Flare and GPT Image 2 (OpenAI)
 + Image models Nano Banana 2.1, Nano Banana Pro and Nano Banana 2 Lite (Google Gemini)
 + Image models FLUX 3 Image and FLUX 3 Image Klein (Black Forest Labs)
 - Google Imagen image service, shut down by Google; sites using it switch to Gemini on update
 ~ The plugin no longer loads on unsupported PHP or Joomla versions, even if the site is upgraded after installing it
 ~ GPT Image 1 Mini and 1.5 are replaced by GPT Image 2.5 Sunburst; OpenAI removes them on December 1st, 2026
+~ GPT Image 2 is replaced by GPT Image 2.6 Sunburst from February 8th, 2027; OpenAI removes it on February 10th, 2027
+~ gpt-5.4-nano is replaced by gpt-6-luna from March 29th, 2027; OpenAI removes it on April 1st, 2027
 ~ Perplexity uses its Agent API; Sonar models are replaced by effort levels (Fast, Low, Medium, High, Extra high)
 ~ The empty choice of every Access option is now called "- Default (Super Users) -", which is what it always meant
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task

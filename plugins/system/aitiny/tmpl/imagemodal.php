@@ -22,15 +22,15 @@ $imageModel      = $pParams->get('image_model') ?: match ($pParams->get('image_s
 	'Gemini', 'Imagen' => 'gemini-nano-banana-2.1',
 	'Flux' => 'flux-3-image',
 	'Minimax' => 'image-01',
-	'OpenAI' => 'gpt-image-2.5-sunburst',
+	'OpenAI' => 'gpt-image-2.6-sunburst',
 };
 // Models which take no image size, or work out the size from the aspect ratio alone.
 $showSize        = !in_array(
 		$imageModel,
 		[
 				'gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-lite-image', 'image-01',
-				'flux-kontext-pro', 'flux-kontext-max', 'flux-pro-1.1-ultra', 'gpt-image-2.5-sunburst',
-				'gpt-image-2.5-flare', 'gpt-image-2',
+				'flux-kontext-pro', 'flux-kontext-max', 'flux-pro-1.1-ultra', 'gpt-image-2.6-sunburst',
+				'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2',
 		]
 );
 

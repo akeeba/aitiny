@@ -12,17 +12,25 @@ Good to know:
 
 ## Available models
 
-**GPT Image 2.5 Sunburst**
+**GPT Image 2.6 Sunburst**
 
 OpenAI's most capable image generation and editing model, and the default. Best where editing precision matters most.
 
-**GPT Image 2.5 Flare**
+**GPT Image 2.6 Flare**
 
 A fast, high quality model for everyday image generation.
 
+**GPT Image 2.5 Sunburst**
+
+The previous generation's most capable model. Best where editing precision matters most.
+
+**GPT Image 2.5 Flare**
+
+The previous generation's fast, high quality model for everyday image generation.
+
 **GPT Image 2**
 
-The previous generation GPT Image model.
+The previous generation GPT Image model. OpenAI removes it on February 10th, 2027.
 
 All GPT Image models support text-to-image, image-to-image editing, and multi-image input. They do not support size
 selection; the image size follows the aspect ratio.
@@ -46,6 +54,6 @@ selection; the image size follows the aspect ratio.
 1. Go to the **Images** tab.
 1. Under **Image Service** select `OpenAI`.
 1. Enter your API key.
-1. Select your preferred **Model**. We recommend GPT Image 2.5 Flare for everyday use, or GPT Image 2.5 Sunburst for
+1. Select your preferred **Model**. We recommend GPT Image 2.6 Flare for everyday use, or GPT Image 2.6 Sunburst for
    highest quality.
 1. Click on **Save & Close**.

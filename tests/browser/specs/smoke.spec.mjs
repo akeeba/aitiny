@@ -39,6 +39,8 @@ const sizeControl = [
 	{service: 'Flux', model: 'flux-kontext-pro', shown: false},
 	{service: 'Flux', model: 'flux-kontext-max', shown: false},
 	{service: 'Gemini', model: 'gemini-nano-banana-2.1', shown: false},
+	{service: 'OpenAI', model: 'gpt-image-2.6-sunburst', shown: false},
+	{service: 'OpenAI', model: 'gpt-image-2.6-flare', shown: false},
 	{service: 'OpenAI', model: 'gpt-image-2.5-sunburst', shown: false},
 	{service: 'OpenAI', model: 'gpt-image-2', shown: false},
 ];

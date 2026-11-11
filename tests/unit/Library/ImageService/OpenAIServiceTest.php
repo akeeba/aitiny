@@ -39,12 +39,13 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 	}
 
 	/**
-	 * Only the GPT Image models OpenAI has not shut down or scheduled for removal (gh-46).
+	 * Only the GPT Image models OpenAI has not shut down (gh-46). GPT Image 2 is scheduled for removal on 2027-02-10
+	 * and will be dropped from this list then.
 	 */
 	public function testModels(): void
 	{
 		$this->assertSame(
-			['gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2'],
+			['gpt-image-2.6-sunburst', 'gpt-image-2.6-flare', 'gpt-image-2.5-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2'],
 			array_keys($this->makeImageService('OpenAI')->getModels())
 		);
 	}
@@ -52,6 +53,8 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 	public static function models(): array
 	{
 		return [
+			'GPT Image 2.6 Sunburst' => ['gpt-image-2.6-sunburst'],
+			'GPT Image 2.6 Flare'    => ['gpt-image-2.6-flare'],
 			'GPT Image 2.5 Sunburst' => ['gpt-image-2.5-sunburst'],
 			'GPT Image 2.5 Flare'    => ['gpt-image-2.5-flare'],
 			'GPT Image 2'            => ['gpt-image-2'],
@@ -103,7 +106,7 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 	}
 
 	/**
-	 * Models no longer offered fall back to GPT Image 2.5 Sunburst. Up to 2.1.0 GPT Image 1.5 was saved as
+	 * Models no longer offered fall back to GPT Image 2.6 Sunburst. Up to 2.1.0 GPT Image 1.5 was saved as
 	 * gpt-image-1-5 (gh-41).
 	 */
 	public static function retiredModels(): array
@@ -127,7 +130,7 @@ final class OpenAIServiceTest extends ImageServiceTestCase
 
 		$service->textToImage('A red dot');
 
-		$this->assertSame('gpt-image-2.5-sunburst', $service->fake->lastPayload()['model']);
+		$this->assertSame('gpt-image-2.6-sunburst', $service->fake->lastPayload()['model']);
 	}
 
 	public static function aspectRatios(): array
