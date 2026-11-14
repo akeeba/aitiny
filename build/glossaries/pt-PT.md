@@ -19,6 +19,10 @@ This glossary defines the standard translations for key terms used in AITiny, fo
 | Service | Serviço |
 | Endpoint | Endpoint |
 | Endpoint URL | URL do Endpoint |
+| OpenAI-compatible | compatível com OpenAI |
+| AI server (locally hosted) | servidor de IA |
+| HTTPS proxy or tunnel | proxy ou túnel HTTPS |
+| Remote host (hosting) | servidor remoto |
 | API Key | Chave de API |
 | API Key / Token | Chave de API / Token |
 | Token | Token |

@@ -18,6 +18,10 @@ This glossary ensures consistency across all French (France) translation passes 
 | Service | Service |
 | Endpoint | Point de terminaison |
 | Endpoint URL | URL du point de terminaison |
+| OpenAI-compatible | compatible OpenAI |
+| AI server (locally hosted) | serveur d'IA |
+| HTTPS proxy or tunnel | proxy ou tunnel HTTPS |
+| Remote host (hosting) | hébergement distant |
 | API Key | Clé API |
 | API Key / Token | Clé API / Jeton |
 | Token | Jeton |

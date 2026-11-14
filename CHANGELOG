@@ -63,6 +63,7 @@ AITiny 3.0.0
 # [LOW] PHP warnings when refreshing the list of AI models
 # [LOW] PHP warning when generating an image which was not generated before
 # [LOW] AI service error messages were written to AITiny's log file, where they could quote the request or the API key
+# [LOW] The Endpoint URL help said a local AI server always needs an HTTPS proxy, even for a site on the same computer
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------

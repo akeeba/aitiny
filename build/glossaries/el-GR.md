@@ -19,6 +19,10 @@ It must be applied consistently across all translation passes.
 | Service | Υπηρεσία |
 | Endpoint | Endpoint |
 | Endpoint URL | URL Endpoint |
+| OpenAI-compatible | συμβατό με το OpenAI |
+| AI server (locally hosted) | διακομιστής AI |
+| HTTPS proxy or tunnel | HTTPS proxy ή tunnel (kept in English) |
+| Remote host (hosting) | απομακρυσμένος διακομιστής |
 | API Key | Κλειδί API |
 | API Key / Token | Κλειδί API / Token |
 | Token | Token |

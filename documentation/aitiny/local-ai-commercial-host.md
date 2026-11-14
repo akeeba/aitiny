@@ -1,7 +1,7 @@
 # Commercially hosted development server
 
 When your site's server cannot directly access the locally hosted AI server, as is the case when your site is on a
-commercial hosting and your locally hosted AI server is in your internal network, you need some additional
+commercial hosting, and your locally hosted AI server is in your internal network, you need some additional
 configuration. The problem here is the obvious networking issue of the live server not being able to access your
 internal network over the Internet.
 
@@ -26,7 +26,7 @@ Dashboard-URL:      http://127.0.0.1:4040
 Expose-URL:         https://9spt2t56t7.example.com
 ```
 
-This last bit is the endpoint URL you need to use with AITiny.
+Remember that LM Studio's actual endpoint URL ends with `/v1` – you need to add that to the Expose-URL. In other words, when using the example above the Endpoint URL to use with AITiny would be `https://9spt2t56t7.example.com/v1`, including the `/v1` suffix.
 
 > [!IMPORTANT]
 > These services will generate a new, random URL every time you run their client. Therefore, you will have to update
