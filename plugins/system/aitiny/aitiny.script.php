@@ -109,6 +109,36 @@ class PlgSystemAitinyInstallerScript
 	];
 
 	/**
+	 * Option values replaced on or after a given date, as option name => [old value => [new value, YYYY-MM-DD]].
+	 *
+	 * OpenAI shuts the model down some days after the migration date, leaving headroom for timezone differences
+	 * (gh-46). GPT Image 2 is removed on 2027-02-10; the text model options the migration applies to are listed in
+	 * MODEL_PARAMS.
+	 *
+	 * @var   array<string, array<string, array{0: string, 1: string}>>
+	 * @since 3.0.0
+	 */
+	private const SCHEDULED_RENAMED_VALUES = [
+		'image_model' => [
+			'gpt-image-2' => ['gpt-image-2.6-sunburst', '2027-02-08'],
+		],
+	];
+
+	/**
+	 * Text models replaced on or after a given date, as old model => [new model, YYYY-MM-DD], applied to every text
+	 * model option (MODEL_PARAMS and the custom actions) when the text service is OpenAI or a custom OpenAI-compatible
+	 * endpoint.
+	 *
+	 * OpenAI removes gpt-5.4-nano on 2027-04-01 and recommends gpt-6-luna instead.
+	 *
+	 * @var   array<string, array{0: string, 1: string}>
+	 * @since 3.0.0
+	 */
+	private const SCHEDULED_TEXT_MODELS = [
+		'gpt-5.4-nano' => ['gpt-6-luna', '2027-03-29'],
+	];
+
+	/**
 	 * Perplexity's Sonar models, as Sonar model => the Agent API effort level which replaces it (gh-46).
 	 *
 	 * Perplexity ended Sonar Chat Completions on 2026-09-27; its Agent API takes an effort level instead. sonar-reasoning,
@@ -353,17 +383,21 @@ class PlgSystemAitinyInstallerScript
 
 	/**
 	 * Renames the options listed in RENAMED_PARAMS, and replaces the option values listed in RENAMED_VALUES and, for
-	 * Perplexity, PERPLEXITY_MODELS.
+	 * Perplexity, PERPLEXITY_MODELS. From the dates in SCHEDULED_RENAMED_VALUES and SCHEDULED_TEXT_MODELS onwards, the
+	 * listed models are replaced too.
 	 *
 	 * A value already saved under the new name wins over the old one. Running it again changes nothing.
 	 *
-	 * @param   array  $params  The plugin options, as decoded from the database.
+	 * @param   array        $params  The plugin options, as decoded from the database.
+	 * @param   string|null  $today   The current date, YYYY-MM-DD. Injected by the unit tests; defaults to today.
 	 *
 	 * @return  array
 	 * @since   3.0.0
 	 */
-	private function migrateParams(array $params): array
+	private function migrateParams(array $params, ?string $today = null): array
 	{
+		$today ??= date('Y-m-d');
+
 		foreach (self::RENAMED_PARAMS as $oldName => $newName)
 		{
 			if (!array_key_exists($oldName, $params))
@@ -389,9 +423,63 @@ class PlgSystemAitinyInstallerScript
 			}
 		}
 
+		foreach (self::SCHEDULED_RENAMED_VALUES as $name => $replacements)
+		{
+			$value = $params[$name] ?? null;
+
+			if (!is_string($value) || !isset($replacements[$value]) || $today < $replacements[$value][1])
+			{
+				continue;
+			}
+
+			$params[$name] = $replacements[$value][0];
+		}
+
+		if (in_array($params['service'] ?? null, ['OpenAI', 'Custom'], true))
+		{
+			$params = $this->migrateScheduledTextModels($params, $today);
+		}
+
 		if (($params['service'] ?? null) === 'Perplexity')
 		{
 			$params = $this->migratePerplexityModels($params);
+		}
+
+		return $params;
+	}
+
+	/**
+	 * Replaces the text models listed in SCHEDULED_TEXT_MODELS in every text model option, once their migration date
+	 * has passed.
+	 *
+	 * @param   array   $params  The plugin options, as decoded from the database.
+	 * @param   string  $today   The current date, YYYY-MM-DD.
+	 *
+	 * @return  array
+	 * @since   3.0.0
+	 */
+	private function migrateScheduledTextModels(array $params, string $today): array
+	{
+		$replace = fn($value) => is_string($value)
+			&& isset(self::SCHEDULED_TEXT_MODELS[$value])
+			&& $today >= self::SCHEDULED_TEXT_MODELS[$value][1]
+			? self::SCHEDULED_TEXT_MODELS[$value][0]
+			: $value;
+
+		foreach (self::MODEL_PARAMS as $name)
+		{
+			if (array_key_exists($name, $params))
+			{
+				$params[$name] = $replace($params[$name]);
+			}
+		}
+
+		foreach (is_array($params['customactions'] ?? null) ? $params['customactions'] : [] as $key => $action)
+		{
+			if (is_array($action) && array_key_exists('model', $action))
+			{
+				$params['customactions'][$key]['model'] = $replace($action['model']);
+			}
 		}
 
 		return $params;

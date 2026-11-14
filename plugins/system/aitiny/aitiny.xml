@@ -1296,6 +1296,8 @@
                     <option value="flux-pro-1.1-ultra" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_PRO_1_1_ULTRA</option>
                     <option value="flux-pro-1.1" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_PRO_1_1</option>
                     <option value="flux-dev" showon="image_service:Flux">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_FLUX_DEV</option>
+                    <option value="gpt-image-2.6-sunburst" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_2_6_SUNBURST</option>
+                    <option value="gpt-image-2.6-flare" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_2_6_FLARE</option>
                     <option value="gpt-image-2.5-sunburst" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_2_5_SUNBURST</option>
                     <option value="gpt-image-2.5-flare" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_2_5_FLARE</option>
                     <option value="gpt-image-2" showon="image_service:OpenAI">PLG_SYSTEM_AITINY_CONFIG_IMAGE_MODEL_OPT_OPENAI_GPT_IMAGE_2</option>
@@ -1342,7 +1344,7 @@
                        description="PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_DESC"
                        default="medium"
                        validate="options"
-                       showon="image_show:1[AND]image_model!:gemini-nano-banana-2.1[AND]image_model!:gemini-3-pro-image[AND]image_model!:gemini-3.1-flash-lite-image[AND]image_model!:image-01[AND]image_model!:flux-kontext-pro[AND]image_model!:flux-kontext-max[AND]image_model!:flux-pro-1.1-ultra[AND]image_model!:gpt-image-2.5-sunburst[AND]image_model!:gpt-image-2.5-flare[AND]image_model!:gpt-image-2"
+                       showon="image_show:1[AND]image_model!:gemini-nano-banana-2.1[AND]image_model!:gemini-3-pro-image[AND]image_model!:gemini-3.1-flash-lite-image[AND]image_model!:image-01[AND]image_model!:flux-kontext-pro[AND]image_model!:flux-kontext-max[AND]image_model!:flux-pro-1.1-ultra[AND]image_model!:gpt-image-2.6-sunburst[AND]image_model!:gpt-image-2.6-flare[AND]image_model!:gpt-image-2.5-sunburst[AND]image_model!:gpt-image-2.5-flare[AND]image_model!:gpt-image-2"
                 >
                     <option value="small">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_SMALL</option>
                     <option value="medium">PLG_SYSTEM_AITINY_CONFIG_IMAGE_SIZE_OPT_MEDIUM</option>

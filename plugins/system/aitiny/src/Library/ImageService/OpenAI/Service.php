@@ -47,11 +47,14 @@ class Service extends AbstractService
 	{
 		/**
 		 * The first model is used whenever the configured model is not listed, e.g. a retired model. DALL-E 2 and 3 were
-		 * shut down on 2026-05-12, GPT Image 1 on 2026-10-23; GPT Image 1 Mini and 1.5 are removed on 2026-12-01.
+		 * shut down on 2026-05-12, GPT Image 1 on 2026-10-23, GPT Image 1 Mini and 1.5 on 2026-12-01; GPT Image 2 is
+		 * removed on 2027-02-10.
 		 *
 		 * @link https://developers.openai.com/api/docs/deprecations
 		 */
 		return [
+			'gpt-image-2.6-sunburst' => 'GPT Image 2.6 Sunburst',
+			'gpt-image-2.6-flare'    => 'GPT Image 2.6 Flare',
 			'gpt-image-2.5-sunburst' => 'GPT Image 2.5 Sunburst',
 			'gpt-image-2.5-flare'    => 'GPT Image 2.5 Flare',
 			'gpt-image-2'            => 'GPT Image 2',

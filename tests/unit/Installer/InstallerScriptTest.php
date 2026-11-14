@@ -217,6 +217,89 @@ final class InstallerScriptTest extends TestCase
 	}
 
 	/**
+	 * OpenAI removes GPT Image 2 on 2027-02-10; the installer switches sites to GPT Image 2.6 Sunburst from
+	 * 2027-02-08, leaving headroom for timezone differences.
+	 */
+	public static function gptImageTwoDates(): array
+	{
+		return [
+			'day before' => ['2027-02-07'],
+			'first day'  => ['2027-02-08'],
+			'shutdown'   => ['2027-02-10'],
+		];
+	}
+
+	#[DataProvider('gptImageTwoDates')]
+	public function testGptImageTwoIsReplacedFromItsMigrationDate(string $today): void
+	{
+		$migrated = $this->migrate(['image_service' => 'OpenAI', 'image_model' => 'gpt-image-2'], $today);
+
+		$expected = $today >= '2027-02-08'
+			? ['image_service' => 'OpenAI', 'image_model' => 'gpt-image-2.6-sunburst']
+			: ['image_service' => 'OpenAI', 'image_model' => 'gpt-image-2'];
+
+		$this->assertSame($expected, $migrated);
+	}
+
+	/**
+	 * OpenAI removes gpt-5.4-nano on 2027-04-01; the installer switches sites to gpt-6-luna from 2027-03-29, leaving
+	 * headroom for timezone differences. Every text model option is migrated: the global one, each action's, and each
+	 * custom action's.
+	 */
+	public function testGptFiveFourNanoIsReplacedFromItsMigrationDate(): void
+	{
+		$params = [
+			'service'         => 'OpenAI',
+			'model'           => 'gpt-5.4-nano',
+			'gen_model'       => 'gpt-5.4-nano',
+			'proofread_model' => 'gpt-5.4-nano',
+			'customactions'   => [
+				'customactions0' => ['title' => 'Fix', 'model' => 'gpt-5.4-nano'],
+				'customactions1' => ['title' => 'Inherit', 'model' => ''],
+			],
+		];
+
+		$this->assertSame($params, $this->migrate($params, '2027-03-28'));
+
+		$migrated = $this->migrate($params, '2027-03-29');
+
+		$this->assertSame(
+			[
+				'service'         => 'OpenAI',
+				'model'           => 'gpt-6-luna',
+				'gen_model'       => 'gpt-6-luna',
+				'proofread_model' => 'gpt-6-luna',
+				'customactions'   => [
+					'customactions0' => ['title' => 'Fix', 'model' => 'gpt-6-luna'],
+					'customactions1' => ['title' => 'Inherit', 'model' => ''],
+				],
+			],
+			$migrated
+		);
+		$this->assertSame($migrated, $this->migrate($migrated, '2027-03-29'));
+	}
+
+	/**
+	 * A custom OpenAI-compatible endpoint using the model name is migrated too; another service's model which happens
+	 * to be called gpt-5.4-nano is not.
+	 */
+	public static function gptFiveFourNanoServices(): array
+	{
+		return [
+			'custom endpoint' => ['Custom', 'gpt-6-luna'],
+			'other service'   => ['Google', 'gpt-5.4-nano'],
+		];
+	}
+
+	#[DataProvider('gptFiveFourNanoServices')]
+	public function testGptFiveFourNanoMigrationDependsOnTheService(string $service, string $expected): void
+	{
+		$migrated = $this->migrate(['service' => $service, 'model' => 'gpt-5.4-nano'], '2027-03-29');
+
+		$this->assertSame(['service' => $service, 'model' => $expected], $migrated);
+	}
+
+	/**
 	 * Up to 2.1.0 the Flux options labelled "EU Single Cluster" and "USA Multi-cluster" saved each other's endpoint. A
 	 * site without the marker option was saved by such a version: it gets the endpoint it chose (gh-46).
 	 */
@@ -305,9 +388,9 @@ final class InstallerScriptTest extends TestCase
 			->invoke(new PlgSystemAitinyInstallerScript(), $root);
 	}
 
-	private function migrate(array $params): array
+	private function migrate(array $params, ?string $today = null): array
 	{
 		return (new ReflectionMethod(PlgSystemAitinyInstallerScript::class, 'migrateParams'))
-			->invoke(new PlgSystemAitinyInstallerScript(), $params);
+			->invoke(new PlgSystemAitinyInstallerScript(), $params, $today);
 	}
 }
