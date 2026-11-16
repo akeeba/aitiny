@@ -103,3 +103,27 @@ a vague provider error. Pick models that accept AITiny's default parameters: `cl
 `run.sh` keeps one notices report per Joomla/PHP pair in `tests/integration/reports/`; `notices-report.php` counts
 paths containing `aitiny` as ours. The report heuristic does not catch notices raised inside AITiny's bundled
 JavaScript, only PHP.
+
+## Test suites and rules
+
+Two suites, both run by `composer test` (and `phing test`, which delegates to it):
+
+- **Unit** — `composer test:unit` (or plain `phpunit`): offline, free, seconds. `tests/unit/`, configured by the root
+  `phpunit.xml`; uses the global `phpunit` binary, never a project copy. The bootstrap stubs the few CMS classes the
+  Library code touches (`tests/unit/Stubs/`). Text services are tested by swapping their protected
+  `$requestProcessor` for `tests/unit/Support/FakeRequest`; image services through `createRequest()` (and
+  `postMultipart()`, `downloadImage()`, `pause()`, `getTemporaryDirectory()`) overridden by
+  `tests/unit/Support/RecordsImageHttp`.
+- **E2E** — `composer test:integration` = `tests/integration/docker/run.sh`: a throwaway Joomla site in Docker with
+  JCE and the built package, **live** AI providers (MiniMax, OpenAI, Google, Anthropic), PHPUnit over HTTP
+  (`phpunit-integration.xml`, `tests/integration/src/Tests/`) then Playwright (`tests/browser/`). It costs money;
+  see `tests/integration/README.md` for options, `.env` / 1Password setup and how to run one spec and one provider.
+
+Rules that apply to both:
+
+- A test for a **known bug** asserts the correct behaviour and is skipped with the issue number (PHPUnit
+  `$this->knownBug(NN, '…')`, Playwright a `KNOWN_BUGS` entry → `test.fixme`). Fixing the bug means deleting the
+  skip; the test then guards the fix. `AITINY_RUN_KNOWN_BUGS=1` runs them anyway, to watch one fail.
+- Live failures fail the run. The only provider/feature pairs that do not run are the declared ones in
+  `tests/integration/exemptions.json`, printed at the start of every run.
+- Never assert exact AI wording; never put a request or reply body in an assertion message (it may carry an API key).
