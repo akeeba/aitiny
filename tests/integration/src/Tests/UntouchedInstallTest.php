@@ -52,15 +52,14 @@ final class UntouchedInstallTest extends AbstractE2ETestCase
 		finally
 		{
 			// Release the checkout, or the next test's edit attempt is refused. A failed page checked nothing out.
-			if ($page['status'] !== 200)
+			// No return here: on PHP 8.6+ it is deprecated, and it would discard a failed assertion's exception.
+			if ($page['status'] === 200)
 			{
-				return;
+				$browser->post(
+					'administrator/index.php?option=com_content&view=article&layout=edit&id=' . self::config()['articleId'],
+					['task' => 'article.cancel', $browser::formToken($page['body']) => '1']
+				);
 			}
-
-			$browser->post(
-				'administrator/index.php?option=com_content&view=article&layout=edit&id=' . self::config()['articleId'],
-				['task' => 'article.cancel', $browser::formToken($page['body']) => '1']
-			);
 		}
 	}
 
