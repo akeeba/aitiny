@@ -29,7 +29,7 @@ trait TinyMCETrait
 	/**
 	 * Adds AITiny's toolbar button(s) to a TinyMCE profile's toolbar.
 	 *
-	 * @param   string|null  $toolbar  The toolbar core built. NULL when the TinyMCE profile has an empty toolbar.
+	 * @param   string|null  $toolbar  The toolbar core built. NULL when the TinyMCE set has no toolbar buttons.
 	 * @param   string       $buttons  AITiny's button(s), space-separated.
 	 *
 	 * @return  string
@@ -37,11 +37,20 @@ trait TinyMCETrait
 	 */
 	private function addAITinyToToolbar(?string $toolbar, string $buttons): string
 	{
-		$toolbar ??= '';
-
-		if (!str_contains($toolbar, 'jxtdbuttons'))
+		/**
+		 * Core sends no toolbar when a set has a menu but no toolbar buttons, and TinyMCE then shows its own default
+		 * toolbar. Keep those buttons: this is TinyMCE's default toolbar (`defaultToolbar` in the Silver theme, the same
+		 * in TinyMCE 6 and 8) without the buttons of premium plugins Joomla does not ship.
+		 */
+		if ($toolbar === null || trim($toolbar) === '')
 		{
-			return $toolbar . ' | aitiny_generate';
+			$toolbar = 'undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify | outdent indent';
+		}
+
+		// Core always prepends `jxtdbuttons` to a toolbar it builds, but another extension may have changed it.
+		if (!preg_match('/\bjxtdbuttons\b/', $toolbar))
+		{
+			return $toolbar . ' | ' . $buttons;
 		}
 
 		/**

@@ -51,6 +51,7 @@ AITiny 3.0.0
 # [MEDIUM] Reloading the AI models also filled the Image Model list with text models
 # [MEDIUM] Reloading the AI models removed every "Use Default" choice, so saving set a fixed model on each action
 # [MEDIUM] A saved model the AI service no longer lists was lost when saving the plugin options
+# [MEDIUM] TinyMCE had no toolbar buttons, not even AITiny's, when its toolbar set had a menu but no buttons
 # [LOW] The default tone of voice could be ignored, depending on which AITiny feature ran first
 # [LOW] The image dialog offered an image size for Flux Kontext Max, which ignores it
 # [LOW] PHP deprecation notices from AITiny on the article edit page with Joomla 6.2

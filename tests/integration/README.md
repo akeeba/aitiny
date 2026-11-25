@@ -108,6 +108,7 @@ tests/integration/docker/run.sh --down
 | `SidecarSchemaTest` | The overlay's four tables exist after installing, after updating from a version without them, and an update keeps their data |
 | `fixtures.spec` | The browser fixtures' `sql()` returns every row and column, empty values included (no browser, no AI calls) |
 | `smoke.spec` | The article form carries AITiny's editor, image field and meta controls in both editors; the image dialog offers an image size only for models which take one |
+| `tinymce-toolbar.spec` | One AITiny button when the toolbar set has the CMS Content button (#52); TinyMCE's default buttons and AITiny's when the set has none (no AI calls) |
 | `text-features.spec` | Generate, Proofread, Friendly, Professional, Concise and the "Translate To Greek" custom tool, in TinyMCE and JCE, per provider; plus streaming |
 | `altgen-metagen.spec` | Alt text from the editor and from an image field; meta description and keywords |
 | `images.spec` | Image generation from the editor and an image field, and image editing (Google, OpenAI) |

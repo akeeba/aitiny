@@ -77,4 +77,21 @@ final class TinyMCETraitTest extends TestCase
 			'The CMS Content buttons must be left as core built them'
 		);
 	}
+
+	/**
+	 * Core sends a NULL toolbar when a set has a menu but no toolbar buttons, and TinyMCE then shows its own default
+	 * toolbar. AITiny must keep those buttons and add its own, which TinyMCE knows as `aitiny`.
+	 */
+	public function testNoToolbarKeepsTinyMCEDefaultsAndAddsAITiny(): void
+	{
+		$this->assertSame(
+			'undo redo | styles | bold italic | alignleft aligncenter alignright alignjustify | outdent indent | aitiny',
+			$this->plugin->add(null)
+		);
+	}
+
+	public function testToolbarWithoutXtdButtonsGetsAITinyAtTheEnd(): void
+	{
+		$this->assertSame('bold italic | aitiny', $this->plugin->add('bold italic'));
+	}
 }
