@@ -80,8 +80,9 @@ final class PluginAccessLevel
 			->join('LEFT', $db->quoteName('#__viewlevels', 'v'), $db->quoteName('v.id') . ' = ' . $db->quoteName('e.access'));
 
 		$this->whereAITiny($query, 'e.');
+		$query->setLimit(1);
 
-		$row = $db->setQuery($query, 0, 1)->loadAssoc();
+		$row = $db->setQuery($query)->loadAssoc();
 
 		if (!is_array($row))
 		{

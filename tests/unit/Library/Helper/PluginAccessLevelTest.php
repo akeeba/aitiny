@@ -43,6 +43,35 @@ final class PluginAccessLevelTest extends SqliteTestCase
 		$this->assertSame(['level' => 3, 'title' => 'Special'], $this->repository()->read());
 	}
 
+	/**
+	 * joomla/database 2.0+ deprecates setQuery()'s $offset and $limit. Its trigger_deprecation() is silenced with @,
+	 * which PHPUnit does not report, so catch it here.
+	 */
+	public function testReadRaisesNoDeprecation(): void
+	{
+		$deprecations = [];
+
+		set_error_handler(
+			function (int $errno, string $errstr) use (&$deprecations): bool {
+				$deprecations[] = $errstr;
+
+				return true;
+			},
+			E_USER_DEPRECATED | E_DEPRECATED
+		);
+
+		try
+		{
+			$this->repository()->read();
+		}
+		finally
+		{
+			restore_error_handler();
+		}
+
+		$this->assertSame([], $deprecations);
+	}
+
 	public function testTitleIsNullForAMissingViewLevel(): void
 	{
 		$this->setAccess(9);
