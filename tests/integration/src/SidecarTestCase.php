@@ -40,10 +40,10 @@ abstract class SidecarTestCase extends AbstractE2ETestCase
 	];
 
 	/** PLG_SYSTEM_AITINY_SIDECAR_ERR_NO_ACCESS: the overlay's access refusal (HTTP 403). */
-	protected const REFUSED_SIDECAR = 'You are not allowed to use this feature of the AI overlay.';
+	protected const REFUSED_SIDECAR = 'You are not allowed to use this feature of the AI Assistant.';
 
 	/** PLG_SYSTEM_AITINY_SIDECAR_ERR_BAD_REQUEST (HTTP 400). */
-	protected const BAD_REQUEST = 'The request to the AI overlay is not valid. Please reload the page and try again.';
+	protected const BAD_REQUEST = 'The request to the AI Assistant is not valid. Please reload the page and try again.';
 
 	/** PLG_SYSTEM_AITINY_SIDECAR_ERR_NOT_FOUND (HTTP 404): missing, or another user's. */
 	protected const NOT_FOUND = 'This conversation does not exist, or it is not yours.';
