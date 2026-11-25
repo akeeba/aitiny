@@ -63,7 +63,7 @@ Details and host requirements (the host also needs `phpunit`, `perl` and `shasum
 | `-p`, `--php=VERSION` | PHP version for this run (`8.1` … `8.5`) |
 | `--matrix` | Every pair in `../buildfiles/docker/e2e/matrix`, one full provision-test-teardown cycle each |
 | `--filter=PATTERN` | Only the PHPUnit tests matching PATTERN |
-| `--browser-grep=RE` | Only the browser tests whose title matches RE, e.g. `'openai / tinymce'`, `'/ images'` |
+| `--browser-grep=RE` | Only the browser tests whose title matches RE, e.g. `'openai / tinymce'`, `'/ images'`. RE is matched against the full title path (project, file, `describe`), so a leading `^` matches nothing |
 | `--jce=2\|3` | JCE line to install: `2` (default, latest 2.9.99.x) or `3` (latest 3.x). Every JCE spec runs on either |
 | `--jce-pro` | Install JCE Pro instead of JCE Core; needs your joomlacontenteditor.net download key as `AITINY_JCE_PRO_KEY` in `.env` |
 | `--skip-build` | Install the newest `release/plg_system_aitiny-*.zip` instead of running `phing git` |
