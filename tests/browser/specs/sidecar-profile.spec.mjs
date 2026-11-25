@@ -117,7 +117,7 @@ test.describe.serial('sidecar / profile', () =>
 		await expect(page.locator('[name="jform[params][aitiny_save]"]')).toBeVisible();
 		await expect(page.locator(`#${EDITOR_ID}`)).toHaveCount(1);
 		await expect(page.locator('.aitiny-memory-reset-button')).toBeVisible();
-		await expect(page.locator('#jform_aitiny_memory_file_delete')).toBeAttached();
+		await expect(page.locator('[name="jform[aitiny_memory_file][delete]"]').first()).toBeAttached();
 	});
 
 	test('sidecar / profile / another user\'s profile has their overlay preferences only', async ({page}) =>
@@ -258,7 +258,7 @@ test.describe.serial('sidecar / profile', () =>
 		addMemoryVersion('# Memory\n\n- Also soon forgotten', 5);
 
 		await openAiPreferences(page, ADMIN_ID);
-		await page.locator('#jform_aitiny_memory_file_delete').check();
+		await page.locator('input[name="jform[aitiny_memory_file][delete]"][value="1"]').check();
 		await saveProfile(page);
 
 		expect(memoryVersions(), 'The memory file or its history is still in the database').toEqual([]);
