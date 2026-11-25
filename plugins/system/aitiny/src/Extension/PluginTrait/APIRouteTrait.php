@@ -10,6 +10,7 @@ namespace Akeeba\Plugin\System\AITiny\Extension\PluginTrait;
 defined('_JEXEC') || die;
 
 use Akeeba\Plugin\System\AITiny\Extension\API\APIHandlerInterface;
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Application\ApiApplication;
 use Joomla\CMS\Document\Document;
 use Joomla\CMS\Event\Application\AfterCompressEvent;
@@ -17,6 +18,7 @@ use Joomla\CMS\Event\Application\AfterInitialiseDocumentEvent;
 use Joomla\CMS\Event\Application\AfterRespondEvent;
 use Joomla\CMS\Event\Application\BeforeApiRouteEvent;
 use Joomla\CMS\Event\Application\BeforeRespondEvent;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Exception\RouteNotFoundException;
 use Joomla\Router\Route;
 
@@ -118,7 +120,7 @@ trait APIRouteTrait
 		 * still routed to com_aitiny. Handling it there throws a second exception inside the error page, which turns
 		 * every error into a bare HTTP 500 page. So step aside when:
 		 *
-		 * - this request was already handled: our handler threw, and Joomla is rendering it;
+		 * - this request was already handled: our handler (or the access check) threw, and Joomla is rendering it;
 		 * - there is no logged-in user: our routes are never public, so Joomla's login failed and it is rendering the
 		 *   401 (or an earlier routing error).
 		 */
@@ -128,6 +130,8 @@ trait APIRouteTrait
 		}
 
 		$this->apiRequestHandled = true;
+
+		$this->checkWebServicesAccess($app);
 
 		// Find a handler
 		$className = substr(APIHandlerInterface::class, 0, -19) . ucfirst($task);
@@ -182,5 +186,36 @@ trait APIRouteTrait
 
 		// Close the app.
 		$app->close();
+	}
+
+	/**
+	 * Requires Joomla's "Access Web Services" (core.api) permission, on the Joomla versions which have it.
+	 *
+	 * Joomla 5.4.11 and 6.2.1 check core.api in ApiDispatcher::checkAccess(). That never runs for AITiny's routes:
+	 * onAfterInitialiseDocument answers them before Joomla renders the (non-existent) com_aitiny component. So AITiny
+	 * makes the same check here. There is no com_aitiny asset, so it is checked on the root asset: Global
+	 * Configuration, Permissions, Access Web Services.
+	 *
+	 * ApiApplication::getActiveRoute() arrived together with core.api, so it tells whether Joomla has it; a version
+	 * comparison would miss a backport, and Joomla 6.0.x and 6.1.x don't have it. Versions without it are not
+	 * checked: there is no permission to grant there, so only Super Users would get through.
+	 *
+	 * @param   ApiApplication  $app  The API application.
+	 *
+	 * @return  void
+	 * @throws  NotAllowed  When the user may not access Web Services. Joomla's JSON:API renderer answers with a 403.
+	 * @since   3.0.0
+	 */
+	private function checkWebServicesAccess(ApiApplication $app): void
+	{
+		if (!method_exists($app, 'getActiveRoute'))
+		{
+			return;
+		}
+
+		if (!($app->getIdentity()?->authorise('core.api') ?? false))
+		{
+			throw new NotAllowed(Text::_('JERROR_ALERTNOAUTHOR'), 403);
+		}
 	}
 }

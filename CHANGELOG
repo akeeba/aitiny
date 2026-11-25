@@ -26,6 +26,7 @@ AITiny 3.0.0
 ~ gpt-5.4-nano is replaced by gpt-6-luna from March 29th, 2027; OpenAI removes it on April 1st, 2027
 ~ Perplexity uses its Agent API; Sonar models are replaced by effort levels (Fast, Low, Medium, High, Extra high)
 ~ The empty choice of every Access option is now called "- Default (Super Users) -", which is what it always meant
+~ Joomla 5.4.11+ and 6.2.1+: API users also need the Access Web Services permission of the Global Configuration
 # [HIGH] Guests and users without image access could still generate images through the AJAX "image" task
 # [HIGH] A1111 image generation ignored the configured endpoint and could not reach the server
 # [HIGH] Fatal error when some plugin options were left empty or had never been saved

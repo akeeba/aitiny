@@ -21,6 +21,10 @@
  *   3. The group has "Web Services Login" (core.login.api) on the root asset.
  *   4. The user has a joomlatoken.token seed and joomlatoken.enabled = 1 in #__user_profiles.
  *
+ * On Joomla 5.4.11+ / 6.2.1+, AITiny also requires "Access Web Services" (core.api) on the root asset. Only Manager
+ * (group 6) is granted it here; Author (3) and Registered (2) are not. Registered is the parent of Author, and Manager
+ * descends from neither, so no grant leaks from one persona to another.
+ *
  * The token a client sends is not the stored seed but
  * base64_encode("sha256:{userId}:" . hash_hmac('sha256', base64_decode($seed), $siteSecret)).
  *
@@ -63,7 +67,7 @@ $pdo->prepare(
 	"UPDATE `{$prefix}extensions` SET `params` = ? WHERE `type` = 'plugin' AND `folder` = 'user' AND `element` = 'token'"
 )->execute([json_encode($tokenParams)]);
 
-// 3. Web Services Login for every persona's group.
+// 3. Web Services Login for every persona's group; Access Web Services for Manager only (see the top of this file).
 $statement = $pdo->prepare("SELECT `rules` FROM `{$prefix}assets` WHERE `name` = 'root.1'");
 $statement->execute();
 $rules = json_decode((string) $statement->fetchColumn(), true) ?: [];
@@ -72,6 +76,8 @@ foreach (array_unique(array_values($users)) as $group)
 {
 	$rules['core.login.api'][(string) $group] = 1;
 }
+
+$rules['core.api']['6'] = 1;
 
 $pdo->prepare("UPDATE `{$prefix}assets` SET `rules` = ? WHERE `name` = 'root.1'")->execute([json_encode($rules)]);
 
