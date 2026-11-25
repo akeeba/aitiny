@@ -38,6 +38,8 @@
 #       --no-browser       Skip the Playwright browser tests
 #       --browser-only     Run the Playwright browser tests only
 #       --reset-env        Back up .env to .env.bak and recreate it from env.dist
+#       --host=HOST        Run everything on HOST over SSH, or "local" (default: see README.md "Remote host")
+#       --slot=N           With --down or a repeat run on a remote host: which kept slot
 #   -h, --help             Show this help
 #
 set -euo pipefail
@@ -67,18 +69,73 @@ warn() { printf "${C_Y}  !!${C_0} %s\n" "$*"; }
 die()  { printf "${C_R}ERROR:${C_0} %s\n" "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------------------
-# Tooling
+# Provider settings the run needs
 # ---------------------------------------------------------------------------
-if docker compose version >/dev/null 2>&1; then
-	DC() { docker compose "$@"; }
-elif command -v docker-compose >/dev/null 2>&1; then
-	DC() { docker-compose "$@"; }
+# Every provider value the suites need. See resolve_secrets() below. AITINY_JCE_PRO_KEY joins them with --jce-pro.
+REQUIRED_PROVIDER_VARS="
+AITINY_MINIMAX_SERVICE AITINY_MINIMAX_ENDPOINT AITINY_MINIMAX_APIKEY AITINY_MINIMAX_MODEL
+AITINY_OPENAI_SERVICE AITINY_OPENAI_APIKEY AITINY_OPENAI_MODEL
+AITINY_OPENAI_IMAGE_SERVICE AITINY_OPENAI_IMAGE_APIKEY AITINY_OPENAI_IMAGE_MODEL
+AITINY_GOOGLE_SERVICE AITINY_GOOGLE_APIKEY AITINY_GOOGLE_MODEL
+AITINY_GOOGLE_IMAGE_SERVICE AITINY_GOOGLE_IMAGE_APIKEY AITINY_GOOGLE_IMAGE_MODEL
+AITINY_ANTHROPIC_SERVICE AITINY_ANTHROPIC_APIKEY AITINY_ANTHROPIC_MODEL
+"
+
+# ---------------------------------------------------------------------------
+# Local or remote host. In remote mode everything below runs on that host instead, and e2e_remote exits with its status;
+# see "Remote E2E hosts" in ../buildfiles/README.md. This comes before anything which needs Docker or sets a trap.
+# ---------------------------------------------------------------------------
+E2E_REMOTE_SH="${REPO_ROOT}/../buildfiles/docker/e2e/remote.sh"
+# A nested linked worktree has no ../buildfiles of its own: use the one next to the main repository.
+[ -f "${E2E_REMOTE_SH}" ] || E2E_REMOTE_SH="$(dirname "$(git -C "${REPO_ROOT}" rev-parse --path-format=absolute --git-common-dir)")/../buildfiles/docker/e2e/remote.sh"
+[ -f "${E2E_REMOTE_SH}" ] || die "buildfiles not found. Check out akeeba/buildfiles next to this repository."
+. "${E2E_REMOTE_SH}"
+
+E2E_HARNESS_DIR="${SCRIPT_DIR}"
+E2E_CONFIG_FILE="${SCRIPT_DIR}/.env"
+E2E_PORTS=(HTTP_PORT DB_PORT)
+E2E_RESULTS=(tests/browser/report tests/browser/results tests/integration/reports)
+E2E_VERSION_FLAGS=("--joomla|-j=" "--php|-p=" "--matrix" "--jce=" "--jce-pro")
+E2E_REQUIRE=(phpunit perl shasum)
+
+# Secrets are read on the machine which launches the tests, never on a remote host: the API keys, plus any other
+# provider setting given as an op:// reference. The rest only has to be forwarded when set in the environment, where it
+# overrides .env.
+E2E_SECRETS=()
+E2E_ENV=(AITINY_RUN_KNOWN_BUGS)
+
+for name in ${REQUIRED_PROVIDER_VARS}; do
+	case "${name}" in
+		*_APIKEY) E2E_SECRETS+=("${name}");;
+		*)
+			value="${!name:-}"
+			[ -n "${value}" ] || value="$(e2e_file_value "${E2E_CONFIG_FILE}" "${name}")"
+
+			case "${value}" in
+				op://*) E2E_SECRETS+=("${name}");;
+				*)      E2E_ENV+=("${name}");;
+			esac
+			;;
+	esac
+done
+unset name value
+
+# JCE Pro's download key is always declared, so that its line never leaves this machine; it is only read for --jce-pro.
+E2E_SECRETS+=(AITINY_JCE_PRO_KEY)
+WANTS_JCE_PRO=0
+for arg in "$@"; do
+	[ "${arg}" != "--" ] || break
+	[ "${arg}" != "--jce-pro" ] || WANTS_JCE_PRO=1
+done
+unset arg
+
+if [ "${WANTS_JCE_PRO}" -eq 1 ]; then
+	e2e_remote "${BASH_SOURCE[0]}" "$@"
 else
-	die "Docker Compose is not available. Install Docker Desktop or the compose plugin."
+	# e2e_remote reads a declared secret from the environment before .env: this placeholder, for the duration of the
+	# call only, stops it asking 1Password for a key the run does not use.
+	AITINY_JCE_PRO_KEY=not-needed e2e_remote "${BASH_SOURCE[0]}" "$@"
 fi
-command -v docker >/dev/null 2>&1 || die "Docker is not installed or not on PATH."
-command -v phpunit >/dev/null 2>&1 || die "phpunit is not on PATH. Install it globally (composer global require phpunit/phpunit) and put Composer's global bin directory on your PATH."
-command -v php >/dev/null 2>&1 || die "php is not on PATH."
 
 # ---------------------------------------------------------------------------
 # Argument parsing
@@ -119,7 +176,9 @@ while [ $# -gt 0 ]; do
 		--keep-containers) KEEP_CONTAINERS=1; shift;;
 		--matrix)         MATRIX_MODE=1; shift;;
 		--reset-env)      RESET_ENV=1; shift;;
-		-h|--help)        sed -n '2,40p' "${SELF_PATH}" | sed 's/^# \{0,1\}//'; exit 0;;
+		--host|--slot)    shift 2;;   # read by e2e_remote above
+		--host=*|--slot=*) shift;;
+		-h|--help)        sed -n '2,/^#   -h, --help/p' "${SELF_PATH}" | sed 's/^# \{0,1\}//'; exit 0;;
 		--)               shift; while [ $# -gt 0 ]; do PHPUNIT_ARGS+=("$1"); shift; done;;
 		*)                die "Unknown option: $1 (use --help)";;
 	esac
@@ -129,6 +188,20 @@ case "${JCE_MAJOR}" in 2|3) ;; *) die "--jce must be 2 or 3.";; esac
 
 [ "${MATRIX_MODE}" -eq 1 ] && [ "${KEEP_CONTAINERS}" -eq 1 ] \
 	&& die "--matrix and --keep-containers are contradictory: the matrix tears down between every pair by design."
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+if docker compose version >/dev/null 2>&1; then
+	DC() { docker compose "$@"; }
+elif command -v docker-compose >/dev/null 2>&1; then
+	DC() { docker-compose "$@"; }
+else
+	die "Docker Compose is not available. Install Docker Desktop or the compose plugin."
+fi
+command -v docker >/dev/null 2>&1 || die "Docker is not installed or not on PATH."
+command -v phpunit >/dev/null 2>&1 || die "phpunit is not on PATH. Install it globally (composer global require phpunit/phpunit) and put Composer's global bin directory on your PATH."
+command -v php >/dev/null 2>&1 || die "php is not on PATH."
 
 # ---------------------------------------------------------------------------
 # Environment: .env from env.dist, then the committed matrix (which .env cannot shadow)
@@ -145,6 +218,9 @@ fi
 while IFS='=' read -r distkey _; do
 	case "${distkey}" in ''|\#*) continue;; esac
 	grep -qE "^${distkey}=" .env 2>/dev/null && continue
+	# On a remote E2E host the secrets' lines were removed from the copied .env on purpose; their values are in the
+	# environment.
+	[ "${E2E_AGENT:-}" != "1" ] || case " ${E2E_SECRETS[*]} " in *" ${distkey} "*) continue;; esac
 	distline="$(grep -E "^${distkey}=" env.dist | head -1)"
 	[ -n "${distline}" ] || continue
 	printf '\n%s\n' "${distline}" >> .env
@@ -171,6 +247,8 @@ set -a
 . "${E2E_MATRIX}"
 if [ -f ./matrix.env ]; then . ./matrix.env; fi
 set +a
+# On a remote E2E host: this run's own ports, and the secrets the launching machine read, whatever .env or env.dist say.
+e2e_apply_overrides
 [ -n "${JOOMLA_OVERRIDE}" ] && export JOOMLA_VERSION="${JOOMLA_OVERRIDE}"
 [ -n "${PHP_OVERRIDE}" ]    && export PHP_VERSION="${PHP_OVERRIDE}"
 
@@ -270,17 +348,10 @@ fi
 # ---------------------------------------------------------------------------
 # Live provider settings (1Password)
 # ---------------------------------------------------------------------------
-# Every provider value the suites need. A value starting with op:// is resolved with `op read`; the resolved value
-# lives only in this process's environment (exported to the test runners) and in the throwaway site's database. It is
-# never echoed, written to a file, or put on a command line. Nothing below may use `set -x`.
-REQUIRED_PROVIDER_VARS="
-AITINY_MINIMAX_SERVICE AITINY_MINIMAX_ENDPOINT AITINY_MINIMAX_APIKEY AITINY_MINIMAX_MODEL
-AITINY_OPENAI_SERVICE AITINY_OPENAI_APIKEY AITINY_OPENAI_MODEL
-AITINY_OPENAI_IMAGE_SERVICE AITINY_OPENAI_IMAGE_APIKEY AITINY_OPENAI_IMAGE_MODEL
-AITINY_GOOGLE_SERVICE AITINY_GOOGLE_APIKEY AITINY_GOOGLE_MODEL
-AITINY_GOOGLE_IMAGE_SERVICE AITINY_GOOGLE_IMAGE_APIKEY AITINY_GOOGLE_IMAGE_MODEL
-AITINY_ANTHROPIC_SERVICE AITINY_ANTHROPIC_APIKEY AITINY_ANTHROPIC_MODEL
-"
+# A value starting with op:// is resolved with `op read`; the resolved value lives only in this process's environment
+# (exported to the test runners) and in the throwaway site's database. It is never echoed, written to a file, or put on
+# a command line. On a remote E2E host the launching machine has resolved them already, and `op` is never called.
+# Nothing below may use `set -x`.
 
 # Not a provider setting, but a secret resolved the same way: JCE Pro's download key, needed only for --jce-pro.
 if [ "${JCE_PRO}" -eq 1 ]; then
@@ -293,7 +364,13 @@ resolve_secrets() {
 	local name value resolved failed="" needs_op=0
 
 	for name in ${REQUIRED_PROVIDER_VARS}; do
-		case "${!name:-}" in op://*) needs_op=1;; esac
+		case "${!name:-}" in
+			op://*)
+				[ "${E2E_AGENT:-}" != "1" ] \
+					|| die "${name} was not sent by the launching machine: set it in the .env there. A remote E2E host never reads 1Password."
+				needs_op=1
+				;;
+		esac
 	done
 
 	# Without this, `op` launched from some app-hosted shells (e.g. an agent session) cannot see the 1Password app's

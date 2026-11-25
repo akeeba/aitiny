@@ -36,6 +36,25 @@ it can; values already in the environment override `.env`:
 op run --env-file=tests/integration/docker/.env -- tests/integration/docker/run.sh
 ```
 
+## Remote host
+
+The whole suite can run on another machine over SSH instead: `run.sh --host=HOST`, `E2E_DOCKER_HOST` (environment or
+`docker/.env`), or `e2e.docker.host` in your `build.properties`. `--host=local` forces this machine. Every run on the
+host gets its own slot (staging tree, Compose project and ports), so any number can run at once, also from Git
+worktrees. Playwright reports and traces and the PHP notices reports come back into `tests/integration/remote-results/`.
+`HTTP_PORT` and `DB_PORT` apply to local runs only; a kept remote stack (`--keep-containers`, `--no-tests`) prints its
+ports and the `ssh -L` command to reach it, and `run.sh --host=HOST --down` takes it down.
+
+1Password is read **on the machine which launches the tests**, never on the host. The `AITINY_*_APIKEY` values (and any
+other provider setting which is an `op://` reference) are resolved there, removed from the copied `.env`, and sent over
+SSH's standard input. `AITINY_JCE_PRO_KEY` is read only for `--jce-pro`, and its line is never copied. The host does not
+need `op`. The keys do end up in the throwaway site's database, which is removed with the stack; a kept stack keeps it
+until `--down`. The `op run` recipes above and below work on the local machine; with a remote host plain `run.sh` is
+enough, as long as `op` works in the launching shell. `--reset-env` resets only the copy on the host, so use it locally.
+
+Details and host requirements (the host also needs `phpunit`, `perl` and `shasum`): "Remote E2E hosts" in the sibling
+`buildfiles` repository's README.
+
 ## Options
 
 | Option | What it does |

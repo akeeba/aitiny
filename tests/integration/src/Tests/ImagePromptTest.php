@@ -55,7 +55,7 @@ final class ImagePromptTest extends AbstractE2ETestCase
 		$title   = 'Lighthouses, old & new';
 		$article = 'The keeper climbed 217 steps, every night: rain or shine! Would you? (I would not.)';
 
-		$reply = self::ajax(self::adminBrowser(), 'imageprompt', ['title' => $title, 'article' => $article], true);
+		$reply = self::ajax(self::adminBrowser(), 'imagePrompt', ['title' => $title, 'article' => $article], true);
 
 		$this->assertTrue($reply['success'] ?? null, 'The imageprompt request failed: ' . self::redactedMessage($reply));
 

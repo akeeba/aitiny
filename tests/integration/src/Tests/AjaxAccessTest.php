@@ -24,7 +24,8 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 			'proxy'       => ['proxy', ['useCase' => 'gen', 'prompt' => 'Say OK']],
 			'altgen'      => ['altgen', ['prompt' => ['An article about lighthouses']]],
 			'metagen'     => ['metagen', ['prompt' => ['An article about lighthouses']]],
-			'imageprompt' => ['imageprompt', ['title' => 'Lighthouses', 'article' => 'An article about lighthouses']],
+			// The task name's case matters: it names the handler's class file, ImagePrompt.php.
+			'imageprompt' => ['imagePrompt', ['title' => 'Lighthouses', 'article' => 'An article about lighthouses']],
 		];
 	}
 
