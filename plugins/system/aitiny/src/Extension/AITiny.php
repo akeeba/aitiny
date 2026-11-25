@@ -713,21 +713,9 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 		$tinyMceProfileOptions['external_plugins']['aitiny'] =
 			Uri::root(true) . '/media/plg_system_aitiny/js/main.bundle.js?' . $this->getMediaVersionNumber();
 
-		// Note: core sets 'toolbar' to NULL when the TinyMCE profile has an empty toolbar.
-		$toolbar = $tinyMceProfileOptions['toolbar'] ?? '';
-
-		if (str_contains($toolbar, 'jxtdbuttons'))
-		{
-			$tinyMceProfileOptions['toolbar'] = str_replace(
-				'jxtdbuttons',
-				sprintf('jxtdbuttons | %s | ', self::AITINY_BUTTONS),
-				$toolbar
-			);
-		}
-		else
-		{
-			$tinyMceProfileOptions['toolbar'] = $toolbar . ' | aitiny_generate';
-		}
+		$tinyMceProfileOptions['toolbar'] = $this->addAITinyToToolbar(
+			$tinyMceProfileOptions['toolbar'] ?? null, self::AITINY_BUTTONS
+		);
 
 		$showAlt = $this->params->get('alt_show', 1) == 1;
 		$showEdit = $this->getScriptOptions()['image']['img2img'] ?? false;

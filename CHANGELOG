@@ -67,6 +67,7 @@ AITiny 3.0.0
 # [LOW] AI service error messages were written to AITiny's log file, where they could quote the request or the API key
 # [LOW] The Endpoint URL help said a local AI server always needs an HTTPS proxy, even for a site on the same computer
 # [LOW] Joomla API: users without access to a feature got an HTTP 500 error instead of a 403
+# [LOW] Two AITiny buttons in TinyMCE when its toolbar has the CMS Content button, as on new Joomla 6.2.1 sites
 
 AITiny 2.1.0
 --------------------------------------------------------------------------------
