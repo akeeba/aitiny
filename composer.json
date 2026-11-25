@@ -23,7 +23,8 @@
 	"config": {
 		"platform": {
 			"php": "8.1.999"
-		}
+		},
+		"process-timeout": 0
 	},
 	"extra": {
 		"akcompat": {
