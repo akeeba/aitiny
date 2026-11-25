@@ -34,13 +34,14 @@ final class Browser
 	}
 
 	/**
-	 * @param   array  $fields  Form fields; sent as application/x-www-form-urlencoded.
+	 * @param   array     $fields   Form fields; sent as application/x-www-form-urlencoded.
+	 * @param   string[]  $headers  Extra request headers, as "Name: value" lines.
 	 *
 	 * @return  array{status: int, body: string, url: string, headers: array<string, string>}
 	 */
-	public function post(string $path, array $fields): array
+	public function post(string $path, array $fields, array $headers = []): array
 	{
-		return $this->request($path, http_build_query($fields));
+		return $this->request($path, http_build_query($fields), $headers);
 	}
 
 	/**
@@ -89,7 +90,7 @@ final class Browser
 		throw new \RuntimeException('No anti-CSRF token found on the page');
 	}
 
-	private function request(string $path, ?string $postBody = null): array
+	private function request(string $path, ?string $postBody = null, array $requestHeaders = []): array
 	{
 		$url     = str_starts_with($path, 'http') ? $path : $this->baseUrl . ltrim($path, '/');
 		$ch      = curl_init($url);
@@ -119,6 +120,11 @@ final class Browser
 				},
 			]
 		);
+
+		if ($requestHeaders !== [])
+		{
+			curl_setopt($ch, CURLOPT_HTTPHEADER, $requestHeaders);
+		}
 
 		if ($postBody !== null)
 		{

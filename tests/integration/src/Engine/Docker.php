@@ -63,6 +63,22 @@ final class Docker
 	}
 
 	/**
+	 * Lets the Joomla API application serve the given users and the Super User (docker/scripts/provision-api.php).
+	 *
+	 * @param   array<string, int>  $users  Username => the Joomla user group the user is in.
+	 *
+	 * @return  array<string, string>  Username (the Super User as "superuser") => the X-Joomla-Token value.
+	 */
+	public function provisionApi(array $users): array
+	{
+		return json_decode(
+			$this->exec(['php', 'php', '/opt/e2e/provision-api.php'], json_encode(['users' => $users])),
+			true,
+			flags: JSON_THROW_ON_ERROR
+		);
+	}
+
+	/**
 	 * Runs a Joomla console command in the php container.
 	 */
 	public function joomlaCli(string ...$arguments): string

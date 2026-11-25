@@ -92,6 +92,7 @@ tests/integration/docker/run.sh --down
 | `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token and from users below the access level; a control request gets through |
 | `AccessWarningTest` | With AITiny's own plugin Access not Public, backend pages warn the Super User, whose "Set the Access to Public" link (anti-CSRF token required; internal return URLs only) fixes it; the options page shows the warning as a field instead; no warning while the Access is Public, and frontend users never see or trigger anything |
 | `ImageAccessTest` | The image task honours the image feature's visibility and access level (guests, Registered users, feature off) |
+| `WebServicesAccessTest` | The Joomla API endpoints, with API tokens: a request without a token gets a JSON 401, not an HTML 500 page; the Super User and a Manager generate text (one live MiniMax request each) |
 | `ImagePromptTest` | "Generate image prompt from article" sends the article text as written (no AI calls: the Custom service points at the `docker/fixtures/echo-ai.php` stub, which echoes the prompt back) |
 | `DockerSqlTest` | The suite's SQL helper returns every row and column, empty values included |
 | `ModelsTest` | Each provider's model list loads and still offers the test model |

@@ -23,6 +23,14 @@ use Joomla\Router\Route;
 trait APIRouteTrait
 {
 	/**
+	 * Whether this request's onAfterInitialiseDocument has already been handled. See onAfterInitialiseDocument().
+	 *
+	 * @var   bool
+	 * @since 3.0.0
+	 */
+	private bool $apiRequestHandled = false;
+
+	/**
 	 * Register custom API routes for the AITiny plugin.
 	 *
 	 * @param   BeforeApiRouteEvent  $event  The event object containing the application and router.
@@ -104,6 +112,22 @@ trait APIRouteTrait
 		{
 			return;
 		}
+
+		/**
+		 * Joomla's ExceptionHandler fires onAfterInitialiseDocument again while it renders an error, with the request
+		 * still routed to com_aitiny. Handling it there throws a second exception inside the error page, which turns
+		 * every error into a bare HTTP 500 page. So step aside when:
+		 *
+		 * - this request was already handled: our handler threw, and Joomla is rendering it;
+		 * - there is no logged-in user: our routes are never public, so Joomla's login failed and it is rendering the
+		 *   401 (or an earlier routing error).
+		 */
+		if ($this->apiRequestHandled || ($app->getIdentity()?->guest ?? true))
+		{
+			return;
+		}
+
+		$this->apiRequestHandled = true;
 
 		// Find a handler
 		$className = substr(APIHandlerInterface::class, 0, -19) . ucfirst($task);
