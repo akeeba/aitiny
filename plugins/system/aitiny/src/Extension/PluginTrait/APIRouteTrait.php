@@ -143,7 +143,25 @@ trait APIRouteTrait
 
 		// Ask the handler to handle the request
 		$handler = new $className();
-		$handler->handle($input, $document);
+
+		try
+		{
+			$handler->handle($input, $document);
+		}
+		catch (\RuntimeException $e)
+		{
+			/**
+			 * The AJAX handlers the API reuses refuse access with a RuntimeException coded 403. Joomla's JSON:API error
+			 * renderer only knows its own exception types, and answers anything else with a generic 500. NotAllowed is
+			 * its 403.
+			 */
+			if ($e->getCode() === 403 && !$e instanceof NotAllowed)
+			{
+				throw new NotAllowed($e->getMessage(), 403, $e);
+			}
+
+			throw $e;
+		}
 
 		// We will now implement the application response since we don't want Joomla to go through its normal routing.
 		$refObj = new \ReflectionObject($app);

@@ -44,3 +44,20 @@ External dependency: `editor-api` (Joomla's editor module)
 - `plugins/system/aitiny/src/styles.json` - Image generation style presets
 - `plugins/system/aitiny/src/dream.json` - Dream's fixed prompts (not editable by site owners); the rules they state are enforced in PHP by `Library/Memory/MemoryDocument.php`
 - `plugins/system/aitiny/media/joomla.asset.json` - Joomla Web Asset Manager config
+
+## Joomla API routes (`APIRouteTrait`)
+
+AITiny's API routes point at `com_aitiny`, which doesn't exist. `onAfterInitialiseDocument` answers them and closes the
+app, so Joomla's `ApiDispatcher` never runs. Whatever `ApiDispatcher` does, AITiny must do itself: today that is the
+"Access Web Services" (`core.api`) check, on the root asset, behind `method_exists($app, 'getActiveRoute')`. Joomla's
+`ExceptionHandler` fires `onAfterInitialiseDocument` **again** while it renders an error, with the request still routed to
+`com_aitiny`. The handler steps aside when it has already run, or when there is no logged-in user (the routes are never
+public).
+
+**Why:** without that guard, every error on these routes (Joomla's own 401 included) threw a second exception inside the
+error page and came out as a bare HTML 500 (gh-58).
+
+**How to apply:** any new check or handler step there throws a Joomla exception type the JSON:API renderer knows
+(`NotAllowed` is 403, `AuthenticationFailed` is 401). Anything else renders as a JSON 500 "Internal server error",
+whatever its code; that is why the trait rethrows the AJAX handlers' `RuntimeException` coded 403 as `NotAllowed`.
+`WebServicesAccessTest` covers these routes.

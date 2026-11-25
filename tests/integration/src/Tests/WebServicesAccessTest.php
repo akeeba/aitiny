@@ -138,25 +138,27 @@ final class WebServicesAccessTest extends AbstractE2ETestCase
 		}
 	}
 
+	/**
+	 * Refused by Access Web Services where Joomla has it, and by the Generate feature's Access level everywhere else.
+	 */
 	public function testApiLoginOnlyIsRefused(): void
 	{
-		$response = self::api('generate', 'apireader', self::GENERATE);
+		$this->assertAccessDenied(
+			self::api('generate', 'apireader', self::GENERATE), 'A Registered user with Web Services Login only'
+		);
+	}
 
-		if (self::joomlaHasWebServicesPermission())
-		{
-			$this->assertAccessDenied($response, 'A Registered user without Access Web Services');
+	/**
+	 * AITiny's own refusals are a JSON:API 403 too, not the generic 500 Joomla renders for any other exception.
+	 */
+	public function testBelowFeatureAccessLevelIsRefused(): void
+	{
+		self::docker()->mergePluginParams(['gen_accesslevel' => 6]);
 
-			return;
-		}
-
-		/**
-		 * Refused by the Generate feature's Access level instead. AITiny reports that with a RuntimeException, which
-		 * Joomla's JSON:API error renderer turns into a generic 500 "Internal server error", so the reply cannot say
-		 * more than "authenticated, but not served".
-		 */
-		$this->assertNotContains($response['status'], [200, 401], 'A Registered user below the Access level was not refused by AITiny');
-		$this->assertArrayNotHasKey('data', $response['json'], 'A Registered user below the Access level got a reply');
-		$this->assertArrayHasKey('errors', $response['json'], 'A Registered user below the Access level got no JSON:API error');
+		$this->assertAccessDenied(
+			self::api('generate', 'apimanager', self::GENERATE),
+			'A Manager with Access Web Services, below the Generate feature\'s Access level'
+		);
 	}
 
 	public function testImageRefusedWithoutWebServices(): void
