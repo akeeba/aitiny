@@ -36,6 +36,18 @@ External dependency: `editor-api` (Joomla's editor module)
 - **Plugin Traits**: Modular traits for web assets, script options, TinyMCE integration, access control, JCE support
 - **AJAX Handlers**: Abstract handler pattern with interface for request processing
 
+## AJAX handlers must refuse guests themselves
+
+`onAjaxAitiny` carries `#[AllowUnauthorizedAdministratorAccess]`, so Joomla's `com_ajax` guest refusal never applies:
+every handler is reachable by a guest in both applications. A new handler checks authorisation itself (a feature access
+level, a permission, or an explicit guest check) before doing anything, and gets a backend guest test. An anti-CSRF token
+is not authentication: the login form gives a guest a valid one.
+
+**Why:** `com_ajax` only refuses backend guests from Joomla 5.4.4 and 6.0.4, so without the attribute the same request
+behaved differently across supported versions (gh-55).
+
+**How to apply:** add the new task to `AjaxAccessTest` (or `SidecarAccessTest` for overlay tasks).
+
 ## Configuration Files
 
 - `plugins/system/aitiny/aitiny.xml` - Plugin manifest and admin form fields

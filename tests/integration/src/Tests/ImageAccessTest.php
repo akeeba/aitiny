@@ -87,6 +87,16 @@ final class ImageAccessTest extends AbstractE2ETestCase
 		);
 	}
 
+	public function testBackendGuestRefused(): void
+	{
+		$this->assertNoNewImages(
+			fn() => self::assertRefused(
+				self::ajax(self::browser(), 'image', self::FIELDS, true), self::REFUSED_NO_ACCESS,
+				'A backend image request from a guest'
+			)
+		);
+	}
+
 	public function testImageFeatureOffRefusesEvenSuperUser(): void
 	{
 		self::docker()->mergePluginParams(['image_show' => 0]);

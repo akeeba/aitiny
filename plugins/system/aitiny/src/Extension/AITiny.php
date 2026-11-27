@@ -39,6 +39,7 @@ use Joomla\CMS\Event\Plugin\AjaxEvent;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Plugin\Attribute\AllowUnauthorizedAdministratorAccess;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\Uri\Uri;
@@ -415,6 +416,12 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 *
 	 * We use the parameter `aktask` to route the request to a specific handler.
 	 *
+	 * WHY AllowUnauthorizedAdministratorAccess. From Joomla 5.4.4 and 6.0.4, com_ajax refuses a guest in the
+	 * administrator application before calling a listener without this attribute. Earlier supported versions, and the
+	 * site application in every version, call it. The attribute makes AITiny behave the same everywhere. It also means
+	 * Joomla does not protect any task here: EVERY AJAX handler must refuse guests (and anyone else not allowed) itself.
+	 * The anti-CSRF token is not enough, as a guest has a valid one.
+	 *
 	 * @param   AjaxEvent  $event
 	 *
 	 * @return  void
@@ -426,6 +433,7 @@ class AITiny extends CMSPlugin implements SubscriberInterface
 	 * @since        1.0.0
 	 * @noinspection PhpUnused
 	 */
+	#[AllowUnauthorizedAdministratorAccess]
 	public function onAjaxAitiny(AjaxEvent $event): void
 	{
 		$akTask      = $this->getApplication()->getInput()->get('aktask', '', 'string');

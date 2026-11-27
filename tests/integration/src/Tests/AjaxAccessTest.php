@@ -46,6 +46,19 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 	}
 
 	/**
+	 * A guest holds a valid anti-CSRF token (the login form has one), so only the access level stops them. Joomla's
+	 * com_ajax has its own refusal of backend guests (from 5.4.4 and 6.0.4), which AITiny opts out of so that every
+	 * supported Joomla version behaves the same: this is AITiny's refusal, not Joomla's.
+	 */
+	#[DataProvider('tasks')]
+	public function testBackendGuestRefused(string $task, array $fields): void
+	{
+		$reply = self::ajax(self::browser(), $task, $fields, true);
+
+		self::assertRefused($reply, self::REFUSED_NO_ACCESS, "A backend $task request from a guest");
+	}
+
+	/**
 	 * The empty "- Use Plugin Access -" option means Super Users only, not "anyone the plugin itself admits".
 	 */
 	public static function emptyLevelTasks(): array
@@ -118,6 +131,13 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 		$reply = self::ajax(self::frontendBrowser(), 'models', ['service' => 'OpenAI', 'apikey' => 'x'], false);
 
 		self::assertRefused($reply, self::REFUSED_NO_TOKEN, 'A models request from a Registered user');
+	}
+
+	public function testModelsRefusedForBackendGuest(): void
+	{
+		$reply = self::ajax(self::browser(), 'models', ['service' => 'OpenAI', 'apikey' => 'x'], true);
+
+		self::assertRefused($reply, self::REFUSED_NO_TOKEN, 'A backend models request from a guest');
 	}
 
 	/**
