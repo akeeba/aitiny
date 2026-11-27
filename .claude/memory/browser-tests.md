@@ -92,6 +92,10 @@ against both, and the auto fixture fails any test with an unexpected dialog or p
 
 **How to apply:** wrap every wait for an AI result in `untilDoneOrFailed()` (or use `waitForReply()`).
 
+The `problems` fixture starts watching for these failures when the test starts, and `untilDoneOrFailed()` only reads
+what it saw. Never detect them with a `page.waitForEvent()` set up after the action: it cannot see past events, and a
+played-back or dummy reply can fail before the click returns, leaving the test to hang until its timeout (#57).
+
 ## Reasoning models
 
 Text tests also check the **raw** AJAX reply (`rawReplies()`) for `<think>`; the rendered reply hides unknown tags.

@@ -4,9 +4,10 @@
  * @license   GNU General Public License version 3, or later
  *
  * The suite's own helpers. sql() returns every row and every column, empty values included: a spec reading an option
- * which may be empty must not see it vanish. No browser and no AI calls here.
+ * which may be empty must not see it vanish. untilDoneOrFailed() reports a failure which came before it was called: a
+ * reply can fail before the click which asked for it returns (gh-57). No AI calls here.
  */
-import {test, expect, sql} from '../fixtures.mjs';
+import {test, expect, sql, untilDoneOrFailed} from '../fixtures.mjs';
 
 const queries = [
 	['no rows', 'SELECT 1 FROM DUAL WHERE 1 = 0', []],
@@ -25,3 +26,17 @@ for (const [name, statement, expected] of queries)
 		expect(sql(statement)).toEqual(expected);
 	});
 }
+
+test('fixtures / untilDoneOrFailed() / failure reported before the call', async ({page, problems}) =>
+{
+	// A missed failure waits for ever: do not take the suite's three minutes to say so.
+	test.setTimeout(15_000);
+
+	const delivered = page.waitForEvent('console');
+	await page.evaluate(() => console.error('Error executing the AI command. Out of credits'));
+	await delivered;
+
+	await expect(untilDoneOrFailed(page, new Promise(() => {}))).rejects.toThrow('Out of credits');
+
+	expect(problems.take()).toHaveLength(1);
+});

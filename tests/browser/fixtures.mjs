@@ -175,6 +175,36 @@ export function useEditor(editor)
 }
 
 const rawReplyBodies = new WeakMap();
+const aitinyFailures = new WeakMap();
+
+const isAitinyFailure = text => text.includes('Error executing the AI command');
+
+/**
+ * Watches the page for AITiny reporting a failure, as console.error() or alert(). The returned promise only ever
+ * rejects, with the first failure. It must be set up before the page does anything: a reply can fail before the click
+ * which asked for it returns, and a listener added after that never hears of it (gh-57).
+ */
+function watchAitinyFailures(page)
+{
+	const failure = new Promise((resolve, reject) =>
+	{
+		const check = text =>
+		{
+			if (isAitinyFailure(text))
+			{
+				reject(new Error(`AITiny reported an error: ${redact(text)}`));
+			}
+		};
+
+		page.on('console', message => message.type() === 'error' && check(message.text()));
+		page.on('dialog', dialog => check(dialog.message()));
+	});
+
+	// Not every test waits for an AI result.
+	failure.catch(() => {});
+
+	return failure;
+}
 
 /**
  * Everything AITiny's AJAX endpoints sent this page so far, verbatim (JSON, or the event stream when streaming).
@@ -210,6 +240,7 @@ export const test = base.extend({
 		const dialogs  = [];
 
 		rawReplyBodies.set(page, []);
+		aitinyFailures.set(page, watchAitinyFailures(page));
 		page.on('response', response =>
 		{
 			if (response.url().includes('plugin=aitiny'))
@@ -300,20 +331,19 @@ export function redact(text)
 
 /**
  * Waits for `done` (a promise, usually an expect()) unless AITiny reports a failure first. AITiny reports failures
- * as console.error() plus an editor notification, or as an alert() outside the editor (meta, media fields).
+ * as console.error() plus an editor notification, or as an alert() outside the editor (meta, media fields). A failure
+ * reported at any time since the test started counts, also one which came before this call.
  */
 export async function untilDoneOrFailed(page, done)
 {
-	const isFailure = text => text.includes('Error executing the AI command');
-	const consoleFailure = page.waitForEvent('console', {predicate: m => m.type() === 'error' && isFailure(m.text()), timeout: 0})
-		.then(m => Promise.reject(new Error(`AITiny reported an error: ${redact(m.text())}`)));
-	const dialogFailure  = page.waitForEvent('dialog', {predicate: d => isFailure(d.message()), timeout: 0})
-		.then(d => Promise.reject(new Error(`AITiny reported an error: ${redact(d.message())}`)));
+	// A page the `problems` fixture did not set up is only watched from here on. Without a watcher the race would end
+	// at once, not waiting for `done`.
+	if (!aitinyFailures.has(page))
+	{
+		aitinyFailures.set(page, watchAitinyFailures(page));
+	}
 
-	consoleFailure.catch(() => {});
-	dialogFailure.catch(() => {});
-
-	await Promise.race([done, consoleFailure, dialogFailure]);
+	await Promise.race([aitinyFailures.get(page), done]);
 }
 
 /**

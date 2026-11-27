@@ -106,7 +106,7 @@ tests/integration/docker/run.sh --down
 | `SidecarMemoryTest` | The memory file is created by the first question, and Reset offers a fresh one without saving it |
 | `SidecarOverlayTest` | Backend pages carry the overlay, its button and the allowed tabs; none of it when the overlay is off for the user, or on `tmpl=component` pages |
 | `SidecarSchemaTest` | The overlay's four tables exist after installing, after updating from a version without them, and an update keeps their data |
-| `fixtures.spec` | The browser fixtures' `sql()` returns every row and column, empty values included (no browser, no AI calls) |
+| `fixtures.spec` | The browser fixtures' `sql()` returns every row and column, empty values included, and `untilDoneOrFailed()` reports a failure which came before the call (no AI calls) |
 | `smoke.spec` | The article form carries AITiny's editor, image field and meta controls in both editors; the image dialog offers an image size only for models which take one |
 | `tinymce-toolbar.spec` | One AITiny button when the toolbar set has the CMS Content button (#52); TinyMCE's default buttons and AITiny's when the set has none (no AI calls) |
 | `text-features.spec` | Generate, Proofread, Friendly, Professional, Concise and the "Translate To Greek" custom tool, in TinyMCE and JCE, per provider; plus streaming |
