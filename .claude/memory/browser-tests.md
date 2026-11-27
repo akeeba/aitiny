@@ -96,6 +96,10 @@ The `problems` fixture starts watching for these failures when the test starts, 
 what it saw. Never detect them with a `page.waitForEvent()` set up after the action: it cannot see past events, and a
 played-back or dummy reply can fail before the click returns, leaving the test to hang until its timeout (#57).
 
+Adding a `page.on('dialog')` listener means the dialog must be closed in code, as `watchAitinyFailures()` does.
+Playwright only closes dialogs by itself while there is no listener; an open `alert()` blocks the page, including the
+click which opened it. A spec which expects a dialog consumes it with `problems.takeDialogs()`.
+
 ## Reasoning models
 
 Text tests also check the **raw** AJAX reply (`rawReplies()`) for `<think>`; the rendered reply hides unknown tags.

@@ -40,3 +40,17 @@ test('fixtures / untilDoneOrFailed() / failure reported before the call', async 
 
 	expect(problems.take()).toHaveLength(1);
 });
+
+test('fixtures / alert() / is closed and reported', async ({page, problems}) =>
+{
+	// An alert() left open blocks the page for ever.
+	test.setTimeout(15_000);
+
+	await page.setContent('<button onclick="alert(\'Error executing the AI command. Out of credits\')">Fail</button>');
+	await page.locator('button').click({timeout: 5_000});
+
+	await expect(untilDoneOrFailed(page, new Promise(() => {}))).rejects.toThrow('Out of credits');
+	expect(await page.evaluate(() => 'responsive')).toBe('responsive');
+
+	expect(problems.takeDialogs()).toEqual(['alert: Error executing the AI command. Out of credits']);
+});

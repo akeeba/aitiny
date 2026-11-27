@@ -183,6 +183,9 @@ const isAitinyFailure = text => text.includes('Error executing the AI command');
  * Watches the page for AITiny reporting a failure, as console.error() or alert(). The returned promise only ever
  * rejects, with the first failure. It must be set up before the page does anything: a reply can fail before the click
  * which asked for it returns, and a listener added after that never hears of it (gh-57).
+ *
+ * It also closes every dialog. Playwright only does so by itself while a page has no dialog listener, and an open
+ * dialog blocks the page, down to the click which opened it.
  */
 function watchAitinyFailures(page)
 {
@@ -197,7 +200,13 @@ function watchAitinyFailures(page)
 		};
 
 		page.on('console', message => message.type() === 'error' && check(message.text()));
-		page.on('dialog', dialog => check(dialog.message()));
+		page.on('dialog', dialog =>
+		{
+			check(dialog.message());
+
+			// As Playwright would: dismissing "beforeunload" would cancel the navigation. The page may be gone by now.
+			(dialog.type() === 'beforeunload' ? dialog.accept() : dialog.dismiss()).catch(() => {});
+		});
 	});
 
 	// Not every test waits for an AI result.
@@ -231,7 +240,8 @@ export const articleEditUrl = () => `/administrator/index.php?option=com_content
 
 /**
  * `test` with page problem collection: every test fails on an uncaught JS exception, a console error, a failed
- * request or a PHP error on the page. Specs which expect a console error (none yet) must take() it themselves.
+ * request or a PHP error on the page, and on any dialog. Specs which expect a console error must take() it themselves,
+ * and those which expect a dialog, takeDialogs().
  */
 export const test = base.extend({
 	problems: [async ({page}, use) =>
@@ -249,10 +259,10 @@ export const test = base.extend({
 			}
 		});
 
-		// Playwright dismisses dialogs on its own; an AITiny alert() is a failure report, so record it.
+		// An AITiny alert() is a failure report, so record every dialog; watchAitinyFailures() closes it.
 		page.on('dialog', dialog => dialogs.push(`${dialog.type()}: ${redact(dialog.message())}`));
 
-		await use(problems);
+		await use({take: () => problems.take(), takeDialogs: () => dialogs.splice(0)});
 
 		expect(problems.take(), 'Page problems').toEqual([]);
 		expect(dialogs, 'Unexpected dialogs').toEqual([]);
