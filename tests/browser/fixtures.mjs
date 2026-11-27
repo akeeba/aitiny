@@ -406,7 +406,9 @@ export async function waitForAskReply(page, count = 1)
 	const replies = page.locator('#aitiny-sidecar article.aitiny-sidecar-msg-assistant:not(.aitiny-sidecar-msg-pending)');
 	const error   = page.locator('#aitiny-sidecar [data-ask-errors] > *').first();
 
-	await expect(replies.nth(count - 1).or(error)).toBeVisible();
+	// Both can be on the page: a streamed reply which could not be saved is shown along with the error. Unfiltered,
+	// .or() would then fail on two matches (strict mode violation) and hide the error's message.
+	await expect(replies.nth(count - 1).or(error).filter({visible: true}).first()).toBeVisible();
 
 	if (await error.isVisible())
 	{

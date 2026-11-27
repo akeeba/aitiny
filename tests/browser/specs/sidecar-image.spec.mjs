@@ -69,7 +69,9 @@ async function untilImageStep(page, done)
 {
 	const error = page.locator('#aitiny-sidecar [data-image-error]');
 
-	await expect(done.or(error)).toBeVisible({timeout: 240_000});
+	// Both are always in the page, hidden, so filter by visibility before taking one: unfiltered, .or() matches two
+	// elements (strict mode violation), and .first() alone would always pick the error, which comes first.
+	await expect(done.or(error).filter({visible: true}).first()).toBeVisible({timeout: 240_000});
 
 	if (await error.isVisible())
 	{
