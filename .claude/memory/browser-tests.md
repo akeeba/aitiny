@@ -54,6 +54,19 @@ site as `web`; `chat/completions` arrives as PATH_INFO), and restore MiniMax and
 **How to apply:** use the stub for request-shape checks, which also makes them free. Keep live providers for
 checking that a feature works end to end.
 
+## Interface tests use dummy AI services
+
+A test of the interface, as opposed to a provider integration, runs against a dummy text or image service which checks
+the shape of the parameters it receives and replies with predictable results. Keep live providers for tests of the
+integration itself. Dummies are development-only test fixtures, never part of the distributed package.
+`docker/fixtures/echo-ai.php` (above) covers echoed text, without parameter checks; there is no image dummy yet (#59).
+
+**Why:** such tests behave like live ones and cost nothing. The Image tab spec could only be verified with a paid call,
+although its bug was in the test's own locator (#56).
+
+**How to apply:** when you add or rework a spec which only exercises the UI, point it at a dummy, adding or extending
+one as needed.
+
 ## Editors
 
 The suite installs JCE Core **2.9.99.x** by default (`run.sh --jce=3` for the latest JCE 3, `--jce-pro` for JCE Pro
