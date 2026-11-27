@@ -107,6 +107,13 @@ test.describe.serial('sidecar / ask', () =>
 		expect(await items.evaluateAll(buttons => buttons.map(button => button.dataset.format)))
 			.toEqual(['plain', 'markdown', 'html', 'rich']);
 
+		// The arrow keys move in the menu.
+		await expect(items.first()).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(items.nth(1)).toBeFocused();
+		await page.keyboard.press('ArrowUp');
+		await expect(items.first()).toBeFocused();
+
 		// Escape closes the menu, not the overlay.
 		await page.keyboard.press('Escape');
 		await expect(items.first()).toBeHidden();

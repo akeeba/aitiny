@@ -316,6 +316,7 @@ export function createCopyMenu(getMarkdown, overlay)
         menu.classList.add("show");
         button.setAttribute("aria-expanded", "true");
         document.addEventListener("pointerdown", onOutside, true);
+        window.addEventListener("keydown", onMenuKeyDown, true);
         items[focusIndex]?.focus();
     };
 
@@ -329,6 +330,7 @@ export function createCopyMenu(getMarkdown, overlay)
         menu.classList.remove("show");
         button.setAttribute("aria-expanded", "false");
         document.removeEventListener("pointerdown", onOutside, true);
+        window.removeEventListener("keydown", onMenuKeyDown, true);
 
         if (returnFocus)
         {
@@ -353,8 +355,16 @@ export function createCopyMenu(getMarkdown, overlay)
         }
     });
 
-    menu.addEventListener("keydown", event =>
+    // Bootstrap's dropdown plugin handles Escape and Arrow Up / Down in any .dropdown-menu with a capture listener on
+    // document, and throws on this one, which has no data-bs-toggle button. A capture listener on window runs before
+    // it, so the keys this menu handles never get there.
+    function onMenuKeyDown(event)
     {
+        if (!menu.contains(event.target))
+        {
+            return;
+        }
+
         const index = items.indexOf(document.activeElement);
         let next    = null;
 
@@ -393,8 +403,9 @@ export function createCopyMenu(getMarkdown, overlay)
         }
 
         event.preventDefault();
+        event.stopPropagation();
         items[next]?.focus();
-    });
+    }
 
     items.forEach(item => item.addEventListener("click", async () =>
     {
