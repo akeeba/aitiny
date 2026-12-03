@@ -3,18 +3,21 @@
  * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  *
- * Image generation (editor and image field) and image editing (image field), against the providers with image
- * settings in .env (Google and OpenAI). Each test checks the very file its own request created, then deletes it.
+ * Image generation (editor and image field) and image editing (image field).
  *
- * AITiny caches generated images by prompt, style, size, aspect ratio and reference image, not by provider. Every
+ * Interface: every flow, and a failed request, against the dummy image service (fixtures/flux-ai.php, a free copy of
+ * the Flux API which can also edit images). Provider integrations: one generation per provider with image settings in
+ * .env (Google and OpenAI). Each test checks the very file its own request created, then deletes it.
+ *
+ * AITiny caches generated images by prompt, style, size, aspect ratio and reference image, not by service. Every
  * prompt is therefore unique per test and run, so neither a cached image nor a leftover file can stand in for a real
- * provider call.
+ * call.
  */
 import {existsSync, readdirSync, readFileSync, unlinkSync} from 'node:fs';
 import {basename, dirname, join} from 'node:path';
 import {
-	test, expect, PROVIDERS, ARTICLE_ID, SAMPLE_IMAGE, WWW, sql, hasImages, useProvider, openArticle, runAction,
-	untilDoneOrFailed, getEditorContent,
+	test, expect, PROVIDERS, ARTICLE_ID, SAMPLE_IMAGE, WWW, sql, hasImages, useProvider, useImageDummy, removeDummies,
+	openArticle, runAction, untilDoneOrFailed, getEditorContent,
 } from '../fixtures.mjs';
 
 test.setTimeout(300_000);
@@ -91,11 +94,104 @@ async function sendImagePrompt(page, provider)
 	await page.locator('#plg_system_aitiny_imagemodal_send').click();
 }
 
+async function generateFromEditor(page, provider)
+{
+	await openArticle(page, 'tinymce');
+	await runAction(page, 'tinymce', 'AI Image');
+
+	const image = await createdImage(page, () => sendImagePrompt(page, provider));
+	await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_imagemodal_accept')).toBeVisible());
+	await page.locator('#plg_system_aitiny_imagemodal_accept').click();
+
+	await expect.poll(() => getEditorContent(page), {message: 'Accepting did not insert the image'}).toContain(basename(image));
+	checkImage(image);
+}
+
+test.describe.serial('dummy / images', () =>
+{
+	test.beforeAll(() => useImageDummy());
+
+	test.afterAll(() => removeDummies());
+
+	test.afterEach(() =>
+	{
+		created.forEach(removeImage);
+		created = [];
+	});
+
+	test('dummy / tinymce / generate image from editor', ({page}) => generateFromEditor(page, 'dummy'));
+
+	test('dummy / tinymce / generate image from image field', async ({page}) =>
+	{
+		await openArticle(page, 'tinymce');
+		await page.getByRole('tab', {name: 'Images and Links'}).click();
+		await page.locator('.aitinybtn-imagegen').first().click();
+
+		const image = await createdImage(page, () => sendImagePrompt(page, 'dummy'));
+		await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_imagemodal_accept')).toBeVisible());
+		await page.locator('#plg_system_aitiny_imagemodal_accept').click();
+
+		await expect(page.locator('#jform_images_image_intro'), 'Accepting did not set the image field').toHaveValue(new RegExp(basename(image)));
+		checkImage(image);
+	});
+
+	test('dummy / tinymce / edit image from image field', async ({page}) =>
+	{
+		sql(`UPDATE #__content SET images = JSON_SET(IF(JSON_VALID(images), images, '{}'),
+			'$.image_intro', '${SAMPLE_IMAGE}#joomlaImage://local-images/${SAMPLE_IMAGE.replace(/^images\//, '')}?width=256&height=256')
+			WHERE id = ${ARTICLE_ID}`);
+
+		await openArticle(page, 'tinymce');
+		await page.getByRole('tab', {name: 'Images and Links'}).click();
+		await page.locator('.aitinybtn-imageedit').first().click();
+
+		const image = await createdImage(page, async () =>
+		{
+			await page.locator('#plg_system_aitiny_imagemodal_prompt').fill(uniquePrompt('Make the background blue', 'dummy'));
+			await page.locator('#plg_system_aitiny_imagemodal_send').click();
+		});
+		await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_imagemodal_accept')).toBeVisible());
+		await page.locator('#plg_system_aitiny_imagemodal_accept').click();
+
+		await expect(page.locator('#jform_images_image_intro'), 'Accepting did not replace the image').toHaveValue(new RegExp(basename(image)));
+		checkImage(image);
+	});
+
+	test('dummy / tinymce / image field reports a failed request', async ({page, problems}) =>
+	{
+		useImageDummy('fail');
+
+		try
+		{
+			await openArticle(page, 'tinymce');
+			await page.getByRole('tab', {name: 'Images and Links'}).click();
+
+			const field  = page.locator('#jform_images_image_intro');
+			const before = await field.inputValue();
+
+			await page.locator('.aitinybtn-imagegen').first().click();
+			await sendImagePrompt(page, 'dummy');
+
+			// The image dialog reports a failure as a console error, also when opened from an image field.
+			await expect(untilDoneOrFailed(page, new Promise(() => {}))).rejects.toThrow('simulated outage');
+
+			expect(problems.take().filter(problem => !problem.includes('simulated outage')), 'Page problems').toEqual([]);
+			await expect(field, 'A failed request changed the image field').toHaveValue(before);
+		}
+		finally
+		{
+			useImageDummy();
+		}
+	});
+});
+
 for (const provider of PROVIDERS.filter(hasImages))
 {
 	test.describe.serial(`${provider} / images`, () =>
 	{
 		test.beforeAll(() => useProvider(provider));
+
+		test.afterAll(() => removeDummies());
 
 		test.beforeEach(() => test.fixme(!!knownBug(provider), knownBug(provider)));
 
@@ -105,54 +201,6 @@ for (const provider of PROVIDERS.filter(hasImages))
 			created = [];
 		});
 
-		test(`${provider} / tinymce / generate image from editor`, async ({page}) =>
-		{
-			await openArticle(page, 'tinymce');
-			await runAction(page, 'tinymce', 'AI Image');
-
-			const image = await createdImage(page, () => sendImagePrompt(page, provider));
-			await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_imagemodal_accept')).toBeVisible());
-			await page.locator('#plg_system_aitiny_imagemodal_accept').click();
-
-			await expect.poll(() => getEditorContent(page), {message: 'Accepting did not insert the image'}).toContain(basename(image));
-			checkImage(image);
-		});
-
-		test(`${provider} / tinymce / generate image from image field`, async ({page}) =>
-		{
-			await openArticle(page, 'tinymce');
-			await page.getByRole('tab', {name: 'Images and Links'}).click();
-			await page.locator('.aitinybtn-imagegen').first().click();
-
-			const image = await createdImage(page, () => sendImagePrompt(page, provider));
-			await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_imagemodal_accept')).toBeVisible());
-			await page.locator('#plg_system_aitiny_imagemodal_accept').click();
-
-			await expect(page.locator('#jform_images_image_intro'), 'Accepting did not set the image field').toHaveValue(new RegExp(basename(image)));
-			checkImage(image);
-		});
-
-		test(`${provider} / tinymce / edit image from image field`, async ({page}) =>
-		{
-
-			sql(`UPDATE #__content SET images = JSON_SET(IF(JSON_VALID(images), images, '{}'),
-				'$.image_intro', '${SAMPLE_IMAGE}#joomlaImage://local-images/${SAMPLE_IMAGE.replace(/^images\//, '')}?width=256&height=256')
-				WHERE id = ${ARTICLE_ID}`);
-
-			await openArticle(page, 'tinymce');
-			await page.getByRole('tab', {name: 'Images and Links'}).click();
-			await page.locator('.aitinybtn-imageedit').first().click();
-
-			const image = await createdImage(page, async () =>
-			{
-				await page.locator('#plg_system_aitiny_imagemodal_prompt').fill(uniquePrompt('Make the background blue', provider));
-				await page.locator('#plg_system_aitiny_imagemodal_send').click();
-			});
-			await untilDoneOrFailed(page, expect(page.locator('#plg_system_aitiny_imagemodal_accept')).toBeVisible());
-			await page.locator('#plg_system_aitiny_imagemodal_accept').click();
-
-			await expect(page.locator('#jform_images_image_intro'), 'Accepting did not replace the image').toHaveValue(new RegExp(basename(image)));
-			checkImage(image);
-		});
+		test(`${provider} / tinymce / generate image from editor`, ({page}) => generateFromEditor(page, provider));
 	});
 }

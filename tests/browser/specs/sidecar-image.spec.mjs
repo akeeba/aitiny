@@ -3,15 +3,15 @@
  * @copyright Copyright (c)2026 Nicholas K. Dionysopoulos / Akeeba Ltd
  * @license   GNU General Public License version 3, or later
  *
- * The AI overlay's Image tab: generate an image, save it in the Media Manager, and get its Media URI and URL. LIVE:
- * one image provider only, the first of the providers with image settings in .env (images.spec covers every one of
- * them). The prompt is unique per run, so a cached image cannot stand in for a real provider call. The test deletes
- * the file it saved, pass or fail.
+ * The AI overlay's Image tab: generate an image, save it in the Media Manager, and get its Media URI and URL. Against
+ * the dummy image service (fixtures/flux-ai.php): this is the interface, not a provider integration (images.spec
+ * has those). The prompt is unique per run, so a cached image cannot stand in for a real call. The test deletes the
+ * file it saved, pass or fail.
  */
 import {existsSync, readdirSync, readFileSync, unlinkSync} from 'node:fs';
 import {basename, dirname, join} from 'node:path';
 import {
-	test, expect, PROVIDERS, WWW, hasImages, useProvider, setParams, resetSidecar, openSidecar, SIDECAR_PAGE, redact,
+	test, expect, WWW, useImageDummy, removeDummies, setParams, resetSidecar, openSidecar, SIDECAR_PAGE, redact,
 } from '../fixtures.mjs';
 
 test.setTimeout(300_000);
@@ -79,18 +79,18 @@ async function untilImageStep(page, done)
 	}
 }
 
-for (const provider of PROVIDERS.filter(hasImages).slice(0, 1))
+for (const provider of ['dummy'])
 {
 	test.describe.serial(`${provider} / sidecar / image`, () =>
 	{
 		test.beforeAll(() =>
 		{
 			resetSidecar();
-			useProvider(provider);
+			useImageDummy();
 			setParams({image_show: 1, image_adapter: 'local-images', image_subdirectory: 'aitiny'});
 		});
 
-		test.afterAll(() => useProvider('minimax'));
+		test.afterAll(() => removeDummies());
 
 		test.beforeEach(() => test.fixme(!!knownBug(provider), knownBug(provider)));
 

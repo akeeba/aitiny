@@ -24,7 +24,8 @@ use Akeeba\Plugin\System\AITiny\Tests\Integration\AbstractE2ETestCase;
  * - apiauthor:  Author, without core.api. That is a fresh 5.4.11 / 6.2.1 install.
  * - apireader:  Registered, without core.api, and below the Generate feature's Access level: refused on every version.
  *
- * Allowed requests make one short, live Generate call each (MiniMax). Refused ones never reach the AI service.
+ * Allowed requests make one Generate call each, to the dummy text service (free). Refused ones never reach the AI
+ * service.
  */
 final class WebServicesAccessTest extends AbstractE2ETestCase
 {
@@ -70,13 +71,14 @@ final class WebServicesAccessTest extends AbstractE2ETestCase
 		self::docker()->sql(
 			"UPDATE #__extensions SET access = 1 WHERE type = 'plugin' AND folder = 'system' AND element = 'aitiny'"
 		);
-		self::useProvider('minimax');
+		self::useTextDummy();
 		self::docker()->mergePluginParams(['gen_show' => 1, 'gen_accesslevel' => self::VIEW_LEVEL_SPECIAL]);
 	}
 
 	protected function tearDown(): void
 	{
 		self::docker()->mergePluginParams(['gen_accesslevel' => 6]);
+		self::removeDummies();
 	}
 
 	/**

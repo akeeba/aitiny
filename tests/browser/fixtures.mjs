@@ -114,28 +114,70 @@ export function hasImages(provider)
 	return true;
 }
 
-const ECHO_STUB = 'echo-ai.php';
+const ECHO_STUB  = 'echo-ai.php';
+const FLUX_DUMMY = 'flux-ai.php';
 
 /**
- * Points the Custom service at tests/integration/docker/fixtures/echo-ai.php, an OpenAI-compatible endpoint which
- * replies with the last user message it was sent: replies are known exactly, and nothing is paid for. Not streaming:
- * the stub answers with JSON only. Undo with removeEchoStub().
+ * Copies one of the dummy AI services from tests/integration/docker/fixtures into the site's web root.
  */
-export function useEchoStub()
+function installDummy(file)
 {
-	copyFileSync(join(dockerDir, 'fixtures', ECHO_STUB), join(WWW, ECHO_STUB));
-
-	// The web container serves the site to the php container, which runs AITiny, as http://web/.
-	setParams({service: 'Custom', endpoint: `http://web/${ECHO_STUB}/`, apikey: 'not-a-real-key', model: 'echo', try_start: 0, stream: 0});
+	copyFileSync(join(dockerDir, 'fixtures', file), join(WWW, file));
 }
 
 /**
- * Removes the echo stub and puts the suite's baseline provider (MiniMax) back.
+ * Points the Custom text service at the dummy tests/integration/docker/fixtures/echo-ai.php, an OpenAI-compatible
+ * endpoint which replies with the last user message it was sent, as JSON or streamed (the plugin's Stream option):
+ * replies are known exactly, and nothing is paid for. `mode` is one of its modes ('all', 'fail'), or '' for the plain
+ * echo. Undo with removeDummies().
+ */
+export function useTextDummy(mode = '')
+{
+	installDummy(ECHO_STUB);
+
+	// The web container serves the site to the php container, which runs AITiny, as http://web/.
+	setParams({service: 'Custom', endpoint: `http://web/${ECHO_STUB}/${mode ? `${mode}/` : ''}`, apikey: 'not-a-real-key', model: 'echo', try_start: 0});
+}
+
+/**
+ * Points the image service at the dummy tests/integration/docker/fixtures/flux-ai.php, a free copy of the Flux API
+ * which generates and edits images, always returning the same picture. `mode` is '' or 'fail'. Undo with
+ * removeDummies().
+ */
+export function useImageDummy(mode = '')
+{
+	installDummy(FLUX_DUMMY);
+
+	// AITiny calls https://<image_flux_endpoint>/v1/<model>; flux-dummy.test is the web container over HTTPS.
+	setParams({image_service: 'Flux', image_flux_endpoint: `flux-dummy.test/${FLUX_DUMMY}${mode ? `/${mode}` : ''}`, image_apikey: 'not-a-real-key', image_model: 'flux-3-image'});
+}
+
+/**
+ * Removes the dummy AI services and puts the suite's baseline providers back: MiniMax for text, no image service.
+ */
+export function removeDummies()
+{
+	rmSync(join(WWW, ECHO_STUB), {force: true});
+	rmSync(join(WWW, FLUX_DUMMY), {force: true});
+	useProvider('minimax');
+	setParams({image_service: 'Gemini', image_flux_endpoint: 'api.bfl.ai', image_apikey: '', image_model: ''});
+}
+
+/**
+ * The text dummy, not streaming. Undo with removeEchoStub().
+ */
+export function useEchoStub()
+{
+	useTextDummy();
+	setParams({stream: 0});
+}
+
+/**
+ * Removes the dummy AI services and puts the suite's baseline providers back.
  */
 export function removeEchoStub()
 {
-	rmSync(join(WWW, ECHO_STUB), {force: true});
-	useProvider('minimax');
+	removeDummies();
 }
 
 /**

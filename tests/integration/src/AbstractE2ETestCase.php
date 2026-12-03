@@ -145,6 +145,75 @@ abstract class AbstractE2ETestCase extends TestCase
 	}
 
 	/**
+	 * Points the Custom text service at the dummy docker/fixtures/echo-ai.php, copied into the site's web root: free
+	 * replies of a known shape (see the dummy). $mode is one of its modes ('all', 'fail'), or '' for the plain echo.
+	 * Undo with removeDummies().
+	 */
+	protected static function useTextDummy(string $mode = ''): void
+	{
+		self::installDummy('echo-ai.php');
+
+		// The web container serves the site to the php container, which runs AITiny, as http://web/.
+		self::docker()->mergePluginParams(
+			[
+				'service'   => 'Custom',
+				'endpoint'  => 'http://web/echo-ai.php/' . ($mode === '' ? '' : $mode . '/'),
+				'apikey'    => 'not-a-real-key',
+				'model'     => 'echo',
+				'try_start' => 0,
+			]
+		);
+	}
+
+	/**
+	 * Points the image service at the dummy docker/fixtures/flux-ai.php, copied into the site's web root: a free copy
+	 * of the Flux API, which generates and edits images (see the dummy). $mode is '' or 'fail'. Undo with
+	 * removeDummies().
+	 */
+	protected static function useImageDummy(string $mode = ''): void
+	{
+		self::installDummy('flux-ai.php');
+
+		// AITiny calls https://<image_flux_endpoint>/v1/<model>; flux-dummy.test is the web container over HTTPS.
+		self::docker()->mergePluginParams(
+			[
+				'image_service'       => 'Flux',
+				'image_flux_endpoint' => 'flux-dummy.test/flux-ai.php' . ($mode === '' ? '' : '/' . $mode),
+				'image_apikey'        => 'not-a-real-key',
+				'image_model'         => 'flux-3-image',
+			]
+		);
+	}
+
+	/**
+	 * Removes the dummy AI services and puts the suite's baseline providers back: MiniMax for text, no image service.
+	 */
+	protected static function removeDummies(): void
+	{
+		self::useProvider('minimax');
+		self::docker()->mergePluginParams(
+			['image_service' => 'Gemini', 'image_flux_endpoint' => 'api.bfl.ai', 'image_apikey' => '', 'image_model' => '']
+		);
+
+		foreach (['echo-ai.php', 'flux-ai.php'] as $file)
+		{
+			@unlink(self::config()['docker'] . '/www/' . $file);
+		}
+	}
+
+	private static function installDummy(string $file): void
+	{
+		$target = self::config()['docker'] . '/www/' . $file;
+
+		if (!copy(__DIR__ . '/../docker/fixtures/' . $file, $target))
+		{
+			self::fail("Could not copy the dummy AI service $file into the site.");
+		}
+
+		chmod($target, 0644);
+	}
+
+	/**
 	 * The reason a provider/feature pair is declared not applicable (tests/integration/exemptions.json), or null.
 	 */
 	protected static function exemption(string $provider, string $feature): ?string

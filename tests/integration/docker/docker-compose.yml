@@ -57,6 +57,14 @@ services:
     volumes:
       - ./www:/var/www/html
       - ./config/integration-vhost.conf:/usr/local/apache2/conf/extra/e2e-vhost.conf:ro
+      # The throwaway certificate run.sh makes for the HTTPS side of the site (the Flux dummy, fixtures/flux-ai.php).
+      - ./tls:/usr/local/apache2/conf/e2e-tls:ro
+    networks:
+      default:
+        # The php container, which runs AITiny, reaches the Flux dummy as https://flux-dummy.test/ (.test is reserved:
+        # never a real host).
+        aliases:
+          - flux-dummy.test
     depends_on:
       - php
 

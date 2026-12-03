@@ -91,6 +91,10 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 		self::assertRefused($reply, self::REFUSED_NO_ACCESS, "A $task request from a Registered user with an empty access level");
 	}
 
+	/**
+	 * Control: a Super User gets a reply, from the dummy text service (free), so the refusals above are the access
+	 * checks' and not some other failure.
+	 */
 	#[DataProvider('emptyLevelTasks')]
 	public function testSuperUserPassesEmptyAccessLevel(string $task, array $fields, string $param): void
 	{
@@ -102,21 +106,20 @@ final class AjaxAccessTest extends AbstractE2ETestCase
 
 		try
 		{
-			self::docker()->mergePluginParams(
-				[$param => '', 'service' => 'OpenAI', 'apikey' => 'invalid-key-for-the-control-test', 'model' => 'gpt-5.4-nano']
-			);
+			self::useTextDummy();
+			self::docker()->mergePluginParams([$param => '']);
 
 			$reply = self::ajax(self::adminBrowser(), $task, $fields, true);
 		}
 		finally
 		{
 			self::docker()->mergePluginParams([$param => 6]);
-			self::useProvider('minimax');
+			self::removeDummies();
 		}
 
-		$this->assertFalse($reply['success'] ?? null, "The $task control succeeded with an invalid API key");
 		$this->assertNotSame(self::REFUSED_NO_ACCESS, $reply['message'] ?? null, "A Super User was refused $task");
 		$this->assertNotSame(self::REFUSED_NO_TOKEN, $reply['message'] ?? null, "A Super User was refused $task");
+		$this->assertTrue($reply['success'] ?? null, "A Super User got no $task reply: " . self::redactedMessage($reply));
 	}
 
 	public function testModelsRefusedWithoutToken(): void

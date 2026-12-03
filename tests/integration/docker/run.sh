@@ -14,7 +14,8 @@
 #   1. Resolve the provider settings (1Password) and print the declared not-applicable exemptions.
 #   2. Scrub any previous stack, volumes and web root.
 #   3. Acquire Joomla (inbox/ or download), check it supports the PHP version under test.
-#   4. Bring up the stack on the shared akeeba-e2e/* images; install Joomla with its CLI installer.
+#   4. Bring up the stack on the shared akeeba-e2e/* images, with a throwaway TLS certificate for the HTTPS side of the
+#      site (the Flux dummy); install Joomla with its CLI installer and add the certificate to its CA bundle.
 #   5. Normalise the site; create the frontend Registered test user.
 #   6. Install JCE Core or Pro (downloaded once, cached in inbox/) and the AITiny package built with `phing git`.
 #   7. Configure AITiny (baseline settings + the MiniMax provider), install the extras fixture plugin, and seed an
@@ -54,6 +55,7 @@ REPO_ROOT="$(cd "${INTEGRATION_DIR}/../.." && pwd)"
 RELEASE_DIR="${REPO_ROOT}/release"
 INBOX_DIR="${INTEGRATION_DIR}/inbox"
 WWW_DIR="${SCRIPT_DIR}/www"
+TLS_DIR="${SCRIPT_DIR}/tls"
 E2E_IMAGES="${REPO_ROOT}/../buildfiles/docker/e2e/images.sh"
 EXEMPTIONS_FILE="${INTEGRATION_DIR}/exemptions.json"
 
@@ -96,7 +98,7 @@ E2E_CONFIG_FILE="${SCRIPT_DIR}/.env"
 E2E_PORTS=(HTTP_PORT DB_PORT)
 E2E_RESULTS=(tests/browser/report tests/browser/results tests/integration/reports)
 E2E_VERSION_FLAGS=("--joomla|-j=" "--php|-p=" "--matrix" "--jce=" "--jce-pro")
-E2E_REQUIRE=(phpunit perl shasum)
+E2E_REQUIRE=(phpunit perl shasum openssl)
 
 # Secrets are read on the machine which launches the tests, never on a remote host: the API keys, plus any other
 # provider setting given as an op:// reference. The rest only has to be forwarded when set in the environment, where it
@@ -278,6 +280,7 @@ scrub() {
 	log "Scrubbing existing containers, volumes and web root"
 	DC down --volumes --remove-orphans >/dev/null 2>&1 || true
 	remove_www
+	rm -rf "${TLS_DIR}"
 	mkdir -p "${WWW_DIR}"
 	ok "Clean slate"
 }
@@ -500,6 +503,28 @@ extract_joomla() {
 # ---------------------------------------------------------------------------
 # Provisioning
 # ---------------------------------------------------------------------------
+# The HTTPS side of the site, https://flux-dummy.test/, serves the Flux dummy (fixtures/flux-ai.php): AITiny only talks
+# to Flux over HTTPS. Its certificate is self-signed, made afresh on every run, and trusted by nothing but this site.
+TLS_HOST="flux-dummy.test"
+make_tls_certificate() {
+	command -v openssl >/dev/null 2>&1 || die "openssl is not on PATH; it makes the Flux dummy's throwaway certificate."
+	mkdir -p "${TLS_DIR}"
+	openssl req -x509 -newkey rsa:2048 -nodes -days 7 -subj "/CN=${TLS_HOST}" \
+		-addext "subjectAltName=DNS:${TLS_HOST}" \
+		-keyout "${TLS_DIR}/dummy.key" -out "${TLS_DIR}/dummy.crt" >/dev/null 2>&1 \
+		|| die "Could not make the Flux dummy's TLS certificate."
+	chmod 644 "${TLS_DIR}/dummy.key"
+}
+
+# AITiny's requests trust only Joomla's own CA bundle (composer/ca-bundle), never the system's: add the certificate to
+# it. The site is thrown away after the run.
+trust_tls_certificate() {
+	local bundle="${WWW_DIR}/libraries/vendor/composer/ca-bundle/res/cacert.pem"
+	[ -f "${bundle}" ] || die "Joomla's CA bundle is not at ${bundle#"${WWW_DIR}/"}; the Flux dummy cannot be trusted."
+	{ echo; echo "AITiny E2E Flux dummy (${TLS_HOST})"; cat "${TLS_DIR}/dummy.crt"; } >> "${bundle}"
+	ok "Joomla trusts the Flux dummy's certificate"
+}
+
 bring_up_stack() {
 	log "Starting the stack (PHP ${PHP_VERSION}, Apache ${APACHE_VERSION}, MySQL ${MYSQL_VERSION:-8.2})"
 	[ -x "${E2E_IMAGES}" ] || die "${E2E_IMAGES} not found. Check out akeeba/buildfiles next to this repository."
@@ -904,8 +929,10 @@ run_one_pair() {
 		return 2
 	fi
 
+	make_tls_certificate
 	bring_up_stack
 	install_joomla
+	trust_tls_certificate
 	normalise_site
 	install_jce
 	build_aitiny

@@ -8,3 +8,6 @@ www/
 
 # Package staging
 *.zip
+
+# The throwaway TLS certificate for the HTTPS side of the site (the Flux dummy), made on every run.
+tls/

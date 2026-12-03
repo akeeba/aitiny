@@ -41,31 +41,41 @@ request) has its own test, `UntouchedInstallTest`, plus offline unit tests in `t
 **How to apply:** test against the baseline by default. A test which changes the options wholesale rebuilds the
 suite's state afterwards as `UntouchedInstallTest::tearDown()` does: installer defaults, baseline, MiniMax.
 
-## Checking what AITiny sends: the echo stub
-
-To test what reaches the AI service (input filtering, prompt assembly), point the `Custom` service at
-`docker/fixtures/echo-ai.php`, an OpenAI-compatible endpoint that replies with the last user message verbatim. See
-`ImagePromptTest`: copy it into `www/`, set the endpoint to `http://web/echo-ai.php/` (the php container reaches the
-site as `web`; `chat/completions` arrives as PATH_INFO), and restore MiniMax and remove the stub in `tearDown()`.
-
-**Why:** live replies can't be asserted exactly, so a live call cannot show whether the input arrived intact. #44
-(the article text lost its spaces and punctuation through `getCmd()`) was invisible to every live test.
-
-**How to apply:** use the stub for request-shape checks, which also makes them free. Keep live providers for
-checking that a feature works end to end.
-
 ## Interface tests use dummy AI services
 
-A test of the interface, as opposed to a provider integration, runs against a dummy text or image service which checks
-the shape of the parameters it receives and replies with predictable results. Keep live providers for tests of the
-integration itself. Dummies are development-only test fixtures, never part of the distributed package.
-`docker/fixtures/echo-ai.php` (above) covers echoed text, without parameter checks; there is no image dummy yet (#59).
+A test of the interface, as opposed to a provider integration, runs against a dummy AI service in `docker/fixtures/`:
+`echo-ai.php` (OpenAI Chat Completions, through the `Custom` service; JSON or streamed) or `flux-ai.php` (the Flux
+API, which also edits images). Each checks the request shape like the real API, no stricter, and fails on demand. Use
+`useTextDummy()` / `useImageDummy()` / `removeDummies()` (browser fixtures, `AbstractE2ETestCase`); the tests README
+lists their modes. Keep live providers for one call per integration (and one streamed call): a dummy cannot tell
+when a provider changes its API or retires a model. Dummies are test fixtures, never part of the package.
 
 **Why:** such tests behave like live ones and cost nothing. The Image tab spec could only be verified with a paid call,
-although its bug was in the test's own locator (#56).
+although its bug was in the test's own locator (#56). Live replies can't be asserted exactly, so a live call cannot
+show whether the input arrived intact either: #44 (the article text lost its spaces and punctuation through
+`getCmd()`) was invisible to every live test.
 
-**How to apply:** when you add or rework a spec which only exercises the UI, point it at a dummy, adding or extending
-one as needed.
+**How to apply:** when you add or rework a spec which only exercises the UI, or checks what reaches the AI service,
+point it at a dummy, extending one as needed. Match the real API's tolerance: AITiny's real payload must pass (e.g. it
+sends `response_format.json_schema` as the bare schema). A shape error from a dummy is either a dummy that is too
+strict or an AITiny request the real API would refuse; find out which before changing either.
+
+## The Flux dummy needs HTTPS, trusted by Joomla's CA bundle
+
+AUTOMATIC1111 is the only image service with a free-form endpoint, but it cannot edit images (it has no img2img), so
+with it AITiny hides every edit control. The image dummy copies Flux instead. AITiny builds `https://<host>/v1/…` from
+`image_flux_endpoint` without checking it against the options list, so the setting is
+`flux-dummy.test/flux-ai.php[/fail]`. `run.sh` serves the site over HTTPS as `flux-dummy.test` (a network alias of
+`web`; port 443 in `integration-vhost.conf`) with a certificate made on every run, and appends it to the site's
+`libraries/vendor/composer/ca-bundle/res/cacert.pem`.
+
+**Why:** `OpenAIRequest::request()` pins Symfony HttpClient to `CaBundle::getBundledCaBundlePath()`: the system trust
+store is never consulted, so `update-ca-certificates` in the php container does nothing for it. The image download
+(`file_get_contents()`) is the opposite, system store only; the dummy serves its samples over plain HTTP
+(`http://web/…`) for that reason. `.test` is reserved, so the alias can never shadow a real BFL host.
+
+**How to apply:** keep the dummy's samples on HTTP. A change to how AITiny's requests verify certificates needs a
+matching change in `trust_tls_certificate()`.
 
 ## Editors
 
@@ -85,7 +95,8 @@ incompatible, run the spec against it. A user's own editor preference overrides 
 ## Detecting AITiny failures
 
 AITiny reports a failed AI call as `console.error("Error executing the AI command. …")` plus an editor notification
-inside the editor, and as `alert()` outside it (meta, image fields). `untilDoneOrFailed()` races the expected result
+inside the editor, and as `alert()` outside it (e.g. meta). The image dialog always uses `console.error`, also when
+opened from an image field. `untilDoneOrFailed()` races the expected result
 against both, and the auto fixture fails any test with an unexpected dialog or page problem.
 
 **Why:** waiting for a result element alone turned every provider error into a two-minute timeout with no message.
@@ -136,7 +147,8 @@ Two suites, both run by `composer test` (and `phing test`, which delegates to it
   `postMultipart()`, `downloadImage()`, `pause()`, `getTemporaryDirectory()`) overridden by
   `tests/unit/Support/RecordsImageHttp`.
 - **E2E** — `composer test:integration` = `tests/integration/docker/run.sh`: a throwaway Joomla site in Docker with
-  JCE and the built package, **live** AI providers (MiniMax, OpenAI, Google, Anthropic), PHPUnit over HTTP
+  JCE and the built package, dummy AI services for the interface and **live** AI providers (MiniMax, OpenAI,
+  Google, Anthropic) for their integrations, PHPUnit over HTTP
   (`phpunit-integration.xml`, `tests/integration/src/Tests/`) then Playwright (`tests/browser/`). It costs money;
   see `tests/integration/README.md` for options, `.env` / 1Password setup and how to run one spec and one provider.
 

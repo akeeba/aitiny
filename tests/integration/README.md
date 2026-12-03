@@ -1,12 +1,13 @@
 # AITiny E2E tests
 
-A throwaway Joomla site in Docker, with JCE and the AITiny build installed, talking to **live** AI providers
-(MiniMax, OpenAI, Google, Anthropic). PHPUnit drives it over HTTP (`src/Tests/`); Playwright drives it in a real
-browser (`../browser/`).
+A throwaway Joomla site in Docker, with JCE and the AITiny build installed. Tests of AITiny's interface talk to dummy
+AI services (see [Dummy AI services](#dummy-ai-services)); tests of each provider integration talk to **live** AI
+providers (MiniMax, OpenAI, Google, Anthropic). PHPUnit drives it over HTTP (`src/Tests/`); Playwright drives it in a
+real browser (`../browser/`).
 
-> Every full run makes real, paid API calls. A full single-pair run is roughly 100 short text requests and a handful of
-> small images: expect a few dozen US cents, `--matrix` about twice that. Develop one spec and one provider at a time
-> (`--browser-grep`, `--filter`, `--keep-containers`) and run everything before a release.
+> Every full run makes real, paid API calls: a few dozen short text requests and a couple of small images, i.e. a few
+> US cents, `--matrix` about twice that. Develop one spec and one provider at a time (`--browser-grep`, `--filter`,
+> `--keep-containers`) and run everything before a release.
 
 ## Requirements
 
@@ -52,7 +53,7 @@ need `op`. The keys do end up in the throwaway site's database, which is removed
 until `--down`. The `op run` recipes above and below work on the local machine; with a remote host plain `run.sh` is
 enough, as long as `op` works in the launching shell. `--reset-env` resets only the copy on the host, so use it locally.
 
-Details and host requirements (the host also needs `phpunit`, `perl` and `shasum`): "Remote E2E hosts" in the sibling
+Details and host requirements (the host also needs `phpunit`, `perl`, `shasum` and `openssl`): "Remote E2E hosts" in the sibling
 `buildfiles` repository's README.
 
 ## Options
@@ -89,10 +90,10 @@ tests/integration/docker/run.sh --down
 | Suite | Covers |
 |---|---|
 | `PluginInstalledTest` | AITiny and JCE installed; AITiny's editor integration loads on the article form in both editors |
-| `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token, from backend guests and from users below the access level; a control request gets through |
+| `AjaxAccessTest` | Every AI task refuses requests without the anti-CSRF token, from backend guests and from users below the access level; a control request gets a reply (text dummy) |
 | `AccessWarningTest` | With AITiny's own plugin Access not Public, backend pages warn the Super User, whose "Set the Access to Public" link (anti-CSRF token required; internal return URLs only) fixes it; the options page shows the warning as a field instead; no warning while the Access is Public, and frontend users never see or trigger anything |
 | `ImageAccessTest` | The image task honours the image feature's visibility and access level (guests in both applications, Registered users, feature off) |
-| `WebServicesAccessTest` | The Joomla API endpoints, with API tokens: on Joomla 5.4.11+ / 6.2.1+ users without Access Web Services (`core.api`) get a 403, and get through once granted it; Super Users and users with it generate text (one live MiniMax request each); a user with only Web Services Login, and one below the feature's Access level, get a JSON 403 on every Joomla version; a request without a token gets a JSON 401 |
+| `WebServicesAccessTest` | The Joomla API endpoints, with API tokens: on Joomla 5.4.11+ / 6.2.1+ users without Access Web Services (`core.api`) get a 403, and get through once granted it; Super Users and users with it generate text (text dummy); a user with only Web Services Login, and one below the feature's Access level, get a JSON 403 on every Joomla version; a request without a token gets a JSON 401 |
 | `ImagePromptTest` | "Generate image prompt from article" sends the article text as written (no AI calls: the Custom service points at the `docker/fixtures/echo-ai.php` stub, which echoes the prompt back) |
 | `DockerSqlTest` | The suite's SQL helper returns every row and column, empty values included |
 | `ModelsTest` | Each provider's model list loads and still offers the test model |
@@ -109,26 +110,44 @@ tests/integration/docker/run.sh --down
 | `fixtures.spec` | The browser fixtures' `sql()` returns every row and column, empty values included, `untilDoneOrFailed()` reports a failure which came before the call, and an `alert()` is closed and reported (no AI calls) |
 | `smoke.spec` | The article form carries AITiny's editor, image field and meta controls in both editors; the image dialog offers an image size only for models which take one |
 | `tinymce-toolbar.spec` | One AITiny button when the toolbar set has the CMS Content button (#52); TinyMCE's default buttons and AITiny's when the set has none (no AI calls) |
-| `text-features.spec` | Generate, Proofread, Friendly, Professional, Concise and the "Translate To Greek" custom tool, in TinyMCE and JCE, per provider; plus streaming |
+| `text-features.spec` | Generate, Proofread, Friendly, Professional, Concise and the "Translate To Greek" custom tool, in TinyMCE and JCE, streaming and not (text dummy); one Generate and one streamed Generate per provider |
 | `altgen-metagen.spec` | Alt text from the editor and from an image field; meta description and keywords |
-| `images.spec` | Image generation from the editor and an image field, and image editing (Google, OpenAI) |
+| `images.spec` | Image generation from the editor and an image field, image editing, and a failed request (image dummy); one generation per image provider (Google, OpenAI) |
 | `perplexity.spec` | Streaming with Perplexity's Agent API events, played back (no Perplexity key, no AI calls) |
 | `sidecar-overlay.spec` | The AI overlay opens and closes with its button and with ALT-SHIFT-I, Escape closes it, it remembers the last tab across page loads, and the shortcut works without the button (no AI calls) |
 | `sidecar-ask.spec` | The Ask tab with conversations saved and not saved: warning, reply, AI title, rename, Markdown export, copy menu, reload, delete (no AI calls: the echo stub) |
 | `sidecar-conversations.spec` | The Conversations tab: list, search, open in Ask, delete one, delete all after confirming (no AI calls) |
-| `sidecar-image.spec` | The Image tab generates an image and saves it, showing its Media URI and URL (one live image provider: the first of OpenAI, Google) |
+| `sidecar-image.spec` | The Image tab generates an image and saves it, showing its Media URI and URL (image dummy) |
 | `sidecar-profile.spec` | The AI Preferences tab of the user edit page; the memory file only on the user's own profile; Reset, saving, restoring an earlier version and deleting the memory file (no AI calls) |
 | `jce3.spec` | Only with `--jce=3`: the editor is JCE 3's and AITiny's control is on it |
 | `jce-pro.spec` | Only with `--jce-pro`: the article's image fields stay JCE Pro's media fields and carry AITiny's buttons |
 
-The AI overlay ("sidecar") tests point the `Custom` service at `docker/fixtures/echo-ai.php` wherever they need a text
-reply, so only `sidecar-image.spec` spends money. They create a second backend Super User, `aitiny-e2e-other`, on first
+The AI overlay ("sidecar") tests use the dummy AI services, so they spend nothing. They create a second backend Super User, `aitiny-e2e-other`, on first
 use, to check that nobody sees another user's conversations or memory file. com_ajax answers the overlay's HTTP 403 /
 400 / 404 errors with HTTP 200 and `success: false`, so the PHPUnit tests tell them apart by their exact messages.
 
-Checks are deliberately loose: a reply exists, it is not the input handed back, it carries no `<think>` reasoning,
-the "Translate To Greek" tool replies with Greek, there is at least one keyword, a generated image is a real image
-file. Exact wording is the model's business, not the suite's.
+Checks against live providers are deliberately loose: a reply exists, it is not the input handed back, it carries no
+`<think>` reasoning, there is at least one keyword, a generated image is a real image file. Exact wording is the
+model's business, not the suite's.
+
+## Dummy AI services
+
+A test of AITiny's interface, as opposed to a provider integration, runs against a dummy AI service in
+`docker/fixtures/`: free, and with replies known in advance. Each copies a real API, so the request still goes through
+AITiny's real request and reply handling, and each checks the request like the real API does (no stricter): a request
+of the wrong shape gets that API's own error, naming the field but never its value. Both fail on demand. They are test
+fixtures only, never part of the package. A test copies one into the site's web root and removes it afterwards:
+`useTextDummy()` / `useImageDummy()` / `removeDummies()` (browser fixtures and `AbstractE2ETestCase`).
+
+| Dummy | Copies | AITiny setting | Replies |
+|---|---|---|---|
+| `echo-ai.php` | OpenAI Chat Completions | `Custom` service, endpoint `http://web/echo-ai.php/` | The last user message, as JSON or streamed; for a JSON schema, an object with every property. Modes: `all/` (every user message), `tag/` ("[echo] " before the reply), `fail/` (HTTP 500) |
+| `flux-ai.php` | Black Forest Labs (Flux): queue, polling, download | `Flux` image service, endpoint `flux-dummy.test/flux-ai.php` | The same 256×256 picture for every generation and edit. Mode: `/fail` (HTTP 500) |
+
+AITiny only talks to Flux over HTTPS: `run.sh` makes a throwaway certificate for `flux-dummy.test` (a network alias of
+the web container, which serves the site over HTTPS as well) and adds it to the site's Joomla CA bundle, the only one
+AITiny's requests trust. A dummy cannot tell when a provider changes its API or retires a model: every provider keeps
+live tests of its integration.
 
 ## Providers and exemptions
 
