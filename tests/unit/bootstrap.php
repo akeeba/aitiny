@@ -57,6 +57,19 @@ foreach (
 	}
 }
 
+foreach (
+	[
+		\Joomla\Component\Scheduler\Administrator\Event\ExecuteTaskEvent::class => 'Scheduler/ExecuteTaskEvent.php',
+		\Joomla\Component\Scheduler\Administrator\Traits\TaskPluginTrait::class => 'Scheduler/TaskPluginTrait.php',
+	] as $class => $file
+)
+{
+	if (!class_exists($class, false) && !trait_exists($class, false))
+	{
+		require_once __DIR__ . '/Stubs/' . $file;
+	}
+}
+
 /**
  * Translate (code which also runs in the CLI) uses the application's language object. Like the Text stub, return
  * the language key, and "KEY:arg1|arg2" for sprintf(), so tests assert on keys, not translations.

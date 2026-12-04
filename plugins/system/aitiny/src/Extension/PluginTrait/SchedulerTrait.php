@@ -75,9 +75,13 @@ trait SchedulerTrait
 	/**
 	 * Runs Dream's task routines.
 	 *
+	 * Joomla's Task::run() only catches \Exception: a PHP \Error would leave the task locked and the failed run
+	 * unrecorded, so it is rethrown as a RuntimeException.
+	 *
 	 * @param   Event  $event  The onExecuteTask event.
 	 *
 	 * @return  void
+	 * @throws  \RuntimeException  When a routine throws a PHP \Error.
 	 * @since   3.0.0
 	 *
 	 * @noinspection PhpUnused
@@ -89,7 +93,14 @@ trait SchedulerTrait
 			return;
 		}
 
-		$this->standardRoutineHandler($event);
+		try
+		{
+			$this->standardRoutineHandler($event);
+		}
+		catch (\Error $e)
+		{
+			throw new \RuntimeException($e->getMessage(), (int) $e->getCode(), $e);
+		}
 	}
 
 	/**
