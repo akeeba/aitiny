@@ -63,4 +63,27 @@
 		</curlsftp>
 	</target>
 
+	<target name="git" description="Makes only packages, not the documentation"
+			depends="new-release,setup-properties,version-constraints,compile-js,compile-css,component-packages">
+	</target>
+
+	<target name="compile-js" description="Bundle and minify JavaScript files with webpack">
+		<exec executable="npm" dir="${dirs.root}" checkreturn="true" passthru="true">
+			<arg value="install" />
+			<arg value="--no-save" />
+		</exec>
+		<exec executable="${dirs.root}/node_modules/.bin/webpack" dir="${dirs.root}" checkreturn="true" passthru="true">
+			<arg value="--mode" />
+			<arg value="production" />
+		</exec>
+	</target>
+
+	<target name="compile-css" description="Compile SCSS to minified CSS">
+		<exec executable="sass" dir="${dirs.root}/plugins/system/aitiny/media" checkreturn="true" passthru="true">
+			<arg value="${dirs.root}/plugins/system/aitiny/media/scss:${dirs.root}/plugins/system/aitiny/media/css" />
+			<arg value="-s" />
+			<arg value="compressed" />
+		</exec>
+	</target>
+
 </project>

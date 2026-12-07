@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "webpack --mode development",
     "build": "webpack --mode production && npm run build:css",
-    "build:css": "sass --style=compressed plugins/system/aitiny/media/scss/sidecar.scss plugins/system/aitiny/media/css/sidecar.css",
+    "build:css": "sass --style=compressed plugins/system/aitiny/media/scss:plugins/system/aitiny/media/css",
     "test:js": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"tests/js/**/*.test.mjs\""
   },
   "keywords": [],
