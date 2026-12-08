@@ -1,17 +1,56 @@
 <h3>What's new</h3>
 
 <p>
-    <strong>Security hardening</strong>. This version concludes our full audit of the code, addressing the remaining issues, and hardening the extension's security posture.
+    <strong>AI Assistant</strong>. AITiny now has an AI Assistant, opened from a toolbar button or a keyboard
+    shortcut on every backend page — not just in the editor. The Ask tab lets you have conversations with the AI,
+    with your choice of model and tone of voice, export them to Markdown, and copy replies in four formats. The
+    Image tab generates and edits images, which you can save to the Media Manager, or discard, retry, and edit
+    further. The Conversations tab lets you search, continue, and delete your saved conversations, with per-user
+    and site-wide limits.
 </p>
 
 <p>
-    <strong>Enforced version compatibility checks</strong>. The package now checks your Joomla and PHP version when you try to install it. If it detects an incompatible Joomla and/or PHP version it will refuse to install / uninstall / update and tell you. The extension itself will warn you about the incompatibility and refuse to run. This is an additional protection against accidentally breaking your site by installing an incompatible version of our software or your site, or updating / downgrading Joomla or PHP outside the supported range after installing the extension.
+    <strong>Memory and Dream</strong>. Each user has a memory file, sent with every AI Assistant conversation,
+    which they can edit, roll back, or delete. The experimental Dream feature updates users' memory files from
+    their saved conversations, either on demand from the AI Assistant or on a schedule using Joomla's Scheduled
+    Tasks.
 </p>
 
 <p>
-    <strong>Minimum Joomla version is now 5.4</strong>. This version supports Joomla 5.4 up to and including 6.2. If your site runs an older Joomla 5 version, please update Joomla before installing this update.
+    <strong>Privacy and access control</strong>. A new AI Preferences tab in the backend user edit page lets each
+    user opt out of the AI Assistant, saved conversations, memory, and Dream. Administrators can allow or deny
+    these features per user group. The Privacy component integration provides privacy notices and the export and
+    removal of saved conversations and memory files; deleting a user also deletes their saved conversations and
+    memory file.
 </p>
 
 <p>
-    <strong>AI service errors are now shown</strong>. When streaming was enabled and the AI service rejected a request instead of answering — for example, because your account had run out of credits — nothing appeared to happen in the editor. You will now see the error message sent by the AI service, telling you what needs fixing.
+    <strong>New image models</strong>. Support for GPT Image 2.6 Sunburst and Flare, GPT Image 2.5 Sunburst and
+    Flare, and GPT Image 2 (OpenAI); Nano Banana 2.1, Nano Banana Pro, and Nano Banana 2 Lite (Google Gemini); and
+    FLUX 3 Image and FLUX 3 Image Klein (Black Forest Labs). The Google Imagen service has been removed, as Google
+    shut it down; sites using it are switched to Gemini on update. Models retired by their providers — DALL-E,
+    GPT Image 1, and FLUX.1 [Pro] — are replaced with current models on update.
+</p>
+
+<p>
+    <strong>Perplexity Agent API</strong>. Perplexity support now uses its Agent API. The retired Sonar models
+    are replaced by effort levels: Fast, Low, Medium, High, and Extra high.
+</p>
+
+<p>
+    <strong>Attach files to custom prompts</strong>. You can now attach images — and PDFs, with Anthropic — to
+    Custom… prompts and to follow-ups of custom actions. Other extensions can also add information and files to AI
+    prompts, either per action or through a checkbox in the Custom… dialog.
+</p>
+
+<p>
+    <strong>Security fix</strong>. Guests and users without image generation access could still generate images
+    through the AJAX "image" task. Access is now enforced on the server side; no action is needed beyond applying
+    this update.
+</p>
+
+<p>
+    <strong>Joomla API access</strong>. On Joomla 5.4.11+ and 6.2.1+, API users of AITiny's web services also need
+    the "Access Web Services" permission of the Global Configuration. If your API integrations stop working after
+    updating Joomla, grant this permission to the relevant user group.
 </p>
