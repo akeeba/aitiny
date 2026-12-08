@@ -1,5 +1,7 @@
 # AITiny E2E tests
 
+The Docker-based end-to-end suite under `tests/integration` is only available to Akeeba staff as it requires an internal version of `buildfiles` which contains the common code for these tests.
+
 A throwaway Joomla site in Docker, with JCE and the AITiny build installed. Tests of AITiny's interface talk to dummy
 AI services (see [Dummy AI services](#dummy-ai-services)); tests of each provider integration talk to **live** AI
 providers (MiniMax, OpenAI, Google, Anthropic). PHPUnit drives it over HTTP (`src/Tests/`); Playwright drives it in a

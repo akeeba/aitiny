@@ -2,11 +2,9 @@
 
 ## <a id="installation"></a>Installation, activation, and uninstallation
 
-AITiny is only available to paying subscribers. If you haven't already subscribed to AITiny, please [do so on our
-site](https://www.akeeba.com/susbcribe.html).
-
-To download the plugin, first log into our site, then go to the [Download page](https://www.akeeba.com/download.html).
-Find the AITiny item and click on its red download button.
+AITiny is free software, licensed under the GNU General Public License version 3 or later. You can download the latest
+release from the [Releases page of our GitHub repository](https://github.com/akeeba/aitiny/releases). Download the
+`plg_system_aitiny-*.zip` file attached to the latest release.
 
 > [!IMPORTANT]
 > This should download a file named something like `plg_aitiny-1.2.3.zip`. If you got a bunch of files instead,

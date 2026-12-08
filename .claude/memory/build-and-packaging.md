@@ -32,4 +32,4 @@ Dependencies are managed via Composer.
 #### Packaging
 The project uses Phing for creating distribution packages.
 - **Build package**: `phing git`
-  Note: This requires a sibling directory `../buildfiles/` containing shared Phing build scripts as defined in `build.xml`.
+  Note: This requires a sibling directory `../buildfiles/` containing shared Phing build scripts as defined in `build.xml`. For anyone outside Akeeba (the repo is public), that directory is a clone of https://github.com/akeeba/buildfiles-public — the README's "Building from source" section says so. Upload/deploy Phing targets only work with Akeeba's internal buildfiles and credentials.
