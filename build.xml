@@ -79,7 +79,7 @@
 	</target>
 
 	<target name="compile-css" description="Compile SCSS to minified CSS">
-		<exec executable="sass" dir="${dirs.root}/plugins/system/aitiny/media" checkreturn="true" passthru="true">
+		<exec executable="${bin.sass}" dir="${dirs.root}/plugins/system/aitiny/media" checkreturn="true" passthru="true">
 			<arg value="${dirs.root}/plugins/system/aitiny/media/scss:${dirs.root}/plugins/system/aitiny/media/css" />
 			<arg value="-s" />
 			<arg value="compressed" />
